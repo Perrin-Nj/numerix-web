@@ -78,14 +78,7 @@
       },
       "worlds": {
         "title": "Choisis ton monde",
-        "guide": "On va où aujourd’hui ? Choisis un monde.",
-        "lockedTitle": "Ce monde dort encore",
-        "lockedText": "Un adulte peut l’ouvrir dans l’espace parent. Choisis un autre monde pour l’instant.",
-        "lockedOk": "Compris",
-        "availableTitle": "Mondes disponibles",
-        "showDisabled": "Voir les mondes désactivés ({count})",
-        "hideDisabled": "Cacher les mondes désactivés",
-        "disabledTitle": "Mondes désactivés"
+        "guide": "On va où aujourd’hui ? Choisis un monde."
       },
       "journey": {
         "back": "Retour aux mondes",
