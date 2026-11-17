@@ -38,6 +38,8 @@
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
   --radius-xl: var(--radius-xl);
+  --radius-card: var(--radius-card);
+  --radius-control: var(--radius-control);
   --font-display: var(--font-display-family), ui-rounded, system-ui, sans-serif;
   --font-sans: var(--font-body-family), system-ui, sans-serif;
   --shadow-press: var(--shadow-press);
