@@ -37,6 +37,11 @@ export type StoryCard = S['StoryCard'];
 export type DailyQuest = S['DailyQuest'];
 export type Problem = S['Problem'];
 export type ReviewDue = S['ReviewDue'];
+export type AnswerRequest = S['AnswerRequest'];
+/** 1 opts in to the second try, 2 is the second try; absent is the legacy full verdict. */
+export type Attempt = NonNullable<AnswerRequest['attempt']>;
+/** The hint endpoint tags its text: `retry_hint` in the second-try window, never the answer. */
+export type HintResult = { hint: string; kind?: 'hint' | 'retry_hint' };
 
 /**
  * All story worlds in display order. Screens that list worlds (settings, journey) iterate this.
@@ -44,6 +49,7 @@ export type ReviewDue = S['ReviewDue'];
 export const WORLD_IDS: WorldId[] = [
   'nature', 'espace', 'cuisine', 'sport', 'construction', 'medecine', 'science', 'echecs',
   'ocean', 'dinosaures', 'animaux', 'musique', 'transport', 'pirates', 'marche', 'meteo', 'robots', 'arts', 'hiver', 'jeux',
+  'histoires', 'english', 'francais',
 ];
 
 export type FeedItem = S['FeedItem'];

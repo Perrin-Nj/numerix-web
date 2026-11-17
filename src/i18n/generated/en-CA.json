@@ -581,6 +581,18 @@
       "title": "This question was already answered",
       "description": "We are reloading your story."
     },
+    "retry_not_allowed": {
+      "title": "Only one more try",
+      "description": "Let's move on with the story."
+    },
+    "world_inactive": {
+      "title": "This world is not open yet",
+      "description": "Pick another world to keep going."
+    },
+    "world_not_ready": {
+      "title": "This world is not ready yet",
+      "description": "Pick one of the worlds on offer."
+    },
     "invalid_pin": {
       "title": "That code does not match",
       "description": "Try again."
@@ -671,7 +683,10 @@
     "robots": "Robots",
     "arts": "Arts",
     "hiver": "Winter",
-    "jeux": "Games"
+    "jeux": "Games",
+    "histoires": "African stories",
+    "english": "English",
+    "francais": "French"
   },
   "lib": {
     "notify": {
@@ -1073,7 +1088,10 @@
         "robots": "{n, plural, one {gear} other {gears}}",
         "arts": "{n, plural, one {brush} other {brushes}}",
         "hiver": "{n, plural, one {snowflake} other {snowflakes}}",
-        "jeux": "{n, plural, one {die} other {dice}}"
+        "jeux": "{n, plural, one {die} other {dice}}",
+        "histoires": "{n, plural, one {drum} other {drums}}",
+        "english": "{n, plural, one {pencil} other {pencils}}",
+        "francais": "{n, plural, one {pencil} other {pencils}}"
       },
       "alt": {
         "add": "{a} {ia} and {b} {ib}, to put together.",
