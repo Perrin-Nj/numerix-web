@@ -32,7 +32,7 @@ export function SwitchRow({ checked, onCheckedChange, label, description, disabl
         className,
       )}
     >
-      <span className="flex w-16 shrink-0 flex-col items-center gap-0.5">
+      <span className="flex w-[4.75rem] shrink-0 flex-col items-center gap-0.5">
         <S.Root
           id={id}
           checked={checked}
@@ -47,7 +47,7 @@ export function SwitchRow({ checked, onCheckedChange, label, description, disabl
         >
           <S.Thumb className="block size-5 translate-x-0.5 rounded-full bg-fg shadow-1 transition-transform duration-[var(--dur-2)] data-[state=checked]:translate-x-6 data-[state=checked]:bg-brand-fg" />
         </S.Root>
-        <span aria-hidden className="text-xs font-semibold text-muted">
+        <span aria-hidden className="text-sm font-semibold text-muted">
           {checked ? t('on') : t('off')}
         </span>
       </span>
