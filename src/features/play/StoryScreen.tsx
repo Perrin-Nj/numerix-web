@@ -33,6 +33,7 @@ import { IllustrationFrame } from '@/game/illustration-frame';
 import { loadVariantHistory, mergeHistory } from '@/game/consequence';
 import { MethodVisual } from '@/game/method-visual';
 import { ScenePicture } from '@/game/scene-picture';
+import { sceneStageFor } from './sceneStageFor';
 import { useCoach } from '@/platform/coach/useCoach';
 import { NarrationText } from '@/game/narration-text';
 import { OutcomeBeat, OutcomeSheet } from '@/game/outcome-beat';
@@ -403,6 +404,9 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const mascotLine = useMemo(() => pick(`mascot.${linePool}`), [linePool, s.beat?.id, s.outcome]);
 
+  // Illustrated 3D scene (only questions that carry `scene`); null keeps the stage below unchanged
+  const sceneStage = sceneStageFor(q, outcomeStage ? (s.outcome === 'correct' ? 'ok' : 'ko') : 'question', s.correctAnswer, q?.visual ? <QuestionVisual visual={q.visual} /> : null);
+
   if (s.phase === 'error') {
     const code = s.error?.code ?? 'unknown';
     return (
@@ -447,9 +451,11 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
             fill
             mood={mood}
             alt={t('illustration')}
-            stageKey={s.beat && outcomeStage ? (showHow ? `how-${s.beat.id}` : `sim-${s.beat.id}`) : `scene-${s.beat?.id ?? ''}`}
+            stageKey={sceneStage && !showHow ? `scene-${s.beat?.id ?? ''}` : s.beat && outcomeStage ? (showHow ? `how-${s.beat.id}` : `sim-${s.beat.id}`) : `scene-${s.beat?.id ?? ''}`}
             stage={
-              s.beat && outcomeStage && showHow && s.methodVisual ? (
+              sceneStage && !showHow ? (
+                sceneStage
+              ) : s.beat && outcomeStage && showHow && s.methodVisual ? (
                 <MethodVisual visual={s.methodVisual} />
               ) : s.beat && outcomeStage && q?.visual ? (
                 // The answer plays on the question's OWN diagram (same board, bars, clock or grid), never on a generic scene
