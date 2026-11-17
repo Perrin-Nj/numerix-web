@@ -5,6 +5,7 @@ type P = { x: number; y: number; vx: number; vy: number; life: number; max: numb
 
 export const MAX_PARTICLES = 150;
 
+/** The canvas light layer: ambient motes, a sparkle burst and rising fireflies, capped at MAX_PARTICLES. */
 export class Particles {
   private ps: P[] = [];
   private ctx: CanvasRenderingContext2D;

@@ -54,18 +54,25 @@ function Defs() {
         <stop offset=".6" stopColor="#d9d4f7" />
         <stop offset="1" stopColor="#9a93d6" />
       </radialGradient>
-      <radialGradient id="pl-body" cx=".35" cy=".3" r=".85">
-        <stop offset="0" stopColor="#ffd2a1" />
-        <stop offset=".6" stopColor="#e9837a" />
-        <stop offset="1" stopColor="#8a3f77" />
-      </radialGradient>
-      <linearGradient id="bk-space" x1="0" y1="0" x2="0" y2="1">
+    </defs>
+  );
+}
+
+function BackdropDefs() {
+  return (
+    <defs>
+      <linearGradient id="bk-space" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="240">
         <stop offset="0" stopColor="#070b26" />
         <stop offset="1" stopColor="#262a68" />
       </linearGradient>
       <radialGradient id="bk-neb" cx=".5" cy=".5" r=".5">
         <stop offset="0" stopColor="#8a5ad6" stopOpacity=".45" />
         <stop offset="1" stopColor="#8a5ad6" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="pl-body" cx=".35" cy=".3" r=".85">
+        <stop offset="0" stopColor="#ffd2a1" />
+        <stop offset=".6" stopColor="#e9837a" />
+        <stop offset="1" stopColor="#8a3f77" />
       </radialGradient>
       <radialGradient id="pl-shade" cx=".3" cy=".3" r=".9">
         <stop offset=".45" stopColor="#000" stopOpacity="0" />
@@ -84,9 +91,9 @@ function Backdrop() {
     [380, 150, 1], [20, 130, 1.2], [60, 180, 0.9], [240, 40, 1.4], [290, 18, 0.9], [350, 130, 0.8],
   ];
   return (
-    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
-      <Defs />
-      <rect width="400" height="240" fill="url(#bk-space)" />
+    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet">
+      <BackdropDefs />
+      <rect x="-500" y="-200" width="1400" height="700" fill="url(#bk-space)" />
       <circle cx="90" cy="60" r="90" fill="url(#bk-neb)" />
       <circle cx="360" cy="190" r="70" fill="url(#bk-neb)" opacity=".7" />
       <g className="nx-twinkle" style={{ '--d': '0s' } as CSSProperties}>
@@ -120,17 +127,17 @@ function Backdrop() {
 
 function Bulkhead() {
   return (
-    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet">
       <defs>
-        <linearGradient id="bh" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="bh" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="240">
           <stop offset="0" stopColor="#3a4684" />
           <stop offset="1" stopColor="#1c2350" />
         </linearGradient>
       </defs>
-      <path d="M-20 -20 H420 V260 H-20 Z M26 26 V190 Q26 196 32 196 H368 Q374 196 374 190 V26 Q374 20 368 20 H32 Q26 20 26 26 Z" fillRule="evenodd" fill="url(#bh)" />
+      <path d="M-500 -200 H900 V500 H-500 Z M26 26 V190 Q26 196 32 196 H368 Q374 196 374 190 V26 Q374 20 368 20 H32 Q26 20 26 26 Z" fillRule="evenodd" fill="url(#bh)" />
       <path d="M26 26 V190 Q26 196 32 196 H368 Q374 196 374 190 V26 Q374 20 368 20 H32 Q26 20 26 26 Z" fill="none" stroke="#9aa7e0" strokeOpacity=".55" strokeWidth="2.5" />
-      <rect x="-20" y="196" width="440" height="60" fill="#161c44" />
-      <rect x="-20" y="196" width="440" height="3" fill="#7d8ad0" opacity=".6" />
+      <rect x="-500" y="196" width="1400" height="300" fill="#161c44" />
+      <rect x="-500" y="196" width="1400" height="3" fill="#7d8ad0" opacity=".6" />
       {[40, 70, 100, 330, 360].map((x, i) => (
         <circle key={x} cx={x} cy="214" r="3.4" fill={['#7ff0d0', '#ffd36b', '#9cc8ff', '#ff9fb2', '#7ff0d0'][i]} className="nx-twinkle" style={{ '--d': `${i * 0.9}s` } as CSSProperties} />
       ))}
@@ -248,7 +255,7 @@ function Main({ scene }: ArchetypeProps) {
 
 function Rail() {
   return (
-    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice">
+    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet">
       <defs>
         <linearGradient id="rl" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#5560a8" />
@@ -263,6 +270,7 @@ function Rail() {
   );
 }
 
+/** espace.control-clock: the control centre clock, a planet window and a small robot; the hands come from the question's clock data. */
 export default function ControlClock(props: ArchetypeProps) {
   if (props.scene.values.hour === undefined) throw new Error('espace.control-clock needs an hour');
   return (

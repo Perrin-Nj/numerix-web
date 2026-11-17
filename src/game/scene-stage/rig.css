@@ -93,11 +93,11 @@
 .nx-twinkle { animation: nx-twinkle 4s var(--nx-ease-io) calc(var(--d, 0s)) infinite; }
 @keyframes nx-twinkle { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 
-/* Lite tier: no canvas, no drift, no pointer tilt, no blur lane. Every prop and count stays. */
+/* Lite tier: no canvas, no drift, no pointer tilt, no blur filter, no decorative foreground lane (data-lite=0, never holds shared defs). Every prop and count stays. */
 .nx-stage[data-tier='lite'] .nx-fx,
 .nx-stage[data-tier='lite'] .nx-sweep { display: none; }
 .nx-stage[data-tier='lite'] .nx-cam-drift { animation: none; }
-.nx-stage[data-tier='lite'] .nx-layer[data-blur='1'] { display: none; }
+.nx-stage[data-tier='lite'] .nx-layer[data-blur='1'] { filter: none; }
 .nx-stage[data-tier='lite'] .nx-layer[data-lite='0'] { display: none; }
 
 /* Reduced motion: the calm still. Same DOM as the review stills. */

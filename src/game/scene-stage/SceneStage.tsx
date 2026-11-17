@@ -1,12 +1,12 @@
 'use client';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useReducedMotion } from '@/platform/motion';
 import { resolveScene } from './bind';
 import { describeScene } from './describe';
 import { detectTier, sceneClock, type Tier } from './clock';
 import { Particles } from './fx/Particles';
-import { ARCHETYPE_META, loadArchetype, type StagePhase } from './registry';
+import { ARCHETYPE_META, loadArchetype, type ArchetypeProps, type StagePhase } from './registry';
 import { SceneErrorBoundary } from './SceneErrorBoundary';
 import type { SceneSource, SceneSpec } from './spec';
 import './rig.css';
@@ -23,6 +23,17 @@ export type SceneStageProps = {
   className?: string;
 };
 
+const lazies = new Map<string, ReturnType<typeof lazy<ComponentType<ArchetypeProps>>>>();
+/** One lazy component per archetype id, created once at module level (never during render). */
+function lazyArchetype(id: string) {
+  let c = lazies.get(id);
+  if (!c) {
+    c = lazy(() => loadArchetype(id));
+    lazies.set(id, c);
+  }
+  return c;
+}
+
 function StageInner({ spec, source, phase = 'question', tier: forced, className }: SceneStageProps) {
   const t = useTranslations('game.sceneStage');
   const locale = useLocale().startsWith('fr') ? 'fr' : 'en';
@@ -35,17 +46,20 @@ function StageInner({ spec, source, phase = 'question', tier: forced, className 
   const canvas = useRef<HTMLCanvasElement>(null);
   const fx = useRef<Particles | null>(null);
   const meta = ARCHETYPE_META[spec.archetype];
-  const startPhase = useRef(phase).current;
+  const [startPhase] = useState(phase);
 
   useEffect(() => {
+    // the tier is only known on the client; the first paint is the full one
+    /* eslint-disable react-hooks/set-state-in-effect */
     if (forced) return setTier(forced);
     setTier(detectTier());
+    /* eslint-enable react-hooks/set-state-in-effect */
     return sceneClock.onJank(() => setTier('lite'));
   }, [forced]);
 
   const scene = useMemo(() => resolveScene(spec, source, { reveal: phase !== 'question' }), [spec, source, phase]);
   const label = describeScene(scene, locale);
-  const Archetype = useMemo(() => lazy(() => loadArchetype(spec.archetype)), [spec.archetype]);
+  const Archetype = lazyArchetype(spec.archetype);
 
   // Out of view: pause CSS animations and the canvas
   useEffect(() => {
@@ -154,6 +168,8 @@ function StageInner({ spec, source, phase = 'question', tier: forced, className 
           <div className="nx-cam-in" key={run}>
             <div className="nx-cam-drift">
               <Suspense fallback={null}>
+                {/* cached at module level: the same component on every render */}
+                {/* eslint-disable-next-line react-hooks/static-components */}
                 <Archetype scene={scene} phase={phase} locale={locale} />
               </Suspense>
             </div>

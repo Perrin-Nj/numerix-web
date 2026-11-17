@@ -36,6 +36,7 @@ export function hasProvenance(n: number, src: SceneSource): boolean {
   return walk(src.visual?.data);
 }
 
+/** A scene that cannot be bound to its question (missing number, no provenance, count over the cap). The stage falls back to the calm picture. */
 export class SceneBindError extends Error {}
 
 /**

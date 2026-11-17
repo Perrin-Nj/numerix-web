@@ -93,9 +93,9 @@ function Defs() {
 
 function Backdrop() {
   return (
-    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet">
       <defs>
-        <linearGradient id="cl-wall" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="cl-wall" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="240">
           <stop offset="0" stopColor="#2b8c92" />
           <stop offset="1" stopColor="#8fd0c8" />
         </linearGradient>
@@ -108,7 +108,7 @@ function Backdrop() {
           <stop offset="1" stopColor="#fff6c8" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width="400" height="240" fill="url(#cl-wall)" />
+      <rect x="-500" y="-200" width="1400" height="700" fill="url(#cl-wall)" />
       <rect x="258" y="18" width="110" height="94" rx="5" fill="url(#cl-win)" />
       <circle cx="330" cy="40" r="46" fill="url(#cl-sun)" />
       <path d="M258 112 Q290 78 316 96 T368 84 V112 Z" fill="#6bb88a" opacity=".55" />
@@ -133,18 +133,18 @@ function Backdrop() {
 
 function Counter() {
   return (
-    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice">
+    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet">
       <defs>
-        <linearGradient id="ct" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="ct" gradientUnits="userSpaceOnUse" x1="0" y1="138" x2="0" y2="240">
           <stop offset="0" stopColor="#efe0c4" />
           <stop offset="1" stopColor="#c49c68" />
         </linearGradient>
       </defs>
-      <rect x="-40" y="138" width="480" height="120" fill="url(#ct)" />
-      <rect x="-40" y="138" width="480" height="5" fill="#fff" opacity=".45" />
+      <rect x="-500" y="138" width="1400" height="400" fill="url(#ct)" />
+      <rect x="-500" y="138" width="1400" height="5" fill="#fff" opacity=".45" />
       <g stroke="#9a7442" strokeOpacity=".3" fill="none" strokeWidth=".8">
-        <path d="M-40 170 Q140 164 240 172 T440 168" />
-        <path d="M-40 206 Q120 214 250 204 T440 210" />
+        <path d="M-500 170 Q140 164 240 172 T900 168" />
+        <path d="M-500 206 Q120 214 250 204 T900 210" />
       </g>
     </svg>
   );
@@ -257,7 +257,7 @@ function Scene({ scene }: ArchetypeProps) {
 
 function Leaves() {
   return (
-    <svg viewBox="0 0 400 240" preserveAspectRatio="xMaxYMin slice">
+    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet">
       <g fill="#2f8f6a" opacity=".92">
         <path d="M410 -10 C396 24 372 44 346 50 C354 26 372 4 410 -10 Z" />
         <path d="M410 -10 C384 -2 360 6 336 26 Z" fill="#46b184" />
@@ -267,6 +267,7 @@ function Leaves() {
   );
 }
 
+/** medecine.dose-tray: a puppy, a dropper and a ten-frame tray; places and drops come from the question's numbers. */
 export default function DoseTray(props: ArchetypeProps) {
   const total = props.scene.values.total ?? 0;
   if (total > 30) throw new Error('medecine.dose-tray holds up to 30 places; use a vial archetype for more');

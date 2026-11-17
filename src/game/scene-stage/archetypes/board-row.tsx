@@ -95,9 +95,9 @@ function Defs() {
 
 function Backdrop() {
   return (
-    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet">
       <defs>
-        <linearGradient id="bk-wall" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="bk-wall" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="240">
           <stop offset="0" stopColor="#2c2046" />
           <stop offset=".6" stopColor="#58375c" />
           <stop offset="1" stopColor="#8a5058" />
@@ -111,7 +111,7 @@ function Backdrop() {
           <stop offset="1" stopColor="#ffd9a0" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width="400" height="240" fill="url(#bk-wall)" />
+      <rect x="-500" y="-200" width="1400" height="700" fill="url(#bk-wall)" />
       <rect x="236" y="22" width="112" height="92" rx="4" fill="url(#bk-sky)" />
       <path d="M236 98 L262 80 L282 94 L306 70 L348 100 L348 114 L236 114 Z" fill="#3a2a62" opacity=".7" />
       <g className="nx-twinkle" style={{ '--d': '0s' } as React.CSSProperties}>
@@ -140,9 +140,9 @@ function Backdrop() {
 
 function Table() {
   return (
-    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice">
+    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet">
       <defs>
-        <linearGradient id="tb-wood" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="tb-wood" gradientUnits="userSpaceOnUse" x1="0" y1="116" x2="0" y2="240">
           <stop offset="0" stopColor="#7b4b2b" />
           <stop offset="1" stopColor="#3f2314" />
         </linearGradient>
@@ -151,13 +151,13 @@ function Table() {
           <stop offset="1" stopColor="#ffd9a0" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect x="-40" y="116" width="480" height="140" fill="url(#tb-wood)" />
+      <rect x="-500" y="116" width="1400" height="400" fill="url(#tb-wood)" />
       <g stroke="#2e1810" strokeOpacity=".35" strokeWidth=".8" fill="none">
-        <path d="M-40 140 Q120 134 220 142 T440 138" />
-        <path d="M-40 172 Q100 180 240 170 T440 176" />
-        <path d="M-40 204 Q140 196 260 206 T440 200" />
+        <path d="M-500 140 Q120 134 220 142 T900 138" />
+        <path d="M-500 172 Q100 180 240 170 T900 176" />
+        <path d="M-500 204 Q140 196 260 206 T900 200" />
       </g>
-      <rect x="-40" y="116" width="480" height="140" fill="url(#tb-light)" />
+      <rect x="-300" y="116" width="1000" height="400" fill="url(#tb-light)" />
     </svg>
   );
 }
@@ -202,7 +202,7 @@ function Board({ scene }: ArchetypeProps) {
 
 function King() {
   return (
-    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice">
+    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet">
       <defs>
         <linearGradient id="kg" x1="0" x2="1">
           <stop offset="0" stopColor="#7a68a8" />
@@ -220,6 +220,7 @@ function King() {
   );
 }
 
+/** echecs.board-row: one row of a chessboard with friendly pawns; counts and cells come from the question. */
 export default function BoardRow(props: ArchetypeProps) {
   const rows = props.scene.visual?.data?.rows;
   if (typeof rows === 'number' && rows !== 1) throw new Error('echecs.board-row draws one row; use a grid archetype for more');

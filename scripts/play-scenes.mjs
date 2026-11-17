@@ -20,7 +20,8 @@ const IDS = (arg('ids', 'espace.horloge.001,echecs.cases.004,medecine.doses.001'
 const T_QUESTION = [0, 400, 1200, 3000];
 const T_REVEAL = [0, 300, 700, 1100, 1500, 2200, 3500];
 
-const url = (id, lang = 'fr') => `${BASE}/iframe.html?id=game-scenestage--review&viewMode=story&args=sceneId:${id.replaceAll('.', '_')};lang:${lang}`;
+const TIER = arg('tier', 'full'); // evidence is taken on the full tier unless --tier lite, so a low-core CI box does not silently change the pictures
+const url = (id, lang = 'fr') => `${BASE}/iframe.html?id=game-scenestage--review&viewMode=story&args=sceneId:${id.replaceAll('.', '_')};lang:${lang};tier:${TIER}`;
 const fail = [];
 const AXE = (() => {
   const pn = path.resolve('node_modules/.pnpm');

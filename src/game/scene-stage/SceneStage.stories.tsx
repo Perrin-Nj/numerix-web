@@ -74,20 +74,20 @@ export const PlaygroundMedecine: Story = { args: { spec: medecineDoses001.spec, 
 
 /** Review harness: any scene by id and language, sized like the play screen stage. Driven by scripts/play-scenes.mjs (?args=sceneId:espace_horloge_001;lang:fr, dots written as underscores because Storybook URL args allow no dots). */
 export const Review: Story = {
-  args: { spec: espaceHorloge001.spec, source: espaceHorloge001.fr, sceneId: 'espace_horloge_001', lang: 'fr' } as never,
+  args: { spec: espaceHorloge001.spec, source: espaceHorloge001.fr, sceneId: 'espace_horloge_001', lang: 'fr', tier: 'full' } as never,
   argTypes: { sceneId: { control: 'text' }, lang: { control: 'radio', options: ['fr', 'en'] } } as never,
   render: (args) => {
-    const a = args as unknown as { sceneId?: string; lang?: 'fr' | 'en' };
+    const a = args as unknown as { sceneId?: string; lang?: 'fr' | 'en'; tier?: 'full' | 'lite' };
     const p = SCENES_BY_ID[(a.sceneId ?? espaceHorloge001.id).replace(/_/g, '.')] ?? espaceHorloge001;
-    return <ReviewBox p={p} lang={a.lang ?? 'fr'} />;
+    return <ReviewBox p={p} lang={a.lang ?? 'fr'} tier={a.tier ?? 'full'} />;
   },
 };
-function ReviewBox({ p, lang }: { p: PilotScene; lang: 'fr' | 'en' }) {
+function ReviewBox({ p, lang, tier }: { p: PilotScene; lang: 'fr' | 'en'; tier: 'full' | 'lite' }) {
   const [phase, setPhase] = useState<StagePhase>('question');
   return (
     <div className="flex w-full flex-col gap-2">
       <div className="w-full overflow-hidden rounded-lg shadow-2" style={{ height: 'clamp(120px, 34svh, 420px)' }} data-testid="stage-box">
-        <SceneStage spec={p.spec} source={p[lang]} phase={phase} />
+        <SceneStage spec={p.spec} source={p[lang]} phase={phase} tier={tier} />
       </div>
       <div className="flex gap-2">
         {(['question', 'ok', 'ko'] as const).map((ph) => (
