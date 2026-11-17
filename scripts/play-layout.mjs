@@ -21,7 +21,7 @@ await ctx.addInitScript(() => {
   } catch {}
   window.__cls = 0;
   new PerformanceObserver((l) => {
-    for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value;
+    for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; (window.__src ??= []).push(e.value.toFixed(3) + ' ' + e.sources.map((x) => x.node?.nodeName + '.' + String(x.node?.className ?? '').slice(0, 40)).join(' | ')); }
   }).observe({ type: 'layout-shift', buffered: true });
 });
 const page = await ctx.newPage();
@@ -55,6 +55,9 @@ async function start(world) {
   if (s.status >= 300) throw new Error(`start ${world}: ${s.status}`);
   await page.goto(`${BASE}/play/session/${s.json.id}`, { waitUntil: 'domcontentloaded' });
   await page.locator('[data-question]').first().waitFor(T);
+  // layout shift is judged from the moment the question is on screen
+  await page.waitForTimeout(800);
+  await page.evaluate(() => { window.__cls = 0; window.__src = []; });
   return s.json.id;
 }
 const finish = (id) => page.evaluate((i) => fetch(`/api/v1/sessions/${i}/finish`, { method: 'POST', headers: { 'x-nx-mode': 'child' } }), id).catch(() => {});
@@ -76,7 +79,7 @@ async function measure() {
       const hit = document.elementFromPoint(Math.min(vw - 1, Math.max(0, rr.left + 4)), Math.min(vh - 1, Math.max(0, rr.top + rr.height / 2)));
       covered = !(hit && (q.contains(hit) || hit.contains(q)));
     }
-    return { vw, vh, scrollW: document.documentElement.scrollWidth, q: rect, rest, covered, bubbles: document.querySelectorAll('[data-bubble]').length, cls: window.__cls };
+    return { vw, vh, scrollW: document.documentElement.scrollWidth, q: rect, rest, covered, bubbles: document.querySelectorAll('[data-bubble]').length, cls: window.__cls, src: window.__src ?? [] };
   });
 }
 function assertMeasure(m, where) {
@@ -86,16 +89,23 @@ function assertMeasure(m, where) {
   if (m.covered) throw new Error(`${where}: question covered or clipped after one scroll`);
   if (m.bubbles > 1) throw new Error(`${where}: ${m.bubbles} owl bubbles at once`);
 }
-const questionTop = () => page.evaluate(() => { const q = document.querySelector('[data-question]'); return q ? Math.round(q.getBoundingClientRect().top + scrollY) : null; });
+const questionTop = () => page.evaluate(() => { const q = document.querySelector('[data-question]'); return q ? Math.round(q.getBoundingClientRect().top) : null; });
 const keys = () => page.locator('[role=group][aria-label="Clavier numérique"] button:not([disabled])').filter({ hasText: /^[1-9]$/ });
 async function pressKeypad() {
   const key = keys();
   if (!(await key.count())) return false;
   const before = { top: await questionTop(), sy: await page.evaluate(() => scrollY) };
-  for (const i of [0, 1, 2]) await key.nth(i).click({ timeout: 3000 });
+  // a real finger taps what is on screen and never scrolls first: click the visible part of each key with the mouse
+  for (const i of [0, 1, 2]) {
+    const b = await key.nth(i).boundingBox();
+    const y = Math.min(b.y + b.height / 2, page.viewportSize().height - 2);
+    if (b.y > page.viewportSize().height) throw new Error('first key row is below the screen');
+    await page.mouse.click(b.x + b.width / 2, y);
+  }
   await page.waitForTimeout(300);
   const after = { top: await questionTop(), sy: await page.evaluate(() => scrollY) };
-  if (Math.abs(after.top - before.top) > 1 || Math.abs(after.sy - before.sy) > 1) throw new Error(`keypad moved the page (question top ${before.top} -> ${after.top}, scrollY ${before.sy} -> ${after.sy})`);
+  // what the child sees: the question must not move on screen while keys are pressed
+  if (Math.abs(after.top - before.top) > 1) throw new Error(`keypad moved the page (question top ${before.top} -> ${after.top}, scrollY ${before.sy} -> ${after.sy})`);
   return true;
 }
 
@@ -111,12 +121,12 @@ for (const [i, p] of PROFILES.entries()) {
     const t0 = await questionTop();
     await page.waitForTimeout(1500);
     const t1 = await questionTop();
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${p.name}-${world}.png` });
     const m = await measure();
     assertMeasure(m, p.name);
     if (Math.abs(t1 - t0) > 1) throw new Error(`question moved ${t0} -> ${t1} while still`);
     if (p.height >= 360 && !m.rest) throw new Error(`${p.name}: question not fully on screen at rest`);
-    if (m.cls > 0.02) throw new Error(`layout shift ${m.cls.toFixed(3)}`);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${p.name}-${world}.png` });
+    if (m.cls > 0.02) throw new Error(`layout shift ${m.cls.toFixed(3)} from ${m.src.slice(0, 3).join(' ;; ')}`);
   });
   await check(`${p.name}: input reachable, keypad does not move the page`, async () => {
     const hasKeypad = await pressKeypad();

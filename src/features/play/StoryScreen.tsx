@@ -39,6 +39,7 @@ import { OutcomeBeat, OutcomeSheet } from '@/game/outcome-beat';
 import { getPrefs } from '@/platform/prefs/store';
 import { RewardBurst } from '@/game/reward-burst';
 import { StoryPanel } from '@/game/story-panel';
+import { cn } from '@/shared/cn';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { Icon } from '@/ui/icon';
@@ -91,7 +92,7 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
   // Outcome entrance: 0 stage only, 1 caption, 2 sheet. Tap on the stage skips ahead.
   const [reveal, setReveal] = useState<{ key: string; step: 0 | 1 | 2 }>({ key: '', step: 0 });
   const [collapsedFor, setCollapsedFor] = useState<string | null>(null);
-  const [hint, setHint] = useState<{ beat: string; text: string } | null>(null);
+  const [hint, setHint] = useState<{ beat: string; text: string; at: number } | null>(null);
   const [hintError, setHintError] = useState(false);
 
   const { speak, cancel: stopSpeaking, pending: speechWaiting } = useReadAloud(
@@ -343,7 +344,7 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
     if (!beatId) return;
     setHintError(false);
     try {
-      setHint({ beat: beatId, text: await getHint(sessionId, beatId) });
+      setHint({ beat: beatId, text: await getHint(sessionId, beatId), at: Date.now() });
     } catch {
       setHintError(true);
     }
@@ -376,6 +377,9 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
     active: s.phase === 'question' || s.phase === 'answering',
     lang,
   });
+  const askedHint = hint && hint.beat === beatId ? hint : null;
+  const latest = askedHint && askedHint.at >= coach.at ? askedHint.text : coach.hint;
+  const hasCoachMessage = Boolean(latest);
   const q = s.beat?.question;
   const nums = (q?.math_text.match(/\d+/g) ?? []).map(Number);
   const sceneMedia = q?.media?.find((m) => m.role === 'scene')?.image ?? null;
@@ -402,6 +406,7 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
   // A fresh line for each moment, never the same one twice in a row
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const mascotLine = useMemo(() => pick(`mascot.${linePool}`), [linePool, s.beat?.id, s.outcome]);
+  const coachText = latest ?? (showQuestion ? mascotLine : null);
 
   if (s.phase === 'error') {
     const code = s.error?.code ?? 'unknown';
@@ -504,19 +509,10 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
                 {hintError && <InlineError message={t('hintError')} recovery={t('hintRetry')} />}
               </div>
             )}
-            {hint && hint.beat === beatId && s.phase !== 'outcome' && (
-              <MascotBubble size="sm" pose="think" className="mt-3">
-                {hint.text}
-              </MascotBubble>
-            )}
-            {coach.hint && s.phase !== 'outcome' && (
-              <MascotBubble size="sm" pose="think" className="mt-4">
-                {coach.hint}
-              </MascotBubble>
-            )}
-            {showQuestion && s.phase !== 'outcome' && (
-              <MascotBubble size="sm" pose="think" className="mt-4 hidden lg:flex">
-                {mascotLine}
+            {/* One coach slot: only the latest of the asked hint, the idle coach hint and the mascot line, so the owl never stacks bubbles */}
+            {s.phase !== 'outcome' && coachText && (
+              <MascotBubble size="sm" pose="think" className={cn('mt-3', !hasCoachMessage && 'hidden lg:flex')}>
+                {coachText}
               </MascotBubble>
             )}
           </>
