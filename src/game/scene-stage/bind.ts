@@ -1,0 +1,80 @@
+// Binding layer: turns a SceneSpec plus the question's own data into resolved numbers and props.
+// Swappable: today the source comes from a local fixture or the beat payload, later from the API's resolved scene.
+import { MAX_PROPS, GROUPING_ARCHETYPES, signatureOf, type BindSource, type Cell, type ResolvedProp, type ResolvedScene, type SceneSource, type SceneSpec } from './spec';
+
+/** All numbers in a text, in reading order. A thousands gap ("1 000") is not joined: keep scene numbers small or bind from the visual. */
+export function numbersIn(text: string | undefined | null): number[] {
+  return (text?.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => Number(n.replace(',', '.')));
+}
+
+function pointer(root: unknown, ptr: string): unknown {
+  return ptr.split('/').filter(Boolean).reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), root);
+}
+
+function readNumber(b: BindSource, src: SceneSource): number | undefined {
+  switch (b.from) {
+    case 'text':
+      return numbersIn(`${src.story} ${src.prompt}`)[b.index];
+    case 'calc':
+      return numbersIn(src.calc)[b.index];
+    case 'math_text':
+      return numbersIn(src.math_text)[b.index];
+    case 'visual': {
+      const v = pointer(src.visual, b.pointer);
+      return typeof v === 'number' ? v : Array.isArray(v) ? v.length : undefined;
+    }
+    case 'answer':
+      return typeof src.correctAnswer === 'number' ? src.correctAnswer : numbersIn(String(src.correctAnswer ?? ''))[0];
+  }
+}
+
+/** Provenance rule (FR-004): a bound number must be readable in the story, prompt, math text, calc or visual. */
+export function hasProvenance(n: number, src: SceneSource): boolean {
+  const seen = [...numbersIn(src.story), ...numbersIn(src.prompt), ...numbersIn(src.math_text), ...numbersIn(src.calc)];
+  if (seen.includes(n)) return true;
+  const walk = (o: unknown): boolean => (typeof o === 'number' ? o === n : Array.isArray(o) ? o.length === n || o.some(walk) : o && typeof o === 'object' ? Object.values(o).some(walk) : false);
+  return walk(src.visual?.data);
+}
+
+export class SceneBindError extends Error {}
+
+/**
+ * Resolve every binding. Throws SceneBindError for a missing number, a number with no provenance,
+ * an answer binding unknown at reveal, or a prop count over the cap without grouping.
+ */
+export function resolveScene(spec: SceneSpec, src: SceneSource, opts: { reveal?: boolean } = {}): ResolvedScene {
+  const reveal = Boolean(opts.reveal);
+  const values: Record<string, number> = {};
+  for (const [name, b] of Object.entries(spec.bind)) {
+    if (b.from === 'answer') {
+      if (!reveal) continue; // never in the entrance
+      const v = readNumber(b, src);
+      if (v === undefined) throw new SceneBindError(`bind ${name}: answer unknown at reveal`);
+      values[name] = v;
+      continue;
+    }
+    const v = readNumber(b, src);
+    if (v === undefined || !Number.isFinite(v)) throw new SceneBindError(`bind ${name}: no number at ${JSON.stringify(b)}`);
+    if (!hasProvenance(v, src)) throw new SceneBindError(`bind ${name}: ${v} is not in the question`);
+    values[name] = v;
+  }
+  const props: Record<string, ResolvedProp> = {};
+  for (const p of spec.props) {
+    const count = typeof p.count === 'number' ? p.count : values[p.count.slice(1)];
+    if (count === undefined) throw new SceneBindError(`prop ${p.id}: ${p.count} not resolved`);
+    if (count > MAX_PROPS && !GROUPING_ARCHETYPES.has(spec.archetype)) throw new SceneBindError(`prop ${p.id}: ${count} over ${MAX_PROPS} and ${spec.archetype} has no grouping`);
+    let cells: Cell[] | undefined;
+    if (p.at) {
+      const raw = pointer(src.visual, p.at.pointer);
+      if (Array.isArray(raw)) cells = raw.filter((c): c is Cell => !!c && typeof (c as Cell).x === 'number' && typeof (c as Cell).y === 'number').map((c) => ({ x: c.x, y: c.y }));
+      if (cells && cells.length !== count) throw new SceneBindError(`prop ${p.id}: ${cells.length} cells but count ${count}`);
+    }
+    props[p.id] = { id: p.id, count, cells, lane: p.lane, layout: p.layout };
+  }
+  return { spec, values, props, visual: src.visual ?? undefined, revealed: reveal, signature: signatureOf(spec) };
+}
+
+/** Tens and ones for archetypes that group above the cap (a rod of ten is drawn with its number). */
+export function groupCount(n: number): { tens: number; ones: number } {
+  return { tens: Math.floor(n / 10), ones: n % 10 };
+}
