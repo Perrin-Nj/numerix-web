@@ -2,7 +2,7 @@
 /** The play loop: start a chapter, beats, answers, pause and resume, finish. */
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, newIdempotencyKey, unwrap } from '@/data/api/client';
-import type { AnswerValue, WorldId } from '@/data/api/types';
+import type { AnswerResult, AnswerValue, WorldId } from '@/data/api/types';
 import { keys } from './keys';
 
 // ───────── Play ─────────
@@ -47,7 +47,7 @@ export function sendAnswer(sessionId: string, beatId: string, answer: AnswerValu
       // the last 30 scene ids the child saw, so the server keeps the no-repeat rule across reloads and devices
       body: { answer, ...(attempt ? { attempt } : {}), ...(variantHistory?.length ? { variant_history: variantHistory.slice(-30) } : {}) },
     }),
-  );
+  ).then((r) => r as AnswerResult); // narrowed until T046 reads retry_available
 }
 
 /** Pauses a session on the server (POST .../pause). Pair with resumeSession. */

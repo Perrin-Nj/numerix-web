@@ -25,7 +25,12 @@ export type MediaRef = S['MediaRef'];
 export type QuestionMedia = S['QuestionMedia'];
 export type CreditItem = S['CreditItem'];
 export type Narration = S['Narration'];
-export type AnswerResult = S['AnswerResult'];
+/**
+ * The contract now leaves `correct_answer` out of a withheld first answer (`retry_available`). No web code sends
+ * `attempt` yet, so every result still carries it; T046 (retry UX) drops this narrowing and reads `retry_available`.
+ */
+export type AnswerResult = Omit<S['AnswerResult'], 'correct_answer'> & { correct_answer: AnswerValue };
+export type AnswerResultRaw = S['AnswerResult'];
 export type MethodVisual = S['MethodVisual'];
 export type SessionSummary = S['SessionSummary'];
 export type Progress = S['Progress'];
