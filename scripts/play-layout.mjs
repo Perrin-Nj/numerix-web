@@ -18,7 +18,9 @@ const ctx = await browser.newContext({ locale: 'fr-CA', viewport: { width: 360, 
 await ctx.addInitScript(() => {
   try {
     localStorage.setItem('nx:prefs:v1', JSON.stringify({ state: { hintDelaySec: 1, hints: true, voice: false, music: false }, version: 0 }));
-  } catch {}
+  } catch {
+    // storage can be blocked; the default delay then applies
+  }
   window.__cls = 0;
   new PerformanceObserver((l) => {
     for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; (window.__src ??= []).push(e.value.toFixed(3) + ' ' + e.sources.map((x) => x.node?.nodeName + '.' + String(x.node?.className ?? '').slice(0, 40)).join(' | ')); }
