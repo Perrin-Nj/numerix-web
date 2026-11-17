@@ -99,7 +99,15 @@ async function pressKeypad() {
   for (const i of [0, 1, 2]) {
     const b = await key.nth(i).boundingBox();
     const y = Math.min(b.y + b.height / 2, page.viewportSize().height - 2);
-    if (b.y > page.viewportSize().height) throw new Error('first key row is below the screen');
+    if (b.y > page.viewportSize().height) {
+      // too short for the keypad (under 360 px tall): the child scrolls, and the question must stay on screen while they do
+      await page.mouse.move(page.viewportSize().width / 2, page.viewportSize().height / 2);
+      await page.mouse.wheel(0, 300);
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => { const q = document.querySelector('[data-question]').getBoundingClientRect(); return q.top >= 0 && q.bottom <= innerHeight; });
+      if (!r) throw new Error('question left the screen when the child scrolled to the keypad');
+      return true;
+    }
     await page.mouse.click(b.x + b.width / 2, y);
   }
   await page.waitForTimeout(300);
@@ -166,6 +174,56 @@ await check('zoom 200 percent of a phone width (320x284 css) has no sideways scr
   assertMeasure(await measure(), '320x284');
   await finish(sid);
 });
+
+// Parent side (T056, T057): switch rows and child cards at 320 and 1280
+for (const [w, h] of [[320, 640], [1280, 800]]) {
+  await check(`${w}: child card is flat with a small radius, Delete profile is on the card and asks for the name`, async () => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto(`${BASE}/parent`, { waitUntil: 'networkidle' });
+    const card = page.locator('[data-child-card]').first();
+    await card.waitFor(T);
+    if ((await page.evaluate(() => document.documentElement.scrollWidth)) > w + 1) throw new Error('sideways scroll on the parent home');
+    const radius = await card.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius));
+    if (radius > 12) throw new Error(`card radius ${radius}px is too round`);
+    const del = card.getByRole('button', { name: /supprimer le profil/i });
+    const b = await del.boundingBox();
+    if (!b || b.height < 44) throw new Error('Delete profile missing or under 44 px');
+    await del.click();
+    const dialog = page.getByRole('dialog');
+    await dialog.waitFor(T);
+    const confirm = dialog.getByRole('button', { name: /supprimer pour de bon/i });
+    if (await confirm.isEnabled()) throw new Error('confirm enabled before the name is typed');
+    await dialog.getByRole('textbox').fill('faux nom');
+    if (await confirm.isEnabled()) throw new Error('confirm enabled with a wrong name');
+    await page.keyboard.press('Escape');
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/parent-home-${w}.png` });
+  });
+  await check(`${w}: switch rows are whole-row targets with the switch beside the label`, async () => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto(`${BASE}/parent/children/${childId}/settings`, { waitUntil: 'networkidle' });
+    const rows = page.locator('label:has([role=switch])');
+    await rows.first().waitFor(T);
+    if ((await page.evaluate(() => document.documentElement.scrollWidth)) > w + 1) throw new Error('sideways scroll on the settings');
+    const n = await rows.count();
+    for (let i = 0; i < n; i++) {
+      const r = await rows.nth(i).evaluate((l) => {
+        const sw = l.querySelector('[role=switch]').getBoundingClientRect();
+        const text = l.querySelector('span[id$=-label]').getBoundingClientRect();
+        const row = l.getBoundingClientRect();
+        return { h: row.height, w: row.width, gap: text.left - sw.right };
+      });
+      if (r.h < 48 - 1) throw new Error(`row ${i} is ${r.h}px tall`);
+      if (r.w > 28 * 16 + 1) throw new Error(`row ${i} is ${r.w}px wide`);
+      if (r.gap > 40) throw new Error(`row ${i}: switch is ${Math.round(r.gap)}px away from its label`);
+    }
+    // a tap on the label text (not on the switch) toggles it
+    const sw = rows.last().getByRole('switch');
+    const before = await sw.getAttribute('aria-checked');
+    await rows.last().locator('span[id$=-label]').click();
+    if ((await sw.getAttribute('aria-checked')) === before) throw new Error('tapping the label did not toggle');
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/settings-${w}.png`, fullPage: true });
+  });
+}
 
 await browser.close();
 console.log(fails ? `${fails} FAILED` : 'all layout checks pass');

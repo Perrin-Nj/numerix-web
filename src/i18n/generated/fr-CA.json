@@ -742,6 +742,10 @@
       "next": "Chapitre suivant",
       "back": "Retour à mon chemin"
     },
+    "childCard": {
+      "delete": "Supprimer le profil",
+      "deleteFor": "Supprimer le profil de {name}"
+    },
     "consequence": {
       "skip": "Passer l'animation",
       "caption": {
@@ -1109,6 +1113,10 @@
       "canceled": "Annulé",
       "canceledUntil": "Annulé, accès jusqu'au {date}",
       "blocked": "Compte en pause"
+    },
+    "switchRow": {
+      "on": "Activé",
+      "off": "Désactivé"
     },
     "welcomeGift": {
       "title": "Un cadeau t'attend",
