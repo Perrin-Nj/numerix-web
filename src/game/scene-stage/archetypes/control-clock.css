@@ -1,0 +1,66 @@
+/* espace.control-clock: the control centre clock, a window on a planet and a small robot. Base style = settled picture. */
+.ck-hand { transform: rotate(var(--a)); }
+.rb-hop, .rb-head, .rb-arm, .rb-bulb, .ck-num, .ck-ring { transform-box: fill-box; transform-origin: 50% 100%; }
+.rb-head { transform-origin: 50% 95%; }
+.rb-arm { transform-origin: 50% 12%; }
+.ck-num, .ck-ring { transform-origin: 50% 50%; }
+
+/* Entrance hook: the hands wind to the time with a springy overshoot. Hour from a quarter turn back, minute from a full turn back. */
+.ck-hour { animation: ck-wind-h 1.35s cubic-bezier(0.3, 1.25, 0.5, 1) 0.3s backwards; }
+.ck-min { animation: ck-wind-m 1.35s cubic-bezier(0.3, 1.2, 0.5, 1) 0.3s backwards; }
+@keyframes ck-wind-h { from { transform: rotate(calc(var(--a) - 120deg)); } to { transform: rotate(var(--a)); } }
+@keyframes ck-wind-m { from { transform: rotate(calc(var(--a) - 360deg)); } to { transform: rotate(var(--a)); } }
+
+/* Window life: the planet turns slowly (bands slide, never a full spin), stars twinkle (nx-twinkle) */
+.pl-bands { animation: pl-slide 26s linear infinite alternate; }
+@keyframes pl-slide { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
+.pl-spin { animation: pl-bob 14s var(--nx-ease-io) infinite alternate; }
+@keyframes pl-bob { from { transform: translateY(-2px) rotate(-1.2deg); } to { transform: translateY(3px) rotate(1.2deg); } }
+
+/* Robot: bob (nx-float) and breathing in the markup. Antenna glows slowly, head looks at the clock. */
+.rb-bulb { animation: rb-glow 3.4s var(--nx-ease-io) infinite alternate; }
+@keyframes rb-glow { from { opacity: 0.55; transform: scale(0.9); } to { opacity: 1; transform: scale(1.12); } }
+.rb-head { animation: rb-look 6.5s var(--nx-ease-io) infinite alternate; }
+@keyframes rb-look { from { transform: rotate(-3deg); } to { transform: rotate(0.5deg); } }
+.rb-happy { opacity: 0; }
+.rb-hop { animation: rb-in 0.9s linear 0.15s backwards; }
+@keyframes rb-in { 0% { transform: translateY(8px) scale(1.05, 0.92); opacity: 0; animation-timing-function: var(--nx-ease-out); } 100% { transform: none; opacity: 1; } }
+
+/* Settled reveal state: the hour is circled, the hand it names glows */
+.ck-num, .ck-glow, .ck-ring { opacity: 0; }
+.nx-stage[data-phase='ok'] .ck-num, .nx-stage[data-phase='ko'] .ck-num { opacity: 1; }
+.nx-stage[data-phase='ok'] .ck-glow-hour, .nx-stage[data-phase='ko'] .ck-glow-hour { opacity: 0.6; }
+.nx-stage[data-phase='ko'] .ck-glow-min { opacity: 0.5; }
+
+/* Right: two chime rings leave the clock, the numeral pops, the robot jumps with its arms up */
+.nx-stage[data-phase='ok'] .ck-ring { animation: ck-chime 1.5s ease-out calc(var(--rv-base, 0s) + 0.35s) backwards; }
+.nx-stage[data-phase='ok'] .ck-ring2 { animation-delay: calc(var(--rv-base, 0s) + 0.85s); }
+@keyframes ck-chime { 0% { opacity: 0.85; transform: scale(1); } 100% { opacity: 0; transform: scale(1.32); } }
+.nx-stage[data-phase='ok'] .ck-num { animation: ck-pop 0.7s linear calc(var(--rv-base, 0s) + 0.3s) backwards; }
+@keyframes ck-pop { 0% { transform: scale(0.2); animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1); } 60% { transform: scale(1.3); animation-timing-function: ease-in-out; } 100% { transform: none; } }
+.nx-stage[data-phase='ok'] .ck-glow-hour { animation: ck-breathe 3s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.6s) infinite alternate; }
+@keyframes ck-breathe { from { opacity: 0.35; } to { opacity: 0.8; } }
+.nx-stage[data-phase='ok'] .rb-eyes { opacity: 0; }
+.nx-stage[data-phase='ok'] .rb-happy { opacity: 1; }
+.nx-stage[data-phase='ok'] .rb-hop { animation: rb-hop 1.5s linear calc(var(--rv-base, 0s) + 0.4s) backwards; }
+@keyframes rb-hop {
+  0% { transform: none; animation-timing-function: ease-out; }
+  12% { transform: scale(1.08, 0.88); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  30% { transform: translateY(-24px) scale(0.93, 1.12); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
+  50% { transform: scale(1.12, 0.88); animation-timing-function: ease-out; }
+  58% { transform: scale(1.05, 0.95); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  74% { transform: translateY(-14px) scale(0.96, 1.07); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
+  90% { transform: scale(1.05, 0.95); }
+  100% { transform: none; }
+}
+.nx-stage[data-phase='ok'] .rb-arm-l { transform: rotate(-150deg); animation: rb-arm-l 1.5s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.4s) backwards; }
+.nx-stage[data-phase='ok'] .rb-arm-r { transform: rotate(150deg); animation: rb-arm-r 1.5s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.4s) backwards; }
+@keyframes rb-arm-l { from { transform: none; } 20% { transform: rotate(8deg); } 40%, 100% { transform: rotate(-150deg); } }
+@keyframes rb-arm-r { from { transform: none; } 20% { transform: rotate(-8deg); } 40%, 100% { transform: rotate(150deg); } }
+
+/* Wrong first answer: the hour hand and numeral glow (the small hand tells the hour), then the minute hand. The robot tilts its head. */
+.nx-stage[data-phase='ko'] .ck-glow-hour { animation: ck-breathe 2.8s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.6s) infinite alternate; }
+.nx-stage[data-phase='ko'] .ck-glow-min { animation: ck-breathe 2.8s var(--nx-ease-io) calc(var(--rv-base, 0s) + 2s) infinite alternate; }
+.nx-stage[data-phase='ko'] .ck-num { animation: ck-pop 0.9s linear calc(var(--rv-base, 0s) + 0.6s) backwards; }
+.nx-stage[data-phase='ko'] .rb-head { animation: rb-tilt 2.6s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.5s) both; }
+@keyframes rb-tilt { 0% { transform: none; } 30%, 70% { transform: rotate(-13deg) translateY(1px); } 100% { transform: rotate(-6deg); } }
