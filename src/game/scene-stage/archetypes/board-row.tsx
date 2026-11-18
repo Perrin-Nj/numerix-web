@@ -55,19 +55,24 @@ function BoardArt({ cols }: { cols: number }) {
   );
 }
 
-/** Sea, sky and horizon: static, atmospheric (pale, low contrast) instead of blurred. */
+/** A cosy club room: panelled wall and a window to the snow (flakes fall slowly outside). Static except the flakes, which are tiny promoted boxes. */
 function Backdrop() {
   return (
     <>
-      <div className="br-sky" />
-      <div className="br-sea" />
-      <i className="br-sail" style={{ left: '71%' }} />
-      <i className="br-sail" style={{ left: '14%', transform: 'scale(0.7)', transformOrigin: '0 100%' }} />
+      <div className="br-wall" />
+      <div className="br-window">
+        <i className="br-roofs" />
+        <i className="br-fir" style={{ left: '14%' }} />
+        <i className="br-fir br-fir2" style={{ left: '66%' }} />
+        {Array.from({ length: 9 }, (_, k) => (
+          <i key={k} className="br-flake nx-anim" style={{ '--k': k } as CSSProperties} />
+        ))}
+      </div>
     </>
   );
 }
 
-/** echecs.board-row: one long board row, close side view, on a seaside cafe terrace in cool morning light (brief echecs.cases.004). */
+/** echecs.board-row: one long board row, close side view, in a cosy club room with a window to the snow, lit by a soft overhead lamp (brief echecs.cases.004). */
 export default function BoardRow({ scene }: ArchetypeProps) {
   const cols = scene.values.cols ?? 8;
   const covered = new Set((scene.props.pawns?.cells ?? []).map((c) => c.x - 1));
@@ -80,11 +85,6 @@ export default function BoardRow({ scene }: ArchetypeProps) {
     <div className="br-root">
       <Layer z={-170} par={-1.1} drift="a">
         <Backdrop />
-        <Sprite x={-30} y={-18} w={10} anim className="br-gull">
-          <svg viewBox="0 0 30 12" aria-hidden>
-            <path d="M2 8 Q8 0 15 7 Q22 0 28 8" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </Sprite>
       </Layer>
       <Layer z={-60} par={-0.5} drift="b">
         <div className="br-table" />
@@ -148,7 +148,7 @@ export default function BoardRow({ scene }: ArchetypeProps) {
         <Motes n={6} />
       </Layer>
       <Layer z={70} par={1.4} drift="a" lite={false}>
-        <div className="br-awning" />
+        <div className="br-lamp" />
       </Layer>
     </div>
   );

@@ -15,7 +15,7 @@ export const echecsCases004: PilotScene = {
   spec: {
     v: 1,
     archetype: 'echecs.board-row',
-    setting: 'seaside-cafe-terrace',
+    setting: 'club-room-snow-window',
     subjects: ['board', 'pawn'],
     bind: {
       cols: { from: 'visual', pointer: '/data/cols' },
@@ -24,13 +24,13 @@ export const echecsCases004: PilotScene = {
     },
     props: [{ id: 'pawns', count: '$covered', layout: 'row', lane: 'mid', at: { from: 'visual', pointer: '/data/cells' } }],
     camera: { preset: 'dolly-in', tilt_deg: 3, drift: 'slow' },
-    light: { key: 'cool-morning', fx: ['dust'] },
+    light: { key: 'ceiling-lamp', fx: ['dust'] },
     hook: { kind: 'breathe-gaps', at_ms: 900 },
     reveal: { ok: 'flags-pop', ko: 'step-back-count' },
-    brief: { id: 'echecs.cases.004', setting: ['seaside', 'cafe', 'terrace'], camera: ['dolly-in', 'front'], light: ['cool', 'morning'], idle: ['rocks'], hook: ['empty', 'breathe'], ok: ['flag', 'light up'], ko: ['step back', 'count'] },
+    brief: { id: 'echecs.cases.004', setting: ['club room', 'window', 'snow'], camera: ['dolly-in', 'front'], light: ['soft', 'overhead', 'lamp'], idle: ['rocks'], hook: ['empty', 'breathe'], ok: ['flag', 'light up'], ko: ['step back', 'count'] },
     alt: {
-      fr: 'Une rangée de {cols} cases d’un échiquier sur une terrasse au bord de la mer. {covered} pions sont posés sur des cases.',
-      en: 'One row of {cols} chessboard squares on a seaside terrace. {covered} pawns stand on squares.',
+      fr: 'Une rangée de {cols} cases d’un échiquier, dans une salle de club avec une fenêtre sur la neige. {covered} pions sont posés sur des cases.',
+      en: 'One row of {cols} chessboard squares in a club room with a window to the snow. {covered} pawns stand on squares.',
       reveal: { fr: 'Les cases libres portent un drapeau et un numéro : il y en a {free}.', en: 'The free squares carry a flag and a number: there are {free}.' },
     },
   },
@@ -73,10 +73,10 @@ export const medecineDoses001: PilotScene = {
       { id: 'drops', count: '$given', layout: 'vial', lane: 'mid' },
     ],
     camera: { preset: 'rise', tilt_deg: 3, drift: 'slow' },
-    light: { key: 'ceiling-lamp', fx: ['dust'] },
+    light: { key: 'pastel-evening', fx: ['dust'] },
     hook: { kind: 'thought-cloud', at_ms: 600 },
     reveal: { ok: 'fill-hop', ko: 'ghost-sum' },
-    brief: { id: 'medecine.doses.001', setting: ['clinic', 'doses'], camera: ['low', 'tilt up'], light: ['ceiling lamp', 'mint'], idle: ['curtain'], hook: ['thought cloud', 'blank'], ok: ['regroup', 'chime', 'smiling'], ko: ['ghost', '32', 'slides'] },
+    brief: { id: 'medecine.doses.001', setting: ['clinic', 'puppy', 'exam table'], camera: ['low', 'tilt up'], light: ['pastel', 'evening'], idle: ['curtain'], hook: ['thought cloud', 'blank'], ok: ['regroup', 'chime', 'smiling'], ko: ['ghost', '32', 'fades'] },
     alt: {
       fr: 'Un chiot regarde un flacon de dose gradué jusqu’à {total}. Il y a {given} gouttes dedans et de la place au-dessus.',
       en: 'A puppy watches a dose vial marked up to {total}. It holds {given} drops with room above.',
@@ -122,7 +122,8 @@ export const espaceHorloge001: PilotScene = {
     light: { key: 'window-morning', fx: ['dust'] },
     hook: { kind: 'plume-curl', at_ms: 300 },
     reveal: { ok: 'chime-rocket', ko: 'check-hands' },
-    brief: { id: 'espace.horloge.001', setting: ['mission control', 'window', 'rocket'], camera: ['facing', 'upward tilt'], light: ['morning', 'window'], idle: ['steam', 'drone'], hook: ['plume', 'clock'], ok: ['hour hand', 'glows', 'rocket rises'], ko: ['hands dim', 'long hand', 'pulses'] },
+    // the approved brief of this 3:00 clock question is filed as espace.horloge.101 in scene-briefs/espace.md
+    brief: { id: 'espace.horloge.101', setting: ['mission control', 'window', 'rocket'], camera: ['facing', 'upward tilt'], light: ['morning', 'window'], idle: ['steam', 'drone'], hook: ['plume', 'clock'], ok: ['hour hand', 'glows', 'rocket rises'], ko: ['hands dim', 'long hand', 'pulses'] },
     // the label describes the picture only: it never states the hands or the time before the answer (that would be the answer)
     alt: {
       fr: 'Une très grande horloge ronde dans la salle de contrôle, avec une petite aiguille et une grande aiguille. Derrière la fenêtre, une fusée blanche attend sur son pas de tir et un petit drone passe.',

@@ -2,13 +2,15 @@
 .br-root { position: absolute; inset: 0; --by: 5; --hs: 36; --wf: 1.04; --u: min(calc(var(--wf, 1) * 1cqw), calc(100cqh / var(--hs))); }
 @container stage (min-aspect-ratio: 12 / 5) { .br-root { --by: 5.5; } }
 
-/* Backdrop: atmospheric, pale and low contrast instead of blurred. Static; the gull is the only mover in this lane and it is a tiny box. */
-.br-sky { position: absolute; left: -6%; right: -6%; top: -4%; height: 44%; background: linear-gradient(180deg, #86b9de 0%, #bfe0f0 66%, #f4eddc 100%); }
-.br-sea { position: absolute; left: -6%; right: -6%; top: 40%; height: 26%; background: linear-gradient(180deg, #5faac3, #9fd5dc); }
-.br-sea::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgb(255 255 255 / 0.2) 0 1px, transparent 1px calc(var(--u) * 1.6)); }
-.br-sail { position: absolute; top: 36.4%; width: calc(var(--u) * 3); height: calc(var(--u) * 4.2); background: #fff; clip-path: polygon(0 100%, 8% 0, 100% 100%); opacity: 0.95; }
-.br-gull { animation: br-gull 24s var(--nx-ease-io) infinite alternate; }
-@keyframes br-gull { from { transform: translate(0, 0); } 50% { transform: translate(calc(var(--u) * 34), calc(var(--u) * -3)); } to { transform: translate(calc(var(--u) * 66), calc(var(--u) * 1)); } }
+/* Backdrop: a panelled club room, pale and low contrast instead of blurred. The snow flakes are the only movers in this lane. */
+.br-wall { position: absolute; inset: -6%; background: linear-gradient(180deg, #d9b98f 0%, #c79e72 55%, #b98c61 100%); }
+.br-wall::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(var(--u) * 15.6), rgb(90 55 25 / 0.2) calc(var(--u) * 15.6) calc(var(--u) * 16)); }
+.br-window { position: absolute; left: calc(50% - var(--u) * 17); top: calc(50% - var(--u) * 19); width: calc(var(--u) * 34); height: calc(var(--u) * 15); overflow: hidden; border: calc(var(--u) * 1) solid #f4ead8; border-radius: calc(var(--u) * 1.2); background: linear-gradient(180deg, #b9cfe3 0%, #e3edf6 100%); box-shadow: 0 calc(var(--u) * 0.6) calc(var(--u) * 1.6) rgb(60 35 15 / 0.3); }
+.br-roofs { position: absolute; left: -4%; right: -4%; bottom: -4%; height: 36%; background: #f7fbff; clip-path: polygon(0 40%, 14% 12%, 28% 40%, 44% 18%, 60% 42%, 78% 10%, 100% 44%, 100% 100%, 0 100%); }
+.br-fir { position: absolute; bottom: 14%; width: 9%; height: 52%; background: #6f9a86; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.br-fir2 { height: 40%; background: #7aa592; }
+.br-flake { position: absolute; left: calc(var(--k) * 11% + 3%); top: -8%; width: calc(var(--u) * 0.9); aspect-ratio: 1; border-radius: 50%; background: #fff; opacity: 0.9; animation: br-snow calc(7s + var(--k) * 0.6s) linear calc(var(--k) * -1.3s) infinite; }
+@keyframes br-snow { from { transform: translate(0, 0); } 50% { transform: translate(calc(var(--u) * 1.2), calc(var(--u) * 8)); } to { transform: translate(calc(var(--u) * -0.6), calc(var(--u) * 17)); } }
 
 .br-table { position: absolute; left: -6%; right: -6%; top: calc(50% + var(--u) * (var(--by) - 6.2)); bottom: -6%; background: linear-gradient(180deg, #d7a56f 0%, #b98250 34%, #8d5f36 100%); box-shadow: 0 calc(var(--u) * -0.5) calc(var(--u) * 1.5) rgb(60 40 20 / 0.25); }
 .br-table::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(var(--u) * 11.5), rgb(60 35 15 / 0.22) calc(var(--u) * 11.5) calc(var(--u) * 11.9)); }
@@ -47,7 +49,8 @@
 .br-last .pw { transform-origin: 50% 80%; }
 .nx-stage[data-phase='ko'] .br-last .pw { transform: rotate(-9deg); transition: transform 0.9s var(--nx-ease-io) calc(var(--rv-base, 0s) + 2.4s); }
 
-.br-awning { position: absolute; left: -4%; right: -4%; top: -1%; height: calc(var(--u) * 5.2); background: repeating-linear-gradient(90deg, #f7fbff 0 calc(var(--u) * 7), #5e9fd0 calc(var(--u) * 7) calc(var(--u) * 14)); border-radius: 0 0 calc(var(--u) * 3) calc(var(--u) * 3) / 0 0 calc(var(--u) * 2) calc(var(--u) * 2); box-shadow: 0 calc(var(--u) * 0.8) calc(var(--u) * 1.6) rgb(30 50 80 / 0.3); }
+.br-lamp { position: absolute; left: 50%; top: -2%; width: calc(var(--u) * 26); height: calc(var(--u) * 6); translate: -50% 0; background: radial-gradient(closest-side at 50% 0, rgb(255 240 200 / 0.95), rgb(255 220 150 / 0.35) 60%, transparent); }
+.br-lamp::before { content: ''; position: absolute; left: 30%; right: 30%; top: 0; height: 38%; background: linear-gradient(180deg, #3d6b52, #2d5240); border-radius: calc(var(--u) * 2) calc(var(--u) * 2) 0 0; }
 
 /* breathing is a transform on a promoted box, never an animation inside the svg (that would repaint it every frame) */
 .br-breath { transform-origin: 50% 100%; animation: nx-breathe 3.6s var(--nx-ease-io) var(--d, 0s) infinite; }

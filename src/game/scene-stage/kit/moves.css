@@ -37,10 +37,10 @@
 .nx-stage[data-phase='ko'] .mv-count { opacity: 1; animation: mv-count 0.9s linear calc(var(--rv-base, 0s) + 2s + var(--i, 0) * 0.7s) backwards; }
 @keyframes mv-count { 0% { transform: scale(0.3); opacity: 0; animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1); } 55% { transform: scale(1.3); opacity: 1; animation-timing-function: ease-in-out; } 100% { transform: none; opacity: 1; } }
 
-/* WRONG ghost-sum: the typical wrong value appears as a pale ghost, hangs for a beat, slides away; the scene resets to the settled state */
+/* WRONG ghost-sum: the typical wrong value appears as a pale ghost tag, hangs for a beat, fades; the scene resets to its settled state */
 .mv-ghost { opacity: 0; pointer-events: none; }
-.nx-stage[data-ko='ghost-sum'][data-phase='ko'] .mv-ghost { animation: mv-ghost 3.2s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.35s) backwards; }
-@keyframes mv-ghost { 0% { opacity: 0; transform: translateY(calc(var(--u) * 2)) scale(0.8); } 22% { opacity: 0.75; transform: none; } 62% { opacity: 0.7; transform: translateX(0); } 100% { opacity: 0; transform: translateX(calc(var(--u) * 14)); } }
+.nx-stage[data-ko='ghost-sum'][data-phase='ko'] .mv-ghost { animation: mv-ghost 3.4s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.4s) backwards; }
+@keyframes mv-ghost { 0% { opacity: 0; transform: translateY(calc(var(--u) * 1.6)) scale(0.85); } 22% { opacity: 0.85; transform: none; } 70% { opacity: 0.8; transform: translateY(calc(var(--u) * -0.5)); } 100% { opacity: 0; transform: translateY(calc(var(--u) * -1.4)); } }
 
 /* WRONG check-hands: the clock dims and the long hand pulses; short hand ringed. Tags (.mv-pulse) pulse in turn */
 .nx-stage[data-ko='check-hands'][data-phase='ko'] .mv-pulse { animation: mv-pulse 1.6s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.4s + var(--i, 0) * 1.4s) 2 backwards; }

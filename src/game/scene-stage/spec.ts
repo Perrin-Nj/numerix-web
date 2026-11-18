@@ -24,7 +24,7 @@ export type PropSpec = {
 };
 
 export const CAMERAS = ['dolly-in', 'rise', 'orbit', 'push-side'] as const;
-export const LIGHTS = ['warm-left', 'cool-top', 'rim-right', 'sunrise', 'cool-morning', 'ceiling-lamp', 'window-morning'] as const;
+export const LIGHTS = ['warm-left', 'cool-top', 'rim-right', 'sunrise', 'cool-morning', 'ceiling-lamp', 'window-morning', 'pastel-evening'] as const;
 export const FX = ['dust', 'glint', 'stars', 'sparkle'] as const;
 
 export type SceneSpec = {
