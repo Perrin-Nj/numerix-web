@@ -102,3 +102,34 @@
 .nx-stage[data-phase='ko'] .ck-num { animation: ck-pop 0.9s linear calc(var(--rv-base, 0s) + 3.4s) backwards; }
 .nx-stage[data-phase='ko'] .ck-drone-in { rotate: -14deg; }
 .ck-ring { transform-origin: 50% 50%; }
+
+/* View "approach" and "docked": a night control room, the window shows the station and a cargo rocket (brief horloge.106). The rocket lies sideways, nose to the right. */
+.ck-root[data-view='approach'] .ck-sky, .ck-root[data-view='docked'] .ck-sky { background: radial-gradient(120% 90% at 20% 100%, #1d3a7a 0%, #0c1633 55%, #060a1c 100%); }
+.ck-planet { position: absolute; left: -30%; bottom: -46%; width: 90%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 70% 20%, #7fd0ff 0%, #2f78c8 38%, #12306b 70%); box-shadow: 0 0 calc(var(--u) * 3) rgb(120 200 255 / 0.5); }
+.st { position: absolute; right: 6%; top: 20%; width: 52%; height: auto; display: block; }
+.st-dock { fill: #ffb21c; animation: ck-blink 1.4s steps(2, jump-none) infinite; }
+.st-dock:nth-of-type(2) { animation-delay: 0.45s; }
+.st-dock:nth-of-type(3) { animation-delay: 0.9s; }
+@keyframes ck-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.25; } }
+.ck-cargo { position: absolute; left: 6%; top: 56%; width: calc(var(--u) * 12); transform-origin: 50% 50%; rotate: 90deg; animation: ck-approach 3.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s backwards; }
+.ck-root[data-view='approach'] .ck-cargo { translate: calc(var(--u) * 8) calc(var(--u) * -1); }
+.ck-root[data-view='docked'] .ck-cargo { translate: calc(var(--u) * 14) calc(var(--u) * -3); }
+.ck-cargo .rk { display: block; width: 100%; height: auto; }
+.ck-thrust { top: 92%; opacity: 0.85; }
+.ck-root[data-view='docked'] .ck-thrust { opacity: 0; }
+@keyframes ck-approach { from { transform: translateY(calc(var(--u) * -14)); } 75% { transform: translateY(calc(var(--u) * 0.6)); } to { transform: none; } }
+.ck-root[data-view='approach'] .ck-cargo-in { animation-duration: 3.4s; }
+/* Dim room, cool radar light on the wall */
+.ck-root[data-view='approach'] .ck-wall, .ck-root[data-view='docked'] .ck-wall { background: linear-gradient(180deg, #1a2748 0%, #25365f 70%, #1b2744 100%); }
+.ck-root[data-view='approach'] .ck-frame, .ck-root[data-view='docked'] .ck-frame { border-color: #6f86b8; box-shadow: 0 0 calc(var(--u) * 3) rgb(90 220 255 / 0.35); }
+/* Right: the rocket glides in and docks, dock lights turn green. Gentle miss: the long hand pulses (from check-hands). */
+.nx-stage[data-phase='ok'] .st-dock { fill: #4fe08a; animation: none; opacity: 1; }
+.nx-stage[data-phase='ok'] .ck-root[data-view='approach'] .ck-cargo, .ck-root[data-view='approach'] .nx-stage[data-phase='ok'] .ck-cargo { translate: calc(var(--u) * 14) calc(var(--u) * -3); transition: translate 1.8s cubic-bezier(0.3, 0.8, 0.3, 1) var(--rv-base, 0s); }
+@media (prefers-reduced-motion: reduce) { .ck-cargo, .st-dock { animation: none; } }
+
+/* View clinic: the same wall clock in the clinic waiting room, a dog on the sill. */
+.ck-root[data-view='clinic'] .ck-sky { background: linear-gradient(180deg, #bfe6f7 0%, #e9f7f3 60%, #d9f2d0 100%); }
+.ck-root[data-view='clinic'] .ck-wall { background: linear-gradient(180deg, #e9f7f3 0%, #f7fbf8 70%, #dcefe8 100%); }
+.ck-root[data-view='clinic'] .ck-console { background: linear-gradient(180deg, #8ac7ba, #5fa89a); }
+.ck-pet { position: absolute; left: 52%; bottom: 10%; width: calc(var(--u) * 11); }
+.ck-pet .gl { display: block; width: 100%; height: auto; }

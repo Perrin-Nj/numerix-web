@@ -32,6 +32,8 @@ export type SceneSpec = {
   archetype: string;
   setting: string;
   subjects: string[];
+  /** Story objects this scene draws for its question (objects.ts ids). check-scene-spec: every object the question names is listed here and drawable by the archetype. */
+  requires?: string[];
   bind: Record<string, BindSource>;
   props: PropSpec[];
   camera: { preset: (typeof CAMERAS)[number]; tilt_deg: number; drift: 'slow' | 'none' };

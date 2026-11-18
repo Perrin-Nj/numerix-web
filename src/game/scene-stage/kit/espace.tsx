@@ -92,3 +92,25 @@ export function Drone() {
     </svg>
   );
 }
+
+/** A space station seen in the window: a long truss, two solar wings, a docking ring with lights (the dock lights turn green at a right answer). */
+export function Station() {
+  return (
+    <svg viewBox="0 0 120 70" className="st" aria-hidden>
+      <rect x="6" y="31" width="108" height="5" rx="2.5" fill="#aab4c6" />
+      <rect x="8" y="8" width="26" height="16" rx="2" fill="#2f5fb8" />
+      <rect x="8" y="46" width="26" height="16" rx="2" fill="#2f5fb8" />
+      <rect x="86" y="8" width="26" height="16" rx="2" fill="#2f5fb8" />
+      <rect x="86" y="46" width="26" height="16" rx="2" fill="#2f5fb8" />
+      <path d="M13 8v16M21 8v16M29 8v16M13 46v16M21 46v16M29 46v16M91 8v16M99 8v16M107 8v16M91 46v16M99 46v16M107 46v16" stroke="#9db8ec" strokeWidth=".8" />
+      <rect x="44" y="22" width="32" height="26" rx="9" fill="#eef1f7" />
+      <rect x="44" y="34" width="32" height="14" rx="7" fill="#c9d0e0" />
+      <circle cx="60" cy="35" r="7" fill="#27304f" />
+      <circle cx="60" cy="35" r="4" fill="#8ff5ff" opacity=".8" />
+      <rect x="74" y="28" width="8" height="14" rx="3" fill="#d7dcea" />
+      <circle className="st-dock" cx="80" cy="31" r="1.7" />
+      <circle className="st-dock" cx="80" cy="35" r="1.7" />
+      <circle className="st-dock" cx="80" cy="39" r="1.7" />
+    </svg>
+  );
+}

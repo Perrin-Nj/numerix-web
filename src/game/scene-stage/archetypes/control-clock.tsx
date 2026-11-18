@@ -1,7 +1,8 @@
 'use client';
 import type { CSSProperties } from 'react';
 import { Layer } from '../Layer';
-import { ClockFace, Drone, Hand, Rocket } from '../kit/espace';
+import { ClockFace, Drone, Hand, Rocket, Station } from '../kit/espace';
+import { Glyph, GlyphDefs } from '../kit/glyphs';
 import { Motes, Sprite } from '../kit/Sprite';
 import type { ArchetypeProps } from '../registry';
 import './control-clock.css';
@@ -20,30 +21,60 @@ export default function ControlClock({ scene }: ArchetypeProps) {
   const minA = minute * 6;
   const t = ((hour % 12) * 30 * Math.PI) / 180;
   const numStyle = { left: `${50 + Math.sin(t) * 31}%`, top: `${50 - Math.cos(t) * 31}%` } as CSSProperties;
+  // the window view comes from the scene setting: a cargo rocket approaching or docked at the station (night control room), or the pad by day
+  const view = scene.spec.archetype === 'medecine.clinic-clock' ? 'clinic' : /approach/.test(scene.spec.setting) ? 'approach' : /dock/.test(scene.spec.setting) ? 'docked' : 'pad';
+  const space = view === 'approach' || view === 'docked';
   return (
-    <div className="ck-root">
+    <div className="ck-root" data-view={view}>
       <Layer z={-170} par={-1} drift="a">
         <div className="ck-sky">
-          <i className="ck-sun" />
-          <i className="ck-hills" />
-          <i className="ck-tower" />
-          <i className="ck-pad" />
+          {space ? (
+            <>
+              <i className="ck-planet" />
+              <Station />
+            </>
+          ) : (
+            <>
+              <i className="ck-sun" />
+              <i className="ck-hills" />
+              <i className="ck-tower" />
+              <i className="ck-pad" />
+            </>
+          )}
         </div>
       </Layer>
       <Layer z={-110} par={-0.7} drift="b">
         <div className="ck-clip">
-          <div className="ck-rocket-wrap nx-anim">
-            <Rocket />
-            <i className="ck-flame" />
-          </div>
-          {[0, 1, 2, 3, 4].map((k) => (
-            <i key={k} className="ck-puff nx-anim" style={{ '--k': k } as CSSProperties} />
-          ))}
-          <div className="ck-drone nx-anim">
-            <div className="ck-drone-in nx-float">
-              <Drone />
+          {space ? (
+            <div className="ck-cargo nx-anim">
+              <div className="ck-cargo-in nx-float">
+                <Rocket />
+                <i className="ck-flame ck-thrust" />
+              </div>
             </div>
-          </div>
+          ) : (
+            <>
+              {view === 'clinic' ? (
+                <div className="ck-pet nx-anim">
+                  <GlyphDefs />
+                  <div className="nx-float"><Glyph g="dog" /></div>
+                </div>
+              ) : (
+              <div className="ck-rocket-wrap nx-anim">
+                <Rocket />
+                <i className="ck-flame" />
+              </div>
+              )}
+              {[0, 1, 2, 3, 4].map((k) => (
+                <i key={k} className="ck-puff nx-anim" style={{ '--k': k } as CSSProperties} />
+              ))}
+              <div className="ck-drone nx-anim">
+                <div className="ck-drone-in nx-float">
+                  <Drone />
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </Layer>
       <Layer z={-60} par={-0.35}>
