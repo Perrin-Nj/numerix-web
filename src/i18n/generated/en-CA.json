@@ -1021,6 +1021,12 @@
         }
       }
     },
+    "previousReveal": {
+      "button": "See the last answer",
+      "title": "The last question",
+      "answer": "The answer:",
+      "close": "Close"
+    },
     "questCard": {
       "title": "Daily quest",
       "available": "A few old stories could use your help.",
@@ -1066,6 +1072,10 @@
       "liked": "Liked",
       "save": "Save",
       "saved": "Saved"
+    },
+    "retryMoment": {
+      "lead": "So close! You get one more try.",
+      "fallback": "Read the question again, nice and slow, then pick again."
     },
     "rewardBurst": {
       "continue": "Continue",
@@ -1295,6 +1305,12 @@
         "One small step, then another.",
         "Around here, exploring is allowed.",
         "I believe in you, truly."
+      ],
+      "retryWin": [
+        "You tried again and found it, well done!",
+        "Nice work, you didn't give up.",
+        "There it is, your second try hit the mark!",
+        "Looking again is how we learn."
       ],
       "welcome": [
         "Hi, so good to see you again!",

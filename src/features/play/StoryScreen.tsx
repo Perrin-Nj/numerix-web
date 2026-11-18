@@ -15,6 +15,7 @@ import {
   finishSession,
   forgetBeat,
   getHint,
+  getHintResult,
   getSession,
   pauseSession,
   preloadMedia,
@@ -32,6 +33,8 @@ import { LessonProgress } from '@/game/lesson-progress';
 import { IllustrationFrame } from '@/game/illustration-frame';
 import { loadVariantHistory, mergeHistory } from '@/game/consequence';
 import { MethodVisual } from '@/game/method-visual';
+import { PreviousReveal } from '@/game/previous-reveal';
+import { RetryMoment } from '@/game/retry-moment';
 import { ScenePicture } from '@/game/scene-picture';
 import { sceneStageFor } from './sceneStageFor';
 import { useCoach } from '@/platform/coach/useCoach';
@@ -59,11 +62,31 @@ const KNOWN = new Set([
   'session_completed',
   'session_paused',
   'beat_answered',
+  'retry_not_allowed',
   'rate_limited',
   'internal_error',
   'not_found',
   'no_question_available',
 ]);
+
+const retryKey = (sessionId: string) => `nx:retry:${sessionId}`;
+/** Remembers the open second-try window for this tab, so a reload resumes it instead of hitting beat_answered. */
+function writeRetryWindow(sessionId: string, beatId: string, tried: AnswerValue | undefined) {
+  try {
+    if (tried === undefined) sessionStorage.removeItem(retryKey(sessionId));
+    else sessionStorage.setItem(retryKey(sessionId), JSON.stringify({ beatId, tried }));
+  } catch {
+    // storage can be blocked; a reload then shows the normal question
+  }
+}
+function readRetryWindow(sessionId: string, beatId: string): AnswerValue | undefined {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(retryKey(sessionId)) ?? 'null') as { beatId: string; tried: AnswerValue } | null;
+    return v && v.beatId === beatId ? v.tried : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 /**
  * The play screen: one story, one question, four choices. No score, progress bar, timer or menu.
@@ -95,6 +118,7 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
   const [collapsedFor, setCollapsedFor] = useState<string | null>(null);
   const [hint, setHint] = useState<{ beat: string; text: string; at: number } | null>(null);
   const [hintError, setHintError] = useState(false);
+  const reviewOpen = useRef(false);
 
   const { speak, cancel: stopSpeaking, pending: speechWaiting } = useReadAloud(
     (settings.data?.read_aloud ?? true) && appConfig.features.readAloud,
@@ -132,7 +156,12 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
           return;
         }
         dispatch({ type: 'SESSION_LOADED', session });
-        if (session.current_beat) dispatch({ type: 'BEAT_LOADED', beat: session.current_beat });
+        if (session.current_beat) {
+          dispatch({ type: 'BEAT_LOADED', beat: session.current_beat });
+          // A reload during the second try: the server still holds that window open
+          const tried = readRetryWindow(sessionId, session.current_beat.id);
+          if (tried !== undefined) dispatch({ type: 'RETRY_RESUMED', tried });
+        }
         else dispatch({ type: 'BEAT_REQUESTED' });
       } catch (e) {
         if (!cancelled) fail(e);
@@ -212,10 +241,17 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
 
   // 4. Answer
   const submit = useCallback(
-    async (value: AnswerValue, key: string) => {
+    async (value: AnswerValue, key: string, attempt: 1 | 2) => {
       if (!beatId) return;
       try {
-        const result = await sendAnswer(sessionId, beatId, value, key, mergeHistory(loadVariantHistory(sessionId), sessionRef.current?.variant_history));
+        // attempt 1 opts in to the second try; the server decides (never on true or false)
+        const result = await sendAnswer(sessionId, beatId, value, key, mergeHistory(loadVariantHistory(sessionId), sessionRef.current?.variant_history), attempt);
+        if (result.retry_available) {
+          writeRetryWindow(sessionId, beatId, value);
+          dispatch({ type: 'ANSWER_RETRY_AVAILABLE', result });
+          return;
+        }
+        writeRetryWindow(sessionId, beatId, undefined);
         dispatch({ type: 'ANSWER_RESULT', result });
         // Start the next question while the child reads the feedback. A failure here resurfaces, with a retry, on Continue.
         if (result.session.status !== 'completed') {
@@ -223,22 +259,44 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
             .then((b) => preloadMedia(b))
             .catch(() => forgetBeat(qc, sessionId, result.session.beats_answered));
         }
-        setStreak((n) => (result.outcome === 'correct' ? n + 1 : 0));
+        // A right answer on the second go keeps the streak as it was; only a first-try win grows it
+        setStreak((n) => (result.outcome !== 'correct' ? 0 : attempt === 1 ? n + 1 : n));
       } catch (e) {
         const code = e instanceof ApiError && KNOWN.has(e.code) ? e.code : 'unknown';
-        dispatch({ type: 'ANSWER_FAILED', code, message: code });
+        // Nothing to resend on a second try the server refuses: the full screen offers a reload and a way back
+        if (code === 'retry_not_allowed') {
+          writeRetryWindow(sessionId, beatId, undefined);
+          dispatch({ type: 'FAILED', code, message: code });
+        } else dispatch({ type: 'ANSWER_FAILED', code, message: code });
       }
     },
     [beatId, sessionId, qc],
   );
 
   function onSelect(value: AnswerValue) {
-    if (s.phase !== 'question') return;
+    if ((s.phase !== 'question' && s.phase !== 'retrying') || reviewOpen.current) return;
     stopSpeaking();
     const key = newIdempotencyKey();
-    dispatch({ type: 'ANSWER_SENT', value, key });
-    void submit(value, key);
+    if (s.phase === 'retrying') {
+      dispatch({ type: 'RETRY_SENT', value, key });
+      void submit(value, key, 2);
+    } else {
+      dispatch({ type: 'ANSWER_SENT', value, key });
+      void submit(value, key, 1);
+    }
   }
+
+  // The nudge for the second try (kind retry_hint). A failure keeps the calm fallback line.
+  useEffect(() => {
+    if (s.phase !== 'retrying' || !beatId) return;
+    let cancelled = false;
+    getHintResult(sessionId, beatId)
+      .then((r) => !cancelled && r.hint && dispatch({ type: 'RETRY_HINT', text: r.hint }))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [s.phase, beatId, sessionId]);
 
   // 5. Stream the consequence
   const denRef = useRef(s.denouementStatus);
@@ -294,7 +352,7 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
     void import('canvas-confetti').then(({ default: confetti }) => {
       if (!cancelled)
         void confetti({
-          particleCount: 30,
+          particleCount: s.attempt === 2 ? 12 : 30,
           spread: 60,
           ticks: 70,
           origin: { y: 0.7 },
@@ -304,7 +362,7 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [s.phase, s.outcome, beatId, reduced]);
+  }, [s.phase, s.outcome, s.attempt, beatId, reduced]);
 
   // 6. Continue to the next beat, the rewards, or the chapter-complete screen
   function onContinue() {
@@ -352,7 +410,8 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
   }
 
   function retryAfterError() {
-    if (s.beat) {
+    if (s.error?.code === 'retry_not_allowed') window.location.reload();
+    else if (s.beat) {
       dispatch({ type: 'BEAT_LOADED', beat: s.beat });
       setAttempt((a) => a + 1);
     } else if (s.session) dispatch({ type: 'BEAT_REQUESTED' });
@@ -360,7 +419,7 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
   }
 
   const world: WorldId = s.session?.world ?? 'echecs';
-  const showQuestion = s.beat && ['question', 'answering', 'outcome'].includes(s.phase);
+  const showQuestion = s.beat && ['question', 'retrying', 'answering', 'outcome'].includes(s.phase);
   const mood =
     s.phase === 'outcome'
       ? s.outcome === 'correct'
@@ -370,7 +429,7 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
           : 'surprise'
       : 'idle';
   const answerError = s.phase === 'answering' && s.error ? s.error.code : null;
-  const linePool = s.phase !== 'outcome' ? 'think' : s.outcome === 'correct' ? 'cheer' : s.outcome === 'erreur_typique' ? 'curious' : 'encourage';
+  const linePool = s.phase !== 'outcome' ? 'think' : s.outcome === 'correct' ? (s.attempt === 2 ? 'retryWin' : 'cheer') : s.outcome === 'erreur_typique' ? 'curious' : 'encourage';
   const lang = useLocale();
   const coach = useCoach({
     skillId: s.beat?.skill_id ?? 'generic',
@@ -507,6 +566,11 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
                 </Button>
               </div>
             )}
+            {s.phase === 'question' && s.lastReveal && (
+              <div className="mt-3">
+                <PreviousReveal reveal={s.lastReveal} onOpenChange={(o) => (reviewOpen.current = o)} />
+              </div>
+            )}
             {q?.hint_available && s.phase === 'question' && !hint && (
               <div className="mt-3">
                 <Button variant="secondary" size="sm" iconLeft={<Icon name="info" />} onClick={() => void askHint()}>
@@ -516,7 +580,8 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
               </div>
             )}
             {/* One coach slot: only the latest of the asked hint, the idle coach hint and the mascot line, so the owl never stacks bubbles */}
-            {s.phase !== 'outcome' && coachText && (
+            {s.phase === 'retrying' && <RetryMoment className="mt-3" hint={s.retryHint} />}
+            {s.phase !== 'outcome' && s.phase !== 'retrying' && coachText && (
               <MascotBubble size="sm" pose="think" className={cn('mt-3', !hasCoachMessage && 'hidden lg:flex')}>
                 {coachText}
               </MascotBubble>
@@ -533,8 +598,10 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
             <>
               <QuestionSwap id={s.beat.id}>
                 <QuestionInput
+                  key={s.attempt}
                   question={s.beat.question}
-                  phase={s.phase === 'question' ? 'question' : s.phase === 'answering' ? 'answering' : 'outcome'}
+                  tried={s.phase === 'retrying' ? s.triedValue : null}
+                  phase={s.phase === 'question' || s.phase === 'retrying' ? 'question' : s.phase === 'answering' ? 'answering' : 'outcome'}
                   chosen={s.chosen}
                   outcome={s.outcome}
                   onSubmit={onSelect}
@@ -564,7 +631,7 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
           answerError ? (
             <div className="flex flex-col items-start gap-3">
               <InlineError message={te(`${answerError}.title`)} recovery={te(`${answerError}.description`)} />
-              <Button onClick={() => s.pendingAnswer && void submit(s.pendingAnswer.value, s.pendingAnswer.key)}>
+              <Button onClick={() => s.pendingAnswer && void submit(s.pendingAnswer.value, s.pendingAnswer.key, s.pendingAnswer.attempt)}>
                 {te('retry')}
               </Button>
             </div>
