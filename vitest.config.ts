@@ -14,10 +14,7 @@ const dirname =
 export default defineConfig({
   test: {
     projects: [
-<<<<<<< HEAD
       // Pure logic (scene binding, validators): node, no browser
-=======
->>>>>>> origin/main
       { test: { name: 'unit', environment: 'node', include: ['src/**/*.test.ts'] } },
       {
         extends: true,
