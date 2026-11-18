@@ -34,6 +34,7 @@ import { loadVariantHistory, mergeHistory } from '@/game/consequence';
 import { MethodVisual } from '@/game/method-visual';
 import { ScenePicture } from '@/game/scene-picture';
 import { sceneStageFor } from './sceneStageFor';
+import { stageInputs, stageKind } from './stageChoice';
 import { useCoach } from '@/platform/coach/useCoach';
 import { NarrationText } from '@/game/narration-text';
 import { OutcomeBeat, OutcomeSheet } from '@/game/outcome-beat';
@@ -382,12 +383,7 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
   const latest = askedHint && askedHint.at >= coach.at ? askedHint.text : coach.hint;
   const hasCoachMessage = Boolean(latest);
   const q = s.beat?.question;
-  const nums = (q?.math_text.match(/\d+/g) ?? []).map(Number);
-  const sceneMedia = q?.media?.find((m) => m.role === 'scene')?.image ?? null;
-  const sprite = q?.media?.find((m) => m.role === 'object')?.image;
-  // Curated questions show a counting picture only when they come with a sprite; generated ones keep the emoji picture
-  const showCounting = nums.length > 0 && (q?.kind === undefined || ((q.kind === 'numeric' || q.kind === 'word') && Boolean(sprite)));
-  const compact = Boolean(q && q.choices.length === 0 && q.kind !== 'truefalse');
+  const { nums, sceneMedia, sprite, showCounting, compact } = stageInputs(q);
   const questionText = q?.prompt ?? q?.math_text ?? '';
   const denReady = s.denouementStatus === 'ready' || s.denouementStatus === 'fallback';
   const outcomeStage = s.phase === 'outcome' && !!s.outcome;
@@ -411,6 +407,8 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
 
   // Illustrated 3D scene (only questions that carry `scene`); null keeps the stage below unchanged
   const sceneStage = sceneStageFor(q, outcomeStage ? (s.outcome === 'correct' ? 'ok' : 'ko') : 'question', s.correctAnswer, q?.visual ? <QuestionVisual visual={q.visual} /> : null);
+
+  const kind = stageKind({ hasScene: Boolean(sceneStage), hasBeat: Boolean(s.beat), outcomeStage, showHow, hasMethodVisual: Boolean(s.methodVisual), hasVisual: Boolean(q?.visual), showCounting });
 
   if (s.phase === 'error') {
     const code = s.error?.code ?? 'unknown';
@@ -458,20 +456,20 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
             alt={t('illustration')}
             stageKey={sceneStage && !showHow ? `scene-${s.beat?.id ?? ''}` : s.beat && outcomeStage ? (showHow ? `how-${s.beat.id}` : `sim-${s.beat.id}`) : `scene-${s.beat?.id ?? ''}`}
             stage={
-              sceneStage && !showHow ? (
+              kind === 'scene' ? (
                 sceneStage
-              ) : s.beat && outcomeStage && showHow && s.methodVisual ? (
+              ) : kind === 'how' && s.methodVisual ? (
                 <MethodVisual visual={s.methodVisual} />
-              ) : s.beat && outcomeStage && q?.visual ? (
+              ) : kind === 'answer-on-visual' && q?.visual ? (
                 // The answer plays on the question's OWN diagram (same board, bars, clock or grid), never on a generic scene
                 <div className="relative flex size-full items-center justify-center">
                   <div className={`size-full ${s.outcome === 'correct' ? 'nx-reveal-ok' : 'nx-reveal-soft'}`}>
                     <QuestionVisual visual={q.visual} reveal={solution} />
                   </div>
                 </div>
-              ) : s.beat && q?.visual ? (
+              ) : kind === 'visual' && q?.visual ? (
                 <QuestionVisual visual={q.visual} />
-              ) : s.beat && showCounting ? (
+              ) : kind === 'counting' && s.beat ? (
                 <ScenePicture world={world} skillId={s.beat.skill_id} numbers={nums} mathText={q?.math_text} sprite={sprite} />
               ) : undefined
             }
