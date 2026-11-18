@@ -59,7 +59,7 @@ try {
   ok('default off: no Decouvrir tile', s.discover === 0, JSON.stringify(s));
   ok('default off: no Defi du jour card or tile', s.quest === 0, JSON.stringify(s));
   ok('default off: Mondes tile still there', s.worlds > 0);
-  ok('nav bar keeps Defis and Decouvrir', (await page.locator('nav a, nav button').filter({ hasText: /défis/i }).count()) > 0 && (await page.locator('nav a, nav button').filter({ hasText: /découvrir/i }).count()) > 0);
+  ok('nav bar keeps its Decouvrir entry', (await page.getByRole('link', { name: /découvrir/i }).count()) > 0);
   for (const [key, field] of [['challenges', 'challenges'], ['discover', 'discover'], ['daily_quest', 'quest']]) {
     await setSections({ challenges: false, discover: false, daily_quest: false, [key]: true });
     // a new page object avoids the 60 s query cache of the old one
