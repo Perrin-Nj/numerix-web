@@ -1,4 +1,5 @@
 // SceneSpec v1: the per-question data an archetype renders. Pure types and validators, no DOM, runnable from node.
+import { HOOK_IDS, KO_IDS, OK_IDS } from './moves';
 export type Loc = { fr: string; en: string };
 export type Locale = 'fr' | 'en';
 
@@ -8,7 +9,9 @@ export type BindSource =
   | { from: 'calc'; index: number }
   | { from: 'math_text'; index: number }
   | { from: 'visual'; pointer: string }
-  | { from: 'answer'; reveal_only: true };
+  | { from: 'answer'; reveal_only: true }
+  /** A number computed from two bound names (add, sub, mul), e.g. the typical wrong value 20 + 12 = 32 for a ghost. Needs no provenance: its parts have it. */
+  | { from: 'derive'; op: 'add' | 'sub' | 'mul'; a: string; b: string; reveal_only?: boolean };
 
 export type PropSpec = {
   id: string;
@@ -21,9 +24,8 @@ export type PropSpec = {
 };
 
 export const CAMERAS = ['dolly-in', 'rise', 'orbit', 'push-side'] as const;
-export const LIGHTS = ['warm-left', 'cool-top', 'rim-right', 'sunrise'] as const;
+export const LIGHTS = ['warm-left', 'cool-top', 'rim-right', 'sunrise', 'cool-morning', 'ceiling-lamp', 'window-morning'] as const;
 export const FX = ['dust', 'glint', 'stars', 'sparkle'] as const;
-export const HOOKS = ['light-sweep', 'pop-in', 'drop-in', 'sweep-hands'] as const;
 
 export type SceneSpec = {
   v: 1;
@@ -34,8 +36,10 @@ export type SceneSpec = {
   props: PropSpec[];
   camera: { preset: (typeof CAMERAS)[number]; tilt_deg: number; drift: 'slow' | 'none' };
   light: { key: (typeof LIGHTS)[number]; fx: (typeof FX)[number][] };
-  hook: { kind: (typeof HOOKS)[number]; at_ms: number };
-  reveal: { ok: string; ko: string };
+  hook: { kind: (typeof HOOK_IDS)[number]; at_ms: number };
+  reveal: { ok: (typeof OK_IDS)[number]; ko: (typeof KO_IDS)[number] };
+  /** Ties the spec to its approved scene brief (scene-briefs/<world>.md): keywords per brief line, each must occur in that line (scripts/check-scene-brief.mjs). */
+  brief?: { id: string; setting: string[]; camera: string[]; light: string[]; idle: string[]; hook: string[]; ok: string[]; ko: string[] };
   /** `{name}` placeholders are filled from the resolved numbers. `reveal` adds the answer once it is known. */
   alt: Loc & { reveal?: Loc };
 };
@@ -82,8 +86,12 @@ export function validateSpec(s: SceneSpec, knownArchetypes: readonly string[]): 
   if (JSON.stringify(s).length > MAX_SPEC_BYTES) e.push(`spec over ${MAX_SPEC_BYTES} bytes`);
   if (s.props.length > MAX_LAYERS) e.push(`more than ${MAX_LAYERS} prop groups`);
   if (!s.alt.fr || !s.alt.en) e.push('alt needs fr and en');
+  if (!(HOOK_IDS as readonly string[]).includes(s.hook.kind)) e.push(`unknown hook ${s.hook.kind}`);
+  if (!(OK_IDS as readonly string[]).includes(s.reveal.ok)) e.push(`unknown right move ${s.reveal.ok}`);
+  if (!(KO_IDS as readonly string[]).includes(s.reveal.ko)) e.push(`unknown wrong move ${s.reveal.ko}`);
   for (const [name, b] of Object.entries(s.bind)) {
     if (b.from === 'answer' && b.reveal_only !== true) e.push(`bind ${name}: answer must be reveal_only`);
+    if (b.from === 'derive' && (!(b.a in s.bind) || !(b.b in s.bind))) e.push(`bind ${name}: derive needs bound ${b.a} and ${b.b}`);
   }
   for (const p of s.props) {
     if (typeof p.count === 'string') {

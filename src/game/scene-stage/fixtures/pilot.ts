@@ -1,8 +1,11 @@
 // Pilot scenes (T055). Local typed fixtures until the API serves `question.scene` (see specs/001-three-worlds-premium/contract-delta.md).
-// The `source` blocks are copied from the seed questions; the specs hold NO hand-typed counts: every number is bound.
+// The `source` blocks are copied from the seed questions; the specs hold NO hand-typed counts or times: every number is bound.
+// Each spec carries a `brief` block: keywords that must occur in the approved scene brief line of its question (scripts/check-scene-brief.mjs).
 import type { SceneSource, SceneSpec } from '../spec';
 
 export type PilotScene = { id: string; world: 'echecs' | 'medecine' | 'espace'; grade: number; spec: SceneSpec; fr: SceneSource; en: SceneSource };
+
+const cells = (xs: number[]) => xs.map((x) => ({ x, y: 1 }));
 
 /** echecs.cases.004: "A row of the board has 8 squares. Pawns cover 6 squares. How many squares are free?" (answer 2) */
 export const echecsCases004: PilotScene = {
@@ -12,7 +15,7 @@ export const echecsCases004: PilotScene = {
   spec: {
     v: 1,
     archetype: 'echecs.board-row',
-    setting: 'study',
+    setting: 'seaside-cafe-terrace',
     subjects: ['board', 'pawn'],
     bind: {
       cols: { from: 'visual', pointer: '/data/cols' },
@@ -20,14 +23,15 @@ export const echecsCases004: PilotScene = {
       free: { from: 'answer', reveal_only: true },
     },
     props: [{ id: 'pawns', count: '$covered', layout: 'row', lane: 'mid', at: { from: 'visual', pointer: '/data/cells' } }],
-    camera: { preset: 'dolly-in', tilt_deg: 5, drift: 'slow' },
-    light: { key: 'warm-left', fx: ['dust', 'glint'] },
-    hook: { kind: 'pop-in', at_ms: 250 },
-    reveal: { ok: 'hop-wave-count', ko: 'nod-count' },
+    camera: { preset: 'dolly-in', tilt_deg: 3, drift: 'slow' },
+    light: { key: 'cool-morning', fx: ['dust'] },
+    hook: { kind: 'breathe-gaps', at_ms: 900 },
+    reveal: { ok: 'flags-pop', ko: 'step-back-count' },
+    brief: { id: 'echecs.cases.004', setting: ['seaside', 'cafe', 'terrace'], camera: ['dolly-in', 'front'], light: ['cool', 'morning'], idle: ['rocks'], hook: ['empty', 'breathe'], ok: ['flag', 'light up'], ko: ['step back', 'count'] },
     alt: {
-      fr: 'Une rangée de {cols} cases sur un échiquier. {covered} pions sont posés sur des cases.',
-      en: 'One row of {cols} squares on a chessboard. {covered} pawns stand on squares.',
-      reveal: { fr: 'Les cases libres sont numérotées : il y en a {free}.', en: 'The free squares are numbered: there are {free}.' },
+      fr: 'Une rangée de {cols} cases d’un échiquier sur une terrasse au bord de la mer. {covered} pions sont posés sur des cases.',
+      en: 'One row of {cols} chessboard squares on a seaside terrace. {covered} pawns stand on squares.',
+      reveal: { fr: 'Les cases libres portent un drapeau et un numéro : il y en a {free}.', en: 'The free squares carry a flag and a number: there are {free}.' },
     },
   },
   fr: {
@@ -35,10 +39,7 @@ export const echecsCases004: PilotScene = {
     story: 'Une rangée de l’échiquier a 8 cases.',
     prompt: 'Des pions couvrent 6 cases. Combien de cases sont libres ?',
     calc: '8-6',
-    visual: {
-      kind: 'grid',
-      data: { cols: 8, rows: 1, board: true, cells: [1, 2, 3, 4, 5, 6].map((x) => ({ x, y: 1 })) },
-    },
+    visual: { kind: 'grid', data: { cols: 8, rows: 1, board: true, cells: cells([1, 2, 3, 4, 5, 6]) } },
     correctAnswer: 2,
   },
   en: {
@@ -46,41 +47,40 @@ export const echecsCases004: PilotScene = {
     story: 'A row of the board has 8 squares.',
     prompt: 'Pawns cover 6 squares. How many squares are free?',
     calc: '8-6',
-    visual: {
-      kind: 'grid',
-      data: { cols: 8, rows: 1, board: true, cells: [1, 2, 3, 4, 5, 6].map((x) => ({ x, y: 1 })) },
-    },
+    visual: { kind: 'grid', data: { cols: 8, rows: 1, board: true, cells: cells([1, 2, 3, 4, 5, 6]) } },
     correctAnswer: 2,
   },
 };
 
-/** medecine.doses.001: "A puppy must take 20 drops. He took 12: how many are left?" (answer 8) */
+/** medecine.doses.001: "A puppy must take 20 drops. He took 12: how many are left?" (answer 8; typical wrong value 20 + 12 = 32) */
 export const medecineDoses001: PilotScene = {
   id: 'medecine.doses.001',
   world: 'medecine',
   grade: 2,
   spec: {
     v: 1,
-    archetype: 'medecine.dose-tray',
-    setting: 'clinic',
-    subjects: ['puppy', 'dropper', 'drops'],
+    archetype: 'medecine.dose-vial',
+    setting: 'clinic-corner-doses',
+    subjects: ['puppy', 'dropper', 'drops', 'vial'],
     bind: {
       total: { from: 'text', index: 0 },
       given: { from: 'text', index: 1 },
       left: { from: 'answer', reveal_only: true },
+      wrong: { from: 'derive', op: 'add', a: 'total', b: 'given', reveal_only: true },
     },
     props: [
-      { id: 'slots', count: '$total', layout: 'ten-frame', lane: 'mid' },
-      { id: 'drops', count: '$given', layout: 'ten-frame', lane: 'mid' },
+      { id: 'slots', count: '$total', layout: 'vial', lane: 'mid' },
+      { id: 'drops', count: '$given', layout: 'vial', lane: 'mid' },
     ],
-    camera: { preset: 'rise', tilt_deg: 4, drift: 'slow' },
-    light: { key: 'cool-top', fx: ['dust', 'glint'] },
-    hook: { kind: 'drop-in', at_ms: 300 },
-    reveal: { ok: 'fill-hop', ko: 'fill-tilt' },
+    camera: { preset: 'rise', tilt_deg: 3, drift: 'slow' },
+    light: { key: 'ceiling-lamp', fx: ['dust'] },
+    hook: { kind: 'thought-cloud', at_ms: 600 },
+    reveal: { ok: 'fill-hop', ko: 'ghost-sum' },
+    brief: { id: 'medecine.doses.001', setting: ['clinic', 'doses'], camera: ['low', 'tilt up'], light: ['ceiling lamp', 'mint'], idle: ['curtain'], hook: ['thought cloud', 'blank'], ok: ['regroup', 'chime', 'smiling'], ko: ['ghost', '32', 'slides'] },
     alt: {
-      fr: 'Un chiot regarde un plateau de {total} places pour les gouttes. {given} places ont une goutte.',
-      en: 'A puppy watches a tray with {total} places for drops. {given} places hold a drop.',
-      reveal: { fr: 'Il en reste {left} à ajouter.', en: '{left} more are needed.' },
+      fr: 'Un chiot regarde un flacon de dose gradué jusqu’à {total}. Il y a {given} gouttes dedans et de la place au-dessus.',
+      en: 'A puppy watches a dose vial marked up to {total}. It holds {given} drops with room above.',
+      reveal: { fr: 'Le compte-gouttes ajoute les {left} gouttes qui manquent.', en: 'The dropper adds the {left} drops that are missing.' },
     },
   },
   fr: {
@@ -111,21 +111,23 @@ export const espaceHorloge001: PilotScene = {
   spec: {
     v: 1,
     archetype: 'espace.control-clock',
-    setting: 'control-centre',
-    subjects: ['clock', 'planet', 'robot'],
+    setting: 'mission-control-window-rocket',
+    subjects: ['clock', 'rocket', 'drone'],
     bind: {
       hour: { from: 'visual', pointer: '/data/hour' },
       minute: { from: 'visual', pointer: '/data/minute' },
     },
     props: [],
-    camera: { preset: 'orbit', tilt_deg: 4, drift: 'slow' },
-    light: { key: 'cool-top', fx: ['stars'] },
-    hook: { kind: 'sweep-hands', at_ms: 300 },
-    reveal: { ok: 'chime-glow', ko: 'point-hour' },
+    camera: { preset: 'rise', tilt_deg: 3, drift: 'slow' },
+    light: { key: 'window-morning', fx: ['dust'] },
+    hook: { kind: 'plume-curl', at_ms: 300 },
+    reveal: { ok: 'chime-rocket', ko: 'check-hands' },
+    brief: { id: 'espace.horloge.001', setting: ['mission control', 'window', 'rocket'], camera: ['facing', 'upward tilt'], light: ['morning', 'window'], idle: ['steam', 'drone'], hook: ['plume', 'clock'], ok: ['hour hand', 'glows', 'rocket rises'], ko: ['hands dim', 'long hand', 'pulses'] },
+    // the label describes the picture only: it never states the hands or the time before the answer (that would be the answer)
     alt: {
-      fr: 'L’horloge ronde du centre de contrôle, avec une petite aiguille et une grande aiguille. La petite aiguille est près du {hour}, la grande pointe vers le haut.',
-      en: 'The round clock of the control centre, with a small hand and a big hand. The small hand is near the {hour} and the big hand points straight up.',
-      reveal: { fr: 'L’heure est {hour} h.', en: 'The time is {hour} o’clock.' },
+      fr: 'Une très grande horloge ronde dans la salle de contrôle, avec une petite aiguille et une grande aiguille. Derrière la fenêtre, une fusée blanche attend sur son pas de tir et un petit drone passe.',
+      en: 'A very big round clock in the mission control room, with a small hand and a big hand. Through the window a white rocket waits on its pad and a small drone passes by.',
+      reveal: { fr: 'L’heure est {hour} h {minute:pad2}.', en: 'The time is {hour}:{minute:pad2}.' },
     },
   },
   fr: {

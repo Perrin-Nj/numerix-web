@@ -8,8 +8,8 @@ import { validateSpec, type SceneSource } from './spec';
 /** Props each world allows by default. A subject outside this list is only legal when the question text names it (FR-005). */
 export const WORLD_PROPS: Record<string, readonly string[]> = {
   echecs: ['board', 'pawn', 'knight', 'bishop', 'rook', 'queen', 'king', 'clock-chess', 'trophy', 'table', 'study'],
-  medecine: ['puppy', 'kitten', 'rabbit', 'dropper', 'drops', 'syringe', 'bandage', 'scale', 'tray', 'bottle', 'stethoscope'],
-  espace: ['planet', 'moon', 'star', 'rocket', 'capsule', 'station', 'robot', 'astronaut', 'crew', 'comet'],
+  medecine: ['puppy', 'kitten', 'rabbit', 'dropper', 'drops', 'syringe', 'bandage', 'scale', 'tray', 'bottle', 'stethoscope', 'vial', 'jar'],
+  espace: ['planet', 'moon', 'star', 'rocket', 'capsule', 'station', 'robot', 'astronaut', 'crew', 'comet', 'drone', 'window', 'console'],
 };
 
 /** Words that make an otherwise foreign subject legal because the question itself names it. */

@@ -37,6 +37,18 @@ describe('scene binding (counts come from the question, never typed)', () => {
     expect(resolveScene(espaceHorloge001.spec, src).values).toEqual({ hour: 9, minute: 30 });
   });
 
+  it('the clock works for any time and never types it (9:30 reads 9 and 30, label has no hand text)', () => {
+    const src = { ...espaceHorloge001.fr, visual: { kind: 'clock', data: { hour: 9, minute: 30 } } };
+    const q = describeScene(resolveScene(espaceHorloge001.spec, src), 'fr');
+    expect(q).not.toMatch(/[0-9]/);
+    expect(describeScene(resolveScene(espaceHorloge001.spec, src, { reveal: true }), 'en')).toContain('9:30');
+  });
+
+  it('derives the typical wrong value (20 + 12 = 32) only at reveal', () => {
+    expect(resolveScene(medecineDoses001.spec, medecineDoses001.fr).values.wrong).toBeUndefined();
+    expect(resolveScene(medecineDoses001.spec, medecineDoses001.fr, { reveal: true }).values.wrong).toBe(32);
+  });
+
   it('refuses a number that is not in the question (provenance)', () => {
     const spec: SceneSpec = { ...medecineDoses001.spec, bind: { ...medecineDoses001.spec.bind, given: { from: 'text', index: 5 } } };
     expect(() => resolveScene(spec, medecineDoses001.fr)).toThrow(SceneBindError);
@@ -80,7 +92,7 @@ describe('pilot specs', () => {
     expect(q).toContain('20');
     expect(q).toContain('12');
     expect(q).not.toContain('8 ');
-    expect(describeScene(resolveScene(medecineDoses001.spec, medecineDoses001.fr, { reveal: true }), 'en')).toContain('8 more');
+    expect(describeScene(resolveScene(medecineDoses001.spec, medecineDoses001.fr, { reveal: true }), 'en')).toContain('the 8 drops');
   });
 
   it('flags an unknown archetype and an alt hole', () => {

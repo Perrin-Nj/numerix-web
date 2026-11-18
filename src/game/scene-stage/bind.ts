@@ -23,6 +23,8 @@ function readNumber(b: BindSource, src: SceneSource): number | undefined {
       const v = pointer(src.visual, b.pointer);
       return typeof v === 'number' ? v : Array.isArray(v) ? v.length : undefined;
     }
+    case 'derive':
+      return undefined;
     case 'answer':
       return typeof src.correctAnswer === 'number' ? src.correctAnswer : numbersIn(String(src.correctAnswer ?? ''))[0];
   }
@@ -47,6 +49,7 @@ export function resolveScene(spec: SceneSpec, src: SceneSource, opts: { reveal?:
   const reveal = Boolean(opts.reveal);
   const values: Record<string, number> = {};
   for (const [name, b] of Object.entries(spec.bind)) {
+    if (b.from === 'derive') continue; // second pass, after its parts
     if (b.from === 'answer') {
       if (!reveal) continue; // never in the entrance
       const v = readNumber(b, src);
@@ -58,6 +61,14 @@ export function resolveScene(spec: SceneSpec, src: SceneSource, opts: { reveal?:
     if (v === undefined || !Number.isFinite(v)) throw new SceneBindError(`bind ${name}: no number at ${JSON.stringify(b)}`);
     if (!hasProvenance(v, src)) throw new SceneBindError(`bind ${name}: ${v} is not in the question`);
     values[name] = v;
+  }
+  for (const [name, b] of Object.entries(spec.bind)) {
+    if (b.from !== 'derive') continue;
+    if (b.reveal_only && !reveal) continue;
+    const x = values[b.a];
+    const y = values[b.b];
+    if (x === undefined || y === undefined) throw new SceneBindError(`bind ${name}: derive parts ${b.a}, ${b.b} are not resolved`);
+    values[name] = b.op === 'add' ? x + y : b.op === 'sub' ? x - y : x * y;
   }
   const props: Record<string, ResolvedProp> = {};
   for (const p of spec.props) {

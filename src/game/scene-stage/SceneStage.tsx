@@ -10,6 +10,7 @@ import { ARCHETYPE_META, loadArchetype, type ArchetypeProps, type StagePhase } f
 import { SceneErrorBoundary } from './SceneErrorBoundary';
 import type { SceneSource, SceneSpec } from './spec';
 import './rig.css';
+import './kit/moves.css';
 
 export type SceneStageProps = {
   spec: SceneSpec;
@@ -41,12 +42,12 @@ function StageInner({ spec, source, phase = 'question', tier: forced, className 
   const [tier, setTier] = useState<Tier>(forced ?? 'full');
   const [run, setRun] = useState(0);
   const [visible, setVisible] = useState(true);
+  const [startPhase] = useState(phase);
   const root = useRef<HTMLDivElement>(null);
-  const tilt = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const fx = useRef<Particles | null>(null);
+  const stopFx = useRef<(() => void) | null>(null);
   const meta = ARCHETYPE_META[spec.archetype];
-  const [startPhase] = useState(phase);
 
   useEffect(() => {
     // the tier is only known on the client; the first paint is the full one
@@ -70,39 +71,44 @@ function StageInner({ spec, source, phase = 'question', tier: forced, className 
     return () => io.disconnect();
   }, []);
 
-  // Particles: ambient motes for the setting, a burst on a right answer, fireflies on a gentle miss
+  // Particles exist only for the reveal: a story-shaped burst (right) or slow lights (gentle miss). The frame loop sleeps when none are alive.
   const live = tier === 'full' && !reduced;
   useEffect(() => {
     const c = canvas.current;
-    if (!c || !live) return;
-    const p = new Particles(c, spec.light.fx);
+    if (!c || !live || !meta) return;
+    const p = new Particles(c, meta.fx);
     fx.current = p;
     const ro = new ResizeObserver(() => p.resize());
     ro.observe(c);
     return () => {
       ro.disconnect();
+      stopFx.current?.();
+      stopFx.current = null;
       fx.current = null;
     };
-  }, [live, spec.light.fx, run]);
-  useEffect(() => {
-    if (!live || !visible) return;
-    return sceneClock.add((dt) => fx.current?.tick(dt));
-  }, [live, visible]);
+  }, [live, meta, run]);
   useEffect(() => {
     const p = fx.current;
-    if (!p || !meta) return;
-    if (phase === 'question') return;
+    if (!p || !meta || !visible || phase === 'question') return;
     const wait = meta.burstDelay(scene, phase) + (run > 0 || startPhase !== 'question' ? 1500 : 0);
-    const id = window.setTimeout(() => (phase === 'ok' ? p.burst(meta.burst.x, meta.burst.y, 20) : p.fireflies(meta.burst.x, meta.burst.y, 8)), wait);
+    const id = window.setTimeout(() => {
+      if (phase === 'ok') p.burst(meta.burst.x, meta.burst.y);
+      else p.fireflies(meta.burst.x, meta.burst.y);
+      stopFx.current?.();
+      stopFx.current = sceneClock.add((dt) => {
+        if (!p.tick(dt)) {
+          stopFx.current?.();
+          stopFx.current = null;
+        }
+      });
+    }, wait);
     return () => window.clearTimeout(id);
-  }, [phase, meta, run, live, scene, startPhase]);
+  }, [phase, meta, run, live, scene, startPhase, visible]);
 
-  // Pointer tilt on devices with a fine pointer: eased, small, compositor only. Device tilt is not used (permission prompt on iOS).
+  // Pointer parallax on devices with a fine pointer: lanes slide by their own factor, the subject lane stays put. Compositor only.
   useEffect(() => {
     const el = root.current;
-    const tl = tilt.current;
-    if (!el || !tl || !live || !window.matchMedia('(pointer: fine)').matches) return;
-    const max = Math.min(spec.camera.tilt_deg, 6);
+    if (!el || !live || !window.matchMedia('(pointer: fine)').matches) return;
     let tx = 0;
     let ty = 0;
     let cx = 0;
@@ -111,17 +117,17 @@ function StageInner({ spec, source, phase = 'question', tier: forced, className 
     const step = () => {
       cx += (tx - cx) * 0.08;
       cy += (ty - cy) * 0.08;
-      tl.style.setProperty('--tx', `${cx.toFixed(2)}deg`);
-      tl.style.setProperty('--ty', `${cy.toFixed(2)}deg`);
-      if (Math.abs(tx - cx) + Math.abs(ty - cy) < 0.02 && off) {
+      el.style.setProperty('--px', cx.toFixed(3));
+      el.style.setProperty('--py', cy.toFixed(3));
+      if (Math.abs(tx - cx) + Math.abs(ty - cy) < 0.002 && off) {
         off();
         off = null;
       }
     };
     const move = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
-      tx = ((e.clientX - r.left) / r.width - 0.5) * 2 * max;
-      ty = -((e.clientY - r.top) / r.height - 0.5) * 2 * max * 0.6;
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
       if (!off) off = sceneClock.add(step);
     };
     const leave = () => {
@@ -135,12 +141,11 @@ function StageInner({ spec, source, phase = 'question', tier: forced, className 
       el.removeEventListener('pointerleave', leave);
       off?.();
     };
-  }, [live, spec.camera.tilt_deg]);
+  }, [live]);
 
   const replay = useCallback(() => setRun((n) => n + 1), []);
   const style = {
     '--nx-sky': meta?.sky,
-    '--nx-tilt': spec.camera.tilt_deg,
     '--hook-at': `${spec.hook.at_ms}ms`,
     // a reveal that starts on a fresh mount (replay, or a stage born in the outcome) waits for the entrance to finish
     '--rv-base': run > 0 || startPhase !== 'question' ? '1.5s' : '0s',
@@ -163,15 +168,19 @@ function StageInner({ spec, source, phase = 'question', tier: forced, className 
         data-visible={visible}
         data-reduced={reduced}
         data-hook={spec.hook.kind}
+        data-ok={spec.reveal.ok}
+        data-ko={spec.reveal.ko}
       >
-        <div ref={tilt} className="nx-tilt">
+        <div className="nx-persp">
           <div className="nx-cam-in" key={run}>
             <div className="nx-cam-drift">
-              <Suspense fallback={null}>
-                {/* cached at module level: the same component on every render */}
-                {/* eslint-disable-next-line react-hooks/static-components */}
-                <Archetype scene={scene} phase={phase} locale={locale} />
-              </Suspense>
+              <div className="nx-world">
+                <Suspense fallback={null}>
+                  {/* cached at module level: the same component on every render */}
+                  {/* eslint-disable-next-line react-hooks/static-components */}
+                  <Archetype scene={scene} phase={phase} locale={locale} />
+                </Suspense>
+              </div>
             </div>
           </div>
         </div>

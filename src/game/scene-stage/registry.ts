@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import type { FxStyle } from './fx/Particles';
 import type { Locale, ResolvedScene } from './spec';
 
 export type StagePhase = 'question' | 'ok' | 'ko';
@@ -10,6 +11,8 @@ export type ArchetypeMeta = {
   burst: { x: number; y: number };
   /** When the sparkles (ok) or fireflies (ko) start, in ms after the reveal begins, so they follow the story of the reveal instead of preceding it. */
   burstDelay: (s: ResolvedScene, phase: 'ok' | 'ko') => number;
+  /** Story-shaped burst: paper stars for chess, bubbles for the clinic, little stars for space. */
+  fx: FxStyle;
   sky: string;
   world: 'echecs' | 'medecine' | 'espace';
 };
@@ -17,14 +20,14 @@ export type ArchetypeMeta = {
 /** Archetype id to lazy chunk. A new archetype adds one line here, one entry in META and one id in the API's seed/scene/archetypes.json. */
 const LOADERS: Record<string, () => Promise<ArchetypeModule>> = {
   'echecs.board-row': () => import('./archetypes/board-row'),
-  'medecine.dose-tray': () => import('./archetypes/dose-tray'),
+  'medecine.dose-vial': () => import('./archetypes/dose-vial'),
   'espace.control-clock': () => import('./archetypes/control-clock'),
 };
 
 export const ARCHETYPE_META: Record<string, ArchetypeMeta> = {
-  'echecs.board-row': { burst: { x: 0.5, y: 0.5 }, burstDelay: (_s, p) => (p === 'ok' ? 1500 : 2200), sky: '#2b1d3a', world: 'echecs' },
-  'medecine.dose-tray': { burst: { x: 0.62, y: 0.5 }, burstDelay: (s, p) => (p === 'ok' ? 700 + (s.values.left ?? 0) * 130 + 400 : 900 + (s.values.left ?? 0) * 220 + 500), sky: '#1f6f78', world: 'medecine' },
-  'espace.control-clock': { burst: { x: 0.34, y: 0.45 }, burstDelay: (_s, p) => (p === 'ok' ? 700 : 1000), sky: '#101636', world: 'espace' },
+  'echecs.board-row': { burst: { x: 0.5, y: 0.55 }, burstDelay: (_s, p) => (p === 'ok' ? 1500 : 3000), fx: { shape: 'paper', hues: [48, 190, 340, 28] }, sky: '#9fc7e3', world: 'echecs' },
+  'medecine.dose-vial': { burst: { x: 0.6, y: 0.45 }, burstDelay: (s, p) => (p === 'ok' ? 950 + (s.values.left ?? 0) * 420 + 300 : 1150 + (s.values.left ?? 0) * 600 + 400), fx: { shape: 'bubble', hues: [175, 190, 48] }, sky: '#bfe6dc', world: 'medecine' },
+  'espace.control-clock': { burst: { x: 0.4, y: 0.42 }, burstDelay: () => 700, fx: { shape: 'star', hues: [48, 200, 28] }, sky: '#8fb7e8', world: 'espace' },
 };
 
 export const ARCHETYPE_IDS: readonly string[] = Object.keys(LOADERS);
