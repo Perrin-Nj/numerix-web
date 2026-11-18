@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { SceneStage } from './SceneStage';
-import { PILOT_SCENES, SCENES_BY_ID, echecsCases004, espaceHorloge001, medecineDoses001, type PilotScene } from './fixtures/pilot';
+import { PILOT_SCENES, echecsCases004, espaceHorloge001, medecineDoses001, type PilotScene } from './fixtures/pilot';
+import { ALL_BY_ID, SAMPLES, espaceClockApproach, espaceClockDocked } from './fixtures';
 import type { StagePhase } from './registry';
 
 function Frame({ p, phase, lang = 'fr', tier }: { p: PilotScene; phase: StagePhase; lang?: 'fr' | 'en'; tier?: 'full' | 'lite' }) {
@@ -68,6 +69,24 @@ function Playground({ p }: { p: PilotScene }) {
     </div>
   );
 }
+/** First pilot: control room, wall clock (2:05), cargo rocket approaching the station. */
+export const FirstPilotApproach: Story = one(espaceClockApproach, 'question');
+export const FirstPilotApproachRight: Story = one(espaceClockApproach, 'ok');
+export const FirstPilotApproachGentleMiss: Story = one(espaceClockApproach, 'ko');
+export const ControlRoomDocked: Story = one(espaceClockDocked, 'question');
+export const EchecsGrid: Story = one(SAMPLES.echecsGrid, 'question');
+export const EchecsGridRight: Story = one(SAMPLES.echecsGrid, 'ok');
+export const EchecsGridGentleMiss: Story = one(SAMPLES.echecsGrid, 'ko');
+export const EchecsBars: Story = one(SAMPLES.echecsBars, 'question');
+export const EchecsPictograph: Story = one(SAMPLES.echecsPicto, 'question');
+export const MedecineMat: Story = one(SAMPLES.medGrid, 'question');
+export const MedecineMatRight: Story = one(SAMPLES.medGrid, 'ok');
+export const MedecineShelf: Story = one(SAMPLES.medBars, 'question');
+export const MedecineShelfGentleMiss: Story = one(SAMPLES.medBars, 'ko');
+export const ClinicClock: Story = one(SAMPLES.medClock, 'question');
+export const SkyCount: Story = one(SAMPLES.spaceSky, 'question');
+export const SkyCountRight: Story = one(SAMPLES.spaceSky, 'ok');
+export const StarMap: Story = one(SAMPLES.spaceGrid, 'question');
 export const PlaygroundEspace: Story = { args: { spec: espaceHorloge001.spec, source: espaceHorloge001.fr }, render: () => <Playground p={espaceHorloge001} /> };
 export const PlaygroundEchecs: Story = { args: { spec: echecsCases004.spec, source: echecsCases004.fr }, render: () => <Playground p={echecsCases004} /> };
 export const PlaygroundMedecine: Story = { args: { spec: medecineDoses001.spec, source: medecineDoses001.fr }, render: () => <Playground p={medecineDoses001} /> };
@@ -78,7 +97,7 @@ export const Review: Story = {
   argTypes: { sceneId: { control: 'text' }, lang: { control: 'radio', options: ['fr', 'en'] } } as never,
   render: (args) => {
     const a = args as unknown as { sceneId?: string; lang?: 'fr' | 'en'; tier?: 'full' | 'lite' };
-    const p = SCENES_BY_ID[(a.sceneId ?? espaceHorloge001.id).replace(/_/g, '.')] ?? espaceHorloge001;
+    const p = ALL_BY_ID[(a.sceneId ?? espaceClockApproach.id).replace(/_/g, '.')] ?? espaceClockApproach;
     return <ReviewBox p={p} lang={a.lang ?? 'fr'} tier={a.tier ?? 'full'} />;
   },
 };

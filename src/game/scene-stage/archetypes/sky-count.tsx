@@ -28,7 +28,7 @@ export default function SkyCount({ scene }: ArchetypeProps) {
               <div className="sk-cluster">
                 {Array.from({ length: Math.min(g.count, 24) }, (_, j) => (
                   <div key={j} className="sk-it mv-unit" style={{ '--i': k++, '--j': j } as CSSProperties}>
-                    <Glyph g={glyphName(g.id, 'star')} i={gi * 3 + j} />
+                    <Glyph g={glyphName(g.id.replace(/-d+$/, ''), 'star')} i={gi * 3 + j} />
                   </div>
                 ))}
               </div>

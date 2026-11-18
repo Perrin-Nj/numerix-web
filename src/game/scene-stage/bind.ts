@@ -2,9 +2,11 @@
 // Swappable: today the source comes from a local fixture or the beat payload, later from the API's resolved scene.
 import { MAX_PROPS, GROUPING_ARCHETYPES, signatureOf, type BindSource, type Cell, type ResolvedProp, type ResolvedScene, type SceneSource, type SceneSpec } from './spec';
 
-/** All numbers in a text, in reading order. A thousands gap ("1 000") is not joined: keep scene numbers small or bind from the visual. */
+const WORDS: Record<string, number> = { deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, two: 2, three: 3, four: 4, five: 5, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+const NUM_RE = new RegExp(String.raw`\d+(?:[.,]\d+)?|\b(?:` + Object.keys(WORDS).join('|') + String.raw`)\b`, 'gi');
+/** All numbers in a text, in reading order: digits and the spelled numbers 2 to 12 ("Trois fusées" is 3; "un" and "one" stay articles). A thousands gap ("1 000") is not joined. */
 export function numbersIn(text: string | undefined | null): number[] {
-  return (text?.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => Number(n.replace(',', '.')));
+  return (text?.match(NUM_RE) ?? []).map((n) => WORDS[n.toLowerCase()] ?? Number(n.replace(',', '.')));
 }
 
 function pointer(root: unknown, ptr: string): unknown {

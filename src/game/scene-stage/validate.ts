@@ -2,6 +2,7 @@
 import { hasProvenance, resolveScene, SceneBindError } from './bind';
 import { altNumbersAreBound } from './describe';
 import type { PilotScene } from './fixtures/pilot';
+import { namedObjects, type World } from './objects';
 import { ARCHETYPE_IDS, ARCHETYPE_META } from './registry';
 import { validateSpec, type SceneSource } from './spec';
 
@@ -49,6 +50,12 @@ export function checkScene(p: PilotScene): Problem[] {
       if (typeof prop.count === 'number' && prop.count > 1 && !hasProvenance(prop.count, src)) add('literal-count', `${lang}: ${prop.id} is hand-typed ${prop.count} and the question has no such number`);
     }
     const text = `${src.story} ${src.prompt}`;
+    // story-objects: every object the question names is declared in spec.requires and the archetype can draw it
+    const can = ARCHETYPE_META[p.spec.archetype]?.can ?? [];
+    for (const o of namedObjects(p.world as World, text)) {
+      if (!(p.spec.requires ?? []).includes(o)) add('story-objects', `${lang}: the question names "${o}" but spec.requires lacks it`);
+      else if (!can.includes(o)) add('story-objects', `${lang}: the question names "${o}" and ${p.spec.archetype} cannot draw it`);
+    }
     const allowed = WORLD_PROPS[world] ?? [];
     for (const s of p.spec.subjects) {
       if (!allowed.includes(s) && !(NAMED_BY[s] && NAMED_BY[s]!.test(text))) add('forbidden-prop', `${lang}: subject "${s}" is not a ${world} prop and the question does not name it`);

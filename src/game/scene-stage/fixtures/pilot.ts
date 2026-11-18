@@ -17,6 +17,7 @@ export const echecsCases004: PilotScene = {
     archetype: 'echecs.board-row',
     setting: 'club-room-snow-window',
     subjects: ['board', 'pawn'],
+    requires: ['board', 'pawn'],
     bind: {
       cols: { from: 'visual', pointer: '/data/cols' },
       covered: { from: 'visual', pointer: '/data/cells' },
@@ -62,6 +63,7 @@ export const medecineDoses001: PilotScene = {
     archetype: 'medecine.dose-vial',
     setting: 'clinic-corner-doses',
     subjects: ['puppy', 'dropper', 'drops', 'vial'],
+    requires: ['dog', 'drop'],
     bind: {
       total: { from: 'text', index: 0 },
       given: { from: 'text', index: 1 },
@@ -113,6 +115,7 @@ export const espaceHorloge001: PilotScene = {
     archetype: 'espace.control-clock',
     setting: 'mission-control-window-rocket',
     subjects: ['clock', 'rocket', 'drone'],
+    requires: ['clock'],
     bind: {
       hour: { from: 'visual', pointer: '/data/hour' },
       minute: { from: 'visual', pointer: '/data/minute' },
