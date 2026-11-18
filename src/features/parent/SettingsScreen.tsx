@@ -2,12 +2,12 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { exportChild, useChildren, useChildSettings, useUpdateSettings } from '@/data/hooks';
+import { exportChild, useChildren, useChildSettings, useUpdateSettings, useWorlds } from '@/data/hooks';
 import { DeleteChildDialog } from './DeleteChildDialog';
 import { ParentPage } from './ParentPage';
 import { useNotify } from '@/ui/notification-center';
 import { reportError } from '@/platform/errors/bridge';
-import { WORLD_IDS, type ChildSettings, type WorldId } from '@/data/api/types';
+import type { ChildSettings, World } from '@/data/api/types';
 import { Button } from '@/ui/button';
 import { Icon } from '@/ui/icon';
 import { Panel } from '@/ui/panel';
@@ -26,6 +26,7 @@ export function SettingsScreen({ childId }: { childId: string }) {
   const settings = useChildSettings(childId);
   const save = useUpdateSettings(childId);
   const children = useChildren();
+  const worlds = useWorlds();
   const [edits, setDraft] = useState<ChildSettings | null>(null);
   const draft = edits ?? settings.data ?? null;
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -97,7 +98,10 @@ export function SettingsScreen({ childId }: { childId: string }) {
 
           <Panel title={t('worlds')} icon="map">
             <div className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-3">
-              {WORLD_IDS.map((w: WorldId) => {
+              {/* Only worlds an admin marked ready can be switched on; one that is already on stays listed so it can be switched off */}
+              {(worlds.data ?? [])
+                .filter((x: World) => x.ready === true || draft.enabled_worlds.includes(x.id))
+                .map(({ id: w }: World) => {
                 const on = draft.enabled_worlds.includes(w);
                 return (
                   <SwitchRow

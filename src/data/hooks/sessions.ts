@@ -2,7 +2,7 @@
 /** The play loop: start a chapter, beats, answers, pause and resume, finish. */
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, newIdempotencyKey, unwrap } from '@/data/api/client';
-import type { AnswerValue, WorldId } from '@/data/api/types';
+import type { AnswerResult, AnswerValue, WorldId } from '@/data/api/types';
 import { keys } from './keys';
 
 // ───────── Play ─────────
@@ -40,14 +40,14 @@ export function requestBeat(sessionId: string) {
  * Submits the child's answer to a beat and returns the grading, outcome and rewards. The caller supplies the
  * idempotency key so a network retry of the same answer is not counted twice.
  */
-export function sendAnswer(sessionId: string, beatId: string, answer: AnswerValue, key: string, variantHistory?: readonly string[]) {
+export function sendAnswer(sessionId: string, beatId: string, answer: AnswerValue, key: string, variantHistory?: readonly string[], attempt?: 1 | 2) {
   return unwrap(
     api.POST('/sessions/{sessionId}/beats/{beatId}/answer', {
       params: { path: { sessionId, beatId }, header: { 'Idempotency-Key': key } },
       // the last 30 scene ids the child saw, so the server keeps the no-repeat rule across reloads and devices
-      body: { answer, ...(variantHistory?.length ? { variant_history: variantHistory.slice(-30) } : {}) },
+      body: { answer, ...(attempt ? { attempt } : {}), ...(variantHistory?.length ? { variant_history: variantHistory.slice(-30) } : {}) },
     }),
-  );
+  ).then((r) => r as AnswerResult); // narrowed until T046 reads retry_available
 }
 
 /** Pauses a session on the server (POST .../pause). Pair with resumeSession. */

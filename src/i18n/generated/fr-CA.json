@@ -148,14 +148,7 @@
       },
       "worlds": {
         "title": "Choisis ton monde",
-        "guide": "On va où aujourd’hui ? Choisis un monde.",
-        "lockedTitle": "Ce monde dort encore",
-        "lockedText": "Un adulte peut l’ouvrir dans l’espace parent. Choisis un autre monde pour l’instant.",
-        "lockedOk": "Compris",
-        "availableTitle": "Mondes disponibles",
-        "showDisabled": "Voir les mondes désactivés ({count})",
-        "hideDisabled": "Cacher les mondes désactivés",
-        "disabledTitle": "Mondes désactivés"
+        "guide": "On va où aujourd’hui ? Choisis un monde."
       },
       "journey": {
         "back": "Retour aux mondes",
@@ -464,8 +457,7 @@
         "title": "Gérer l'abonnement",
         "current": {
           "title": "Votre forfait",
-          "renews": "Votre forfait se renouvelle le {date}.",
-          "trial": "Vous essayez Numerix gratuitement. Choisissez un forfait quand vous voulez pour continuer à jouer après l'essai.",
+          "accessUntil": "Accès jusqu'au {date}.",
           "unpaid": "Un paiement est dû. Payez maintenant pour que vos enfants puissent continuer à jouer.",
           "expired": "Votre forfait est terminé. Choisissez un forfait pour rejouer. Les progrès sont conservés.",
           "canceled": "Votre forfait est annulé. Vos enfants peuvent jouer jusqu'au {date}.",
@@ -474,17 +466,9 @@
         "plans": {
           "title": "Choisir un forfait",
           "current": "Votre forfait",
-          "priceFree": "Gratuit",
           "perMonth": "par mois, CAD",
           "perYear": "par an, CAD",
           "priceUnknown": "Prix affiché au paiement",
-          "free": {
-            "name": "Gratuit",
-            "features": [
-              "Essayer Numerix sans frais",
-              "Un petit choix d'histoires"
-            ]
-          },
           "family_monthly": {
             "name": "Famille, mensuel",
             "features": [
@@ -505,7 +489,7 @@
         "method": {
           "title": "Comment voulez-vous payer?",
           "secure": "Vous ne tapez jamais de numéro de carte ici. En continuant, le paiement se termine sur la page sécurisée du fournisseur de paiement.",
-          "testNote": "Dans cette version d'essai, le paiement se termine tout de suite et aucun argent n'est prélevé.",
+          "testNote": "Dans cette version de démonstration, le paiement se termine tout de suite et aucun argent n'est prélevé.",
           "card": {
             "name": "Carte de crédit ou de débit",
             "hint": "Visa, Mastercard, Amex"
@@ -616,6 +600,18 @@
       "title": "Cette question a déjà reçu une réponse",
       "description": "On recharge ton histoire."
     },
+    "retry_not_allowed": {
+      "title": "Un seul deuxième essai",
+      "description": "On passe à la suite de l'histoire."
+    },
+    "world_inactive": {
+      "title": "Ce monde n'est pas encore ouvert",
+      "description": "Choisis un autre monde pour continuer."
+    },
+    "world_not_ready": {
+      "title": "Ce monde n'est pas encore prêt",
+      "description": "Choisis un des mondes proposés."
+    },
     "invalid_pin": {
       "title": "Ce code ne correspond pas",
       "description": "Essaie encore."
@@ -706,7 +702,10 @@
     "robots": "Robots",
     "arts": "Arts",
     "hiver": "Hiver",
-    "jeux": "Jeux"
+    "jeux": "Jeux",
+    "histoires": "Histoires africaines",
+    "english": "English",
+    "francais": "Français"
   },
   "lib": {
     "notify": {
@@ -1112,7 +1111,10 @@
         "robots": "{n, plural, one {engrenage} other {engrenages}}",
         "arts": "{n, plural, one {pinceau} other {pinceaux}}",
         "hiver": "{n, plural, one {flocon} other {flocons}}",
-        "jeux": "{n, plural, one {dé} other {dés}}"
+        "jeux": "{n, plural, one {dé} other {dés}}",
+        "histoires": "{n, plural, one {tambour} other {tambours}}",
+        "english": "{n, plural, one {crayon} other {crayons}}",
+        "francais": "{n, plural, one {crayon} other {crayons}}"
       },
       "alt": {
         "add": "{a} {ia} et {b} {ib}, à réunir.",
@@ -1143,9 +1145,8 @@
       "fresh": "Une nouvelle série t'attend"
     },
     "subscriptionBadge": {
-      "trial": "{count, plural, =0 {L'essai gratuit se termine aujourd'hui} one {Essai gratuit, # jour restant} other {Essai gratuit, # jours restants}}",
       "active": "Actif",
-      "activeUntil": "Actif, renouvelé le {date}",
+      "activeUntil": "Accès jusqu'au {date}",
       "unpaid": "Paiement à faire",
       "expired": "Expiré",
       "canceled": "Annulé",
