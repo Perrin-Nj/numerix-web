@@ -469,6 +469,9 @@
           "perMonth": "par mois, CAD",
           "perYear": "par an, CAD",
           "priceUnknown": "Prix affiché au paiement",
+          "standard": {
+            "name": "Standard"
+          },
           "family_monthly": {
             "name": "Famille, mensuel",
             "features": [

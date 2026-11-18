@@ -947,7 +947,7 @@ paths:
     get:
       tags: [Content]
       operationId: adminContentCoverage
-      summary: Question counts by status and type per quest, and the missing quota per world
+      summary: Question counts by status and type per quest, and the missing quota per world (quests and worlds also carry by_grade, grade_min and grade_max, worlds grade_quota_missing)
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -1382,7 +1382,7 @@ components:
         id: { type: string }
         at: { type: string, format: date-time }
         actor: { type: string }
-        action: { type: string, example: parent.block }
+        action: { type: string, example: parent.block, description: 'Includes world.status and parent.free_access' }
         target_type: { type: string, enum: [parent, child, config, plans, notification] }
         target_id: { type: string }
         detail: { type: string, maxLength: 300 }
@@ -1453,6 +1453,8 @@ components:
         hint: { type: object, properties: { fr: { type: string }, en: { type: string } } }
         answer: { type: object, additionalProperties: true }
         tags: { type: array, items: { type: string } }
+        style: { type: string, enum: [drill, context], description: 'Drills are served to grades 1 and 2 only; absent means context.' }
+        retry_hint: { type: object, description: 'Shown in the second-try window; never the answer (validator code answer_leak)', properties: { fr: { type: string }, en: { type: string } } }
     QuestionRecord:
       type: object
       required: [id, status, version, question]

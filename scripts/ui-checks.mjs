@@ -150,7 +150,7 @@ await check('home has a single scrollbar', async () => {
 });
 await check('home menu lists worlds, cards, progress (Defis and Decouvrir are off by default)', async () => {
   for (const n of [/mondes/i, /cartes/i, /mes progrès/i]) await page.getByRole('button', { name: n }).first().waitFor({ timeout: 5000 });
-  for (const n of [/^défis/i, /^découvrir/i]) if (await page.locator('main').getByRole('button', { name: n }).count()) throw new Error(`home still shows ${n}`);
+  for (const n of [/^défis/i, /^découvrir(?! ce monde)/i]) if (await page.locator('main').getByRole('button', { name: n }).count()) throw new Error(`home still shows ${n}`);
 });
 await check('theme switch changes the page theme', async () => {
   const get = () => page.evaluate(() => document.documentElement.dataset.theme ?? document.documentElement.className);

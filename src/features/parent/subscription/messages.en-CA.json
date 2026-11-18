@@ -17,6 +17,7 @@
           "perMonth": "per month, CAD",
           "perYear": "per year, CAD",
           "priceUnknown": "Price shown at payment",
+          "standard": { "name": "Standard" },
           "family_monthly": {
             "name": "Family, monthly",
             "features": ["All worlds and stories", "Reports for the grown-up", "Cancel any time"]

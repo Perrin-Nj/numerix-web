@@ -38,18 +38,22 @@ const page = await ctx.newPage();
 await parentLogin(page, BASE);
 await kidEnter(page, BASE);
 const old = await setSections({ challenges: false, discover: false, daily_quest: false });
+// the first-visit tour and the welcome gift hide the page from the accessibility tree until dismissed
+async function clearOverlays(p) {
+  await p.getByRole('button', { name: /passer la visite/i }).first().click({ timeout: 6000 }).catch(() => {});
+  await p.getByRole('button', { name: /plus tard/i }).first().click({ timeout: 3000 }).catch(() => {});
+}
 // what the home shows now: tiles inside <main> only (the nav bar sits outside it)
 async function seen() {
   await page.goto(`${BASE}/play/home`, { waitUntil: 'networkidle' });
-  const skip = page.getByRole('button', { name: /passer la visite/i });
-  if (await skip.count()) await skip.first().click().catch(() => {});
-  await page.getByRole('button', { name: /^mondes/i }).first().waitFor({ timeout: 15000 });
+  await clearOverlays(page);
+  await page.getByRole('button', { name: /mondes/i }).first().waitFor({ timeout: 15000 });
   const main = page.locator('main');
   return {
-    challenges: await main.getByRole('button', { name: /^défis/i }).count(),
-    discover: await main.getByRole('button', { name: /^découvrir/i }).count(),
+    challenges: await main.getByRole('button', { name: /défis/i }).count(),
+    discover: await main.getByRole("button", { name: /^découvrir(?! ce monde)/i }).count(),
     quest: await main.getByText(/défi du jour/i).count(),
-    worlds: await main.getByRole('button', { name: /^mondes/i }).count(),
+    worlds: await main.getByRole('button', { name: /mondes/i }).count(),
   };
 }
 try {
@@ -65,11 +69,12 @@ try {
     // a new page object avoids the 60 s query cache of the old one
     const p2 = await ctx.newPage();
     await p2.goto(`${BASE}/play/home`, { waitUntil: 'networkidle' });
+    await clearOverlays(p2);
     const main = p2.locator('main');
-    await main.getByRole('button', { name: /^mondes/i }).first().waitFor({ timeout: 15000 });
+    await main.getByRole('button', { name: /mondes/i }).first().waitFor({ timeout: 15000 });
     const now = {
-      challenges: await main.getByRole('button', { name: /^défis/i }).count(),
-      discover: await main.getByRole('button', { name: /^découvrir/i }).count(),
+      challenges: await main.getByRole('button', { name: /défis/i }).count(),
+      discover: await main.getByRole("button", { name: /^découvrir(?! ce monde)/i }).count(),
       quest: await main.getByText(/défi du jour/i).count(),
     };
     ok(`${key} on: its block shows`, now[field] > 0, JSON.stringify(now));

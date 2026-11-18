@@ -1334,7 +1334,7 @@ paths:
                   value: { status: active, plan: family_monthly, method: card, renews_at: '2026-11-11T14:00:00Z', can_play: true, days_left: 30 }
                 hosted:
                   summary: Processor, redirect the browser
-                  value: { status: trial, plan: free, trial_ends_at: '2026-10-26T14:00:00Z', can_play: true, days_left: 14, checkout_url: 'https://checkout.example-processor.com/c/cs_123' }
+                  value: { status: active, plan: free, access_until: '2026-10-26T14:00:00Z', can_play: true, checkout_url: 'https://checkout.example-processor.com/c/cs_123' }
         '422': { $ref: '#/components/responses/ValidationError' }
         '409': { $ref: '#/components/responses/Conflict' }
   /subscription/cancel:

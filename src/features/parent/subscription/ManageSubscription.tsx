@@ -87,8 +87,8 @@ function CurrentPlan({ sub }: { sub: Subscription }) {
     <Panel title={t('current.title')} tone="brand">
       <div className="flex flex-wrap items-center gap-3">
         <SubscriptionBadge status={sub.status} date={date ?? undefined} />
-        {/* the plan id `free` is a machine id: never shown */}
-        {sub.plan !== 'free' && <span className="font-display text-lg font-semibold">{t(`plans.${sub.plan}.name`)}</span>}
+        {/* the plan id `free` is a machine id and never shown: parents read a neutral name */}
+        <span className="font-display text-lg font-semibold">{t(`plans.${sub.plan === 'free' ? 'standard' : sub.plan}.name`)}</span>
       </div>
       <p className="mt-3 text-muted">
         {sub.status === 'active' && date && t('current.accessUntil', { date: format.dateTime(new Date(date), { dateStyle: 'long' }) })}
