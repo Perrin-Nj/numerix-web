@@ -20,7 +20,7 @@ import { Icon } from '@/ui/icon';
 import { Panel } from '@/ui/panel';
 import { ScreenState } from '@/game/screen-state';
 import { Skeleton } from '@/ui/skeleton';
-import { Switch } from '@/ui/switch';
+import { SwitchRow } from '@/game/switch-row';
 
 function GrowthLines({ g }: { g: { current: { chapters_completed: number; skills_mastered: number }; previous: { chapters_completed: number; skills_mastered: number } } }) {
   const t = useTranslations('screens.play.me');
@@ -92,7 +92,7 @@ function VoicePanel() {
       <div className="flex flex-col gap-4">
         {!prefs.musicLocked && adminMusic && (
           <>
-            <Switch label={tm('switch')} description={tm('switchHint')} checked={prefs.music} onCheckedChange={(music) => save({ music })} />
+            <SwitchRow label={tm('switch')} description={tm('switchHint')} checked={prefs.music} onCheckedChange={(music) => save({ music })} />
             {prefs.music && (
               <Choice
                 label={tm('volume')}
@@ -106,9 +106,9 @@ function VoicePanel() {
             )}
           </>
         )}
-        <Switch label={t('vibration')} description={t('vibrationHint')} checked={prefs.vibration} onCheckedChange={(vibration) => prefs.set({ vibration })} />
-        <Switch label={t('voice')} description={t('voiceHint')} checked={prefs.voice} onCheckedChange={(voice) => save({ voice })} />
-        <Switch label={t('hints')} description={t('hintsHint')} checked={prefs.hints} onCheckedChange={(hints) => prefs.set({ hints })} />
+        <SwitchRow label={t('vibration')} description={t('vibrationHint')} checked={prefs.vibration} onCheckedChange={(vibration) => prefs.set({ vibration })} />
+        <SwitchRow label={t('voice')} description={t('voiceHint')} checked={prefs.voice} onCheckedChange={(voice) => save({ voice })} />
+        <SwitchRow label={t('hints')} description={t('hintsHint')} checked={prefs.hints} onCheckedChange={(hints) => prefs.set({ hints })} />
         {prefs.hints && (
           <>
             <Choice

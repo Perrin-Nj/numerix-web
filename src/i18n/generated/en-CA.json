@@ -777,6 +777,10 @@
       "next": "Next chapter",
       "back": "Back to my path"
     },
+    "childCard": {
+      "delete": "Delete profile",
+      "deleteFor": "Delete {name}'s profile"
+    },
     "consequence": {
       "skip": "Skip the animation",
       "caption": {
@@ -1144,6 +1148,10 @@
       "canceled": "Canceled",
       "canceledUntil": "Canceled, access until {date}",
       "blocked": "Account paused"
+    },
+    "switchRow": {
+      "on": "On",
+      "off": "Off"
     },
     "welcomeGift": {
       "title": "A gift is waiting for you",
