@@ -15,6 +15,7 @@ import { Select } from '@/ui/select';
 import { Skeleton } from '@/ui/skeleton';
 import { ScreenState } from '@/game/screen-state';
 import { SwitchRow } from '@/game/switch-row';
+import { SettingsGrid } from '@/ui/settings-grid';
 
 /** Per-child settings: goal, time limit, sound, read aloud, languages, worlds, data export and deletion. */
 export function SettingsScreen({ childId }: { childId: string }) {
@@ -58,7 +59,7 @@ export function SettingsScreen({ childId }: { childId: string }) {
       {draft && (
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
           <Panel title={t('play')} icon="settings">
-            <div className="flex flex-col gap-3">
+            <SettingsGrid>
               <Select
                 label={t('goal')}
                 value={String(draft.daily_goal_chapters)}
@@ -92,11 +93,11 @@ export function SettingsScreen({ childId }: { childId: string }) {
                 label={t('rememberOnDevice')}
                 description={t('rememberOnDeviceHint')}
               />
-            </div>
+            </SettingsGrid>
           </Panel>
 
           <Panel title={t('worlds')} icon="map">
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-3">
+            <SettingsGrid>
               {WORLD_IDS.map((w: WorldId) => {
                 const on = draft.enabled_worlds.includes(w);
                 return (
@@ -114,7 +115,7 @@ export function SettingsScreen({ childId }: { childId: string }) {
                   />
                 );
               })}
-            </div>
+            </SettingsGrid>
             <p className="mt-2 text-sm text-muted">{t('worldsHint')}</p>
           </Panel>
 

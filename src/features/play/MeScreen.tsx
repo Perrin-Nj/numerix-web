@@ -21,6 +21,8 @@ import { Panel } from '@/ui/panel';
 import { ScreenState } from '@/game/screen-state';
 import { Skeleton } from '@/ui/skeleton';
 import { SwitchRow } from '@/game/switch-row';
+import { ChoiceChips } from '@/ui/choice-chips';
+import { SettingsGrid } from '@/ui/settings-grid';
 
 function GrowthLines({ g }: { g: { current: { chapters_completed: number; skills_mastered: number }; previous: { chapters_completed: number; skills_mastered: number } } }) {
   const t = useTranslations('screens.play.me');
@@ -31,21 +33,6 @@ function GrowthLines({ g }: { g: { current: { chapters_completed: number; skills
       <p className="text-lg">{t('growthLine', { now: chapters, before: g.previous.chapters_completed })}</p>
       <p className="text-lg">{t('skillsLine', { now: skills, before: g.previous.skills_mastered })}</p>
     </>
-  );
-}
-
-function Choice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
-  return (
-    <div role="group" aria-label={label} className="flex flex-col gap-2">
-      <span className="font-display font-semibold">{label}</span>
-      <div className="flex gap-2">
-        {options.map((o) => (
-          <Button key={String(o.value)} size="sm" variant={o.value === value ? 'primary' : 'secondary'} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
-            {o.label}
-          </Button>
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -64,7 +51,7 @@ function LanguagePanel({ childId }: { childId: string | null }) {
   return (
     <Panel title={t('title')}>
       {allowed ? (
-        <Choice
+        <ChoiceChips
           label={t('label')}
           value={locale.startsWith('en') ? 'en-CA' : 'fr-CA'}
           options={[
@@ -89,12 +76,12 @@ function VoicePanel() {
   const adminMusic = usePublicConfig().data?.music.enabled ?? true;
   return (
     <Panel title={t('title')}>
-      <div className="flex flex-col gap-4">
+      <SettingsGrid>
         {!prefs.musicLocked && adminMusic && (
           <>
             <SwitchRow label={tm('switch')} description={tm('switchHint')} checked={prefs.music} onCheckedChange={(music) => save({ music })} />
             {prefs.music && (
-              <Choice
+              <ChoiceChips
                 label={tm('volume')}
                 value={prefs.musicVolume}
                 options={[
@@ -111,13 +98,13 @@ function VoicePanel() {
         <SwitchRow label={t('hints')} description={t('hintsHint')} checked={prefs.hints} onCheckedChange={(hints) => prefs.set({ hints })} />
         {prefs.hints && (
           <>
-            <Choice
+            <ChoiceChips
               label={t('delay')}
               value={prefs.hintDelaySec}
               options={([15, 30, 45] as const).map((n) => ({ value: n, label: t('delayUnit', { n }) }))}
               onChange={(hintDelaySec) => prefs.set({ hintDelaySec })}
             />
-            <Choice
+            <ChoiceChips
               label={t('volume')}
               value={prefs.hintVolume}
               options={[
@@ -129,7 +116,7 @@ function VoicePanel() {
             />
           </>
         )}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 @2xl:col-span-full">
           <Button variant="secondary" iconLeft={<Icon name="volume" />} disabled={!prefs.voice} onClick={() => sp.speak(t('sample'))}>
             {t('test')}
           </Button>
@@ -137,7 +124,7 @@ function VoicePanel() {
             {!prefs.computerVoice ? null : !sp.supported || (sp.voicesLoaded && !sp.voiceLabel) ? t('noVoice') : sp.voiceLabel ? t('using', { name: sp.voiceLabel }) : null}
           </p>
         </div>
-      </div>
+      </SettingsGrid>
     </Panel>
   );
 }

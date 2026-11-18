@@ -16,7 +16,7 @@ export type SwitchRowProps = {
 
 /**
  * One tappable row: the switch sits right beside its label (never at the far edge), the whole row toggles it, and the state is
- * written out (On or Off) under the switch so colour is never the only signal. 48 px tall at least, at most 28 rem wide.
+ * written out (On or Off) under the switch so colour is never the only signal. 48 px tall at least, full width of its container (put rows in a SettingsGrid).
  */
 export function SwitchRow({ checked, onCheckedChange, label, description, disabled, className }: SwitchRowProps) {
   const t = useTranslations('game.switchRow');
@@ -25,7 +25,7 @@ export function SwitchRow({ checked, onCheckedChange, label, description, disabl
   return (
     <label
       className={cn(
-        'flex min-h-12 w-full max-w-[28rem] items-center gap-3 rounded-[var(--radius-control)] border px-3 py-2 transition-colors',
+        'flex min-h-12 w-full items-center gap-3 rounded-[var(--radius-control)] border px-3 py-2 transition-colors',
         'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand',
         checked ? 'border-brand/50 bg-brand-soft' : 'border-line bg-elevated',
         disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-brand/60',

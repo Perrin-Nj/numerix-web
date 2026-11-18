@@ -218,7 +218,7 @@ export function ManageSubscription() {
               {plansQ.error && <ErrorPanel error={plansQ.error} onRetry={() => void plansQ.refetch()} />}
               {plansQ.isLoading && <Skeleton shape="block" className="h-[640px] sm:h-[270px]" />}
               {plansQ.data && (
-                <fieldset className="grid gap-3 sm:grid-cols-3">
+                <fieldset className="grid gap-3 sm:grid-cols-2">
                   <legend className="sr-only">{t('plans.title')}</legend>
                   <PlanCard id="free" selected={false} current={sub.plan === 'free'} />
                   {PAID.map((id) => (
