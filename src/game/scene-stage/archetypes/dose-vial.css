@@ -1,5 +1,5 @@
 /* medecine.dose-vial. Base style = settled picture. Compositor-only animation on small promoted boxes; the far lane is static except the curtain. */
-.dv-root { position: absolute; inset: 0; --hs: 54; --u: min(1cqw, calc(100cqh / var(--hs))); --mood-delay: calc(var(--rv-base, 0s) + 0.95s + var(--left, 0) * 0.42s + 0.25s); }
+.dv-root { position: absolute; inset: 0; --hs: 54; --wf: 1.15; --u: min(calc(var(--wf, 1) * 1cqw), calc(100cqh / var(--hs))); --mood-delay: calc(var(--rv-base, 0s) + 0.95s + var(--left, 0) * 0.42s + 0.25s); }
 
 /* Clinic: pale mint wall, ceiling lamp glow, a window with a curtain that sways once every few seconds, a shelf, a counter. Atmospheric, no blur. */
 .dv-wall { position: absolute; inset: -6%; background: linear-gradient(180deg, #b7e6d9 0%, #d3f0e7 55%, #e6f7f0 100%); }
@@ -100,7 +100,7 @@
 .nx-stage[data-phase='ok'] .pp-happy, .nx-stage[data-phase='ok'] .pp-open { transition: opacity 0.12s linear var(--mood-delay); }
 
 /* Gentle miss: the typical wrong value hangs pale above the vial, then slides away (moves.css ghost-sum); the puppy tilts its head (medecine.css) */
-.dv-ghost { text-align: center; font: 800 calc(var(--u) * 11) / 1 var(--font-display, system-ui); color: rgb(255 255 255 / 0.9); -webkit-text-stroke: calc(var(--u) * 0.25) rgb(70 150 170 / 0.6); }
+.dv-ghost { text-align: center; font: 800 calc(var(--u) * 14) / 1 var(--font-display, system-ui); color: rgb(255 255 255 / 0.92); -webkit-text-stroke: calc(var(--u) * 0.35) rgb(50 130 150 / 0.75); }
 
 /* parts that must stay glued to their parent at any width live inside its sprite */
 .dv-dropper-move { position: absolute; left: calc(var(--u) * var(--dx)); bottom: calc(100% + var(--u) * 1.2); width: calc(var(--u) * 6.2); }

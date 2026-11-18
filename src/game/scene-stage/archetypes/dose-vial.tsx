@@ -102,7 +102,7 @@ export default function DoseVial({ scene }: ArchetypeProps) {
       </Layer>
       <Layer z={0}>
         <MedDefs />
-        <Sprite x={-31} y={FEET} w={24} anchor="feet">
+        <Sprite x={-28} y={FEET} w={24} anchor="feet">
           <div className="nx-shadow dv-pshadow" />
           <div className="mv-unit dv-puppy nx-anim">
             <Puppy />

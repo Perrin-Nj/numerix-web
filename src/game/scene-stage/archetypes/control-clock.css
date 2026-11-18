@@ -1,6 +1,6 @@
 /* espace.control-clock: huge wall clock, window with rocket, steam and a supply drone. Base style = settled picture.
    Window geometry (art units from the stage centre): left +6, top -27, width 40, height 46. The clock overlaps its left edge. */
-.ck-root { position: absolute; inset: 0; --hs: 52; --u: min(1cqw, calc(100cqh / var(--hs))); --wl: calc(50% + var(--u) * 6 * var(--sx, 1)); --wt: calc(50% - var(--u) * 27); --ww: calc(var(--u) * 40); --wh: calc(var(--u) * 46); }
+.ck-root { position: absolute; inset: 0; --hs: 52; --wf: 1.12; --u: min(calc(var(--wf, 1) * 1cqw), calc(100cqh / var(--hs))); --wl: calc(50% + var(--u) * 6 * var(--sx, 1)); --wt: calc(50% - var(--u) * 27); --ww: calc(var(--u) * 40); --wh: calc(var(--u) * 46); }
 
 /* Far lane: the morning scenery inside the window, static */
 .ck-sky { position: absolute; left: var(--wl); top: var(--wt); width: var(--ww); height: var(--wh); overflow: hidden; background: linear-gradient(180deg, #8fc6ee 0%, #cfe6f4 52%, #ffe2bd 100%); }
@@ -86,11 +86,11 @@
 .nx-stage[data-phase='ok'] .ck-drone-in { rotate: 0deg; }
 
 /* Gentle miss: the hands dim, the long hand pulses wide (visible), then the short hand's numeral is ringed; tag icons pulse in turn; the drone tilts */
-.ck-tag { position: absolute; width: 13%; aspect-ratio: 1; border-radius: 22%; background: #fff; display: grid; place-items: center; box-shadow: 0 calc(var(--u) * 0.4) calc(var(--u) * 1) rgb(30 40 80 / 0.3); opacity: 0; }
+.ck-tag { position: absolute; width: 18%; aspect-ratio: 1; border-radius: 22%; background: #fff; display: grid; place-items: center; box-shadow: 0 calc(var(--u) * 0.4) calc(var(--u) * 1) rgb(30 40 80 / 0.3); opacity: 0; }
 .ck-tag b { display: block; width: 24%; background: #14141a; border-radius: 99px; }
-.ck-tag-a { left: -17%; top: 26%; }
+.ck-tag-a { left: -24%; top: 22%; }
 .ck-tag-a b { height: 38%; }
-.ck-tag-b { left: -17%; top: 50%; }
+.ck-tag-b { left: -24%; top: 50%; }
 .ck-tag-b b { height: 66%; }
 .nx-stage[data-phase='ko'] .ck-tag { opacity: 1; }
 .nx-stage[data-ko='check-hands'][data-phase='ko'] .ck-body { opacity: 0.5; }

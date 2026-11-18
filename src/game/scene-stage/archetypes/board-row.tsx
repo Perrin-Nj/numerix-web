@@ -88,6 +88,22 @@ export default function BoardRow({ scene }: ArchetypeProps) {
       </Layer>
       <Layer z={-60} par={-0.5} drift="b">
         <div className="br-table" />
+        <Sprite x={-38} y={21} w={11}>
+          <svg viewBox="0 0 60 44" aria-hidden>
+            <ellipse cx="30" cy="36" rx="28" ry="7" fill="#fff" />
+            <ellipse cx="30" cy="34" rx="22" ry="5" fill="#e9eef5" />
+            <path d="M14 14 H46 L43 32 Q30 38 17 32Z" fill="#fffdf8" />
+            <ellipse cx="30" cy="14" rx="16" ry="4" fill="#7a4a2c" />
+            <path d="M46 18 Q56 18 54 26 Q52 31 44 29" fill="none" stroke="#fffdf8" strokeWidth="3.4" />
+          </svg>
+        </Sprite>
+        <Sprite x={34} y={21} w={13}>
+          <svg viewBox="0 0 70 40" aria-hidden>
+            <ellipse cx="35" cy="28" rx="33" ry="9" fill="#fff" />
+            <path d="M12 26 Q20 6 36 8 Q52 6 60 26 Q36 32 12 26Z" fill="#e2a653" />
+            <path d="M26 12 Q31 22 29 28 M38 10 Q42 21 41 29 M48 14 Q50 22 49 28" stroke="#c27f31" strokeWidth="2" fill="none" strokeLinecap="round" />
+          </svg>
+        </Sprite>
         <Sprite x={40} y={-3} w={13} anchor="feet">
           <svg viewBox="0 0 60 70" aria-hidden>
             <path d="M12 68 L15 44 H45 L48 68Z" fill="#c8754a" />
@@ -118,7 +134,7 @@ export default function BoardRow({ scene }: ArchetypeProps) {
             {placed.map((i, k) => (
               <div key={`p${i}`} className="br-pawn" style={{ left: pct(quad(i, cols).cx, VB.w), top: feetTop, '--i': k } as CSSProperties}>
                 <div className="nx-shadow br-shadow" />
-                <div className="mv-unit br-unit nx-anim" style={{ '--i': k, '--sb': -2.4 } as CSSProperties}>
+                <div className="mv-unit br-unit nx-anim" style={{ '--i': k, '--sb': -4.2 } as CSSProperties}>
                   <div className={`br-hop nx-anim ${i === placed[placed.length - 1] ? 'br-last' : ''}`}>
                     <div className="br-breath nx-anim" style={{ '--d': `${1.7 + k * 0.43}s` } as CSSProperties}>
                       <Pawn i={k} />
