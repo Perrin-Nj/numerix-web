@@ -1,6 +1,6 @@
 # scene-stage
 
-Illustrated 3D scenes for in-play questions in `echecs`, `medecine` and `espace`. One archetype (code, reviewed once, lazy loaded) plus one spec per question (data, bound to the question's own numbers). Owner art decision (spec 001, decision 17): layered CSS 3D, inline SVG with gradients and soft shadows, and a light canvas 2D particle layer. No WebGL, no dependency added.
+Illustrated 3D scenes for in-play questions in `echecs`, `medecine` and `espace`. One archetype (code, reviewed once, lazy loaded) plus one spec per question (data, bound to the question's own numbers). Owner art decision (spec 001, decision 17): layered CSS 3D lanes, HTML sprites holding small inline SVG art with gradients and soft shadows, and a reveal-only canvas 2D layer. No WebGL, no dependency added.
 
 ## Public API
 
@@ -21,9 +21,12 @@ Illustrated 3D scenes for in-play questions in `echecs`, `medecine` and `espace`
 | `bind.ts` | `resolveScene`: numbers from `text`, `calc`, `math_text`, `visual`, `answer` (reveal only); provenance rule; count cap 60 |
 | `describe.ts` | accessible label from the spec's `alt` with resolved numbers |
 | `clock.ts` | the one `requestAnimationFrame` loop, jank detection, tier detection, frame sampling (`window.__nxFrames`, only with `?perf=1` or Playwright) |
-| `rig.css` | perspective stage, lanes, camera moves, light, lite tier, reduced motion |
+| `rig.css` | stage, art unit `--u`, lanes, camera, key lights, kit classes (sprite, shadow, gloss, motes, breathe, blink), lite tier, reduced motion |
 | `Layer.tsx` | one depth lane (`z` in px, compensating scale) |
-| `fx/Particles.ts` | canvas motes, glints, sparkle burst, fireflies, at most 150 particles, DPR at most 2 |
+| `fx/Particles.ts` | reveal-only canvas: story-shaped burst (paper, bubble, star) and fireflies, at most 150 particles, asleep when empty |
+| `moves.ts`, `kit/moves.css` | the hook, right and wrong move library (ids implemented once) |
+| `kit/Sprite.tsx` | `Sprite`, `Shadow`, `Motes` building blocks |
+| `kit/<world>.tsx/.css` | world kits: echecs (6 pawn looks, flag), medecine (puppy rig, drop, dropper, cloud), espace (clock face, hands, rocket, drone) |
 | `registry.ts` | archetype id to lazy chunk, `ARCHETYPE_META`, `preloadScene` |
 | `archetypes/*` | one `.tsx` and one `.css` per archetype |
 | `validate.ts` | content gate used by `scripts/check-scene-spec.mjs` |
@@ -32,9 +35,9 @@ Illustrated 3D scenes for in-play questions in `echecs`, `medecine` and `espace`
 
 | id | world | what it draws | bound from the question |
 |---|---|---|---|
-| `echecs.board-row` | echecs | one lacquered board row, friendly pawns on the question's cells, free squares counted at reveal | `cols`, `covered` (visual cells), `free` (answer) |
-| `medecine.dose-tray` | medecine | puppy, dropper, ten-frame tray: `given` blue drops, the rest empty, the missing ones fall in gold at reveal | `total`, `given` (text), `left` (answer) |
-| `espace.control-clock` | espace | control centre clock, planet window, robot; hands wind to the time | `hour`, `minute` (visual) |
+| `echecs.board-row` | echecs | a long lacquered board row in a club room with a snow window; six distinct pawn characters on the question's cells; breathing free squares; flags or step-back plus a count at the reveal | `cols`, `covered` (visual cells), `free` (answer) |
+| `medecine.dose-vial` | medecine | a clinic corner: puppy on an exam table watches the dropper beside a dose vial (marks every 5, drops from the bottom), thought cloud hook; the dropper visits each free column and the missing drops fall in, counted; wrong: a ghost tag with the typical wrong value fades | `total`, `given` (text), `left` (answer), `wrong` (derived add, reveal only) |
+| `espace.control-clock` | espace | huge wall clock in mission control, window with rocket, steam and a supply drone; hands wind to ANY hh:mm | `hour`, `minute` (visual) |
 
 ## How to author a new scene (data only, when an archetype exists)
 
@@ -92,3 +95,16 @@ Each row ends with a status: `approved` or `rejected` (plus `in_review` and `cha
 ## Checks
 
 `pnpm check:scenes` (spec content gate and bundle budget), `node scripts/no-cartoon-check.mjs --self-test` (the scoped art allowlist: `src/game/scene-stage/` may hold drawn figurative art; emoji, DiceBear and Fluent packs stay banned there; every other folder keeps every ban), `pnpm exec vitest run --project unit`.
+
+## Art system rules (from the pilot review, enforced in review)
+
+1. **Art unit.** Everything is sized in `--u`: `min(--wf cqw, 100cqh / --hs)`. `--hs` is the subject height in units, so the subject can never overflow the stage, and `--wf` lets it fill the width. Wide stages spread sprite x offsets by `--sx` (1.25, 1.55, 1.8). The subject must fill at least 55 percent of the stage width on phone, tablet, desktop and TV (check the evidence frames at the five viewports).
+2. **No filters.** No `filter`, no `backdrop-filter`, no blend modes. Depth is atmospheric (pale, low contrast far lanes), parallax lanes and moving light. Nothing inside a lane animates except small promoted boxes.
+3. **Compositor only.** Animate `transform`, `translate`, `rotate`, `scale`, `opacity` on HTML boxes (`.nx-anim`). Never animate inside a stage-sized SVG, and keep breathing on a wrapper box, not on an SVG group (that repaints the svg every frame). Characters are built from separately promoted layers (see the puppy: tail, body, head with ears). At most 4 animated groups per object, at most 6 things moving at once during a reveal.
+4. **Real light.** One lamp cycle (11 s) drives every `.nx-shadow` sway and every `.nx-gloss` glint, so light and shadow agree. Key lights are presets (`data-light`).
+5. **Characters, not clones.** A counted object is a character with variation per index (look, accessory, expression, idle phase). Rigs have an eye line (`.nx-pupil` with `--lx`, `--ly`), blink, and moods keyed on the stage phase (idle, happy, thinking).
+6. **Pointer parallax only.** The pointer slides the lanes by their `par` factor, never rotates the stage, and the subject lane stays put, so nothing clips at 360 px.
+7. **Hook, right and wrong from the library.** The spec picks ids from `moves.ts`. Wrong moves are as visible as right ones (a head tilt, a step back of several units, a ghost number, a pulsing long hand), gentle, never red.
+8. **Brief conformance.** Every spec carries `brief` keywords that must occur in its approved brief line (`scene-briefs/<world>.md`), and the numbers of the brief's scene line must be the numbers the spec binds: `pnpm check:scenes` (`scripts/check-scene-brief.mjs`). The review compares the render with the brief and records deviations.
+9. **No hard-typed time or count.** The clock reads `hour` and `minute` from the visual for any hh:mm; the label describes the picture and never states the answer before the reveal; reveal text uses `{minute:pad2}`.
+10. **Performance gate.** Under 5 percent of frames above 20 ms at 4x CPU, measured by `scripts/play-scenes.mjs` with its own frame meter, on a production Storybook build (`storybook build`, then serve the folder) as well as dev.

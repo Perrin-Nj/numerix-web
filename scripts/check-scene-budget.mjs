@@ -19,13 +19,19 @@ const code = (f) => {
 };
 const bundle = (files) => files.map(code).join('\n');
 
-const core = ['SceneStage.tsx', 'Layer.tsx', 'SceneErrorBoundary.tsx', 'clock.ts', 'bind.ts', 'describe.ts', 'spec.ts', 'registry.ts', 'rig.css', 'fx/Particles.ts'].map((f) => path.join(DIR, f));
+const core = ['SceneStage.tsx', 'Layer.tsx', 'SceneErrorBoundary.tsx', 'clock.ts', 'bind.ts', 'describe.ts', 'spec.ts', 'registry.ts', 'moves.ts', 'rig.css', 'fx/Particles.ts'].map((f) => path.join(DIR, f));
 const rows = [{ name: 'core', kb: gz(bundle(core)) / 1024, max: CORE_KB }];
 const archDir = path.join(DIR, 'archetypes');
 for (const f of fs.readdirSync(archDir).filter((f) => f.endsWith('.tsx'))) {
   const css = path.join(archDir, f.replace('.tsx', '.css'));
   rows.push({ name: `archetype ${f.replace('.tsx', '')}`, kb: gz(bundle([path.join(archDir, f), ...(fs.existsSync(css) ? [css] : [])])) / 1024, max: ARCH_KB });
 }
+const kitDir = path.join(DIR, 'kit');
+for (const w of ['echecs', 'medecine', 'espace']) {
+  const files = [`${w}.tsx`, `${w}.css`].map((x) => path.join(kitDir, x)).filter((x) => fs.existsSync(x));
+  if (files.length) rows.push({ name: `kit ${w}`, kb: gz(bundle(files)) / 1024, max: ARCH_KB });
+}
+rows.push({ name: 'kit shared (Sprite, moves)', kb: gz(bundle([path.join(kitDir, 'Sprite.tsx'), path.join(kitDir, 'moves.css')])) / 1024, max: ARCH_KB });
 let bad = 0;
 for (const r of rows) {
   const ok = r.kb <= r.max;
