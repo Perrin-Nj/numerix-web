@@ -1,0 +1,73 @@
+/* medecine.dose-tray: a puppy, a dropper and a ten-frame tray. Base style = settled picture. */
+.dr-taken, .dr-add, .pup-hop, .pup-head, .pup-ear-f, .pup-ear-b, .pup-tail, .gl-bulb, .gl-dropper { transform-box: fill-box; transform-origin: 50% 100%; }
+.dr-ring, .dr-badge { transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* Entrance: the drops already taken fall in from the dropper one after another, stretched on the way, squashed on landing */
+.dr-taken { animation: dr-fall 0.62s linear calc(0.35s + var(--n) * 0.06s) backwards; }
+@keyframes dr-fall {
+  0% { transform: translate(var(--fx), var(--fy)) scale(0.5, 0.7); opacity: 0; animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.55); }
+  14% { opacity: 1; }
+  62% { transform: translate(0, 0) scale(0.82, 1.28); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  76% { transform: translate(0, 0) scale(1.26, 0.76); animation-timing-function: ease-out; }
+  90% { transform: scale(0.96, 1.06); }
+  100% { transform: none; }
+}
+
+/* Reveal: the missing drops (gold) fall into the empty places. Same fall, one by one. */
+.dr-add { opacity: 0; }
+.nx-stage[data-phase='ok'] .dr-add, .nx-stage[data-phase='ko'] .dr-add { opacity: 1; }
+.nx-stage[data-phase='ok'] .dr-add { animation: dr-fall 0.55s linear calc(var(--rv-base, 0s) + 0.6s + var(--n) * 0.13s) backwards; }
+.nx-stage[data-phase='ko'] .dr-add { animation: dr-fall 0.75s linear calc(var(--rv-base, 0s) + 0.8s + var(--n) * 0.22s) backwards; }
+.dr-ring { opacity: 0; }
+.nx-stage[data-phase='ok'] .dr-ring { animation: dr-ring 0.7s ease-out calc(var(--rv-base, 0s) + 0.6s + 0.34s + var(--n) * 0.13s) backwards; }
+.nx-stage[data-phase='ko'] .dr-ring { animation: dr-ring 0.9s ease-out calc(var(--rv-base, 0s) + 0.8s + 0.46s + var(--n) * 0.22s) backwards; }
+@keyframes dr-ring { 0% { opacity: 0.9; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.7); } }
+.dr-badge { opacity: 0; }
+.nx-stage[data-phase='ok'] .dr-badge, .nx-stage[data-phase='ko'] .dr-badge { opacity: 1; }
+.nx-stage[data-phase='ok'] .dr-badge { animation: dr-pop 0.7s linear calc(var(--rv-base, 0s) + 0.6s + var(--left) * 0.13s + 0.5s) backwards; }
+.nx-stage[data-phase='ko'] .dr-badge { animation: dr-pop 0.9s linear calc(var(--rv-base, 0s) + 0.8s + var(--left) * 0.22s + 0.6s) backwards; }
+@keyframes dr-pop {
+  0% { transform: scale(0); animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1); }
+  62% { transform: scale(1.22); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+
+/* Dropper: idle bob (nx-float) in the markup. Anticipation: it lifts and the bulb squeezes before the drops release. */
+.nx-stage[data-phase='ok'] .gl-bulb, .nx-stage[data-phase='ko'] .gl-bulb { animation: gl-squeeze calc(var(--left) * 0.17s + 0.5s) ease-in-out calc(var(--rv-base, 0s) + 0.35s) backwards; }
+@keyframes gl-squeeze { 0% { transform: none; } 12% { transform: scale(1.06, 0.8); } 86% { transform: scale(1.04, 0.86); } 100% { transform: none; } }
+.nx-stage[data-phase='ok'] .gl-dropper, .nx-stage[data-phase='ko'] .gl-dropper { animation: gl-lift calc(var(--left) * 0.17s + 0.7s) var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.25s) backwards; }
+@keyframes gl-lift { 0%, 100% { transform: none; } 14% { transform: translateY(-5px); } 80% { transform: translateY(-3px); } }
+
+/* Puppy: breathing in the markup. Idle: slow tail, ears sway, head looks at the dropper. */
+.pup-tail { animation: pup-wag 1.6s var(--nx-ease-io) infinite alternate; }
+@keyframes pup-wag { from { transform: rotate(-9deg); } to { transform: rotate(11deg); } }
+.pup-ear-f { animation: pup-ear 4.6s var(--nx-ease-io) 0.8s infinite alternate; }
+.pup-ear-b { animation: pup-ear 5.4s var(--nx-ease-io) 0.2s infinite alternate-reverse; }
+@keyframes pup-ear { from { transform: rotate(-2.5deg); } to { transform: rotate(3.5deg); } }
+.pup-head { animation: pup-look 7s var(--nx-ease-io) infinite alternate; }
+@keyframes pup-look { from { transform: rotate(-1.4deg) translateY(0); } to { transform: rotate(1.8deg) translateY(-1px); } }
+.pup-tongue { opacity: 0; }
+.nx-stage[data-phase='ok'] .pup-tongue { opacity: 1; }
+
+/* Entrance of the puppy: a small settle as the camera arrives */
+.pup-hop { animation: pup-settle 0.9s linear 0.1s backwards; }
+@keyframes pup-settle { 0% { transform: translateY(6px) scale(1.04, 0.94); opacity: 0; animation-timing-function: var(--nx-ease-out); } 100% { transform: none; opacity: 1; } }
+
+/* Right: two happy hops with crouch, stretch and squash, tail wagging fast */
+.nx-stage[data-phase='ok'] .pup-hop { animation: pup-hop 1.5s linear calc(var(--rv-base, 0s) + 0.6s + var(--left) * 0.13s + 0.2s) backwards; }
+@keyframes pup-hop {
+  0% { transform: none; animation-timing-function: ease-out; }
+  10% { transform: scale(1.06, 0.9); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  26% { transform: translateY(-20px) scale(0.94, 1.1); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
+  44% { transform: scale(1.1, 0.9); animation-timing-function: ease-out; }
+  52% { transform: scale(1.05, 0.95); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  68% { transform: translateY(-13px) scale(0.96, 1.07); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
+  84% { transform: scale(1.06, 0.94); }
+  100% { transform: none; }
+}
+.nx-stage[data-phase='ok'] .pup-tail { animation: pup-wag 0.4s var(--nx-ease-io) infinite alternate; }
+
+/* Wrong first answer: the puppy tilts its head, one soft nod, a slow tail. Nothing shakes. */
+.nx-stage[data-phase='ko'] .pup-head { animation: pup-tilt 2.6s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.8s) both; }
+@keyframes pup-tilt { 0% { transform: none; } 30%, 70% { transform: rotate(-11deg) translateY(1px); } 85% { transform: rotate(-4deg) translateY(3px); } 100% { transform: rotate(-6deg); } }
+.nx-stage[data-phase='ko'] .pup-tail { animation: pup-wag 2.4s var(--nx-ease-io) infinite alternate; }
