@@ -54,10 +54,10 @@ export function SettingsScreen({ childId }: { childId: string }) {
   }
 
   return (
-    <ParentPage title={t('title')} backHref={`/parent/children/${childId}`}>
+    <ParentPage wide title={t('title')} backHref={`/parent/children/${childId}`}>
       {!draft && <ScreenState isLoading={settings.isLoading} error={settings.error} isEmpty onRetry={() => void settings.refetch()} area="parent" skeleton={<Skeleton shape="block" className="nx-skeleton-card" height={240} />}>{null}</ScreenState>}
       {draft && (
-        <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
           <Panel title={t('play')} icon="settings">
             <SettingsGrid>
               <Select
