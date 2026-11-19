@@ -36,7 +36,7 @@ export function Crew({ i = 0, className = '' }: { i?: number; className?: string
       </g>
       <path className="cr-glad" d="M22 26 Q24.5 22.5 27 26 M33 26 Q35.5 22.5 38 26" fill="none" stroke="#1a1030" strokeWidth="1.6" strokeLinecap="round" />
       <path className="cr-smile" d="M25 32 Q30 36.5 35 32" fill="none" stroke="#7a3b2a" strokeWidth="1.5" strokeLinecap="round" />
-      <path className="cr-hm" d="M26 33.5 Q30 32 34 33.5" fill="none" stroke="#7a3b2a" strokeWidth="1.5" strokeLinecap="round" />
+      <path className="cr-hm" d="M26 32.6 Q30 34.6 34 32.6" fill="none" stroke="#7a3b2a" strokeWidth="1.5" strokeLinecap="round" />
       <path className="cr-brow" d="M21.5 20.5 L27 21.5 M33 21.5 L38.5 20.5" fill="none" stroke={hair} strokeWidth="1.4" strokeLinecap="round" />
       <path d="M16 18 C20 8 36 6 42 14" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" opacity=".55" />
     </svg>
@@ -219,6 +219,13 @@ const SYMS: Record<string, ReactNode> = {
       <rect x="15" y="5" width="10" height="6" rx="2" fill="#aab4c6" />
       <rect x="12" y="20" width="16" height="22" rx="3" fill="var(--c1,#7ff0d0)" />
       <path d="M21 22 L16 32 H20 L19 40 L25 29 H21Z" fill="#fff" opacity=".9" />
+    </symbol>
+  ),
+  box: (
+    <symbol id="es-box" viewBox="0 0 40 50">
+      <rect x="3" y="14" width="34" height="32" rx="4" fill="#d9e2f5" stroke="#8aa0c8" strokeWidth="1.6" />
+      <rect x="3" y="14" width="34" height="8" rx="3" fill="var(--c1,#6bb8ff)" />
+      <rect x="15" y="26" width="10" height="4" rx="2" fill="#8aa0c8" />
     </symbol>
   ),
   star: (

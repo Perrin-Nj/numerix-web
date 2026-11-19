@@ -164,7 +164,7 @@
 @container stage (max-aspect-ratio: 9 / 5) { .ck-radar, .ck-monitors { display: none; } }
 
 /* round 5: the detailed station (worlds/espace/kit BigStation) sits where the old one did, its dock on the same spot; the crew member has a face and reacts like the others */
-.ck-root .bs { position: absolute; left: 40.3%; top: 22%; width: 66%; height: auto; display: block; }
+.ck-root .bs { position: absolute; left: 40.3%; top: 24%; width: 55%; height: auto; display: block; }
 .ck-crew-fig { display: block; width: 100%; height: auto; }
 .nx-stage[data-phase='ok'] .ck-crew .cr-eyes, .nx-stage[data-phase='ok'] .ck-crew .cr-hm { opacity: 0; }
 .nx-stage[data-phase='ok'] .ck-crew .cr-glad, .nx-stage[data-phase='ok'] .ck-crew .cr-smile { opacity: 1; }

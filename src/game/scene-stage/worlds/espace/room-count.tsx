@@ -72,7 +72,7 @@ export default function RoomCount({ scene }: ArchetypeProps) {
   } else if (d.mode === 'sub') {
     body = (
       <>
-        <Cluster n={a} g={g} x={4} y={7} w={78} h={29} tag outFrom={a > 30 ? -1 : a - b} />
+        <Cluster n={a} g={g} x={4} y={10} w={78} h={26} tag outFrom={a > 30 ? -1 : a - b} />
         <div className="es-brace" style={css({ '--b': b, '--a': a })}>
           <Plate v={`− ${b}`} tone="out" i={1} />
         </div>
