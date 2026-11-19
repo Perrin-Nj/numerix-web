@@ -49,10 +49,10 @@ export const LiteTier: Story = { args: { spec: first.spec, source: first.fr }, r
 
 /** Review harness for the evidence run (scripts/echecs-evidence.mjs): any echecs sample by id, with the three phases as buttons. */
 export const Review: Story = {
-  args: { spec: first.spec, source: first.fr, sceneId: 'contour_001', lang: 'fr', tier: 'full' } as never,
+  args: { spec: first.spec, source: first.fr, sceneId: 'echecs_contour_001', lang: 'fr', tier: 'full' } as never,
   render: (args) => {
     const a = args as unknown as { sceneId?: string; lang?: 'fr' | 'en'; tier?: 'full' | 'lite' };
-    return <Review2 p={BY_ID[`echecs.${(a.sceneId ?? 'contour_001').replace(/_/g, '.')}`] ?? first} lang={a.lang ?? 'fr'} tier={a.tier ?? 'full'} />;
+    return <Review2 p={BY_ID[(a.sceneId ?? 'echecs_contour_001').replace(/_/g, '.')] ?? first} lang={a.lang ?? 'fr'} tier={a.tier ?? 'full'} />;
   },
 };
 function Review2({ p, lang, tier }: { p: PilotScene; lang: 'fr' | 'en'; tier: 'full' | 'lite' }) {
