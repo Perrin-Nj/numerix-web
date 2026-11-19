@@ -32,8 +32,8 @@ function spots(n: number, w: number, h: number, max = 11): Spot[] {
   });
 }
 const PACK = 10;
-const Cluster = ({ n, g, x, y, w, h, tag, k0 = 0, outFrom = -1, tone = 'n', packs = true, max = 11 }: { n: number; g: string; x: number; y: number; w: number; h: number; tag?: boolean; k0?: number; outFrom?: number; tone?: 'n' | 'q'; packs?: boolean; max?: number }) => {
-  const packed = packs && n > 30;
+const Cluster = ({ n, g, x, y, w, h, tag, k0 = 0, outFrom = -1, tone = 'n', packs = true, max = 11, pk = false }: { n: number; g: string; x: number; y: number; w: number; h: number; tag?: boolean; k0?: number; outFrom?: number; tone?: 'n' | 'q'; packs?: boolean; max?: number; pk?: boolean }) => {
+  const packed = packs && (pk || n > 30);
   const np = packed ? Math.floor(n / PACK) : 0;
   const lone = packed ? n - np * PACK : n;
   const all = spots(np + lone, w, h, packed ? 11 : max);
@@ -61,10 +61,10 @@ export default function RoomCount({ scene }: ArchetypeProps) {
     const t = a + b;
     body = (
       <>
-        <Cluster n={a} g={g} x={4} y={9} w={44} h={27} tag />
+        <Cluster n={a} g={g} x={4} y={9} w={44} h={27} tag pk={t > 36} />
         <b className="es-op" style={css({ '--x': 51, '--y': 22 })}>+</b>
         <div className="es-arrive">
-          <Cluster n={b} g={g} x={54} y={9} w={32} h={27} tag k0={a} tone="q" />
+          <Cluster n={b} g={g} x={54} y={9} w={32} h={27} tag k0={a} tone="q" pk={t > 36} />
         </div>
         {R && <Plate v={`= ${t}`} tone="n" className="es-total" />}
       </>

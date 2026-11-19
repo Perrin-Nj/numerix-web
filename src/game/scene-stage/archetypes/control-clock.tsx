@@ -1,10 +1,12 @@
 'use client';
 import type { CSSProperties } from 'react';
 import { Layer } from '../Layer';
-import { ClockFace, Drone, Hand, Rocket, Station } from '../kit/espace';
+import { ClockFace, Drone, Hand, Rocket } from '../kit/espace';
+import { BigStation, Crew } from '../worlds/espace/kit';
 import { Glyph, GlyphDefs } from '../kit/glyphs';
 import { Motes, Sprite } from '../kit/Sprite';
 import type { ArchetypeProps } from '../registry';
+import '../worlds/espace/espace.css';
 import './control-clock.css';
 
 /**
@@ -32,7 +34,7 @@ export default function ControlClock({ scene }: ArchetypeProps) {
           {space ? (
             <>
               <i className="ck-planet" />
-              <Station />
+              <BigStation />
             </>
           ) : (
             <>
@@ -113,11 +115,11 @@ export default function ControlClock({ scene }: ArchetypeProps) {
             {scene.revealed && <b className="ck-digital">{hour}:{String(minute).padStart(2, '0')}</b>}
           </div>
         </Sprite>
-        <Sprite x={38} y={27} w={9} anchor="feet" className="ck-crew-sprite">
+        <Sprite x={38} y={27} w={11} anchor="feet" className="ck-crew-sprite">
           <div className="ck-crew nx-anim">
             <div className="nx-shadow ck-crew-shadow" />
             <div className="ck-crew-in nx-float">
-              <Glyph g={view === 'clinic' ? 'cat' : 'astronaut'} i={1} />
+              {view === 'clinic' ? <Glyph g="cat" i={1} /> : <Crew i={1} className="ck-crew-fig" />}
             </div>
           </div>
         </Sprite>

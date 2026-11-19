@@ -300,3 +300,12 @@
 .es-step1 { position: absolute; left: 49%; top: calc(20 * var(--u)); translate: -50% 0; }
 
 .es-pcell { display: block; aspect-ratio: 1; border-radius: calc(0.3 * var(--u)); background: linear-gradient(135deg, #3a72d8, #1b3f93 60%, #2a56b8); box-shadow: inset 0 0 0 calc(0.2 * var(--u)) rgb(190 215 255 / 0.6); }
+
+.rm-bigstation { position: absolute; left: 1%; top: calc(50% - 25 * var(--u)); width: calc(54 * var(--u)); opacity: 0.96; }
+.rm-bigstation svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rm-bigstation .st-dock { fill: #ffd36b; animation: nx-twinkle 2.4s var(--nx-ease-io) infinite; }
+.ch-star { width: calc(11 * var(--u)); }
+.hl-probe { width: calc(11 * var(--u)); margin-left: calc(-5.5 * var(--u)); }
+.es-hold-in { width: calc(15 * var(--u)); }
+.es-hold-in .es-hi { width: calc(3.4 * var(--u)); }
+.es-hold-ic { width: calc(9 * var(--u)); }

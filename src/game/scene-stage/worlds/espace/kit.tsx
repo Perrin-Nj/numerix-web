@@ -260,3 +260,32 @@ export function Item({ g, i = 0, className = '', style }: { g: string; i?: numbe
     </svg>
   );
 }
+
+/** The station seen from outside, large and detailed: a long truss, three pressurised modules with lit windows, a cupola, four solar wings with cells, radiators, a dish and a docking tube with three lights on the left. About 24 nodes. */
+export function BigStation() {
+  const wings = [[46, 2], [46, 66], [128, 2], [128, 66]];
+  const rect = ([x, y]: number[]) => `M${x} ${y}h40v40h-40z`;
+  const grid = ([x, y]: number[]) => `M${x! + 8} ${y}v40M${x! + 16} ${y}v40M${x! + 24} ${y}v40M${x! + 32} ${y}v40M${x} ${y! + 10}h40M${x} ${y! + 20}h40M${x} ${y! + 30}h40`;
+  return (
+    <svg viewBox="0 0 200 110" className="bs" aria-hidden>
+      <defs>
+        <linearGradient id="bs-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".6" stopColor="#c3cce0" /><stop offset="1" stopColor="#7f8cab" /></linearGradient>
+        <linearGradient id="bs-sol" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4a86f0" /><stop offset=".55" stopColor="#1f4fb4" /><stop offset="1" stopColor="#173a86" /></linearGradient>
+      </defs>
+      <path d="M30 53h150v4H30z M65 42v11 M65 57v9 M147 42v11 M147 57v9" stroke="#8a96ae" strokeWidth="3" fill="#8a96ae" />
+      <path d={wings.map(rect).join('')} fill="url(#bs-sol)" stroke="#a9c3f5" strokeWidth=".8" />
+      <path d={wings.map(grid).join('')} stroke="#a9c3f5" strokeWidth=".7" fill="none" />
+      <rect x="86" y="30" width="30" height="50" rx="12" fill="url(#bs-hull)" stroke="#9aa6c0" strokeWidth=".8" />
+      <circle cx="101" cy="46" r="8" fill="#1b2142" /><circle cx="101" cy="46" r="5.2" fill="#8ff5ff" opacity=".9" />
+      <path d="M92 30 C92 18 110 18 110 30Z" fill="#e8eefb" stroke="#9aa6c0" strokeWidth=".8" />
+      <rect x="42" y="44" width="46" height="22" rx="8" fill="url(#bs-hull)" stroke="#9aa6c0" strokeWidth=".8" />
+      <path d="M52 50h5v5h-5z M62 50h5v5h-5z M72 50h5v5h-5z" fill="#ffd36b" />
+      <rect x="26" y="41" width="14" height="28" rx="3.5" fill="#6c7791" />
+      <circle className="st-dock" cx="25" cy="50" r="2" /><circle className="st-dock" cx="25" cy="55" r="2" /><circle className="st-dock" cx="25" cy="60" r="2" />
+      <rect x="114" y="46" width="50" height="20" rx="8" fill="url(#bs-hull)" stroke="#9aa6c0" strokeWidth=".8" />
+      <path d="M124 51h5v5h-5z M134 51h5v5h-5z M144 51h5v5h-5z M154 51h5v5h-5z" fill="#8ff5ff" opacity=".85" />
+      <path d="M170 22h12v22h-12z M170 28h12 M170 34h12 M170 40h12" fill="#e8eefb" stroke="#aab4c6" strokeWidth=".6" />
+      <path d="M184 12 C192 16 194 24 188 30" fill="none" stroke="#cfd6e6" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}

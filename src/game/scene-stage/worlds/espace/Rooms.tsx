@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { Layer } from '../../Layer';
 import { Motes } from '../../kit/Sprite';
 import { ClockFace, Hand, Rocket } from '../../kit/espace';
+import { BigStation } from './kit';
 import './espace.css';
 
 /** The six rooms of the espace world. Each is two lanes: the far wall with its view (stars, planet, dome) and the mid set (consoles, crates, beds, dunes). Pure CSS shapes, about 30 nodes. */
@@ -28,6 +29,7 @@ export function RoomLayers({ room, lamp = true, clock = false }: { room: EsRoom;
           {room === 'greenhouse' && <i className="rm-dome" />}
           {room === 'quarters' && <i className="rm-bunk" />}
           {room === 'exterior' && <i className="rm-earth" />}
+          {room === 'exterior' && <div className="rm-bigstation"><BigStation /></div>}
           {room === 'surface' && <i className="rm-dune" />}
         </div>
       </Layer>
@@ -38,7 +40,7 @@ export function RoomLayers({ room, lamp = true, clock = false }: { room: EsRoom;
           {room === 'cargo' && <><i className="rm-stack rm-s1" /><i className="rm-stack rm-s2" /><i className="rm-stack rm-s3" /><i className="rm-rail" /><i className="rm-beacon" /></>}
           {room === 'greenhouse' && <><i className="rm-bed rm-b1" /><i className="rm-bed rm-b2" />{[0, 1, 2, 3, 4, 5, 6].map((k) => <b key={k} className="rm-leaf" style={{ '--k': k } as CSSProperties} />)}<i className="rm-grow" /></>}
           {room === 'quarters' && <><i className="rm-locker" /><i className="rm-hang rm-h1" /><i className="rm-hang rm-h2" /><i className="rm-lamp" /></>}
-          {room === 'exterior' && <><i className="rm-hull" /><i className="rm-tether" /></>}
+          {room === 'exterior' && <i className="rm-tether" />}
           {room === 'surface' && <><i className="rm-base" /><i className="rm-mast" /><i className="rm-rover" /><div className="rm-rocket"><Rocket /></div></>}
         </div>
       </Layer>
