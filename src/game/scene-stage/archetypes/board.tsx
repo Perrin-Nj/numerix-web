@@ -32,7 +32,7 @@ export default function Board({ scene, locale }: ArchetypeProps) {
         <Backdrop world={world} requires={scene.spec.requires ?? []} />
       </Layer>
       <Layer z={0}>
-        <GlyphDefs />
+        <GlyphDefs names={[...cells.map((c) => glyphName(c.label?.[locale], skin.glyph)), skin.mascot]} />
         <div className="bd-plane">
           <div className="bd-board nx-gloss" />
           <div className="bd-shadow nx-shadow" />

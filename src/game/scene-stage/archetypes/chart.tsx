@@ -35,7 +35,7 @@ export default function Chart({ scene, locale }: ArchetypeProps) {
         <Backdrop world={world} requires={scene.spec.requires ?? []} />
       </Layer>
       <Layer z={0}>
-        <GlyphDefs />
+        <GlyphDefs names={[...bars.map((b) => glyphName(b.icon, skin.glyph)), ...rows.map((r) => glyphName(r.icon, skin.glyph)), skin.mascot]} />
         {title && <b className="ch-title">{title}</b>}
         {isBars && (
           <div className="ch-cols">

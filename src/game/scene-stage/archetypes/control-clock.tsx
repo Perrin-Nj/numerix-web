@@ -56,7 +56,7 @@ export default function ControlClock({ scene }: ArchetypeProps) {
             <>
               {view === 'clinic' ? (
                 <div className="ck-pet nx-anim">
-                  <GlyphDefs />
+                  <GlyphDefs names={['dog']} />
                   <div className="nx-float"><Glyph g="dog" /></div>
                 </div>
               ) : (

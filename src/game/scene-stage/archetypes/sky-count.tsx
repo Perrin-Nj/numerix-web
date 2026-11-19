@@ -21,7 +21,7 @@ export default function SkyCount({ scene }: ArchetypeProps) {
         <Backdrop world="espace" requires={scene.spec.requires ?? []} />
       </Layer>
       <Layer z={0}>
-        <GlyphDefs />
+        <GlyphDefs names={groups.map((g) => glyphName(g.id.replace(/-d+$/, ''), 'star'))} />
         <div className="sk-row">
           {groups.map((g, gi) => (
             <div key={g.id} className="sk-group" style={{ '--gi': gi } as CSSProperties}>
