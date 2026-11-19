@@ -38,6 +38,7 @@ const LOADERS: Record<string, () => Promise<ArchetypeModule>> = {
   'medecine.thermometer': () => import('./worlds/medecine/thermometer'),
   'medecine.scale': () => import('./worlds/medecine/scale'),
   'medecine.ruler': () => import('./worlds/medecine/ruler'),
+  'medecine.waiting-room': () => import('./worlds/medecine/waiting-room'),
 };
 
 export const ARCHETYPE_META: Record<string, ArchetypeMeta> = {
@@ -67,6 +68,7 @@ ARCHETYPE_META['espace.group-by'] = gridBurst(spaceFx, '#0c1633', 'espace', [...
 const MEDX = ['dog', 'cat', 'rabbit', 'mouse', 'plush', 'clock', 'scale', 'vial', 'box', 'bag', 'glove'];
 ARCHETYPE_META['medecine.thermometer'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', MEDX);
 ARCHETYPE_META['medecine.scale'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', MEDX);
+ARCHETYPE_META['medecine.waiting-room'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', MEDX);
 ARCHETYPE_META['medecine.ruler'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', MEDX);
 ARCHETYPE_META['espace.sky-count'] = gridBurst(spaceFx, '#0c1633', 'espace', SPACE);
 

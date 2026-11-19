@@ -1,0 +1,23 @@
+/* The vet: layers promoted separately; only transform and opacity move. Base = settled picture. */
+.vt { position: relative; width: 100%; aspect-ratio: 100 / 150; }
+.vt-l { position: absolute; inset: 0; }
+.vt-l > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.vt-body { transform-origin: 50% 100%; animation: nx-breathe 3.8s var(--nx-ease-io) 0.3s infinite; }
+.vt-head { transform-origin: 50% 66%; animation: vt-look 6s var(--nx-ease-io) infinite alternate; }
+@keyframes vt-look { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
+.vt-pupils { --lx: 0; --ly: 0; }
+.vt-arm { transform-origin: 78% 54%; transform: rotate(-4deg); }
+.vt-happy, .vt-brow, .vt-grin { opacity: 0; }
+/* entrance: anticipation lean, then settle */
+.vt { animation: vt-enter 0.9s var(--nx-spring) 0.4s backwards; transform-origin: 50% 100%; }
+@keyframes vt-enter { 0% { transform: translateY(8%) scale(0.92, 1.06); opacity: 0; } 100% { transform: none; opacity: 1; } }
+/* right: happy eyes, open grin, a wave with follow-through */
+.nx-stage[data-phase='ok'] .vt-eyes, .nx-stage[data-phase='ok'] .vt-smile { opacity: 0; }
+.nx-stage[data-phase='ok'] .vt-happy, .nx-stage[data-phase='ok'] .vt-grin { opacity: 1; }
+.nx-stage[data-phase='ok'] .vt-arm { animation: vt-wave 0.5s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.5s) 6 alternate; }
+@keyframes vt-wave { from { transform: rotate(-4deg); } to { transform: rotate(-26deg); } }
+.nx-stage[data-phase='ok'] .vt-head { animation: none; transform: translateY(-2%) rotate(2deg); transition: transform 0.4s var(--nx-spring) calc(var(--rv-base, 0s) + 0.4s); }
+/* gentle miss: a kind head tilt, a raised brow, the same smile */
+.nx-stage[data-phase='ko'] .vt-head { animation: none; transform: rotate(-9deg) translateX(-2%); transition: transform 0.9s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.4s); }
+.nx-stage[data-phase='ko'] .vt-brow { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .vt, .vt *, .vt-l { animation: none !important; transition: none !important; } }

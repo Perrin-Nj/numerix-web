@@ -6,7 +6,8 @@ import type { Routed, RawQuestion } from '../../route';
 import type { SceneSpec } from '../../spec';
 
 /** Archetypes this world owns (registry.ts adds them to its loaders and meta). */
-export const MEDECINE_ARCHETYPES = ['medecine.thermometer', 'medecine.scale', 'medecine.ruler'] as const;
+export const MEDECINE_ARCHETYPES = ['medecine.thermometer', 'medecine.scale', 'medecine.ruler', 'medecine.waiting-room'] as const;
+const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 export type MedCtx = {
   q: RawQuestion;
@@ -30,6 +31,28 @@ export function routeMedecine(c: MedCtx): Routed | null {
   const v = q.visual;
   if (!v) return null;
   const ans: SceneSpec['bind'] = numericAnswer(q) ? { ans: { from: 'answer', reveal_only: true } } : {};
+
+  // every clock: the waiting room, the wall clock is the hero, a line of animals, a vet (ambient choices vary with the question id)
+  if (v.kind === 'clock' && typeof v.data?.hour === 'number') {
+    const h = hash(q.id);
+    const pool = ['dog', 'cat', 'rabbit'];
+    const first = ['dog', 'cat', 'rabbit'].find((k) => named.includes(k)) ?? pool[h % 3]!;
+    const kinds = [first, pool[(h >>> 2) % 3]!, pool[(h >>> 4) % 3]!].slice(0, 2 + (h % 3)).join('.');
+    return out({
+      archetype: 'medecine.waiting-room',
+      setting: `clinic-waiting-queue-${2 + (h % 3)}-${(h >>> 6) % 4}-${kinds}`,
+      requires: named,
+      bind: { hour: { from: 'visual', pointer: '/data/hour' }, minute: { from: 'visual', pointer: '/data/minute' } },
+      props: [],
+      hook: { kind: 'sweep-hands', at_ms: 300 },
+      reveal: { ok: 'chime-rocket', ko: 'check-hands' },
+      alt: {
+        fr: 'Une très grande horloge ronde dans la salle d’attente de la clinique, avec une petite et une grande aiguille. Des animaux attendent en file sur un banc et une vétérinaire sourit près de la porte.',
+        en: 'A very big round clock in the clinic waiting room, with a small hand and a big hand. Animals wait in a line on a bench and a smiling vet stands by the door.',
+        reveal: { fr: 'L’heure est {hour} h {minute:pad2}.', en: 'The time is {hour}:{minute:pad2}.' },
+      },
+    });
+  }
 
   // the dose vial: total = what was given + what is left, in drops (a vial) or treats (a box)
   if (v.kind === 'numberline' && v.data?.style === 'vial') {

@@ -105,6 +105,11 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
   const brief = { id: q.id, setting: [], camera: [], light: [], idle: [], hook: [], ok: [], ko: [] };
   const out = (spec: Omit<SceneSpec, 'v' | 'subjects' | 'requires' | 'camera' | 'light' | 'hook' | 'reveal'> & Partial<SceneSpec>): Routed => ({ id: q.id, world, grade: q.grade, spec: { ...common, brief, ...spec } as SceneSpec, fr, en });
 
+  if (world === 'medecine') {
+    const m = routeMedecine({ q, named, out: out as never, skip });
+    if (m) return m;
+  }
+
   if (v?.kind === 'clock' && (world === 'espace' || world === 'medecine') && typeof v.data?.hour === 'number') {
     const where = world === 'espace' ? (/s.approche|approach|arrive|arriv(?:e|ent|ing)/i.test(txtFr) ? 'approach' : /arrim|dock/i.test(txtFr) ? 'docked' : 'pad') : 'clinic';
     // "three rockets wait outside": the pad shows exactly that many, bound to the number that stands before the noun
@@ -125,11 +130,6 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
         reveal: { fr: 'L’heure est {hour} h {minute:pad2}.', en: 'The time is {hour}:{minute:pad2}.' },
       },
     });
-  }
-
-  if (world === 'medecine') {
-    const m = routeMedecine({ q, named, out: out as never, skip });
-    if (m) return m;
   }
 
   // "n groups of m": the relation is the picture (n containers, m of the named object in each)
