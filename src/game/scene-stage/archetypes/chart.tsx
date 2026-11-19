@@ -46,7 +46,7 @@ export default function Chart({ scene, locale }: ArchetypeProps) {
                 <div key={bi} className="ch-col" style={{ '--h': Math.max(b.value / max, 0.08), '--bi': bi } as CSSProperties}>
                   <b className="ch-val">{b.value}</b>
                   {small ? (
-                    <div className="ch-stack">
+                    <div className="ch-stack" style={{ '--cols': Math.min(b.value, 3) } as CSSProperties}>
                       {Array.from({ length: b.value }, (_, j) => (
                         <div key={j} className="ch-tok mv-unit" style={{ '--i': k++ } as CSSProperties}>
                           <Glyph g={g} i={bi + j} />
