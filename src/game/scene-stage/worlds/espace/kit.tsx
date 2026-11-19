@@ -252,6 +252,7 @@ export const ES_WORD: [RegExp, EsGlyph][] = [
   [/navettes?|shuttles?/i, 'shuttle'],
   [/étoiles?|\bstars?\b/i, 'star'],
 ];
+const RED = [['#e8574d', '#4faa5a'], ['#f0663a', '#4faa5a'], ['#d94a4a', '#4faa5a'], ['#ff7a59', '#4faa5a']];
 const TINT = [['#e8574d', '#4a7fd6'], ['#ffb347', '#59d0c4'], ['#6bb8ff', '#ff8fa3'], ['#59d0c4', '#ffb347'], ['#b69bff', '#ffd36b'], ['#9be0b0', '#e8574d']];
 
 export function EsDefs({ names }: { names: readonly string[] }) {
@@ -263,7 +264,7 @@ export function EsDefs({ names }: { names: readonly string[] }) {
 }
 /** One counted object. Each index gets its own tint, so a count is a set of individuals. */
 export function Item({ g, i = 0, className = '', style }: { g: string; i?: number; className?: string; style?: CSSProperties }) {
-  const t = TINT[i % TINT.length]!;
+  const t = (g === 'tomato' ? RED : TINT)[i % (g === 'tomato' ? RED : TINT).length]!;
   return (
     <svg viewBox="0 0 40 50" className={`es-it ${className}`} style={{ '--c1': t[0], '--c2': t[1], ...style } as CSSProperties} aria-hidden>
       <use href={`#es-${g}`} />
