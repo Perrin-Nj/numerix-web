@@ -1,50 +1,38 @@
-# Hand-off: web-2 (scene stage and pilot scenes)
+# Hand-off: web-2 (scene stage, round 3)
 
-Worktree `C:/nx/web-2`, branch `feat/three-worlds-scenes` (from `feat/three-worlds-sdd`). Local commits only, nothing pushed, no PR. Frontend repo only; the API change is another agent's (`contract-delta.md`: `scene` is not served yet, so the pilot uses local typed fixtures behind a swappable binding layer).
+Worktree `C:/nx/web-2`, branch `feat/three-worlds-scenes`. Local commits only, nothing pushed, no PR, no AI attribution. Round 1 and 2 (rig v2, pilots rebuilt to their briefs) are in the earlier commits; this round adds the shared kits, the router, the story-objects gate, the control-room first pilot and the coverage count.
 
-## What landed per task id
+## What shipped
 
-| Task | State | Where |
-|---|---|---|
-| T009 allowlist | done, tested | `scripts/no-cartoon-check.mjs` (`SCENE_ALLOW`, `problemsFor`, `--self-test`, wired into `pnpm check:art`); documented in `docs/HUMAN_VISUALS.md` |
-| T049 core | done | `src/game/scene-stage/`: `spec.ts`, `bind.ts`, `clock.ts`, `describe.ts`, `rig.css`, `Layer.tsx`, `fx/Particles.ts`, `SceneStage.tsx`, lite tier, reduced-motion still, replay button, fr/en messages. Stories: fr, en, dark, high contrast, TV, reduced motion, lite, per scene question/right/gentle miss, interactive Review harness |
-| T050 registry | done except two items | `registry.ts` (dynamic imports, `ARCHETYPE_META`, `preloadScene`), `SceneErrorBoundary.tsx` (fallback + report). NOT done: wiring `preloadScene` to the next beat (the API has no `scene` yet) and the service worker per-world pack (the art is SVG inside the chunks, no asset files exist to precache) |
-| T051 choreography | done for the 3 archetypes | idle, entrance, reveal ok and ko (CSS keyframes, one per archetype `.css`); hook point `src/features/play/sceneStageFor.tsx` plus an 8 line change in `StoryScreen.tsx` (import, one `const`, stageKey and stage first branch). Returns `null` without `q.scene`, so every other question is unchanged |
-| T052 | done | `scripts/check-scene-spec.mjs` (runs `validate.test.ts`: bind, counts equal bound numbers, no answer leak, alt numbers bound, forbidden props with the clock-in-space case, hand-typed literal count, unique signature, drift test against `seed/scene/archetypes.json` when it exists, `--export` for an API export). In `pnpm check` via `check:scenes` |
-| T053 | done except heap leak test | `scripts/check-scene-budget.mjs` (gzip: core 10.3 KB of 25, archetypes 4 to 5 KB of 12); `scripts/play-scenes.mjs` evidence generator |
-| T054 a11y | done | `role="img"` label with quantities (answer only at reveal), props `aria-hidden`, keyboard replay, reduced motion e2e (zero running animations), axe in light/dark/high contrast, flashing check (every idle cycle at least 0.8 s, so at most 1.25 Hz) |
-| T055 pilot | 3 scenes authored and measured, review `in_review` | `espace.horloge.001`, `echecs.cases.004`, `medecine.doses.001` in `fixtures/pilot.ts`; `review/pilot.md` |
+- **First pilot: control-room clock.** `espace.control-clock` view `approach`: night control room, big wall clock (any hh:mm, hands wind in with overshoot), window onto the station and a cargo rocket gliding in from the left and settling at the dock (dock lights blink amber, turn green on the right answer). Fixtures `fixtures/espace-clock.ts`: the owner's text ("un peu apres 2 h ... une fusee de cargo s'approche de la station", 2:05) and seed `espace.horloge.106` (docked, 2:45). Stories `FirstPilotApproach*`, `ControlRoomDocked`. The same archetype also draws the day pad view and the clinic view (`medecine.clinic-clock`, 15 questions).
+- **Pilot review defects**: perf (board-row: no in-svg blink, no rocking raster: 13.5 percent frames over 20 ms in production at 4x CPU down to 2.7 percent on dev; see review record), no animation inside filter layers (no filters at all), no hard-typed time, per-aspect `--u` layout, pointer parallax only on lanes, wrong reveals visible (counted numbers, long hand pulse, ghost value), puppy eye line (round 2).
+- **Shared kits**: `kit/glyphs.tsx` (30 characters and items, only the used symbols are rendered), `kit/worlds.tsx` + `worlds.css` (skin and backdrop per world, draws the room objects a question names), `kit/echecs|medecine|espace`, `kit/moves.css` (hook, right, wrong library), `Sprite`/`Shadow`/`Motes`.
+- **Archetypes (11 of the ~60 budget)**: control-clock, clinic-clock, grid-board, mat-grid, star-grid (`archetypes/board.tsx`, 3 skins), piece-bars, shelf-chart, star-chart (`chart.tsx`, bars and pictographs), sky-count (text-only space stories), plus pilots board-row and dose-vial.
+- **Router** `route.ts`: `routeQuestion(world, seedQuestion)` picks the archetype and builds the bound SceneSpec (numbers from visual pointers or text; spelled numbers 2 to 12 count). A question no rule fits returns `{skip: reason}`.
+- **Gates**: `objects.ts` + `validate.ts` rule `story-objects` (every object the question names must be in `spec.requires` and in the archetype's `can`); `coverage.test.ts` (in `pnpm check:scenes`) routes and gates the 343 seed questions; existing brief check (pilots), budget check, unit tests (25 pass).
+- Stories per archetype and state (question, right, gentle miss), plus the existing English/French/dark/high contrast/reduced motion/lite/TV and the `Review` harness (all fixture ids).
 
-Unit tests: `pnpm exec vitest run --project unit` (18 pass). New vitest project `unit` added in `vitest.config.ts`.
+## Coverage (gate-passing scenes out of the 343 seed questions)
 
-## The three pilot scenes
+Routed and passing the gate: **307 of 343** at the last full run (echecs 118/124, medecine 109/122, espace 80/97; the vial route added 2 medecine more after the count was printed in the run above, run `COVERAGE_OUT=cov.json pnpm exec vitest run --project unit src/game/scene-stage/coverage.test.ts` for the exact current number and every reason). Per archetype: grid-board 73, piece-bars 44, mat-grid 48, shelf-chart 43, clinic-clock 15, control-clock 8, star-grid 6, star-chart 5, sky-count 61, board-row 1, dose-vial 3.
+"Covered" means: scene exists, numbers bound to the question, counts equal the bound numbers, no answer leak before reveal, alt numbers bound, every named story object drawable. It does NOT mean an animation expert approved it: only the three pilots and about nine sampled scenes have frames and perf numbers.
 
-- `espace.control-clock`: control centre clock whose hands come from `visual.data.hour/minute` (wind to the time with spring overshoot), planet window with slow bands and twinkling stars, small robot (breathing, blinking, antenna glow, hover bob). Right: chime rings, numeral circled, robot jumps with arms up and a happy face. Gentle miss: hour hand then minute hand glow (the small hand tells the hour), robot tilts its head.
-- `echecs.board-row`: lacquered board row, 8 squares from `visual.cols`, 6 pawns on the question's own cells (squash and stretch drop-in, breathing, blinking), free squares hidden-then-numbered. Right: hop wave, numbered free squares. Gentle miss: slow nod wave, last pawn tilts its head, counting glow 1, 2.
-- `medecine.dose-tray`: puppy (tail wag, ear sway, blink, head look), dropper, ten-frame tray of 20 places; the 12 given drops fall in at entrance, 8 empty places stay. Right: dropper squeezes, the 8 missing drops fall gold with ripples, badge 8, puppy hops twice. Gentle miss: same fall slower, puppy tilts its head. 12 + 8 = 20 is countable at rest and after.
-- Numbers are never typed: `total` and `given` read from the sentence, `cols` and `covered` from the visual, `left` and `free` from the answer at reveal only. Test: the same spec given 48 and 31 renders 48 and 31.
+## Gaps (honest)
 
-## Evidence
+- 36 uncovered: 10 espace stories with no number to draw, number lines (bonds, distances, decompte, partie, horaire: need a `hop-line` archetype), 5 grids over 60 items (need a grouping archetype), dice, a few names the archetype cannot draw (astronaut in a clock scene).
+- Only sampled scenes were looked at frame by frame; the other covered ones are gate-checked, not eye-checked. The independent expert must sample per archetype and per skin.
+- Generic archetypes give variety by tint, camera, light, hook and skin, not by hand-drawn setting per question: two grid questions in the same world look related. The brief files (313 scene lines) are not yet conformance-checked beyond the three pilots (specs carry `brief.id` only).
+- Pawn blink inside the svg was removed in board-row for perf (blinks remain in glyph-free characters of the dose and clock scenes); pawn expressions are the mood swap (happy, brow, look).
+- Not measured: a real mid-range phone, Safari. Production timing was taken on a `storybook build` served statically, headless Chromium, 4x CPU throttle.
+- The render-audit route `/dev/question/[id]` (branch feat/render-audit) was not available in this worktree; scenes were reviewed in Storybook. Not wired: API `question.scene`, next-scene preload, service worker pack.
 
-- Full frame sequences (5 viewports phone 360x740, tablet 820x1180, desktop 1280x720, tv 1920x1080, short 600x400; question t=0, 400, 1200, 3000 ms; right and gentle miss t=0, 300, 700, 1100, 1500, 2200, 3500 ms; deterministic, animations seeked): `C:/nx/evidence-web-2/<question-id>/frames/*.png`, `contact.html`, `evidence.json` (outside the repo, about 90 PNGs per scene).
-- In the repo: `specs/001-three-worlds-premium/review/evidence/<id>/evidence.json` and key frames `phone-*`.
-- Measured at 4x CPU throttle (headless Chromium, 360 px): nodes 172 / 222 / 214 of 250, 4 layers of 8, frames above 20 ms 1 to 3 percent (limit 5), idle cycles at least 0.8 s, axe clean, keyboard replay, reduced motion calm.
-- Regenerate: start Storybook, then `node scripts/play-scenes.mjs --base http://localhost:6006 --out evidence --sizes phone,tablet,desktop,tv,short` (flags `--only`, `--tier lite`, `--throttle`).
+## How to author
 
-## Honest quality statement and remaining work
+1. Question in an existing family: nothing to write. `routeQuestion` builds the spec; add the id to a stories sample if you want it in Storybook (`fixtures/samples.ts`).
+2. New family or a question that needs its own look: copy a spec in `fixtures/`, pick `archetype`, `setting`, ids from `moves.ts`, bind every number, list the objects the text names in `requires`, write `alt` fr and en with `{name}` holes, add `brief` keywords from `scene-briefs/<world>.md`, run `pnpm check:scenes`.
+3. New archetype: `archetypes/<world>.<name>.tsx/.css`, register in `registry.ts` (loader, META with `can`), add its glyphs to `kit/glyphs.tsx` and room objects to `kit/worlds.tsx` if needed, add a route rule in `route.ts`, a story, then `node scripts/play-scenes.mjs --base <storybook> --ids <id>` for the perf gate (at most 5 percent of frames over 20 ms at 4x CPU, at most 250 nodes).
+4. Evidence: `C:/nx/evidence-web-2/v3/<id>/<size>-<entrance|idle|ok|ko>.png` (phone 360, tablet 820, desktop 1280, TV 1920, plus `phone-reduced-*`), perf JSON in `C:/nx/evidence-web-2/v3p`, `v3q`, `v3r`, `prod`.
 
-- The espace and medecine scenes reach the intended illustrated warm level; I would ship them to the expert review. The echecs scene is the weakest: the pawn characters are charming but small and plain on a phone, and the board strip is flat. I would bring an illustrator and a motion pass on `echecs.board-row` (a deeper board with several rows dimmed, richer pieces, a second character) before approving. Not shipped as approved.
-- No real device test: 60 fps is verified only as 4x throttled headless Chromium. A mid Android phone run and a Safari iOS check are still needed (the stage uses only transform and opacity plus one static blur on the far and near lanes; the blur is dropped in the lite tier).
-- Not done: heap leak test over 30 scenes, next-scene `preloadScene` wiring and service worker precache (nothing to precache yet), device-tilt (pointer tilt only), the StoryScreen composition was only type-checked and linted, not run against a live API (no `scene` field is served). The embedded `visual` plane rule of the plan (a question that also has a `visual` the child must read) is not implemented: for the pilot the scene itself draws the question's picture (clock, row, tray); `QuestionVisual` is the error fallback.
-- Lite tier and the reduced-motion render were checked by the machine checks, not yet judged by eye on every frame.
-- Frame evidence is seeked CSS animation plus a live canvas layer; the canvas sparkles are not deterministic frame to frame.
-- Flaky tooling note: Storybook hot reload during a run can make Playwright fail with "Execution context destroyed"; rerun.
+## Commands
 
-## How to author a new scene
-
-See `src/game/scene-stage/README.md` (authoring, archetype rules, motion rules, the animation review protocol with the 8 criteria, evidence commands). In short: pick an archetype, write a spec whose numbers are all bindings, write fr and en `alt`, run `pnpm check:scenes`, add a fixture or the question JSON `scene`, run `scripts/play-scenes.mjs`, hand the evidence to the independent animation expert.
-
-## Coordination
-
-- `StoryScreen.tsx` change is minimal on purpose (8 lines) to merge cleanly with the layout branch `feat/three-worlds-layout`: if the other agent rewrites the stage expression, keep `sceneStage && !showHow ? sceneStage : <existing chain>` and `stageKey` using `scene-<beat id>` for scene beats so the stage does not remount between question and reveal.
-- API side needs (not done here): `question.scene` (SceneSpec v1, plan 2.2), `seed/scene/archetypes.json` with ids `echecs.board-row`, `medecine.dose-tray`, `espace.control-clock`, and `calc` is not sent by the API, so web specs bind from `text`/`visual` instead of `calc`.
+`pnpm check:scenes`, `pnpm exec vitest run --project unit src/game/scene-stage`, `pnpm exec storybook dev -p <port>`, `node scripts/play-scenes.mjs`.
