@@ -80,7 +80,7 @@ export function Vial({ data }: { data: VialData }) {
       <g clipPath={`url(#nx-vial-body-${uid})`}>
         <rect x={70} y={top} width={60} height={bottom - top + 8} fill="#eef6fb" />
         {layers.map(({ s, i, from, to }) => (
-          <rect key={i} x={70} y={y(to)} width={60} height={Math.max(0, y(from) - y(to))} fill={`url(#nx-vial-${s.tone ?? (i === 0 ? 'a' : 'b')})`} />
+          <rect key={i} x={70} y={y(to)} width={60} height={Math.max(0, y(from) - y(to))} fill={`url(#nx-vial-${uid}-${s.tone ?? (i === 0 ? 'a' : 'b')})`} />
         ))}
       </g>
       {/* glass: body, neck, rim and a soft highlight */}

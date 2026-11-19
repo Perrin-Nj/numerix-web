@@ -64,7 +64,7 @@ function Bars({ data }: { data: D }) {
   return (
     <Frame title={txt(data.title as Loc)} label={label} theme={data.theme} fit>
       <div className="flex h-full min-h-32 w-full flex-col">
-        <div className="flex min-h-0 flex-1 gap-1">
+        <div className={cn('flex min-h-0 flex-1 gap-1', hasIcon ? 'mt-12' : 'mt-7')}>
           <div className="relative w-8 shrink-0">
             {ticks.map((v) => (
               <span key={v} className="absolute end-1 translate-y-1/2 text-sm font-bold leading-none" style={{ bottom: `${(v / top) * 100}%` }}>
@@ -72,17 +72,19 @@ function Bars({ data }: { data: D }) {
               </span>
             ))}
           </div>
-          <div className={cn('relative flex min-w-0 flex-1 items-end gap-2 border-b-2 border-line-strong px-1', hasIcon && 'pt-1')}>
+          <div className="relative flex min-w-0 flex-1 items-end gap-2 border-b-2 border-line-strong px-1">
             {ticks.slice(1).map((v) => (
               <span key={v} className="absolute inset-x-0 border-t border-dashed border-line-strong/60" style={{ bottom: `${(v / top) * 100}%` }} />
             ))}
             {bars.map((b, i) => (
               <div key={i} className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-end">
-                <div className="flex w-full max-w-14 flex-col items-center justify-end" style={{ height: `${(num(b.value) / top) * 100}%` }}>
-                  <span className="mb-0.5 shrink-0 rounded bg-elevated/90 px-1 font-display text-base font-extrabold leading-tight">{num(b.value)}</span>
-                  {b.icon && <ObjectIcon name={b.icon} className="nx-piece-in mb-0.5 size-7 shrink-0 object-contain" style={{ filter: 'drop-shadow(0 2px 2px rgba(0,0,0,.35))' }} />}
+                <div className="relative w-full max-w-14" style={{ height: `${(num(b.value) / top) * 100}%` }}>
+                  <div className="absolute inset-x-0 bottom-full flex flex-col items-center">
+                    {b.icon && <ObjectIcon name={b.icon} className="nx-piece-in mb-0.5 size-7 shrink-0 object-contain" style={{ filter: 'drop-shadow(0 2px 2px rgba(0,0,0,.35))' }} />}
+                    <span className="mb-0.5 rounded bg-elevated/90 px-1 font-display text-base font-extrabold leading-tight">{num(b.value)}</span>
+                  </div>
                   <span
-                    className="min-h-1 w-full flex-1 origin-bottom rounded-t-md bg-brand"
+                    className="block h-full min-h-0.5 w-full origin-bottom rounded-t-md bg-brand"
                     style={{ transform: on || reduced ? 'scaleY(1)' : 'scaleY(0)', transition: reduced ? 'none' : `transform 500ms var(--ease-out) ${i * 60}ms` }}
                   />
                 </div>
@@ -137,6 +139,7 @@ function Pictograph({ data, context }: { data: D; context?: string }) {
   const fallback = iconForContext(context);
   const iconOf = (r: { icon?: string }) => r.icon ?? fallback ?? undefined;
   const legendIcon = rows.map(iconOf).find(Boolean);
+  const big = Math.max(0, ...rows.map((r) => num(r.count))) <= 6; // few icons: draw them large
   const label = `${txt(data.title as Loc)} ${t('each', { n: each })} ${rows.map((r) => `${txt(r.label)} ${num(r.count)}`).join(', ')}`;
   return (
     <Frame title={txt(data.title as Loc)} label={label} theme={data.theme}>
@@ -152,7 +155,7 @@ function Pictograph({ data, context }: { data: D; context?: string }) {
                 {groups.map((size, g) => (
                   <span key={g} className={cn('flex gap-0.5', n > 5 && 'rounded-md bg-bg/60 p-0.5 ring-1 ring-line')}>
                     {Array.from({ length: size }, (_, k) => (
-                      <Token key={k} icon={iconOf(r)} look={look} index={g * 5 + k} size="size-9" />
+                      <Token key={k} icon={iconOf(r)} look={look} index={g * 5 + k} size={big ? "size-12" : "size-9"} />
                     ))}
                   </span>
                 ))}
