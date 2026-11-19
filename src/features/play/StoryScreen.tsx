@@ -50,7 +50,7 @@ import { Icon } from '@/ui/icon';
 import { IconButton } from '@/ui/icon-button';
 import { InlineError } from '@/ui/inline-error';
 import { useNotify } from '@/ui/notification-center';
-import type { AnswerValue, WorldId } from '@/data/api/types';
+import type { AnswerValue, Beat, WorldId } from '@/data/api/types';
 
 const KNOWN = new Set([
   'device_offline',
@@ -119,6 +119,7 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
   const [hint, setHint] = useState<{ beat: string; text: string; at: number } | null>(null);
   const [hintError, setHintError] = useState(false);
   const reviewOpen = useRef(false);
+  const inflight = useRef(false);
 
   const { speak, cancel: stopSpeaking, pending: speechWaiting } = useReadAloud(
     (settings.data?.read_aloud ?? true) && appConfig.features.readAloud,
@@ -151,16 +152,18 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
         let session = await getSession(sessionId);
         if (session.status === 'paused') session = await resumeSession(sessionId);
         if (cancelled) return;
-        if (session.status === 'completed') {
+        // The API returns the beat in the second-try window as current_beat with retry_available (older servers do not)
+        const open = session.current_beat as (Beat & { retry_available?: boolean }) | null | undefined;
+        const inWindow = Boolean(open && ((session as { retry_available?: boolean }).retry_available || open.retry_available));
+        const stored = open ? readRetryWindow(sessionId, open.id) : undefined;
+        if (session.status === 'completed' && !inWindow) {
           router.replace(`/play/session/${sessionId}/done`);
           return;
         }
         dispatch({ type: 'SESSION_LOADED', session });
-        if (session.current_beat) {
-          dispatch({ type: 'BEAT_LOADED', beat: session.current_beat });
-          // A reload during the second try: the server still holds that window open
-          const tried = readRetryWindow(sessionId, session.current_beat.id);
-          if (tried !== undefined) dispatch({ type: 'RETRY_RESUMED', tried });
+        if (open) {
+          dispatch({ type: 'BEAT_LOADED', beat: open });
+          if (inWindow || stored !== undefined) dispatch({ type: 'RETRY_RESUMED', beatId: open.id, tried: stored ?? null });
         }
         else dispatch({ type: 'BEAT_REQUESTED' });
       } catch (e) {
@@ -243,16 +246,19 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
   const submit = useCallback(
     async (value: AnswerValue, key: string, attempt: 1 | 2) => {
       if (!beatId) return;
+      // one answer in flight: a second tap in the same tick is ignored
+      if (inflight.current) return;
+      inflight.current = true;
       try {
         // attempt 1 opts in to the second try; the server decides (never on true or false)
         const result = await sendAnswer(sessionId, beatId, value, key, mergeHistory(loadVariantHistory(sessionId), sessionRef.current?.variant_history), attempt);
         if (result.retry_available) {
           writeRetryWindow(sessionId, beatId, value);
-          dispatch({ type: 'ANSWER_RETRY_AVAILABLE', result });
+          dispatch({ type: 'ANSWER_RETRY_AVAILABLE', beatId, result });
           return;
         }
         writeRetryWindow(sessionId, beatId, undefined);
-        dispatch({ type: 'ANSWER_RESULT', result });
+        dispatch({ type: 'ANSWER_RESULT', beatId, result });
         // Start the next question while the child reads the feedback. A failure here resurfaces, with a retry, on Continue.
         if (result.session.status !== 'completed') {
           void fetchBeat(qc, sessionId, result.session.beats_answered)
@@ -267,21 +273,23 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
         if (code === 'retry_not_allowed') {
           writeRetryWindow(sessionId, beatId, undefined);
           dispatch({ type: 'FAILED', code, message: code });
-        } else dispatch({ type: 'ANSWER_FAILED', code, message: code });
+        } else dispatch({ type: 'ANSWER_FAILED', beatId, code, message: code });
+      } finally {
+        inflight.current = false;
       }
     },
     [beatId, sessionId, qc],
   );
 
   function onSelect(value: AnswerValue) {
-    if ((s.phase !== 'question' && s.phase !== 'retrying') || reviewOpen.current) return;
+    if ((s.phase !== 'question' && s.phase !== 'retrying') || reviewOpen.current || inflight.current) return;
     stopSpeaking();
     const key = newIdempotencyKey();
     if (s.phase === 'retrying') {
-      dispatch({ type: 'RETRY_SENT', value, key });
+      dispatch({ type: 'RETRY_SENT', beatId: beatId ?? '', value, key });
       void submit(value, key, 2);
     } else {
-      dispatch({ type: 'ANSWER_SENT', value, key });
+      dispatch({ type: 'ANSWER_SENT', beatId: beatId ?? '', value, key });
       void submit(value, key, 1);
     }
   }
@@ -291,7 +299,7 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
     if (s.phase !== 'retrying' || !beatId) return;
     let cancelled = false;
     getHintResult(sessionId, beatId)
-      .then((r) => !cancelled && r.hint && dispatch({ type: 'RETRY_HINT', text: r.hint }))
+      .then((r) => !cancelled && r.hint && dispatch({ type: 'RETRY_HINT', beatId, text: r.hint }))
       .catch(() => undefined);
     return () => {
       cancelled = true;
@@ -306,9 +314,9 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
   useEffect(() => {
     if (s.phase !== 'outcome' || !beatId || denRef.current !== 'pending') return;
     return streamNarration(sessionId, beatId, 'denouement', {
-      onDelta: (text) => dispatch({ type: 'DEN_DELTA', text }),
-      onDone: () => dispatch({ type: 'DEN_DONE' }),
-      onFallback: (text) => dispatch({ type: 'DEN_FALLBACK', text }),
+      onDelta: (text) => dispatch({ type: 'DEN_DELTA', beatId, text }),
+      onDone: () => dispatch({ type: 'DEN_DONE', beatId }),
+      onFallback: (text) => dispatch({ type: 'DEN_FALLBACK', beatId, text }),
       onError: () =>
         void classifyConnectionFailure().then((e) => dispatch({ type: 'FAILED', code: e.code, message: e.code })),
     });

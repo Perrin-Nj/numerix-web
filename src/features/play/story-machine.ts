@@ -97,23 +97,27 @@ export type StoryAction =
   | { type: 'SCENE_SLOW' }
   | { type: 'SCENE_RETRY' }
   | { type: 'SHOW_QUESTION' }
-  | { type: 'ANSWER_SENT'; value: AnswerValue; key: string }
-  | { type: 'ANSWER_FAILED'; code: string; message: string }
-  | { type: 'ANSWER_RESULT'; result: AnswerResult }
+  | { type: 'ANSWER_SENT'; beatId: string; value: AnswerValue; key: string }
+  | { type: 'ANSWER_FAILED'; beatId: string; code: string; message: string }
+  | { type: 'ANSWER_RESULT'; beatId: string; result: AnswerResult }
   /** The first answer was not right and the server holds the reveal back: one more go. */
-  | { type: 'ANSWER_RETRY_AVAILABLE'; result: AnswerResult }
-  | { type: 'RETRY_SENT'; value: AnswerValue; key: string }
-  | { type: 'RETRY_HINT'; text: string }
+  | { type: 'ANSWER_RETRY_AVAILABLE'; beatId: string; result: AnswerResult }
+  | { type: 'RETRY_SENT'; beatId: string; value: AnswerValue; key: string }
+  | { type: 'RETRY_HINT'; beatId: string; text: string }
   /** The page was reloaded while the second try was open. */
-  | { type: 'RETRY_RESUMED'; tried: AnswerValue }
-  | { type: 'DEN_DELTA'; text: string }
-  | { type: 'DEN_DONE' }
-  | { type: 'DEN_FALLBACK'; text: string }
+  | { type: 'RETRY_RESUMED'; beatId: string; tried: AnswerValue | null }
+  | { type: 'DEN_DELTA'; beatId: string; text: string }
+  | { type: 'DEN_DONE'; beatId: string }
+  | { type: 'DEN_FALLBACK'; beatId: string; text: string }
   | { type: 'CONTINUE' }
   | { type: 'REWARD_DONE' }
   | { type: 'FAILED'; code: string; message: string };
 
 export function storyReducer(s: StoryState, a: StoryAction): StoryState {
+  // A late result, hint or text for another question is dropped
+  if ('beatId' in a && a.beatId !== s.beat?.id) return s;
+  // A verdict only lands on a question that is waiting for it
+  if ((a.type === 'ANSWER_RESULT' || a.type === 'ANSWER_RETRY_AVAILABLE') && s.phase !== 'answering') return s;
   switch (a.type) {
     case 'SESSION_LOADED':
       return { ...s, session: a.session, error: null };
@@ -156,9 +160,9 @@ export function storyReducer(s: StoryState, a: StoryAction): StoryState {
     case 'SHOW_QUESTION':
       return s.phase === 'narrating' ? { ...s, phase: 'question' } : s;
     case 'ANSWER_SENT':
-      return { ...s, phase: 'answering', attempt: 1, chosen: a.value, pendingAnswer: { value: a.value, key: a.key, attempt: 1 }, error: null };
+      return s.phase !== 'question' ? s : { ...s, phase: 'answering', attempt: 1, chosen: a.value, pendingAnswer: { value: a.value, key: a.key, attempt: 1 }, error: null };
     case 'RETRY_SENT':
-      return { ...s, phase: 'answering', attempt: 2, chosen: a.value, pendingAnswer: { value: a.value, key: a.key, attempt: 2 }, error: null };
+      return s.phase !== 'retrying' ? s : { ...s, phase: 'answering', attempt: 2, chosen: a.value, pendingAnswer: { value: a.value, key: a.key, attempt: 2 }, error: null };
     case 'ANSWER_RETRY_AVAILABLE':
       return {
         ...s,
@@ -177,7 +181,7 @@ export function storyReducer(s: StoryState, a: StoryAction): StoryState {
       return s.phase === 'retrying' ? { ...s, retryHint: a.text } : s;
     case 'ANSWER_FAILED':
       // Stay in 'answering' with the pending answer so Retry can reuse the same idempotency key
-      return { ...s, phase: 'answering', error: { code: a.code, message: a.message } };
+      return s.phase === 'answering' ? { ...s, error: { code: a.code, message: a.message } } : s;
     case 'ANSWER_RESULT':
       return {
         ...s,
