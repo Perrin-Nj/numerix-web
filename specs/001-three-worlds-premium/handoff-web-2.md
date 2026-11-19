@@ -36,3 +36,20 @@ Routed and passing the gate: **307 of 343** at the last full run (echecs 118/124
 ## Commands
 
 `pnpm check:scenes`, `pnpm exec vitest run --project unit src/game/scene-stage`, `pnpm exec storybook dev -p <port>`, `node scripts/play-scenes.mjs`.
+
+## Round 4 (response to the expert's round 3 rejection)
+
+Honest scope: engine, gates and the control-room pilot. The per-question art of the generic archetypes is still generic: world authors now have the tools below to make it specific.
+
+Done:
+1. Production translate bug: root cause is the minifier (lightningcss) dropping an individual `translate` that shares a rule with `transform`. `.bd-plane` now uses one `transform`; `css-prod.test.ts` compiles every scene stylesheet with the production minifier and fails on any lost translate, rotate or scale. Verified on a production Storybook build: grid board centred and inside the stage at 360 px (frames in `C:/nx/evidence-web-2/v4p` while they exist).
+2. Control-room clock: station with docking tube and three dock lights, cargo rocket glides in, holds short of the dock, docks at the right answer and the lights turn green; crew member (waves, tilts), radar sweep and monitors that fill wide stages (hidden on narrow ones), readable digital time chip at the reveal, clock digits fixed (no grey, 11 and 12 apart), N rockets on the pad from the text ("trois fusees"). Reachable by seed questions: horloge.109 ("arrive") routes to `approach`, horloge.106 ("arrimee") to `docked`, 101/103/105 to `pad` with the right number of rockets.
+3. Refusal of stand-in glyphs: counted objects come from the visual's own icons or the noun the text names; unknown icon, undrawable named object (people are drawn as people, suits as astronauts, panels and crates have glyphs; others refused) or no noun gives `{skip: reason}`; no named noun means neutral blocks. Alt labels use the nouns and counts with correct plurals.
+4. New archetype `group-by` (n containers of m objects, bound from the text, skip-count and total). Charts now draw every item up to 40. Not built: compare-take, hop-line, perimeter-grid, order-cards, scale, queue, number-line scene (the number-line questions stay refused).
+5. Ten rooms (3 echecs, 3 medecine, 4 espace) chosen from the question's words; label plates for contrast on pale scenes.
+6. Coverage report with hand-made vs generic and per room: `COVERAGE_OUT=cov.json pnpm exec vitest run --project unit src/game/scene-stage/coverage.test.ts`.
+
+Numbers (this tip): 274 of 343 questions pass the gate (echecs 110, medecine 104, espace 60); the other 69 are REFUSED on purpose (undrawable nouns, number lines, no number in the text, over-cap groups) and fall back to the neutral stage. Hand-made scenes: 3 (board-row, dose-vial, clock fixtures) plus the generic archetypes; rooms are used 7 to 45 times each.
+
+What a world author can do now: add a room (CSS block), add or draw a glyph for a missing noun (`kit/glyphs.tsx`, `objects.ts` vocabulary, `can` list), hand-write a spec for a question that deserves its own look, add a route rule for a new relation, add an archetype from the board/chart/group templates, and see the refusal reason of every question in the coverage report.
+Still missing: expert re-review of this round, per-question hand-drawn settings, relation archetypes listed above, brief keyword conformance for the 313 brief lines, Safari and real phone runs, API `question.scene`.
