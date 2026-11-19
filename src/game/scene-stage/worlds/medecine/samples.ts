@@ -1556,6 +1556,104 @@ const RAW: Record<string, RawQuestion> = {
    }
   }
  },
+ "bonds_008": {
+  "quest": "medecine.bonds",
+  "skill": "ARI-SEN-A01c",
+  "type": "numeric",
+  "grade": 1,
+  "difficulty": 3,
+  "story": {
+   "fr": "Léa range des gants de la clinique.",
+   "en": "Lea tidies the clinic gloves."
+  },
+  "prompt": {
+   "fr": "Un gant a 5 doigts. Combien de doigts pour 4 gants ?",
+   "en": "A glove has 5 fingers. How many fingers for 4 gloves?"
+  },
+  "visual": {
+   "kind": "pictograph",
+   "data": {
+    "title": {
+     "fr": "Gants",
+     "en": "Gloves"
+    },
+    "each": 1,
+    "rows": [
+     {
+      "label": {
+       "fr": "gants",
+       "en": "gloves"
+      },
+      "count": 4,
+      "icon": "glove"
+     }
+    ]
+   }
+  },
+  "hint": {
+   "fr": "Compte de 5 en 5, un bond par gant.",
+   "en": "Count by 5s, one jump for each glove."
+  },
+  "explain": {
+   "fr": "5, 10, 15, 20 : quatre gants ont 20 doigts.",
+   "en": "5, 10, 15, 20: four gloves have 20 fingers."
+  },
+  "tags": [
+   "skip-count",
+   "fives",
+   "gloves"
+  ],
+  "media": [
+   {
+    "role": "scene",
+    "criteria": {
+     "world": "medecine",
+     "topic": "supply-shelf",
+     "object": "glove-fingers",
+     "mood": "warm",
+     "kind": "illustration",
+     "setting": "clinic"
+    }
+   }
+  ],
+  "status": "published",
+  "author": "numerix-content-medecine",
+  "version": 1,
+  "answer": {
+   "kind": "numeric",
+   "value": 20,
+   "calc": "5+5+5+5"
+  },
+  "common_errors": [
+   {
+    "value": 9,
+    "misconception": "mis_add_instead_of_multiply",
+    "feedback": {
+     "fr": "Chaque gant compte 5 doigts : compte de 5 en 5.",
+     "en": "Each glove has 5 fingers: count by 5s."
+    }
+   },
+   {
+    "value": 15,
+    "misconception": "mis_skip_count",
+    "feedback": {
+     "fr": "Il manque un bond de 5. Recompte les gants.",
+     "en": "One jump of 5 is missing. Count the gloves again."
+    }
+   }
+  ],
+  "id": "medecine.bonds.008",
+  "reaction": {
+   "right": {
+    "fr": "Bravo ! 5, 10, 15, 20 : quatre gants ont 20 doigts.",
+    "en": "Well done! 5, 10, 15, 20: four gloves have 20 fingers."
+   },
+   "wrong": {
+    "fr": "Presque ! Compte de 5 en 5, un bond par gant.",
+    "en": "Almost! Count by 5s, one jump for each glove."
+   }
+  }
+ },
  "salle_002": {
   "quest": "medecine.salle",
   "skill": "MES-G01",
@@ -1632,6 +1730,2191 @@ const RAW: Record<string, RawQuestion> = {
     "en": "Almost! The short hand tells the hour."
    }
   }
+ },
+ "horaire_013": {
+  "id": "medecine.horaire.013",
+  "quest": "medecine.horaire",
+  "skill": "MES-G01",
+  "type": "visual",
+  "grade": 2,
+  "difficulty": 3,
+  "story": {
+   "fr": "Léa attend l’heure de son rendez-vous.",
+   "en": "Lea waits for the time of her appointment."
+  },
+  "prompt": {
+   "fr": "Combien de minutes après l’heure la grande aiguille montre-t-elle ?",
+   "en": "How many minutes past the hour does the long hand show?"
+  },
+  "visual": {
+   "kind": "clock",
+   "data": {
+    "hour": 7,
+    "minute": 30
+   }
+  },
+  "answer": {
+   "kind": "numeric",
+   "value": 30,
+   "calc": "6*5"
+  },
+  "common_errors": [
+   {
+    "value": 6,
+    "misconception": "mis_clock_hands",
+    "feedback": {
+     "fr": "6 est le nombre sous l’aiguille. Compte de 5 en 5.",
+     "en": "6 is the number under the hand. Count by 5s."
+    }
+   },
+   {
+    "value": 7,
+    "misconception": "mis_clock_hands",
+    "feedback": {
+     "fr": "7 est l’heure, montrée par la petite aiguille.",
+     "en": "7 is the hour, shown by the short hand."
+    }
+   }
+  ],
+  "hint": {
+   "fr": "La grande aiguille montre les minutes. Compte par 5.",
+   "en": "The long hand shows the minutes. Count by 5s."
+  },
+  "explain": {
+   "fr": "La grande aiguille est sur le 6. 6 fois 5 minutes, ça fait 30 minutes.",
+   "en": "The long hand is on the 6. 6 times 5 minutes is 30 minutes."
+  },
+  "tags": [
+   "clock",
+   "minutes",
+   "skip-count"
+  ],
+  "media": [
+   {
+    "role": "scene",
+    "asset": "a_ac1857d889a14047cef5"
+   }
+  ],
+  "status": "published",
+  "author": "numerix-p4b",
+  "version": 1,
+  "reaction": {
+   "right": {
+    "fr": "La grande aiguille montre 30 minutes après l’heure.",
+    "en": "The long hand shows 30 minutes past the hour."
+   },
+   "wrong": {
+    "fr": "Chaque nombre vaut 5 minutes. Compte de 5 en 5 depuis le 12.",
+    "en": "Each number is 5 minutes. Count in 5s from the 12."
+   }
+  }
+ },
+ "rations_005": {
+  "quest": "medecine.rations",
+  "skill": "ARI-OPE-A06a",
+  "type": "estimate",
+  "grade": 4,
+  "difficulty": 4,
+  "story": {
+   "fr": "La clinique reçoit une livraison de croquettes pour le mois.",
+   "en": "The clinic gets a monthly delivery of kibble."
+  },
+  "prompt": {
+   "fr": "Il y a 9 sacs de 48 croquettes. Environ combien de croquettes en tout ?",
+   "en": "There are 9 bags of 48 pieces. About how many pieces in all?"
+  },
+  "hint": {
+   "fr": "Arrondis 48 à 50, puis multiplie.",
+   "en": "Round 48 to 50, then multiply."
+  },
+  "explain": {
+   "fr": "48 est proche de 50. 9 × 50 = 450, donc environ 450 croquettes.",
+   "en": "48 is near 50. 9 × 50 = 450, so about 450 pieces."
+  },
+  "tags": [
+   "multiplication",
+   "estimate",
+   "kibble"
+  ],
+  "media": [
+   {
+    "role": "scene",
+    "criteria": {
+     "world": "medecine",
+     "topic": "pet-meals",
+     "object": "delivery-pallet",
+     "mood": "warm",
+     "kind": "illustration",
+     "setting": "clinic"
+    }
+   }
+  ],
+  "status": "published",
+  "author": "numerix-content-medecine",
+  "version": 1,
+  "answer": {
+   "kind": "range",
+   "min": 400,
+   "max": 480,
+   "exact_for_check": 432,
+   "calc": "9*48"
+  },
+  "common_errors": [
+   {
+    "value": 57,
+    "misconception": "mis_add_instead_of_multiply",
+    "feedback": {
+     "fr": "Neuf sacs égaux : on multiplie, on n’ajoute pas.",
+     "en": "Nine equal bags: we multiply, we do not add."
+    }
+   }
+  ],
+  "id": "medecine.rations.005",
+  "visual": {
+   "kind": "pictograph",
+   "data": {
+    "title": {
+     "fr": "Sacs",
+     "en": "Bags"
+    },
+    "each": 1,
+    "rows": [
+     {
+      "label": {
+       "fr": "sacs",
+       "en": "bags"
+      },
+      "count": 9,
+      "icon": "bag"
+     }
+    ]
+   }
+  },
+  "reaction": {
+   "right": {
+    "fr": "Bravo ! 48 est proche de 50. 9 × 50 = 450, donc environ 450 croquettes.",
+    "en": "Well done! 48 is near 50. 9 × 50 = 450, so about 450 pieces."
+   },
+   "wrong": {
+    "fr": "Presque ! Arrondis 48 à 50, puis multiplie.",
+    "en": "Almost! Round 48 to 50, then multiply."
+   }
+  }
+ },
+ "tapis_006": {
+  "quest": "medecine.tapis",
+  "skill": "MES-B01b",
+  "type": "estimate",
+  "grade": 4,
+  "difficulty": 4,
+  "story": {
+   "fr": "La clinique veut carreler une grande salle de soins.",
+   "en": "The clinic wants to tile a big treatment room."
+  },
+  "prompt": {
+   "fr": "La salle a 9 rangées de 21 carreaux. Environ combien de carreaux en tout ?",
+   "en": "The room has 9 rows of 21 tiles. About how many tiles in all?"
+  },
+  "hint": {
+   "fr": "Arrondis 21 à 20, puis multiplie.",
+   "en": "Round 21 to 20, then multiply."
+  },
+  "explain": {
+   "fr": "21 est proche de 20. 9 × 20 = 180, donc environ 180 carreaux.",
+   "en": "21 is near 20. 9 × 20 = 180, so about 180 tiles."
+  },
+  "tags": [
+   "area",
+   "estimate",
+   "tiles"
+  ],
+  "media": [
+   {
+    "role": "scene",
+    "criteria": {
+     "world": "medecine",
+     "topic": "waiting-room-floor",
+     "object": "big-room-tiles",
+     "mood": "warm",
+     "kind": "illustration",
+     "setting": "treatment-room"
+    }
+   }
+  ],
+  "status": "published",
+  "author": "numerix-content-medecine",
+  "version": 1,
+  "answer": {
+   "kind": "range",
+   "min": 172,
+   "max": 207,
+   "exact_for_check": 189,
+   "calc": "9*21"
+  },
+  "common_errors": [
+   {
+    "value": 30,
+    "misconception": "mis_add_instead_of_multiply",
+    "feedback": {
+     "fr": "Neuf rangées égales : on multiplie.",
+     "en": "Nine equal rows: we multiply."
+    }
+   }
+  ],
+  "id": "medecine.tapis.006",
+  "visual": {
+   "kind": "grid",
+   "data": {
+    "cols": 21,
+    "rows": 9,
+    "cells": [
+     {
+      "x": 1,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 2,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 3,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 4,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 5,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 6,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 7,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 8,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 9,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 10,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 11,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 12,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 13,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 14,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 15,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 16,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 17,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 18,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 19,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 20,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 21,
+      "y": 1,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 1,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 2,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 3,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 4,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 5,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 6,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 7,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 8,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 9,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 10,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 11,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 12,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 13,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 14,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 15,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 16,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 17,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 18,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 19,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 20,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 21,
+      "y": 2,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 1,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 2,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 3,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 4,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 5,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 6,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 7,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 8,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 9,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 10,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 11,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 12,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 13,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 14,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 15,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 16,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 17,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 18,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 19,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 20,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 21,
+      "y": 3,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 1,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 2,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 3,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 4,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 5,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 6,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 7,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 8,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 9,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 10,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 11,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 12,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 13,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 14,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 15,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 16,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 17,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 18,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 19,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 20,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 21,
+      "y": 4,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 1,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 2,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 3,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 4,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 5,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 6,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 7,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 8,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 9,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 10,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 11,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 12,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 13,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 14,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 15,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 16,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 17,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 18,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 19,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 20,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 21,
+      "y": 5,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 1,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 2,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 3,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 4,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 5,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 6,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 7,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 8,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 9,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 10,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 11,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 12,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 13,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 14,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 15,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 16,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 17,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 18,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 19,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 20,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 21,
+      "y": 6,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 1,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 2,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 3,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 4,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 5,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 6,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 7,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 8,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 9,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 10,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 11,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 12,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 13,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 14,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 15,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 16,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 17,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 18,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 19,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 20,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 21,
+      "y": 7,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 1,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 2,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 3,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 4,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 5,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 6,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 7,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 8,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 9,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 10,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 11,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 12,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 13,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 14,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 15,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 16,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 17,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 18,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 19,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 20,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 21,
+      "y": 8,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 1,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 2,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 3,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 4,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 5,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 6,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 7,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 8,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 9,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 10,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 11,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 12,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 13,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 14,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 15,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 16,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 17,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 18,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 19,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 20,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     },
+     {
+      "x": 21,
+      "y": 9,
+      "label": {
+       "fr": "img:tile",
+       "en": "img:tile"
+      }
+     }
+    ]
+   }
+  },
+  "reaction": {
+   "right": {
+    "fr": "Bravo ! 21 est proche de 20. 9 × 20 = 180, donc environ 180 carreaux.",
+    "en": "Well done! 21 is near 20. 9 × 20 = 180, so about 180 tiles."
+   },
+   "wrong": {
+    "fr": "Presque ! Arrondis 21 à 20, puis multiplie.",
+    "en": "Almost! Round 21 to 20, then multiply."
+   }
+  }
+ },
+ "pansements_001": {
+  "id": "medecine.pansements.001",
+  "quest": "medecine.pansements",
+  "skill": "ARI-OPE-A03b",
+  "type": "numeric",
+  "grade": 3,
+  "difficulty": 1,
+  "story": {
+   "fr": "Léa range des boîtes de pansements dans la trousse.",
+   "en": "Lea puts boxes of bandages in the kit."
+  },
+  "prompt": {
+   "fr": "Il y a 3 boîtes. Chaque boîte contient 5 pansements. Combien de pansements en tout ?",
+   "en": "There are 3 boxes. Each box holds 5 bandages. How many bandages in all?"
+  },
+  "answer": {
+   "kind": "numeric",
+   "value": 15,
+   "calc": "3*5"
+  },
+  "common_errors": [
+   {
+    "value": 8,
+    "misconception": "mis_add_instead_of_multiply",
+    "feedback": {
+     "fr": "Trois groupes égaux : on multiplie.",
+     "en": "Three equal groups: we multiply."
+    }
+   },
+   {
+    "value": 14,
+    "misconception": "mis_off_by_one",
+    "feedback": {
+     "fr": "Presque ! Compte par bonds de 5.",
+     "en": "Close! Count by jumps of 5."
+    }
+   }
+  ],
+  "hint": {
+   "fr": "Compte par bonds de 5, trois fois.",
+   "en": "Count by jumps of 5, three times."
+  },
+  "explain": {
+   "fr": "5, 10, 15. Trois boîtes de 5 font 15 pansements.",
+   "en": "5, 10, 15. Three boxes of 5 make 15 bandages."
+  },
+  "tags": [
+   "bandages",
+   "multiplication",
+   "groups"
+  ],
+  "media": [
+   {
+    "role": "scene",
+    "asset": "a_e22e56f2116e3fd7f5a4"
+   }
+  ],
+  "status": "published",
+  "author": "numerix-p4b",
+  "version": 1,
+  "visual": {
+   "kind": "grid",
+   "data": {
+    "cols": 5,
+    "rows": 3,
+    "cells": [
+     {
+      "x": 1,
+      "y": 1,
+      "label": {
+       "fr": "img:bandage",
+       "en": "img:bandage"
+      }
+     },
+     {
+      "x": 2,
+      "y": 1,
+      "label": {
+       "fr": "img:bandage",
+       "en": "img:bandage"
+      }
+     },
+     {
+      "x": 3,
+      "y": 1,
+      "label": {
+       "fr": "img:bandage",
+       "en": "img:bandage"
+      }
+     },
+     {
+      "x": 4,
+      "y": 1,
+      "label": {
+       "fr": "img:bandage",
+       "en": "img:bandage"
+      }
+     },
+     {
+      "x": 5,
+      "y": 1,
+      "label": {
+       "fr": "img:bandage",
+       "en": "img:bandage"
+      }
+     },
+     {
+      "x": 1,
+      "y": 2,
+      "label": {
+       "fr": "img:bandage",
+       "en": "img:bandage"
+      }
+     },
+     {
+      "x": 2,
+      "y": 2,
+      "label": {
+       "fr": "img:bandage",
+       "en": "img:bandage"
+      }
+     },
+     {
+      "x": 3,
+      "y": 2,
+      "label": {
+       "fr": "img:bandage",
+       "en": "img:bandage"
+      }
+     },
+     {
+      "x": 4,
+      "y": 2,
+      "label": {
+       "fr": "img:bandage",
+       "en": "img:bandage"
+      }
+     },
+     {
+      "x": 5,
+      "y": 2,
+      "label": {
+       "fr": "img:bandage",
+       "en": "img:bandage"
+      }
+     },
+     {
+      "x": 1,
+      "y": 3,
+      "label": {
+       "fr": "img:bandage",
+       "en": "img:bandage"
+      }
+     },
+     {
+      "x": 2,
+      "y": 3,
+      "label": {
+       "fr": "img:bandage",
+       "en": "img:bandage"
+      }
+     },
+     {
+      "x": 3,
+      "y": 3,
+      "label": {
+       "fr": "img:bandage",
+       "en": "img:bandage"
+      }
+     },
+     {
+      "x": 4,
+      "y": 3,
+      "label": {
+       "fr": "img:bandage",
+       "en": "img:bandage"
+      }
+     },
+     {
+      "x": 5,
+      "y": 3,
+      "label": {
+       "fr": "img:bandage",
+       "en": "img:bandage"
+      }
+     }
+    ]
+   }
+  },
+  "reaction": {
+   "right": {
+    "fr": "3 boîtes de 5 pansements : Léa en a 15 dans sa trousse.",
+    "en": "3 boxes of 5 bandages: Léa has 15 in her kit."
+   },
+   "wrong": {
+    "fr": "Compte les pansements d’une boîte, puis répète 3 fois.",
+    "en": "Count the bandages in one box, then repeat 3 times."
+   }
+  }
+ },
+ "registre_002": {
+  "quest": "medecine.registre",
+  "skill": "STA-03a",
+  "type": "visual",
+  "grade": 1,
+  "difficulty": 2,
+  "story": {
+   "fr": "Noah lit le registre de la semaine.",
+   "en": "Noah reads the visit book for the week."
+  },
+  "prompt": {
+   "fr": "Combien de chats de plus que de lapins ?",
+   "en": "How many more cats than rabbits?"
+  },
+  "visual": {
+   "kind": "pictograph",
+   "data": {
+    "title": {
+     "fr": "Visiteurs",
+     "en": "Visitors"
+    },
+    "each": 1,
+    "rows": [
+     {
+      "label": {
+       "fr": "chiens",
+       "en": "dogs"
+      },
+      "count": 4,
+      "icon": "dog"
+     },
+     {
+      "label": {
+       "fr": "chats",
+       "en": "cats"
+      },
+      "count": 7,
+      "icon": "cat"
+     },
+     {
+      "label": {
+       "fr": "lapins",
+       "en": "rabbits"
+      },
+      "count": 5,
+      "icon": "rabbit"
+     }
+    ]
+   }
+  },
+  "hint": {
+   "fr": "Compte les chats, puis les lapins.",
+   "en": "Count the cats, then the rabbits."
+  },
+  "explain": {
+   "fr": "Il y a 7 chats et 5 lapins. 7 - 5 = 2 chats de plus.",
+   "en": "There are 7 cats and 5 rabbits. 7 - 5 = 2 more cats."
+  },
+  "tags": [
+   "pictograph",
+   "compare",
+   "registry"
+  ],
+  "media": [
+   {
+    "role": "scene",
+    "criteria": {
+     "world": "medecine",
+     "topic": "visit-book",
+     "object": "cat-row-longest",
+     "mood": "warm",
+     "kind": "illustration",
+     "setting": "clinic"
+    }
+   }
+  ],
+  "status": "published",
+  "author": "numerix-content-medecine",
+  "version": 1,
+  "answer": {
+   "kind": "numeric",
+   "value": 2,
+   "calc": "7-5"
+  },
+  "common_errors": [
+   {
+    "value": 12,
+    "misconception": "mis_add_instead_of_subtract",
+    "feedback": {
+     "fr": "On compare les lignes : on cherche l’écart.",
+     "en": "We compare the rows, so we look for the gap."
+    }
+   },
+   {
+    "value": 7,
+    "misconception": "mis_read_wrong_bar",
+    "feedback": {
+     "fr": "Tu as compté une seule ligne. Compare-les.",
+     "en": "You counted one row only. Compare them."
+    }
+   }
+  ],
+  "id": "medecine.registre.002",
+  "reaction": {
+   "right": {
+    "fr": "Bravo ! Il y a 7 chats et 5 lapins. 7 - 5 = 2 chats de plus.",
+    "en": "Well done! There are 7 cats and 5 rabbits. 7 - 5 = 2 more cats."
+   },
+   "wrong": {
+    "fr": "Presque ! Compte les chats, puis les lapins.",
+    "en": "Almost! Count the cats, then the rabbits."
+   }
+  }
+ },
+ "peluches_001": {
+  "quest": "medecine.peluches",
+  "skill": "ARI-OPE-A02a",
+  "type": "numeric",
+  "grade": 1,
+  "difficulty": 1,
+  "story": {
+   "fr": "Léa soigne l’ourson de la clinique de jouets. Il a 3 pansements.",
+   "en": "Lea looks after the teddy at the toy clinic. He has 3 bandages."
+  },
+  "prompt": {
+   "fr": "Léa en colle 4 de plus. Combien en tout ?",
+   "en": "Lea sticks on 4 more. How many in all?"
+  },
+  "math_text": "3 + 4 = ?",
+  "visual": {
+   "kind": "pictograph",
+   "data": {
+    "title": {
+     "fr": "Pansements",
+     "en": "Bandages"
+    },
+    "each": 1,
+    "rows": [
+     {
+      "label": {
+       "fr": "déjà posés",
+       "en": "already on"
+      },
+      "count": 3,
+      "icon": "bandage"
+     },
+     {
+      "label": {
+       "fr": "à ajouter",
+       "en": "to add"
+      },
+      "count": 4,
+      "icon": "bandage"
+     }
+    ]
+   }
+  },
+  "hint": {
+   "fr": "Compte 3, puis continue de compter.",
+   "en": "Count 3, then keep counting on."
+  },
+  "explain": {
+   "fr": "3 et 4 font 7. L’ourson a 7 pansements.",
+   "en": "3 and 4 make 7. The teddy has 7 bandages."
+  },
+  "tags": [
+   "addition",
+   "bandages",
+   "teddy"
+  ],
+  "media": [
+   {
+    "role": "scene",
+    "criteria": {
+     "world": "medecine",
+     "topic": "toy-clinic",
+     "object": "teddy-bear-bandages",
+     "mood": "warm",
+     "kind": "illustration",
+     "setting": "clinic"
+    }
+   }
+  ],
+  "status": "published",
+  "author": "numerix-content-medecine",
+  "version": 1,
+  "answer": {
+   "kind": "numeric",
+   "value": 7,
+   "calc": "3+4"
+  },
+  "common_errors": [
+   {
+    "value": 12,
+    "misconception": "mis_multiply_instead_of_add",
+    "feedback": {
+     "fr": "On ajoute les pansements, on ne les multiplie pas.",
+     "en": "We add the bandages, we do not multiply them."
+    }
+   },
+   {
+    "value": 1,
+    "misconception": "mis_subtract_instead_of_add",
+    "feedback": {
+     "fr": "Léa en colle de plus : il y en a davantage, pas moins.",
+     "en": "Lea sticks on more, so there are more, not fewer."
+    }
+   }
+  ],
+  "id": "medecine.peluches.001",
+  "reaction": {
+   "right": {
+    "fr": "Bravo ! 3 et 4 font 7. L’ourson a 7 pansements.",
+    "en": "Well done! 3 and 4 make 7. The teddy has 7 bandages."
+   },
+   "wrong": {
+    "fr": "Presque ! Compte 3, puis continue de compter.",
+    "en": "Almost! Count 3, then keep counting on."
+   }
+  },
+  "style": "drill"
  }
 } as never;
 export const MEDECINE_SAMPLES: Record<string, PilotScene> = Object.fromEntries(
