@@ -31,7 +31,7 @@ export default function Board({ scene, locale }: ArchetypeProps) {
   return (
     <div className="bd-root" style={cs} data-world={world}>
       <Layer z={-150} par={-0.8} drift="a">
-        <Backdrop world={world} requires={scene.spec.requires ?? []} room={scene.spec.room} />
+        <Backdrop world={world} requires={scene.spec.requires ?? []} room={scene.spec.room} seed={scene.spec.brief?.id} />
       </Layer>
       <Layer z={0}>
         <GlyphDefs names={[...cells.map((c) => glyphName(c.label?.[locale], fallback)), skin.mascot]} />

@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react';
 import { Station } from './espace';
+import { MedDecor } from '../worlds/medecine/decor';
 import './worlds.css';
+import '../worlds/medecine/rooms.css';
 
 /** World kits shared by the grid, chart and sky archetypes: a skin (palette, default glyph, mascot) and a backdrop (room) per world. */
 export type Skin = { c1: string; c2: string; frame: string; glyph: string; mascot: string; mote: string; wall: [string, string]; table: string };
@@ -18,14 +20,17 @@ export const BACKDROP_CAN: Record<string, readonly string[]> = {
   espace: ['station', 'clock', 'planet', 'sun', 'moon', 'star'],
 };
 
-export const ROOMS: Record<string, readonly string[]> = { echecs: ['club', 'hall', 'study'], medecine: ['clinic', 'waiting', 'pets'], espace: ['control', 'cargo', 'greenhouse', 'surface'] };
+export const ROOMS: Record<string, readonly string[]> = { echecs: ['club', 'hall', 'study'], medecine: ['clinic', 'waiting', 'pets', 'reception', 'cupboard', 'exam'], espace: ['control', 'cargo', 'greenhouse', 'surface'] };
 
 /** The room a question stands in: the words of its text first (chairs and tables: the tournament hall; a crate: the cargo bay), then its id for variety. */
 export function roomFor(world: string, text: string, id: string): string {
   const list = ROOMS[world] ?? ROOMS.echecs!;
   const t = text.toLowerCase();
   if (world === 'echecs' && /chaise|chair|table|tournoi|tournament|joueur|player/.test(t)) return 'hall';
-  if (world === 'medecine' && /horloge|horaire|clock|attente|waiting|salle|room/.test(t)) return 'waiting';
+  if (world === 'medecine' && /horloge|horaire|clock|attente|waiting/.test(t)) return 'waiting';
+  if (world === 'medecine' && /rendez-vous|appointment|registre|register|dossier|fiche|inscrit|visites?|visits?|carnet|notebook/.test(t)) return 'reception';
+  if (world === 'medecine' && /pansement|trousse|placard|bandage|first.aid|gants?|gloves?|stock|réserve|sacs?|bags?|boîtes?|boxes|box|rangement|livraison|delivery/.test(t)) return 'cupboard';
+  if (world === 'medecine' && /pèse|peser|balance|scale|masse|mass|dose|goutte|drops?|flacon|vial|température|temperature/.test(t)) return 'exam';
   if (world === 'medecine' && /chien|chat|lapin|souris|dog|cat|rabbit|mouse|puppy|chiot|kitten/.test(t)) return 'pets';
   if (world === 'espace' && /caisse|crate|cargo|fusée|rocket|colis|paquet/.test(t)) return 'cargo';
   if (world === 'espace' && /panneau|panel|plante|plant|serre|greenhouse|jardin/.test(t)) return 'greenhouse';
@@ -34,7 +39,7 @@ export function roomFor(world: string, text: string, id: string): string {
   return list[h % list.length]!;
 }
 
-export function Backdrop({ world, requires, room }: { world: string; requires: readonly string[]; room?: string }) {
+export function Backdrop({ world, requires, room, seed }: { world: string; requires: readonly string[]; room?: string; seed?: string }) {
   const sk = skinOf(world);
   const has = (o: string) => requires.includes(o);
   return (
@@ -42,6 +47,7 @@ export function Backdrop({ world, requires, room }: { world: string; requires: r
       <i className="wd-win" />
       <i className="wd-shelf" />
       <i className="wd-table" />
+      {world === 'medecine' && <MedDecor room={room ?? 'clinic'} seed={seed ?? ''} requires={requires} />}
       {world === 'espace' && <div className="wd-station"><Station /></div>}
       {has('trophy') && <i className="wd-ob wd-trophy" />}
       {has('clock') && <i className="wd-ob wd-clock" />}

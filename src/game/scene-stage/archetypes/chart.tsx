@@ -33,7 +33,7 @@ export default function Chart({ scene, locale }: ArchetypeProps) {
   return (
     <div className="ch-root" data-world={world} data-kind={isBars ? 'bars' : 'rows'} style={{ '--n': Math.max(bars.length, rows.length, 1) } as CSSProperties}>
       <Layer z={-150} par={-0.8} drift="a">
-        <Backdrop world={world} requires={scene.spec.requires ?? []} room={scene.spec.room} />
+        <Backdrop world={world} requires={scene.spec.requires ?? []} room={scene.spec.room} seed={scene.spec.brief?.id} />
       </Layer>
       <Layer z={0}>
         <GlyphDefs names={[...bars.map((b) => glyphName(b.icon, fallback)), ...rows.map((r) => glyphName(r.icon, fallback)), skin.mascot]} />

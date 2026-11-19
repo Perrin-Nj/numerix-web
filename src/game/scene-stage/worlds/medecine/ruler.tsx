@@ -36,7 +36,7 @@ export default function Ruler({ scene, locale }: ArchetypeProps) {
   return (
     <div className="mdx-root mdx-ruler" style={{ '--ticks': ticks } as CSSProperties}>
       <Layer z={-150} par={-0.8} drift="a">
-        <Backdrop world="medecine" requires={scene.spec.requires ?? []} room={scene.spec.room ?? 'clinic'} />
+        <Backdrop world="medecine" requires={scene.spec.requires ?? []} room={scene.spec.room ?? 'clinic'} seed={scene.spec.brief?.id} />
       </Layer>
       <Layer z={0}>
         {(scene.spec.requires ?? []).includes('glove') && (

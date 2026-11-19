@@ -38,7 +38,7 @@ export default function Scale({ scene, locale }: ArchetypeProps) {
   return (
     <div className="mdx-root mdx-scale" data-n={bars.length} style={{ '--n': bars.length } as CSSProperties}>
       <Layer z={-150} par={-0.8} drift="a">
-        <Backdrop world="medecine" requires={scene.spec.requires ?? []} room={scene.spec.room ?? 'pets'} />
+        <Backdrop world="medecine" requires={scene.spec.requires ?? []} room={scene.spec.room ?? 'pets'} seed={scene.spec.brief?.id} />
       </Layer>
       <Layer z={0}>
         <GlyphDefs names={pets.filter((p): p is string => !!p)} />

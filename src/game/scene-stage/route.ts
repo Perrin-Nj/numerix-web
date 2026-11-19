@@ -135,10 +135,24 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
   // "n groups of m": the relation is the picture (n containers, m of the named object in each)
   const gf = groupPattern(txtFr);
   const ge = groupPattern(txtEn);
-  if (gf && ge && gf.i === ge.i) {
+  const overCap = !!gf && (gf.n * gf.m > MAX_PROPS || gf.n > 12);
+  // a grid that is a plain n x m mat is drawn as the grid itself (its own cells), not as groups
+  if (gf && ge && gf.i === ge.i && !(overCap && v?.kind === 'grid' && ((v.data?.cells ?? []) as unknown[]).length <= MAX_PROPS)) {
     const glyph = CELLISH.test(gf.noun) ? 'cell' : namedObjects(world, gf.noun).map(glyphOf).find(isGlyph);
     if (!glyph) return skip(`"${gf.n} ${gf.container} of ${gf.m} ${gf.noun}": the kit has no glyph for "${gf.noun}"`);
-    if (gf.n * gf.m > MAX_PROPS || gf.n > 12) return skip(`${gf.n} groups of ${gf.m} is over the cap`);
+    if (overCap && world === 'medecine' && gf.n <= 12) {
+      // too many to draw one by one: tens rods and ones in every container (bound n and m, nothing typed)
+      const gl2 = glyph === 'cell' ? 'mat' : glyph;
+      const nf2 = nounAlt('m', gl2);
+      return out({
+        archetype: 'medecine.group-tens',
+        setting: `medecine-group-${containerKind(gf.container)}`,
+        bind: { n: { from: 'text', index: gf.i }, m: { from: 'text', index: gf.i + 1 } },
+        props: [{ id: 'groups', count: '$n', layout: 'group', lane: 'mid' }, { id: gl2, count: 0, layout: 'group', lane: 'mid' }],
+        alt: { fr: `{n} {n:groupe|groupes}, avec ${nf2.fr} dans chacun, rangés par dizaines.`, en: `{n} {n:group|groups}, with ${nf2.en} in each, packed in tens.` },
+      });
+    }
+    if (overCap) return skip(`${gf.n} groups of ${gf.m} is over the cap`);
     const nf = nounAlt('m', glyph);
     return out({
       archetype: `${world}.group-by`,

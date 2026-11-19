@@ -22,7 +22,7 @@ export default function Thermometer({ scene, locale }: ArchetypeProps) {
   return (
     <div className="mdx-root mdx-thermo" data-n={bars.length} style={{ '--n': bars.length } as CSSProperties}>
       <Layer z={-150} par={-0.8} drift="a">
-        <Backdrop world="medecine" requires={scene.spec.requires ?? []} room={scene.spec.room ?? 'waiting'} />
+        <Backdrop world="medecine" requires={scene.spec.requires ?? []} room={scene.spec.room ?? 'waiting'} seed={scene.spec.brief?.id} />
       </Layer>
       <Layer z={0}>
         {d.title?.[locale] && <b className="mdx-title">{d.title[locale]}</b>}
