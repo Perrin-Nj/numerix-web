@@ -1,7 +1,7 @@
 /* medecine scenes: thermometer, scale, ruler. Base style = the settled picture; entrances use `backwards` fill; only transform and opacity animate. */
 .mdx-root { position: absolute; inset: 0; --mx-ink: #17394a; --mx-plate: rgb(20 40 56 / 0.86); --mx-glass: rgb(255 255 255 / 0.78); }
 .mdx-title { position: absolute; left: 50%; top: 5%; transform: translateX(-50%); max-width: 92%; text-align: center; font: 800 min(4.6cqw, 5.4cqh) / 1.1 var(--font-display, system-ui); color: #fff; background: var(--mx-plate); padding: 0.2em 0.8em; border-radius: 99px; white-space: nowrap; }
-.mdx-row { position: absolute; left: 3%; right: 3%; top: 15%; bottom: 8%; display: flex; justify-content: center; align-items: flex-end; gap: min(3cqw, 3cqh); }
+.mdx-row { position: absolute; left: 3%; right: 3%; top: 15%; bottom: 17%; display: flex; justify-content: center; align-items: flex-end; gap: min(3cqw, 3cqh); }
 .mdx-val, .mdx-lab, .mdx-ans { font-family: var(--font-display, system-ui); font-weight: 800; color: #fff; background: var(--mx-plate); border-radius: 99px; text-align: center; line-height: 1; }
 .mdx-val { font-size: min(5.6cqw, 6cqh); padding: 0.16em 0.6em; margin-bottom: 1.4cqh; }
 .mdx-lab { font-size: min(3.6cqw, 4cqh); padding: 0.2em 0.7em; margin-top: 1.6cqh; max-width: 100%; }

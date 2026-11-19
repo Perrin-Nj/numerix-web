@@ -70,6 +70,7 @@ export function routeMedecine(c: MedCtx): Routed | null {
   }
 
   // mass charts: a pet on a scale for every bar
+  const numAns: SceneSpec['bind'] = typeof q.answer.value === 'number' ? ans : {};
   const bars = v.kind === 'bars' ? (v.data as Bars) : null;
   const title = `${bars?.title?.fr ?? ''} ${bars?.title?.en ?? ''}`;
   if (bars && bars.bars?.length && bars.bars.length <= 5) {
@@ -78,7 +79,7 @@ export function routeMedecine(c: MedCtx): Routed | null {
         archetype: 'medecine.thermometer',
         setting: 'clinic-waiting-thermometers',
         requires: named,
-        bind: { n: { from: 'visual', pointer: '/data/bars' }, ...ans },
+        bind: { n: { from: 'visual', pointer: '/data/bars' }, ...numAns },
         props: [],
         hook: { kind: 'light-sweep', at_ms: 500 },
         alt: {
@@ -92,7 +93,7 @@ export function routeMedecine(c: MedCtx): Routed | null {
         archetype: 'medecine.scale',
         setting: 'clinic-pets-scales',
         requires: named,
-        bind: { n: { from: 'visual', pointer: '/data/bars' }, ...ans },
+        bind: { n: { from: 'visual', pointer: '/data/bars' }, ...numAns },
         props: [],
         hook: { kind: 'pop-in', at_ms: 500 },
         alt: {
