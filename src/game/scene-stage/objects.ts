@@ -49,7 +49,7 @@ const V: Record<World, Record<string, RegExp>> = {
     sun: /soleil|\bsun\b/i,
     // nouns the glyph kit cannot draw: a question that names them is refused rather than drawn with a substitute (a star is not a person)
     people: /personnes?|\bgens\b|people|passagers?|passengers?|techniciens?|technicians?/i,
-    suit: /combinaisons?|\bsuits?\b/i,
+    suit: /combinaisons?|space ?suits?|\bsuits? (?:of|for|up)\b/i,
     panel: /panneaux?|panels?/i,
     crate: /caisses?|\bcrates?\b|cargaisons?/i,
   },

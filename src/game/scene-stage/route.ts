@@ -9,6 +9,7 @@ import { roomFor } from './kit/worlds';
 import type { SceneSource, SceneSpec } from './spec';
 import { CAMERAS, MAX_PROPS } from './spec';
 import type { PilotScene } from './fixtures/pilot';
+import { routeEspace } from './worlds/espace/route';
 
 type L = { fr: string; en: string };
 export type RawQuestion = {
@@ -84,6 +85,10 @@ function countedObject(world: World, v: NonNullable<RawQuestion['visual']>, name
 
 export function routeQuestion(world: World, q: RawQuestion): Routed {
   const skip = (why: string) => ({ id: q.id, skip: why });
+  if (world === 'espace') {
+    const hand = routeEspace(q);
+    if (hand) return hand;
+  }
   const fr = source(q, 'fr');
   const en = source(q, 'en');
   const h = hash(q.id);
