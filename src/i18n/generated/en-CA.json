@@ -1128,6 +1128,9 @@
         "line": "A number line from 0 to {max} with a marker on {value}."
       }
     },
+    "sceneStage": {
+      "replay": "Watch the animation again"
+    },
     "storyCard": {
       "flip": "{title}. Turn the card over.",
       "rarity": {

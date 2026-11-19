@@ -1128,6 +1128,9 @@
         "line": "Une droite de 0 à {max} avec un repère sur {value}."
       }
     },
+    "sceneStage": {
+      "replay": "Revoir l’animation"
+    },
     "storyCard": {
       "flip": "{title}. Retourner la carte.",
       "rarity": {
