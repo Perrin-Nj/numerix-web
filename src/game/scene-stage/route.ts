@@ -128,7 +128,22 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
     });
   }
   if (v?.kind === 'numberline' && world === 'medecine' && v.data?.style === 'vial' && typeof q.answer.value === 'number') {
-    return skip('vial numberline: route through the dose-vial pilot spec');
+    const given = v.data?.segments?.[0]?.value;
+    const max = v.data?.max;
+    if (typeof given !== 'number' || typeof max !== 'number' || given + q.answer.value !== max) return skip('vial numberline that is not total = given + answer');
+    return out({
+      archetype: 'medecine.dose-vial',
+      setting: 'clinic-corner-doses',
+      bind: { total: { from: 'visual', pointer: '/data/max' }, given: { from: 'visual', pointer: '/data/segments/0/value' }, left: { from: 'answer', reveal_only: true }, wrong: { from: 'derive', op: 'add', a: 'total', b: 'given', reveal_only: true } },
+      props: [{ id: 'slots', count: '$total', layout: 'vial', lane: 'mid' }, { id: 'drops', count: '$given', layout: 'vial', lane: 'mid' }],
+      hook: { kind: 'thought-cloud', at_ms: 600 },
+      reveal: { ok: 'fill-hop', ko: 'ghost-sum' },
+      alt: {
+        fr: 'Un animal regarde un flacon de dose gradué jusqu’à {total}. Il y a {given} gouttes dedans et de la place au-dessus.',
+        en: 'An animal watches a dose vial marked up to {total}. It holds {given} drops with room above.',
+        reveal: { fr: 'Le compte-gouttes ajoute les {left} gouttes qui manquent.', en: 'The dropper adds the {left} drops that are missing.' },
+      },
+    });
   }
   return skip(`no archetype for ${q.quest} with visual ${v?.kind ?? 'none'}`);
 }
