@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import type { FxStyle } from './fx/Particles';
 import type { Locale, ResolvedScene } from './spec';
+import { ECHECS_LOADERS, ECHECS_META } from './worlds/echecs/meta';
 
 export type StagePhase = 'question' | 'ok' | 'ko';
 export type ArchetypeProps = { scene: ResolvedScene; phase: StagePhase; locale: Locale };
@@ -35,6 +36,7 @@ const LOADERS: Record<string, () => Promise<ArchetypeModule>> = {
   'echecs.group-by': () => import('./archetypes/group'),
   'medecine.group-by': () => import('./archetypes/group'),
   'espace.group-by': () => import('./archetypes/group'),
+  ...ECHECS_LOADERS,
 };
 
 export const ARCHETYPE_META: Record<string, ArchetypeMeta> = {
@@ -62,6 +64,8 @@ ARCHETYPE_META['echecs.group-by'] = gridBurst(chessFx, '#9fc7e3', 'echecs', [...
 ARCHETYPE_META['medecine.group-by'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', [...CLINIC, ...BOXES]);
 ARCHETYPE_META['espace.group-by'] = gridBurst(spaceFx, '#0c1633', 'espace', [...SPACE, ...BOXES]);
 ARCHETYPE_META['espace.sky-count'] = gridBurst(spaceFx, '#0c1633', 'espace', SPACE);
+
+Object.assign(ARCHETYPE_META, ECHECS_META);
 
 export const ARCHETYPE_IDS: readonly string[] = Object.keys(LOADERS);
 
