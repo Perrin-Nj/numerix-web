@@ -28,6 +28,10 @@ export const WORLD_BG: Record<WorldId, string> = {
   arts: 'bg-world-echecs',
   hiver: 'bg-world-sport',
   jeux: 'bg-world-echecs',
+  // placeholder looks until the three inactive worlds get their own art
+  histoires: 'bg-world-nature',
+  english: 'bg-world-science',
+  francais: 'bg-world-echecs',
 };
 
 export type IllustrationMood = 'idle' | 'success' | 'detour' | 'surprise';
