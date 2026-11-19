@@ -5,7 +5,7 @@
 .wd-wall[data-room='reception'] { --w1: #fdf1e3; --w2: #f6d5b9; --tb: #c99a6e; }
 .wd-wall[data-room='reception']::before { content: ''; position: absolute; left: 5%; top: 9%; width: 34%; height: 30%; border-radius: 4%; background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.9) 0 12%, transparent 12% 14.3%), repeating-linear-gradient(180deg, #fff 0 22%, #f0b88a 22% 25%); box-shadow: 0 0 0 0.6cqh #d9965f; }
 .wd-wall[data-room='cupboard'] { --w1: #e7efe3; --w2: #c9dcc2; --tb: #b8caa8; }
-.wd-wall[data-room='cupboard']::before { content: ''; position: absolute; left: 3%; right: 3%; top: 8%; height: 46%; background: repeating-linear-gradient(90deg, #ef6f6c 0 5%, #fff 5% 7%, #6aa7e8 7% 12%, #fff 12% 14%, #ffd36b 14% 19%, #fff 19% 21%, #7ec8bd 21% 26%, #fff 26% 28%), #fff; -webkit-mask: repeating-linear-gradient(180deg, #000 0 26%, transparent 26% 33%); mask: repeating-linear-gradient(180deg, #000 0 26%, transparent 26% 33%); opacity: 0.8; }
+.wd-wall[data-room='cupboard']::before { content: ''; position: absolute; left: 3%; right: 3%; top: 8%; height: 46%; background: repeating-linear-gradient(90deg, #ef6f6c 0 5%, #fff 5% 7%, #6aa7e8 7% 12%, #fff 12% 14%, #ffd36b 14% 19%, #fff 19% 21%, #7ec8bd 21% 26%, #fff 26% 28%), #fff; -webkit-mask: repeating-linear-gradient(180deg, #000 0 26%, transparent 26% 33%); mask: repeating-linear-gradient(180deg, #000 0 26%, transparent 26% 33%); opacity: 0.45; }
 
 .md-decor { position: absolute; inset: 0; }
 .md-prop { position: absolute; display: block; }
@@ -28,3 +28,6 @@
 @keyframes md-hop { 0%, 100% { transform: none; } 30% { transform: translateY(-9%) scale(0.97, 1.06); } 60% { transform: scale(1.05, 0.95); } }
 .nx-stage[data-phase='ko'] .md-pet-in { animation: none; transform: rotate(-7deg); transition: transform 0.9s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.6s); }
 @media (prefers-reduced-motion: reduce) { .md-pet-in { animation: none !important; } }
+
+/* few counted items (4 gloves) are drawn large so every finger reads, also on a phone */
+.ch-root[data-world='medecine'] .ch-line:not(:has(> :nth-child(7))) .ch-tok { width: min(15cqw, 30cqh); max-width: none; }

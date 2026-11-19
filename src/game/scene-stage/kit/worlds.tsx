@@ -39,7 +39,7 @@ export function roomFor(world: string, text: string, id: string): string {
   return list[h % list.length]!;
 }
 
-export function Backdrop({ world, requires, room, seed }: { world: string; requires: readonly string[]; room?: string; seed?: string }) {
+export function Backdrop({ world, requires, room, seed, lean }: { world: string; requires: readonly string[]; room?: string; seed?: string; lean?: boolean }) {
   const sk = skinOf(world);
   const has = (o: string) => requires.includes(o);
   return (
@@ -47,7 +47,7 @@ export function Backdrop({ world, requires, room, seed }: { world: string; requi
       <i className="wd-win" />
       <i className="wd-shelf" />
       <i className="wd-table" />
-      {world === 'medecine' && <MedDecor room={room ?? 'clinic'} seed={seed ?? ''} requires={requires} />}
+      {world === 'medecine' && <MedDecor room={room ?? 'clinic'} seed={seed ?? ''} requires={requires} lean={lean} />}
       {world === 'espace' && <div className="wd-station"><Station /></div>}
       {has('trophy') && <i className="wd-ob wd-trophy" />}
       {has('clock') && <i className="wd-ob wd-clock" />}

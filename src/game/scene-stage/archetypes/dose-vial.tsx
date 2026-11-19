@@ -85,6 +85,7 @@ export default function DoseVial({ scene }: ArchetypeProps) {
   const { cols: COLS, cell: CELL, jarW: JAR_W } = layoutOf(total);
   const LEFT_EDGE = JAR_X - JAR_W / 2;
   const colX = (c: number) => LEFT_EDGE + PAD + (c + 0.5) * CELL;
+  const bead = total > 30; // a big dose is drawn with light beads (one node each) to stay inside the node budget
   const treat = (scene.spec.requires ?? []).includes('treat');
   const pet = (scene.spec.requires ?? []).includes('cat') ? 'cat' : (scene.spec.requires ?? []).includes('rabbit') ? 'rabbit' : 'dog';
   const rows = Math.ceil(total / COLS);
@@ -137,7 +138,7 @@ export default function DoseVial({ scene }: ArchetypeProps) {
               const { r, c } = cellPos(k);
               return (
                 <span key={`t${k}`} className="dv-slot dv-taken" style={{ gridColumn: c + 1, gridRow: rows - r, '--n': k } as CSSProperties}>
-                  {treat ? <Glyph g="treat" i={k} /> : <Drop kind="blue" />}
+                  {treat ? <Glyph g="treat" i={k} /> : bead ? <i className="dv-bead" /> : <Drop kind="blue" />}
                 </span>
               );
             })}
@@ -146,7 +147,7 @@ export default function DoseVial({ scene }: ArchetypeProps) {
               const fall = tipY - cellY(given + k); // negative: starts above, falls straight down
               return (
                 <span key={`a${k}`} className="dv-slot dv-add" style={{ gridColumn: c + 1, gridRow: rows - r, '--n': k, '--fall': `calc(var(--u) * ${fall.toFixed(2)})` } as CSSProperties}>
-                  {treat ? <Glyph g="treat" i={given + k} /> : <Drop kind="gold" n={k + 1} />}
+                  {treat ? <Glyph g="treat" i={given + k} /> : bead ? <i className="dv-bead dv-gold" /> : <Drop kind="gold" n={k + 1} />}
                 </span>
               );
             })}

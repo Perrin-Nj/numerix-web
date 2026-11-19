@@ -25,24 +25,25 @@ export default function GroupTens({ scene }: ArchetypeProps) {
   return (
     <div className="gp-root gt-root" data-world="medecine" data-c={kind} style={{ '--n': n, '--per': perRow, '--lines': Math.ceil(n / perRow) } as CSSProperties}>
       <Layer z={-150} par={-0.8} drift="a">
-        <Backdrop world="medecine" requires={scene.spec.requires ?? []} room={scene.spec.room} seed={scene.spec.brief?.id} />
+        <Backdrop world="medecine" requires={scene.spec.requires ?? []} room={scene.spec.room} seed={scene.spec.brief?.id} lean />
       </Layer>
       <Layer z={0}>
         <GlyphDefs names={[noun]} />
+        <div className="gt-key" aria-hidden>
+          <Glyph g={noun} i={1} />
+          <b>= 1</b>
+          <i className="gt-keyrod" />
+          <b>= 10</b>
+        </div>
         <div className="gp-grid">
           {Array.from({ length: n }, (_, k) => (
             <div key={k} className="gp-box mv-unit" style={{ '--i': k } as CSSProperties}>
               <div className="gt-in">
                 {Array.from({ length: tens }, (_, j) => (
-                  <div key={`r${j}`} className="gt-rod" style={{ '--j': j } as CSSProperties}>
-                    <Glyph g={noun} i={k + j} />
-                    <b>10</b>
-                  </div>
+                  <i key={`r${j}`} className="gt-rod" style={{ '--j': j } as CSSProperties} />
                 ))}
                 {Array.from({ length: ones }, (_, j) => (
-                  <div key={`o${j}`} className="gt-one" style={{ '--j': j + tens } as CSSProperties}>
-                    <Glyph g={noun} i={k + j} />
-                  </div>
+                  <i key={`o${j}`} className="gt-one" style={{ '--j': j + tens } as CSSProperties} />
                 ))}
               </div>
               <b className="gp-tag" style={{ '--i': k } as CSSProperties}>

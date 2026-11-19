@@ -11,7 +11,7 @@ const PETS = ['dog', 'cat', 'rabbit'];
  * (see vet.css) and the room's own furniture (reception desk and calendar, supply cupboard, exam table, ward cages, waiting bench).
  * The question id picks the side, the vet's look and the pet, so two questions of one quest never share the same corner. A pet the story names is the one drawn.
  */
-export function MedDecor({ room, seed, requires }: { room: string; seed: string; requires: readonly string[] }) {
+export function MedDecor({ room, seed, requires, lean }: { room: string; seed: string; requires: readonly string[]; lean?: boolean }) {
   const h = hash(`${seed}|${room}`);
   const named = PETS.find((p) => requires.includes(p));
   const pet = named ?? PETS[(h >>> 3) % 3]!;
@@ -22,9 +22,11 @@ export function MedDecor({ room, seed, requires }: { room: string; seed: string;
       <i className="md-prop md-a" />
       <i className="md-prop md-b" />
       <i className="md-prop md-c" />
-      <div className="md-vet">
-        <Vet look={(h >>> 1) % 4} lx={flip ? 1.4 : -1.4} ly={0.6} />
-      </div>
+      {!lean && (
+        <div className="md-vet">
+          <Vet look={(h >>> 1) % 4} lx={flip ? 1.4 : -1.4} ly={0.6} />
+        </div>
+      )}
       <div className="md-pet">
         <div className="md-pet-in nx-anim">
           <Glyph g={pet} i={h} />

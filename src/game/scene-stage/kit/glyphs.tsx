@@ -78,13 +78,15 @@ const SYMS: Record<string, ReactNode> = {
   glove: (
     <symbol id="gl-glove" viewBox="0 0 40 50">
       {/* a rubber glove with five fingers: four fingers, a thumb, a palm and a cuff */}
-      <rect x="9.5" y="10" width="4.6" height="16" rx="2.3" fill="#8fd9d0" />
-      <rect x="14.9" y="5.5" width="4.6" height="20" rx="2.3" fill="#8fd9d0" />
-      <rect x="20.3" y="4" width="4.6" height="21" rx="2.3" fill="#8fd9d0" />
-      <rect x="25.7" y="8" width="4.6" height="17" rx="2.3" fill="#8fd9d0" />
-      <rect x="9.5" y="20" width="20.8" height="19" rx="6" fill="#8fd9d0" />
-      <rect x="2.6" y="22" width="5" height="14" rx="2.5" transform="rotate(-28 5 28)" fill="#8fd9d0" />
-      <rect x="11" y="38" width="18" height="9" rx="3" fill="#bfeee8" />
+      <g stroke="#2f7f75" strokeWidth="1" fill="#7fd9cd">
+      <rect x="9.5" y="10" width="4.6" height="16" rx="2.3" />
+      <rect x="14.9" y="5.5" width="4.6" height="20" rx="2.3" />
+      <rect x="20.3" y="4" width="4.6" height="21" rx="2.3" />
+      <rect x="25.7" y="8" width="4.6" height="17" rx="2.3" />
+      <rect x="9.5" y="20" width="20.8" height="19" rx="6" />
+      <rect x="2.6" y="22" width="5" height="14" rx="2.5" transform="rotate(-28 5 28)" />
+      <rect x="11" y="38" width="18" height="9" rx="3" fill="#d8f6f1" />
+      </g>
       <path d="M14.6 14 V24 M19.9 10 V24 M25.3 12 V24" stroke="#5cb6ab" strokeWidth=".8" strokeLinecap="round" opacity=".7" />
     </symbol>
   ),

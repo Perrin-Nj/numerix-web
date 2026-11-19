@@ -36,7 +36,7 @@
 .dv-mark::before { content: ''; width: calc(var(--u) * 1.1); height: calc(var(--u) * 0.25); background: #2f7686; border-radius: 1px; }
 
 /* Entrance: the given drops settle into the vial bottom-up with a small bounce */
-.dv-taken .md-drop, .dv-taken > .gl { transform-origin: 50% 100%; animation: dv-pop 0.55s linear calc(0.4s + var(--n) * 0.045s) backwards; }
+.dv-taken .md-drop, .dv-taken > .gl, .dv-taken > .dv-bead { transform-origin: 50% 100%; animation: dv-pop 0.55s linear calc(0.4s + var(--n) * 0.045s) backwards; }
 @keyframes dv-pop {
   0% { transform: scale(0); animation-timing-function: cubic-bezier(0.3, 1.6, 0.5, 1); }
   60% { transform: scale(1.2, 0.85); animation-timing-function: ease-in-out; }
@@ -46,8 +46,8 @@
 /* Reveal: the missing drops are gold and carry their count. Base state: in place. Each falls straight down its own column while the dropper is above it. */
 .dv-add { opacity: 0; }
 .nx-stage[data-phase='ok'] .dv-add { opacity: 1; }
-.dv-add .md-drop, .dv-add > .gl { transform-origin: 50% 100%; }
-.nx-stage[data-phase='ok'] .dv-add .md-drop, .nx-stage[data-phase='ok'] .dv-add > .gl { animation: dv-fall 0.5s linear calc(var(--rv-base, 0s) + 0.95s + var(--n) * var(--step, 0.42s)) backwards, dv-regroup 0.9s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.95s + var(--left, 0) * var(--step, 0.42s) + 0.3s) backwards; }
+.dv-add .md-drop, .dv-add > .gl, .dv-add > .dv-bead { transform-origin: 50% 100%; }
+.nx-stage[data-phase='ok'] .dv-add .md-drop, .nx-stage[data-phase='ok'] .dv-add > .gl, .nx-stage[data-phase='ok'] .dv-add > .dv-bead { animation: dv-fall 0.5s linear calc(var(--rv-base, 0s) + 0.95s + var(--n) * var(--step, 0.42s)) backwards, dv-regroup 0.9s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.95s + var(--left, 0) * var(--step, 0.42s) + 0.3s) backwards; }
 .dv-add { animation: dv-appear 0.01s linear calc(var(--rv-base, 0s) + 0.9s + var(--n) * var(--step, 0.42s)) backwards; }
 @keyframes dv-appear { from { opacity: 0; } to { opacity: 0; } }
 @keyframes dv-fall {
@@ -117,3 +117,6 @@
 .dv-root[data-unit='treat'] .dv-glass::before { background: #d9a766; }
 .dv-root[data-unit='treat'] .dv-slot > .gl { width: 100%; height: 100%; display: block; overflow: visible; }
 @media (prefers-reduced-motion: reduce) { .dv-pet { animation: none !important; } }
+
+.dv-bead { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 50% 50% 55% 55%; background: radial-gradient(circle at 35% 28%, #fff 0 10%, #6bbcf0 12% 60%, #3f8fd0); transform-origin: 50% 100%; }
+.dv-bead.dv-gold { background: radial-gradient(circle at 35% 28%, #fff 0 10%, #ffd36b 12% 60%, #f2a81d); }
