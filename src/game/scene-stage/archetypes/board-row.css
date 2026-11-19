@@ -57,3 +57,7 @@
 
 /* table dressing fills the lower stage on tall layouts; static */
 .br-cup { filter: none; }
+
+/* Perf (pilot review): no animation inside the pawn svgs (blink repaints each svg every frame) and no rotating board raster. Life comes from the breathing boxes, the lamp light and the snow. */
+.br-root .nx-blink { animation: none; }
+.br-rock { animation: none; }
