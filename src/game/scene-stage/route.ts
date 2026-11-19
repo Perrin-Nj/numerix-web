@@ -5,6 +5,7 @@
 import { numbersIn, numbersWithPos } from './bind';
 import { CONTAINERS, glyphOf, namedObjects, nounAlt, type World } from './objects';
 import { GLYPHS } from './kit/glyphs';
+import { roomFor } from './kit/worlds';
 import type { SceneSource, SceneSpec } from './spec';
 import { CAMERAS, MAX_PROPS } from './spec';
 import type { PilotScene } from './fixtures/pilot';
@@ -88,10 +89,13 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
   const h = hash(q.id);
   const named = [...new Set([...namedObjects(world, `${fr.story} ${fr.prompt}`), ...namedObjects(world, `${en.story} ${en.prompt}`)])];
   const v = q.visual;
+  const txtFr = `${fr.story} ${fr.prompt}`;
+  const txtEn = `${en.story} ${en.prompt}`;
   const common = {
     v: 1 as const,
     subjects: [],
     requires: named,
+    room: roomFor(world, `${txtFr} ${txtEn}`, q.id),
     camera: { preset: CAMERAS[h % CAMERAS.length]!, tilt_deg: 3, drift: 'slow' as const },
     light: { key: LIGHTS[world][(h >>> 3) % 4]!, fx: ['dust' as const] },
     hook: { kind: HOOKS[(h >>> 5) % 3]!, at_ms: 400 + (h % 5) * 100 },
@@ -99,8 +103,6 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
   };
   const brief = { id: q.id, setting: [], camera: [], light: [], idle: [], hook: [], ok: [], ko: [] };
   const out = (spec: Omit<SceneSpec, 'v' | 'subjects' | 'requires' | 'camera' | 'light' | 'hook' | 'reveal'> & Partial<SceneSpec>): Routed => ({ id: q.id, world, grade: q.grade, spec: { ...common, brief, ...spec } as SceneSpec, fr, en });
-  const txtFr = `${fr.story} ${fr.prompt}`;
-  const txtEn = `${en.story} ${en.prompt}`;
 
   if (v?.kind === 'clock' && (world === 'espace' || world === 'medecine') && typeof v.data?.hour === 'number') {
     const where = world === 'espace' ? (/s.approche|approach|arrive|arriv(?:e|ent|ing)/i.test(txtFr) ? 'approach' : /arrim|dock/i.test(txtFr) ? 'docked' : 'pad') : 'clinic';

@@ -32,6 +32,8 @@ export type SceneSpec = {
   archetype: string;
   setting: string;
   subjects: string[];
+  /** The room the generic archetypes stand in (kit/worlds.css): club, hall, study | clinic, waiting, pets | control, cargo, greenhouse, surface. */
+  room?: string;
   /** Story objects this scene draws for its question (objects.ts ids). check-scene-spec: every object the question names is listed here and drawable by the archetype. */
   requires?: string[];
   bind: Record<string, BindSource>;

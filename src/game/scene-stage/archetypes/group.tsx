@@ -25,7 +25,7 @@ export default function Group({ scene }: ArchetypeProps) {
   return (
     <div className="gp-root" data-world={world} data-c={kind} style={{ '--n': n, '--per': perRow, '--cols': cols, '--rows': Math.ceil(m / cols), '--lines': Math.ceil(n / perRow) } as CSSProperties}>
       <Layer z={-150} par={-0.8} drift="a">
-        <Backdrop world={world} requires={scene.spec.requires ?? []} />
+        <Backdrop world={world} requires={scene.spec.requires ?? []} room={scene.spec.room} />
       </Layer>
       <Layer z={0}>
         <GlyphDefs names={[noun]} />
