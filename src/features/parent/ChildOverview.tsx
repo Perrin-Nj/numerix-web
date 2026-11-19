@@ -89,7 +89,7 @@ export function ChildOverview({ childId }: { childId: string }) {
       )}
       {child && <DeleteChildDialog childId={childId} name={child.display_name} open={deleteOpen} onOpenChange={setDeleteOpen} onDeleted={() => router.replace('/parent')} />}
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid items-start gap-5 lg:grid-cols-2">
         {growth.isLoading || growth.error ? (
           <div className="lg:col-span-2">
             <ScreenState isLoading={growth.isLoading} error={growth.error} onRetry={() => void growth.refetch()} area="parent" skeleton={<Skeleton shape="block" className="nx-skeleton-card h-[640px] sm:h-[290px] lg:h-[230px]" />}>

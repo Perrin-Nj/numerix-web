@@ -48,7 +48,7 @@ function RadioCard({
   return (
     <label
       className={cn(
-        'lift relative flex cursor-pointer flex-col gap-2 rounded-lg border bg-elevated p-4 text-fg has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand',
+        'lift relative flex cursor-pointer flex-col gap-2 rounded-[var(--radius-card)] border bg-elevated p-4 text-fg has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand',
         checked ? 'border-brand bg-brand-soft' : 'border-line',
         disabled && 'cursor-not-allowed opacity-60',
       )}
@@ -218,7 +218,7 @@ export function ManageSubscription() {
               {plansQ.error && <ErrorPanel error={plansQ.error} onRetry={() => void plansQ.refetch()} />}
               {plansQ.isLoading && <Skeleton shape="block" className="h-[640px] sm:h-[270px]" />}
               {plansQ.data && (
-                <fieldset className="grid gap-3 sm:grid-cols-2">
+                <fieldset className={cn('grid gap-3', (PAID.length + 1) % 3 === 0 ? 'md:grid-cols-3' : 'sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full')}>
                   <legend className="sr-only">{t('plans.title')}</legend>
                   <PlanCard id="free" selected={false} current={sub.plan === 'free'} />
                   {PAID.map((id) => (
@@ -230,7 +230,7 @@ export function ManageSubscription() {
 
             <Panel title={t('method.title')}>
               <p className="mb-3 text-muted">{t('method.secure')}</p>
-              <fieldset className="grid gap-3 sm:grid-cols-2">
+              <fieldset className="grid gap-3 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
                 <legend className="sr-only">{t('method.title')}</legend>
                 {METHODS.map((m) => (
                   <RadioCard key={m} name="method" value={m} checked={method === m} onChange={() => setMethod(m)}>

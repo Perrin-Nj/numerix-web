@@ -72,7 +72,7 @@ export function ParentHome() {
       )}
       {children.data && children.data.length > 0 && (
         <>
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-4">
+          <ul className="grid gap-4 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
             {children.data.map((c, i) => (
               <li key={c.id} className="nx-stagger" style={{ '--i': i } as React.CSSProperties}>
                 <ChildCard

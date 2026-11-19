@@ -116,15 +116,15 @@ function VoicePanel() {
             />
           </>
         )}
-        <div className="flex flex-wrap items-center gap-3 @2xl:col-span-full">
-          <Button variant="secondary" iconLeft={<Icon name="volume" />} disabled={!prefs.voice} onClick={() => sp.speak(t('sample'))}>
-            {t('test')}
-          </Button>
-          <p className="text-sm text-muted" aria-live="polite">
-            {!prefs.computerVoice ? null : !sp.supported || (sp.voicesLoaded && !sp.voiceLabel) ? t('noVoice') : sp.voiceLabel ? t('using', { name: sp.voiceLabel }) : null}
-          </p>
-        </div>
       </SettingsGrid>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <Button variant="secondary" iconLeft={<Icon name="volume" />} disabled={!prefs.voice} onClick={() => sp.speak(t('sample'))}>
+          {t('test')}
+        </Button>
+        <p className="text-sm text-muted" aria-live="polite">
+          {!prefs.computerVoice ? null : !sp.supported || (sp.voicesLoaded && !sp.voiceLabel) ? t('noVoice') : sp.voiceLabel ? t('using', { name: sp.voiceLabel }) : null}
+        </p>
+      </div>
     </Panel>
   );
 }

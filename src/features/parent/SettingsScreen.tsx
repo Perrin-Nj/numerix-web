@@ -57,7 +57,7 @@ export function SettingsScreen({ childId }: { childId: string }) {
     <ParentPage wide title={t('title')} backHref={`/parent/children/${childId}`}>
       {!draft && <ScreenState isLoading={settings.isLoading} error={settings.error} isEmpty onRetry={() => void settings.refetch()} area="parent" skeleton={<Skeleton shape="block" className="nx-skeleton-card" height={240} />}>{null}</ScreenState>}
       {draft && (
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+        <div className="flex w-full flex-col gap-5">
           <Panel title={t('play')} icon="settings">
             <SettingsGrid>
               <Select
@@ -119,7 +119,7 @@ export function SettingsScreen({ childId }: { childId: string }) {
             <p className="mt-2 text-sm text-muted">{t('worldsHint')}</p>
           </Panel>
 
-          <div className="sticky bottom-3 z-10 flex">
+          <div className="sticky bottom-3 z-10 flex justify-end">
             <Button size="lg" className="max-sm:w-full" onClick={onSave} loading={save.isPending}>
               {t('save')}
             </Button>

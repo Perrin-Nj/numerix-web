@@ -49,8 +49,8 @@
 
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-full: 9999px;
   /* Calm, human corners for profile cards and form controls: small, never pill-like. Avatars and dots stay round. */
   --radius-card: 10px;

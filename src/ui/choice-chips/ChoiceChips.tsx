@@ -16,7 +16,7 @@ export function ChoiceChips<T extends string | number>({ label, value, options, 
       <span className="font-display font-semibold text-fg">{label}</span>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
-          <Button key={String(o.value)} size="sm" variant={o.value === value ? 'primary' : 'secondary'} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+          <Button key={String(o.value)} size="sm" className="min-h-12" variant={o.value === value ? 'primary' : 'secondary'} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
             {o.label}
           </Button>
         ))}

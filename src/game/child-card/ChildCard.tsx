@@ -30,12 +30,12 @@ export function ChildCard({ avatarId, name, gradeLabel, badges, actions, onDelet
       <div className="flex items-center gap-3">
         <Avatar avatarId={avatarId} name={name} size="md" />
         <div className="min-w-0">
-          <h3 className="truncate font-display text-xl font-bold leading-tight">{name}</h3>
+          <h2 className="truncate font-display text-xl font-bold leading-tight">{name}</h2>
           <p className="text-muted">{gradeLabel}</p>
         </div>
       </div>
       {badges && <div className="mt-3 flex flex-wrap gap-2">{badges}</div>}
-      {actions && <div className="mt-4 flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="mb-4 mt-4 flex flex-wrap items-center gap-2">{actions}</div>}
       {onDelete && (
         <div className="mt-auto border-t border-line pt-3">
           <button
