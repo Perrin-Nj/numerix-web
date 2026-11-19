@@ -147,12 +147,12 @@ Branch `feat/three-worlds-scenes`. Evidence: `C:/nx/evidence-web-2/v3/<id>/<size
 
 | Scene | Reviewer (dev, round 1) | Now dev | Now production build (served static) |
 |---|---|---|---|
-| espace control clock (first pilot, approach view) | 11.7 % | 1.1 % | 4.2 % |
-| echecs.cases.004 (board-row) | 14.5 % | 2.7 % (after fix) | 13.5 % before the fix, re-measure below |
-| medecine.doses.001 (dose vial) | 8.2 % | not re-run | 4.0 % |
-| new grid, chart, sky scenes (sampled) | n/a | 1.2 to 4.2 % | 1.9 to 3.1 % |
+| espace control clock (first pilot, approach view) | 11.7 % | 1.1 % | 1.4 % |
+| echecs.cases.004 (board-row) | 14.5 % | 2.7 % | 2.7 % (was 13.5 % before the fix) |
+| medecine.doses.001 (dose vial) | 8.2 % | not re-run | 2.6 % |
+| new grid, chart, sky, clinic clock scenes (6 sampled) | n/a | 1.2 to 4.2 % | 0.5 to 1.6 % |
 
-Cause found for board-row: the blink animation inside each pawn svg and the rotating board raster (`br-rock`). Both removed (`board-row.css`). Production re-run of the final build is recorded in the hand-off. Nodes: 99 (clock) to 222; glyph symbols are now emitted only when used (a chart had 351 nodes, now 186).
+Cause found for board-row: the blink animation inside each pawn svg and the rotating board raster (`br-rock`). Both removed (`board-row.css`). Final production run (`storybook build`, static server, 4x CPU, phone 360): all nine sampled scenes pass, 0.5 to 2.7 percent of frames over 20 ms, p95 about 18 ms (evidence `C:/nx/evidence-web-2/prod2`). Nodes: 99 (clock) to 222; glyph symbols are now emitted only when used (a chart had 351 nodes, now 186).
 
 ### Defect list status
 
