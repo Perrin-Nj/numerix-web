@@ -10,6 +10,7 @@ import type { SceneSource, SceneSpec } from './spec';
 import { CAMERAS, MAX_PROPS } from './spec';
 import type { PilotScene } from './fixtures/pilot';
 import { routeMedecine } from './worlds/medecine/route';
+import { compose } from './worlds/medecine/compositions';
 
 type L = { fr: string; en: string };
 export type RawQuestion = {
@@ -103,7 +104,9 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
     reveal: { ok: 'hop-wave' as const, ko: 'recount' as const },
   };
   const brief = { id: q.id, setting: [], camera: [], light: [], idle: [], hook: [], ok: [], ko: [] };
-  const out = (spec: Omit<SceneSpec, 'v' | 'subjects' | 'requires' | 'camera' | 'light' | 'hook' | 'reveal'> & Partial<SceneSpec>): Routed => ({ id: q.id, world, grade: q.grade, spec: { ...common, brief, ...spec } as SceneSpec, fr, en });
+  const med = world === 'medecine' ? compose(q.id) : null;
+  const dressed = med ? { ...common, room: med.room ?? common.room, camera: { ...common.camera, preset: med.camera }, light: { ...common.light, key: med.light }, hook: { ...common.hook, kind: med.hook } } : common;
+  const out = (spec: Omit<SceneSpec, 'v' | 'subjects' | 'requires' | 'camera' | 'light' | 'hook' | 'reveal'> & Partial<SceneSpec>): Routed => ({ id: q.id, world, grade: q.grade, spec: { ...dressed, brief, ...spec } as SceneSpec, fr, en });
 
   if (world === 'medecine') {
     const m = routeMedecine({ q, named, out: out as never, skip });

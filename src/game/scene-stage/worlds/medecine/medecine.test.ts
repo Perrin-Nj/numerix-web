@@ -50,3 +50,19 @@ describe.skipIf(!fs.existsSync(seed))('medecine coverage', () => {
     expect(covered / qs.length).toBeGreaterThanOrEqual(0.95);
   });
 });
+
+describe.skipIf(!fs.existsSync(seed))('medecine variety', () => {
+  it('questions of one quest and one archetype never share camera, light and room', () => {
+    const qs = (JSON.parse(fs.readFileSync(seed, 'utf8')) as { questions: RawQuestion[] }).questions;
+    const seen = new Map<string, string>();
+    const clash: string[] = [];
+    for (const q of qs) {
+      const r = routeQuestion('medecine', q);
+      if ('skip' in r) continue;
+      const key = `${q.quest}|${r.spec.archetype}|${r.spec.camera.preset}|${r.spec.light.key}|${r.spec.room}`;
+      if (seen.has(key)) clash.push(`${q.id} = ${seen.get(key)}`);
+      else seen.set(key, q.id);
+    }
+    expect(clash).toEqual([]);
+  });
+});
