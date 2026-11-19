@@ -9,7 +9,7 @@ const SRC = resolve(import.meta.dirname, '../src');
 const ALLOWED = {
   app: ['features', 'game', 'ui', 'data', 'platform', 'shared', 'config', 'i18n', 'dev'],
   // dev-only QA routes (src/dev, gated by QA_RENDER_AUDIT); nothing else may import them
-  dev: ['game', 'ui', 'data', 'platform', 'shared', 'config', 'i18n'],
+  dev: ['features', 'game', 'ui', 'data', 'platform', 'shared', 'config', 'i18n'],
   features: ['game', 'ui', 'data', 'platform', 'shared', 'config', 'i18n'],
   game: ['ui', 'platform', 'shared', 'config', 'i18n'],
   ui: ['platform', 'shared', 'config', 'i18n'],
