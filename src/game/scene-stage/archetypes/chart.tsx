@@ -12,7 +12,7 @@ import './chart.css';
 type L = { fr?: string; en?: string };
 type Bar = { label?: L; value: number; icon?: string };
 type Row = { label?: L; count: number; icon?: string };
-const CAP = 12;
+const CAP = 40; // up to 40 things are drawn one by one (29 chairs are 29 chairs); a larger bar is a magnitude column with its number
 
 /**
  * Chart archetype (echecs.piece-bars, medecine.shelf-chart, espace.star-chart): the question's own `bars` or `pictograph` as standing columns of
@@ -47,7 +47,7 @@ export default function Chart({ scene, locale }: ArchetypeProps) {
                 <div key={bi} className="ch-col" style={{ '--h': Math.max(b.value / max, 0.08), '--bi': bi } as CSSProperties}>
                   <b className="ch-val">{b.value}</b>
                   {small ? (
-                    <div className="ch-stack" style={{ '--cols': Math.min(b.value, 3) } as CSSProperties}>
+                    <div className="ch-stack" style={{ '--cols': b.value <= 12 ? Math.min(b.value, 3) : b.value <= 24 ? 5 : 7 } as CSSProperties}>
                       {Array.from({ length: b.value }, (_, j) => (
                         <div key={j} className="ch-tok mv-unit" style={{ '--i': k++ } as CSSProperties}>
                           <Glyph g={g} i={bi + j} />

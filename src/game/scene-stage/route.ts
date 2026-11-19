@@ -170,7 +170,7 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
   if (v?.kind === 'bars' || v?.kind === 'pictograph') {
     const bars = (v.data?.bars ?? []) as { value: number }[];
     const rows = (v.data?.rows ?? []) as { count: number }[];
-    const tokens = v.kind === 'bars' ? bars.reduce((s, b) => s + (b.value <= 12 ? b.value : 1), 0) : rows.reduce((s, r) => s + r.count, 0);
+    const tokens = v.kind === 'bars' ? bars.reduce((s, b) => s + (b.value <= 40 ? b.value : 1), 0) : rows.reduce((s, r) => s + r.count, 0);
     if (tokens > MAX_PROPS) return skip(`chart with ${tokens} tokens (cap ${MAX_PROPS})`);
     if (v.kind === 'pictograph' && rows.some((r) => r.count > 30)) return skip('pictograph row over 30');
     const c = countedObject(world, v, named);
