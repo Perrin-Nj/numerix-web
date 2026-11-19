@@ -148,7 +148,7 @@ export default function RoomCount({ scene }: ArchetypeProps) {
     const hold = d.x || 'box';
     body = R ? (
       <>
-        <div className="es-holders" style={css({ '--hn': holders })}>
+        <div className="es-holders" style={css({ '--hn': holders, '--is': holders <= 4 ? 4.6 : 3.2, '--cols': holders <= 4 ? 2 : 4 })}>
           {Array.from({ length: holders }, (_, h) => (
             <div key={h} className="es-holder" style={css({ '--i': h })}>
               <div className="es-hold-ic"><Item g={hold} i={h} /></div>

@@ -309,3 +309,10 @@
 .es-hold-in { width: calc(15 * var(--u)); }
 .es-hold-in .es-hi { width: calc(3.4 * var(--u)); }
 .es-hold-ic { width: calc(9 * var(--u)); }
+
+.es-cl::before { content: ''; position: absolute; inset: calc(-1.5 * var(--u)) calc(-1 * var(--u)); border-radius: calc(3 * var(--u)); background: rgb(8 14 40 / 0.4); box-shadow: 0 0 0 calc(0.25 * var(--u)) rgb(160 200 255 / 0.25); }
+.es-holders { grid-template-columns: repeat(var(--cols, 4), 1fr); }
+.es-hold-in .es-hi { width: calc(var(--is, 3.4) * var(--u)); }
+.es-hold-in { width: calc(var(--is, 3.4) * 4.4 * var(--u)); }
+.es-hold-ic { width: calc(var(--is, 3.4) * 2.2 * var(--u)); }
+.es-holder { background: rgb(8 14 40 / 0.4); border-radius: calc(2 * var(--u)); padding: calc(0.6 * var(--u)); }

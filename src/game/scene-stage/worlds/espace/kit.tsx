@@ -47,9 +47,12 @@ const STR = 'var(--c2,#5b6580)';
 const SYMS: Record<string, ReactNode> = {
   tool: (
     <symbol id="es-tool" viewBox="0 0 40 50">
-      <path d="M12 44 L22 20" stroke="#8d96a8" strokeWidth="6" strokeLinecap="round" />
-      <path d="M12 44 L22 20" stroke="var(--c1,#ffb347)" strokeWidth="3" strokeLinecap="round" />
-      <path d="M19 22 C14 18 15 8 23 7 L23 14 L29 14 L29 7 C36 10 34 20 27 22Z" fill="#c9d0e0" stroke={STR} strokeWidth="1.4" strokeLinejoin="round" />
+      <g transform="rotate(32 20 26)">
+        <rect x="15.5" y="16" width="9" height="32" rx="4.5" fill="var(--c1,#ffb347)" stroke="#2b3558" strokeWidth="1.6" />
+        <circle cx="20" cy="12" r="10.5" fill="#d5dbea" stroke="#2b3558" strokeWidth="1.6" />
+        <rect x="16.4" y="0" width="7.2" height="11" rx="1.4" fill="#2b3558" />
+        <circle cx="20" cy="42" r="2" fill="#fff" opacity=".6" />
+      </g>
     </symbol>
   ),
   tomato: (
