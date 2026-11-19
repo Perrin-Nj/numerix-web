@@ -87,6 +87,9 @@ const SYMS: Record<string, ReactNode> = {
   bag: (
     <symbol id="gl-bag" viewBox="0 0 40 50"><path d="M7 20 H33 V46 H7Z" fill="#6aa7e8" /><path d="M14 20 V14 C14 9 26 9 26 14 V20" stroke="#3d6fb3" strokeWidth="3" fill="none" /><rect x="16" y="28" width="8" height="8" rx="1" fill="#fff" /><path d="M20 29 V35 M17 32 H23" stroke="#ef6f6c" strokeWidth="2" /></symbol>
   ),
+  cell: (
+    <symbol id="gl-cell" viewBox="0 0 40 50"><rect x="4" y="14" width="32" height="32" rx="7" fill={B} /><rect x="4" y="14" width="32" height="13" rx="7" fill="#fff" opacity=".3" /><rect x="4" y="38" width="32" height="8" rx="5" fill="#000" opacity=".18" /></symbol>
+  ),
   mat: (
     <symbol id="gl-mat" viewBox="0 0 40 50"><rect x="4" y="24" width="32" height="22" rx="4" fill={B} /><rect x="8" y="28" width="24" height="14" rx="3" fill="#fff" opacity=".4" /></symbol>
   ),
@@ -133,20 +136,21 @@ const ALIAS: Record<string, string> = {
   'chess-pawn-b': 'pawn', 'chess-rook': 'rook', 'chess-knight': 'knight', 'chess-bishop': 'bishop', 'chess-queen': 'queen', 'chess-king': 'king',
   'water-drop': 'drop', tile: 'mat', 'tile-yellow': 'mat', 'tile-blue': 'mat', 'person-man': 'person', 'person-woman': 'person',
 };
-export const GLYPHS = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king', 'person', 'chair', 'dog', 'cat', 'rabbit', 'mouse', 'plush', 'bandage', 'drop', 'box', 'glove', 'treat', 'kibble', 'bag', 'mat', 'star', 'planet', 'moon', 'rocket', 'astronaut', 'comet', 'satellite', 'capsule', 'sun'] as const;
+export const GLYPHS = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king', 'person', 'chair', 'dog', 'cat', 'rabbit', 'mouse', 'plush', 'bandage', 'drop', 'box', 'glove', 'treat', 'kibble', 'bag', 'mat', 'cell', 'star', 'planet', 'moon', 'rocket', 'astronaut', 'comet', 'satellite', 'capsule', 'sun'] as const;
 export function glyphName(raw: string | undefined, fallback: string): string {
   const k = (raw ?? '').replace(/^img:/, '');
   const g = ALIAS[k] ?? k;
   return (GLYPHS as readonly string[]).includes(g) ? g : fallback;
 }
 
+const CELL_TINT = ['#59d0c4', '#ffb347', '#8fb8ff', '#ff8fa3', '#9be0b0'];
 const MAT_TINT = ['#8fd9d0', '#ffd36b', '#8fb8ff', '#f4a6b8'];
 const PIECE_TINT: [string, string, string][] = [['#3a3a6e', '#9a9be0', '#ffb347'], ['#4a2f5e', '#d3a2e8', '#59d0c4'], ['#244a52', '#82d6d9', '#ff8fa3'], ['#5a2c44', '#f0a0bb', '#ffd36b'], ['#2f4a3a', '#9be0b0', '#ff7a59'], ['#3d3f52', '#b9bdd8', '#6bb8ff']];
 
 /** A glyph is a character, never a clone: each index takes its own tint (scarf, hair, mat colour). */
 export function Glyph({ g, i = 0 }: { g: string; i?: number }) {
   const pc = PIECE_TINT[i % PIECE_TINT.length]!;
-  const st = (g === 'mat' ? { '--pb': MAT_TINT[i % 4] } : { '--pb': pc[0], '--pr': pc[1], '--pa': pc[2] }) as unknown as CSSProperties;
+  const st = (g === 'cell' ? { '--pb': CELL_TINT[i % 5] } : g === 'mat' ? { '--pb': MAT_TINT[i % 4] } : { '--pb': pc[0], '--pr': pc[1], '--pa': pc[2] }) as unknown as CSSProperties;
   return (
     <svg viewBox="0 0 40 50" className="gl" style={st} aria-hidden>
       <use href={`#gl-${g}`} />

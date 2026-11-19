@@ -22,6 +22,7 @@ const CAP = 12;
 export default function Chart({ scene, locale }: ArchetypeProps) {
   const world = scene.spec.archetype.split('.')[0]!;
   const skin = skinOf(world);
+  const fallback = glyphName(scene.spec.setting.split('-').pop(), skin.glyph);
   const d = (scene.visual?.data ?? {}) as { bars?: Bar[]; rows?: Row[]; max?: number; each?: number; title?: L };
   const isBars = scene.visual?.kind === 'bars';
   const bars = isBars ? (d.bars ?? []) : [];
@@ -35,12 +36,12 @@ export default function Chart({ scene, locale }: ArchetypeProps) {
         <Backdrop world={world} requires={scene.spec.requires ?? []} />
       </Layer>
       <Layer z={0}>
-        <GlyphDefs names={[...bars.map((b) => glyphName(b.icon, skin.glyph)), ...rows.map((r) => glyphName(r.icon, skin.glyph)), skin.mascot]} />
+        <GlyphDefs names={[...bars.map((b) => glyphName(b.icon, fallback)), ...rows.map((r) => glyphName(r.icon, fallback)), skin.mascot]} />
         {title && <b className="ch-title">{title}</b>}
         {isBars && (
           <div className="ch-cols">
             {bars.map((b, bi) => {
-              const g = glyphName(b.icon, skin.glyph);
+              const g = glyphName(b.icon, fallback);
               const small = b.value <= CAP;
               return (
                 <div key={bi} className="ch-col" style={{ '--h': Math.max(b.value / max, 0.08), '--bi': bi } as CSSProperties}>
@@ -67,7 +68,7 @@ export default function Chart({ scene, locale }: ArchetypeProps) {
         {!isBars && (
           <div className="ch-rows">
             {rows.map((r, ri) => {
-              const g = glyphName(r.icon, skin.glyph);
+              const g = glyphName(r.icon, fallback);
               return (
                 <div key={ri} className="ch-row">
                   <span className="ch-lab">{r.label?.[locale]}</span>

@@ -1,8 +1,10 @@
 // Archetype registry for question families (the "router"): maps a seed question (quest, visual kind, text) to an archetype and builds its SceneSpec
 // with every number bound to the question. Pure and node runnable: used by the coverage check, the dev route and (until the API serves `scene`) the play screen.
-// A question that no rule fits is reported with a reason, never given a wrong scene.
-import { numbersIn } from './bind';
-import { namedObjects, type World } from './objects';
+// A question that no rule fits is REFUSED with a reason, never given a wrong scene or a substitute glyph (a star is not a person, a pawn is not a chair);
+// the play screen then falls back to the neutral stage plus the question's own visual.
+import { numbersIn, numbersWithPos } from './bind';
+import { CONTAINERS, namedObjects, nounAlt, type World } from './objects';
+import { GLYPHS } from './kit/glyphs';
 import type { SceneSource, SceneSpec } from './spec';
 import { CAMERAS, MAX_PROPS } from './spec';
 import type { PilotScene } from './fixtures/pilot';
@@ -28,6 +30,10 @@ const LIGHTS: Record<World, SceneSpec['light']['key'][]> = {
   espace: ['cool-top', 'rim-right', 'sunrise', 'window-morning'],
 };
 const HOOKS = ['drop-in', 'pop-in', 'light-sweep'] as const;
+const SKY_NOUNS = ['rocket', 'star', 'planet', 'moon', 'astronaut', 'comet', 'satellite', 'capsule', 'sun'];
+const CELLISH = /^(?:cases?|carreaux|carrés?|squares?|tiles?|tuiles?|blocs?|blocks?|cubes?)$/i;
+const isGlyph = (g: string) => (GLYPHS as readonly string[]).includes(g);
+const CONTAINER_WORD = new RegExp(`^${CONTAINERS.source}$`, 'i');
 
 function source(q: RawQuestion, lang: 'fr' | 'en'): SceneSource {
   const a = q.answer;
@@ -37,8 +43,43 @@ function source(q: RawQuestion, lang: 'fr' | 'en'): SceneSource {
   return { id: q.id, story: q.story[lang], prompt: q.prompt[lang], math_text: q.math_text?.[lang], calc: a.calc, visual: q.visual ?? null, correctAnswer: correct };
 }
 
-const DEFAULT_NOUN: Record<string, string> = { constellations: 'star', etoiles: 'star', fusee: 'rocket', mission: 'rocket', decompte: 'rocket', orbites: 'planet', equipage: 'astronaut', distances: 'planet', partage: 'star' };
-const SKY_NOUNS = ['rocket', 'star', 'planet', 'moon', 'astronaut', 'comet', 'satellite', 'capsule', 'sun'];
+/** "4 packs of 10 stars": two consecutive numbers joined by "<container> de|of". Returns their indexes in reading order, the container word and the object word. */
+function groupPattern(text: string) {
+  const pos = numbersWithPos(text);
+  for (let i = 0; i + 1 < pos.length; i++) {
+    const a = pos[i]!;
+    const b = pos[i + 1]!;
+    const mid = /^\s*(\p{L}+)\s+(?:de|d['’]|of)\s*$/iu.exec(text.slice(a.end, b.start));
+    if (!mid || !CONTAINER_WORD.test(mid[1]!)) continue;
+    const after = /^\s*(\p{L}+)/u.exec(text.slice(b.end));
+    return { i, n: a.n, m: b.n, container: mid[1]!.toLowerCase(), noun: after?.[1] ?? '' };
+  }
+  return null;
+}
+const containerKind = (w: string) => (/table/.test(w) ? 'table' : /caisse|crate/.test(w) ? 'crate' : /rang|row|plateau|tray|étag|shel/.test(w) ? 'tray' : 'box');
+
+/** The one object a grid, chart or pictograph counts: from the visual's own icons, else the noun the text names. Undrawable, mixed or unnamed: refuse. */
+function countedObject(world: World, v: NonNullable<RawQuestion['visual']>, named: string[]): { glyph: string } | { refuse: string } {
+  const icons = new Set<string>();
+  const walk = (o: unknown) => {
+    if (typeof o === 'string') {
+      const m = /^img:(.+)$/.exec(o);
+      if (m) icons.add(m[1]!);
+    } else if (Array.isArray(o)) o.forEach(walk);
+    else if (o && typeof o === 'object') for (const [k, x] of Object.entries(o)) (k === 'icon' && typeof x === 'string' ? icons.add(x) : walk(x));
+  };
+  walk(v.data);
+  const ALIAS: Record<string, string> = { 'chess-pawn-b': 'pawn', 'chess-rook': 'rook', 'chess-knight': 'knight', 'chess-bishop': 'bishop', 'chess-queen': 'queen', 'chess-king': 'king', 'water-drop': 'drop', tile: 'mat', 'tile-yellow': 'mat', 'tile-blue': 'mat', 'person-man': 'person', 'person-woman': 'person' };
+  const glyphs = [...icons].map((i) => ALIAS[i] ?? i);
+  const unknown = glyphs.filter((g) => !isGlyph(g));
+  if (unknown.length) return { refuse: `the visual counts "${unknown[0]}" and no glyph draws it` };
+  const first = glyphs[0];
+  if (first) return { glyph: first };
+  // no icon: only a noun the question itself names may be drawn
+  const g = named.find((o) => isGlyph(o) && (world !== 'echecs' || o !== 'board'));
+  // nothing named: neutral unit blocks (abstract counting blocks, never a stand-in for a person or an animal)
+  return { glyph: g ?? 'cell' };
+}
 
 export function routeQuestion(world: World, q: RawQuestion): Routed {
   const skip = (why: string) => ({ id: q.id, skip: why });
@@ -58,37 +99,71 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
   };
   const brief = { id: q.id, setting: [], camera: [], light: [], idle: [], hook: [], ok: [], ko: [] };
   const out = (spec: Omit<SceneSpec, 'v' | 'subjects' | 'requires' | 'camera' | 'light' | 'hook' | 'reveal'> & Partial<SceneSpec>): Routed => ({ id: q.id, world, grade: q.grade, spec: { ...common, brief, ...spec } as SceneSpec, fr, en });
+  const txtFr = `${fr.story} ${fr.prompt}`;
+  const txtEn = `${en.story} ${en.prompt}`;
 
   if (v?.kind === 'clock' && (world === 'espace' || world === 'medecine') && typeof v.data?.hour === 'number') {
-    const t = `${fr.story} ${fr.prompt}`;
-    const where = world === 'espace' ? (/s.approche|approach/i.test(t) ? 'approach' : /arrim|dock/i.test(t) ? 'docked' : 'pad') : 'clinic';
+    const where = world === 'espace' ? (/s.approche|approach|arrive|arriv(?:e|ent|ing)/i.test(txtFr) ? 'approach' : /arrim|dock/i.test(txtFr) ? 'docked' : 'pad') : 'clinic';
+    // "three rockets wait outside": the pad shows exactly that many, bound to the number that stands before the noun
+    const rocketPos = numbersWithPos(txtFr).find((p) => /^\s*(?:fusées?|fusee)/i.test(txtFr.slice(p.end)));
+    const rocketIdx = rocketPos ? numbersIn(txtFr).indexOf(rocketPos.n) : -1;
+    const enIdx = numbersIn(txtEn).indexOf(rocketPos?.n ?? -1);
+    const multi = where === 'pad' && rocketIdx >= 0 && rocketIdx === enIdx && rocketPos!.n <= 6;
     return out({
       archetype: world === 'espace' ? 'espace.control-clock' : 'medecine.clinic-clock',
       setting: `${world}-clock-${where}`,
-      bind: { hour: { from: 'visual', pointer: '/data/hour' }, minute: { from: 'visual', pointer: '/data/minute' } },
-      props: [],
+      bind: { hour: { from: 'visual', pointer: '/data/hour' }, minute: { from: 'visual', pointer: '/data/minute' }, ...(multi ? { rockets: { from: 'text' as const, index: rocketIdx } } : {}) },
+      props: multi ? [{ id: 'rockets', count: '$rockets', layout: 'pad', lane: 'mid' }] : [],
       hook: { kind: 'sweep-hands', at_ms: 300 },
       reveal: { ok: 'chime-rocket', ko: 'check-hands' },
       alt: {
-        fr: world === 'espace' ? 'Une très grande horloge ronde dans la salle de contrôle, avec une petite et une grande aiguille. Dehors, une fusée, la station et un petit drone.' : 'Une très grande horloge ronde dans la salle de la clinique, avec une petite et une grande aiguille, et un chien à la fenêtre.',
-        en: world === 'espace' ? 'A very big round clock in the control room, with a small hand and a big hand. Outside: a rocket, the station and a small drone.' : 'A very big round clock in the clinic room, with a small hand and a big hand, and a dog at the window.',
+        fr: world === 'espace' ? `Une très grande horloge ronde dans la salle de contrôle, avec une petite et une grande aiguille. Par la fenêtre : ${multi ? '{rockets} {rockets:fusée|fusées} sur leur pas de tir' : where === 'pad' ? 'une fusée sur son pas de tir' : where === 'approach' ? 'une fusée cargo qui s’approche de la station' : 'une fusée cargo amarrée à la station'}, et un technicien à son poste.` : 'Une très grande horloge ronde dans la salle d’attente de la clinique, avec une petite et une grande aiguille, et un chien près de la fenêtre.',
+        en: world === 'espace' ? `A very big round clock in the control room, with a small hand and a big hand. Through the window: ${multi ? '{rockets} {rockets:rocket|rockets} on their pads' : where === 'pad' ? 'a rocket on its pad' : where === 'approach' ? 'a cargo rocket approaching the station' : 'a cargo rocket docked at the station'}, and a technician at the console.` : 'A very big round clock in the clinic waiting room, with a small hand and a big hand, and a dog by the window.',
         reveal: { fr: 'L’heure est {hour} h {minute:pad2}.', en: 'The time is {hour}:{minute:pad2}.' },
       },
     });
   }
+
+  // "n groups of m": the relation is the picture (n containers, m of the named object in each)
+  const gf = groupPattern(txtFr);
+  const ge = groupPattern(txtEn);
+  if (gf && ge && gf.i === ge.i) {
+    const glyph = CELLISH.test(gf.noun) ? 'cell' : namedObjects(world, gf.noun).find(isGlyph);
+    if (!glyph) return skip(`"${gf.n} ${gf.container} of ${gf.m} ${gf.noun}": the kit has no glyph for "${gf.noun}"`);
+    if (gf.n * gf.m > MAX_PROPS || gf.n > 12) return skip(`${gf.n} groups of ${gf.m} is over the cap`);
+    const nf = nounAlt('m', glyph);
+    return out({
+      archetype: `${world}.group-by`,
+      setting: `${world}-group-${containerKind(gf.container)}`,
+      bind: { n: { from: 'text', index: gf.i }, m: { from: 'text', index: gf.i + 1 } },
+      props: [{ id: 'groups', count: '$n', layout: 'group', lane: 'mid' }, { id: glyph, count: '$m', layout: 'group', lane: 'mid' }],
+      alt: {
+        fr: `{n} {n:groupe|groupes}, avec ${nf.fr} dans chacun.`,
+        en: `{n} {n:group|groups}, with ${nf.en} in each.`,
+      },
+    });
+  }
+
   if (v?.kind === 'grid') {
     const cells = (v.data?.cells ?? []) as unknown[];
     if (cells.length > MAX_PROPS) return skip(`grid with ${cells.length} items (cap ${MAX_PROPS}, needs a grouping archetype)`);
-    const place = { echecs: ['un échiquier', 'a chessboard'], medecine: ['un tapis de la clinique', 'a clinic mat'], espace: ['une carte des étoiles', 'a star map'] }[world];
     const items = cells.length > 0;
+    let glyph = world === 'echecs' ? 'pawn' : world === 'medecine' ? 'mat' : 'star';
+    if (items) {
+      const c = countedObject(world, v, named);
+      if ('refuse' in c) return skip(c.refuse);
+      glyph = c.glyph;
+    }
+    const place = { echecs: ['un échiquier', 'a chessboard'], medecine: ['un plateau de la clinique', 'a clinic tray'], espace: ['une carte des étoiles', 'a star map'] }[world];
+    const nf = nounAlt('items', glyph);
     return out({
       archetype: `${world}.${world === 'echecs' ? 'grid-board' : world === 'medecine' ? 'mat-grid' : 'star-grid'}`,
-      setting: `${world}-grid`,
+      setting: `${world}-grid-${glyph}`,
       bind: { cols: { from: 'visual', pointer: '/data/cols' }, rows: { from: 'visual', pointer: '/data/rows' }, ...(items ? { items: { from: 'visual', pointer: '/data/cells' } } : {}) },
       props: items ? [{ id: 'items', count: '$items', layout: 'grid', lane: 'mid', at: { from: 'visual', pointer: '/data/cells' } }] : [],
       alt: {
-        fr: `${place[0]![0]!.toUpperCase()}${place[0]!.slice(1)} de {cols} colonnes et {rows} rangées${items ? ', avec {items} éléments posés' : ''}.`,
-        en: `${place[1]![0]!.toUpperCase()}${place[1]!.slice(1)} with {cols} columns and {rows} rows${items ? ' and {items} items on it' : ''}.`,
+        fr: `${place[0]![0]!.toUpperCase()}${place[0]!.slice(1)} de {cols} {cols:colonne|colonnes} et {rows} {rows:rangée|rangées}${items ? `, avec ${nf.fr} posés` : ''}.`,
+        en: `${place[1]![0]!.toUpperCase()}${place[1]!.slice(1)} with {cols} {cols:column|columns} and {rows} {rows:row|rows}${items ? ` and ${nf.en} on it` : ''}.`,
       },
     });
   }
@@ -98,24 +173,25 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
     const tokens = v.kind === 'bars' ? bars.reduce((s, b) => s + (b.value <= 12 ? b.value : 1), 0) : rows.reduce((s, r) => s + r.count, 0);
     if (tokens > MAX_PROPS) return skip(`chart with ${tokens} tokens (cap ${MAX_PROPS})`);
     if (v.kind === 'pictograph' && rows.some((r) => r.count > 30)) return skip('pictograph row over 30');
+    const c = countedObject(world, v, named);
+    if ('refuse' in c) return skip(c.refuse);
     const isBars = v.kind === 'bars';
     return out({
       archetype: `${world}.${world === 'echecs' ? 'piece-bars' : world === 'medecine' ? 'shelf-chart' : 'star-chart'}`,
-      setting: `${world}-chart`,
+      setting: `${world}-chart-${c.glyph}`,
       bind: { n: { from: 'visual', pointer: isBars ? '/data/bars' : '/data/rows' } },
       props: [],
       alt: isBars
-        ? { fr: 'Un graphique de {n} colonnes, chaque colonne est une pile de personnages.', en: 'A chart of {n} columns, each column is a stack of characters.' }
-        : { fr: 'Un tableau de {n} lignes, chaque ligne est une rangée de personnages.', en: 'A table of {n} rows, each row is a line of characters.' },
+        ? { fr: 'Un graphique de {n} {n:colonne|colonnes}, chaque colonne est une pile d’objets de l’histoire.', en: 'A chart of {n} {n:column|columns}, each column is a stack of the story’s objects.' }
+        : { fr: 'Un tableau de {n} {n:ligne|lignes}, chaque ligne est une rangée d’objets de l’histoire.', en: 'A table of {n} {n:row|rows}, each row is a line of the story’s objects.' },
     });
   }
   if (!v && world === 'espace') {
-    const txt = `${fr.story} ${fr.prompt}`;
-    const nums = numbersIn(txt).map((n, index) => ({ n, index }));
+    const nums = numbersIn(txtFr).map((n, index) => ({ n, index }));
     const nouns = named.filter((o) => SKY_NOUNS.includes(o));
-    if (!nouns.length) nouns.push(DEFAULT_NOUN[q.quest.split('.')[1]!] ?? 'star');
     const usable = nums.filter((x) => x.n >= 1 && x.n <= 24).slice(0, 3);
     if (!usable.length) return skip('no number in the text to draw');
+    if (!nouns.length) return skip('the text names no object the kit can draw');
     return out({
       archetype: 'espace.sky-count',
       setting: 'espace-sky-count',

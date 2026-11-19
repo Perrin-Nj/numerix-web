@@ -13,6 +13,8 @@ const V: Record<World, Record<string, RegExp>> = {
     board: /échiquier|echiquier|chessboard|\bboard\b/i,
     chair: /chaises?|\bchairs?\b/i,
     trophy: /trophée|trophy|\bcoupes?\b/i,
+    person: /joueu(?:r|se)s?|players?|enfants?|children|élèves|pupils/i,
+    table: /\btables?\b/i,
     clock: /horloge|pendule|\bclock\b/i,
   },
   medecine: {
@@ -45,12 +47,39 @@ const V: Record<World, Record<string, RegExp>> = {
     clock: /horloge|\bclock\b/i,
     capsule: /capsules?/i,
     sun: /soleil|\bsun\b/i,
+    // nouns the glyph kit cannot draw: a question that names them is refused rather than drawn with a substitute (a star is not a person)
+    people: /personnes?|\bgens\b|people|passagers?|passengers?|techniciens?|technicians?/i,
+    suit: /combinaisons?|\bsuits?\b/i,
+    panel: /panneaux?|panels?/i,
+    crate: /caisses?|\bcrates?\b|cargaisons?/i,
   },
 };
+
+/** Container words of "n groups of m" stories, per language: they are the grouping device, drawn as a tray, a table or a crate. */
+export const CONTAINERS = /(?:paquets?|sacs?|boîtes?|rangées?|tables?|packs?|bags?|boxes|rows?|plateaux|trays?|étagères?|shelves|groupes?|groups?|équipes?|teams?|paniers?|baskets?|caisses?|crates?|trousses?|kits?)/i;
 
 /** Objects the question names in a text (story and prompt). The gate runs it on both languages. */
 export function namedObjects(world: World, text: string): string[] {
   return Object.entries(V[world])
     .filter(([, re]) => re.test(text))
     .map(([id]) => id);
+}
+
+/** Words for the accessible labels: fr singular, fr plural, en singular, en plural. Only objects the glyph kit draws. */
+export const NOUN: Record<string, [string, string, string, string]> = {
+  cell: ['bloc', 'blocs', 'block', 'blocks'], pawn: ['pion', 'pions', 'pawn', 'pawns'], rook: ['tour', 'tours', 'rook', 'rooks'], knight: ['cavalier', 'cavaliers', 'knight', 'knights'],
+  bishop: ['fou', 'fous', 'bishop', 'bishops'], queen: ['dame', 'dames', 'queen', 'queens'], king: ['roi', 'rois', 'king', 'kings'],
+  person: ['joueur', 'joueurs', 'player', 'players'], chair: ['chaise', 'chaises', 'chair', 'chairs'], dog: ['chien', 'chiens', 'dog', 'dogs'],
+  cat: ['chat', 'chats', 'cat', 'cats'], rabbit: ['lapin', 'lapins', 'rabbit', 'rabbits'], mouse: ['souris', 'souris', 'mouse', 'mice'],
+  plush: ['peluche', 'peluches', 'plush toy', 'plush toys'], bandage: ['pansement', 'pansements', 'bandage', 'bandages'], drop: ['goutte', 'gouttes', 'drop', 'drops'],
+  box: ['boîte', 'boîtes', 'box', 'boxes'], glove: ['gant', 'gants', 'glove', 'gloves'], treat: ['friandise', 'friandises', 'treat', 'treats'],
+  kibble: ['croquette', 'croquettes', 'kibble piece', 'kibble pieces'], bag: ['sac', 'sacs', 'bag', 'bags'], mat: ['tapis', 'tapis', 'mat', 'mats'],
+  star: ['étoile', 'étoiles', 'star', 'stars'], planet: ['planète', 'planètes', 'planet', 'planets'], moon: ['lune', 'lunes', 'moon', 'moons'],
+  rocket: ['fusée', 'fusées', 'rocket', 'rockets'], astronaut: ['astronaute', 'astronautes', 'astronaut', 'astronauts'], comet: ['comète', 'comètes', 'comet', 'comets'],
+  satellite: ['satellite', 'satellites', 'satellite', 'satellites'], capsule: ['capsule', 'capsules', 'capsule', 'capsules'], sun: ['soleil', 'soleils', 'sun', 'suns'],
+};
+/** `{name:one|many}` alt fragment for an object, e.g. nounAlt('items', 'pawn') = "{items} {items:pion|pions}" in fr. */
+export function nounAlt(name: string, g: string): { fr: string; en: string } {
+  const n = NOUN[g] ?? NOUN.star!;
+  return { fr: `{${name}} {${name}:${n[0]}|${n[1]}}`, en: `{${name}} {${name}:${n[2]}|${n[3]}}` };
 }

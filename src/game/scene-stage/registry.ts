@@ -32,6 +32,9 @@ const LOADERS: Record<string, () => Promise<ArchetypeModule>> = {
   'medecine.shelf-chart': () => import('./archetypes/chart'),
   'espace.star-chart': () => import('./archetypes/chart'),
   'espace.sky-count': () => import('./archetypes/sky-count'),
+  'echecs.group-by': () => import('./archetypes/group'),
+  'medecine.group-by': () => import('./archetypes/group'),
+  'espace.group-by': () => import('./archetypes/group'),
 };
 
 export const ARCHETYPE_META: Record<string, ArchetypeMeta> = {
@@ -41,7 +44,8 @@ export const ARCHETYPE_META: Record<string, ArchetypeMeta> = {
 };
 
 const gridBurst = (fx: ArchetypeMeta['fx'], sky: string, world: ArchetypeMeta['world'], can: readonly string[]): ArchetypeMeta => ({ burst: { x: 0.5, y: 0.5 }, burstDelay: (_s, p) => (p === 'ok' ? 1400 : 2600), fx, sky, world, can });
-const CHESS = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king', 'board', 'chair', 'trophy', 'clock'];
+const CHESS = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king', 'person', 'board', 'chair', 'trophy', 'clock'];
+const BOXES = ['table', 'box', 'bag', 'crate'];
 const CLINIC = ['dog', 'cat', 'rabbit', 'mouse', 'plush', 'bandage', 'drop', 'box', 'glove', 'treat', 'kibble', 'bag', 'mat', 'clock', 'scale', 'vial'];
 const SPACE = ['rocket', 'station', 'planet', 'star', 'moon', 'astronaut', 'comet', 'satellite', 'capsule', 'sun', 'clock'];
 const chessFx = { shape: 'paper', hues: [48, 190, 340, 28] } as const;
@@ -54,6 +58,9 @@ ARCHETYPE_META['medecine.mat-grid'] = gridBurst(clinicFx, '#bfe6dc', 'medecine',
 ARCHETYPE_META['medecine.shelf-chart'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', CLINIC);
 ARCHETYPE_META['espace.star-grid'] = gridBurst(spaceFx, '#0c1633', 'espace', SPACE);
 ARCHETYPE_META['espace.star-chart'] = gridBurst(spaceFx, '#0c1633', 'espace', SPACE);
+ARCHETYPE_META['echecs.group-by'] = gridBurst(chessFx, '#9fc7e3', 'echecs', [...CHESS, ...BOXES]);
+ARCHETYPE_META['medecine.group-by'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', [...CLINIC, ...BOXES]);
+ARCHETYPE_META['espace.group-by'] = gridBurst(spaceFx, '#0c1633', 'espace', [...SPACE, ...BOXES]);
 ARCHETYPE_META['espace.sky-count'] = gridBurst(spaceFx, '#0c1633', 'espace', SPACE);
 
 export const ARCHETYPE_IDS: readonly string[] = Object.keys(LOADERS);

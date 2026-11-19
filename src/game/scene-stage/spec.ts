@@ -101,6 +101,6 @@ export function validateSpec(s: SceneSpec, knownArchetypes: readonly string[]): 
     } else if (p.count < 0 || p.count > MAX_PROPS) e.push(`prop ${p.id}: literal count ${p.count} out of 0..${MAX_PROPS}`);
   }
   const texts = [s.alt.fr, s.alt.en, ...(s.alt.reveal ? [s.alt.reveal.fr, s.alt.reveal.en] : [])];
-  for (const t of texts) for (const m of t.matchAll(/\{(\w+)\}/g)) if (!(m[1]! in s.bind)) e.push(`alt uses {${m[1]}} with no binding`);
+  for (const t of texts) for (const m of t.matchAll(/\{(\w+)(?::[^}]*)?\}/g)) if (!(m[1]! in s.bind)) e.push(`alt uses {${m[1]}} with no binding`);
   return e;
 }
