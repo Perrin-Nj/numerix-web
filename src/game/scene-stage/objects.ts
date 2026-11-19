@@ -56,6 +56,10 @@ const V: Record<World, Record<string, RegExp>> = {
 };
 
 /** Container words of "n groups of m" stories, per language: they are the grouping device, drawn as a tray, a table or a crate. */
+/** Story object id to the glyph that draws it, when they differ (people are drawn as people, space suits as astronauts in suits). */
+export const GLYPH_OF: Record<string, string> = { people: 'person', suit: 'astronaut' };
+export const glyphOf = (o: string) => GLYPH_OF[o] ?? o;
+
 export const CONTAINERS = /(?:paquets?|sacs?|boîtes?|rangées?|tables?|packs?|bags?|boxes|rows?|plateaux|trays?|étagères?|shelves|groupes?|groups?|équipes?|teams?|paniers?|baskets?|caisses?|crates?|trousses?|kits?)/i;
 
 /** Objects the question names in a text (story and prompt). The gate runs it on both languages. */
@@ -67,7 +71,7 @@ export function namedObjects(world: World, text: string): string[] {
 
 /** Words for the accessible labels: fr singular, fr plural, en singular, en plural. Only objects the glyph kit draws. */
 export const NOUN: Record<string, [string, string, string, string]> = {
-  cell: ['bloc', 'blocs', 'block', 'blocks'], pawn: ['pion', 'pions', 'pawn', 'pawns'], rook: ['tour', 'tours', 'rook', 'rooks'], knight: ['cavalier', 'cavaliers', 'knight', 'knights'],
+  panel: ['panneau', 'panneaux', 'panel', 'panels'], crate: ['caisse', 'caisses', 'crate', 'crates'], cell: ['bloc', 'blocs', 'block', 'blocks'], pawn: ['pion', 'pions', 'pawn', 'pawns'], rook: ['tour', 'tours', 'rook', 'rooks'], knight: ['cavalier', 'cavaliers', 'knight', 'knights'],
   bishop: ['fou', 'fous', 'bishop', 'bishops'], queen: ['dame', 'dames', 'queen', 'queens'], king: ['roi', 'rois', 'king', 'kings'],
   person: ['joueur', 'joueurs', 'player', 'players'], chair: ['chaise', 'chaises', 'chair', 'chairs'], dog: ['chien', 'chiens', 'dog', 'dogs'],
   cat: ['chat', 'chats', 'cat', 'cats'], rabbit: ['lapin', 'lapins', 'rabbit', 'rabbits'], mouse: ['souris', 'souris', 'mouse', 'mice'],

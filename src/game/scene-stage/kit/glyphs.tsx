@@ -90,6 +90,12 @@ const SYMS: Record<string, ReactNode> = {
   cell: (
     <symbol id="gl-cell" viewBox="0 0 40 50"><rect x="4" y="14" width="32" height="32" rx="7" fill={B} /><rect x="4" y="14" width="32" height="13" rx="7" fill="#fff" opacity=".3" /><rect x="4" y="38" width="32" height="8" rx="5" fill="#000" opacity=".18" /></symbol>
   ),
+  panel: (
+    <symbol id="gl-panel" viewBox="0 0 40 50"><path d="M4 18 H36 L32 44 H8Z" fill="#2f5fb8" /><path d="M13 18 L11 44 M20 18 V44 M27 18 L29 44 M5.5 31 H34.5" stroke="#9db8ec" strokeWidth="1.2" /><rect x="18" y="44" width="4" height="5" fill="#aab4c6" /></symbol>
+  ),
+  crate: (
+    <symbol id="gl-crate" viewBox="0 0 40 50"><rect x="4" y="14" width="32" height="32" rx="3" fill="#b98250" /><path d="M4 14 L36 46 M36 14 L4 46" stroke="#8d5f36" strokeWidth="2.4" /><rect x="4" y="14" width="32" height="32" rx="3" fill="none" stroke="#6d4a33" strokeWidth="2.4" /></symbol>
+  ),
   mat: (
     <symbol id="gl-mat" viewBox="0 0 40 50"><rect x="4" y="24" width="32" height="22" rx="4" fill={B} /><rect x="8" y="28" width="24" height="14" rx="3" fill="#fff" opacity=".4" /></symbol>
   ),
@@ -136,7 +142,7 @@ const ALIAS: Record<string, string> = {
   'chess-pawn-b': 'pawn', 'chess-rook': 'rook', 'chess-knight': 'knight', 'chess-bishop': 'bishop', 'chess-queen': 'queen', 'chess-king': 'king',
   'water-drop': 'drop', tile: 'mat', 'tile-yellow': 'mat', 'tile-blue': 'mat', 'person-man': 'person', 'person-woman': 'person',
 };
-export const GLYPHS = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king', 'person', 'chair', 'dog', 'cat', 'rabbit', 'mouse', 'plush', 'bandage', 'drop', 'box', 'glove', 'treat', 'kibble', 'bag', 'mat', 'cell', 'star', 'planet', 'moon', 'rocket', 'astronaut', 'comet', 'satellite', 'capsule', 'sun'] as const;
+export const GLYPHS = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king', 'person', 'chair', 'dog', 'cat', 'rabbit', 'mouse', 'plush', 'bandage', 'drop', 'box', 'glove', 'treat', 'kibble', 'bag', 'mat', 'cell', 'panel', 'crate', 'star', 'planet', 'moon', 'rocket', 'astronaut', 'comet', 'satellite', 'capsule', 'sun'] as const;
 export function glyphName(raw: string | undefined, fallback: string): string {
   const k = (raw ?? '').replace(/^img:/, '');
   const g = ALIAS[k] ?? k;

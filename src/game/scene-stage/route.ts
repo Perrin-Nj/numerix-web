@@ -3,7 +3,7 @@
 // A question that no rule fits is REFUSED with a reason, never given a wrong scene or a substitute glyph (a star is not a person, a pawn is not a chair);
 // the play screen then falls back to the neutral stage plus the question's own visual.
 import { numbersIn, numbersWithPos } from './bind';
-import { CONTAINERS, namedObjects, nounAlt, type World } from './objects';
+import { CONTAINERS, glyphOf, namedObjects, nounAlt, type World } from './objects';
 import { GLYPHS } from './kit/glyphs';
 import type { SceneSource, SceneSpec } from './spec';
 import { CAMERAS, MAX_PROPS } from './spec';
@@ -30,7 +30,7 @@ const LIGHTS: Record<World, SceneSpec['light']['key'][]> = {
   espace: ['cool-top', 'rim-right', 'sunrise', 'window-morning'],
 };
 const HOOKS = ['drop-in', 'pop-in', 'light-sweep'] as const;
-const SKY_NOUNS = ['rocket', 'star', 'planet', 'moon', 'astronaut', 'comet', 'satellite', 'capsule', 'sun'];
+const SKY_NOUNS = ['rocket', 'star', 'planet', 'moon', 'astronaut', 'comet', 'satellite', 'capsule', 'sun', 'people', 'suit', 'panel', 'crate'];
 const CELLISH = /^(?:cases?|carreaux|carrés?|squares?|tiles?|tuiles?|blocs?|blocks?|cubes?)$/i;
 const isGlyph = (g: string) => (GLYPHS as readonly string[]).includes(g);
 const CONTAINER_WORD = new RegExp(`^${CONTAINERS.source}$`, 'i');
@@ -76,7 +76,7 @@ function countedObject(world: World, v: NonNullable<RawQuestion['visual']>, name
   const first = glyphs[0];
   if (first) return { glyph: first };
   // no icon: only a noun the question itself names may be drawn
-  const g = named.find((o) => isGlyph(o) && (world !== 'echecs' || o !== 'board'));
+  const g = named.map(glyphOf).find((o) => isGlyph(o) && o !== 'board');
   // nothing named: neutral unit blocks (abstract counting blocks, never a stand-in for a person or an animal)
   return { glyph: g ?? 'cell' };
 }
@@ -128,7 +128,7 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
   const gf = groupPattern(txtFr);
   const ge = groupPattern(txtEn);
   if (gf && ge && gf.i === ge.i) {
-    const glyph = CELLISH.test(gf.noun) ? 'cell' : namedObjects(world, gf.noun).find(isGlyph);
+    const glyph = CELLISH.test(gf.noun) ? 'cell' : namedObjects(world, gf.noun).map(glyphOf).find(isGlyph);
     if (!glyph) return skip(`"${gf.n} ${gf.container} of ${gf.m} ${gf.noun}": the kit has no glyph for "${gf.noun}"`);
     if (gf.n * gf.m > MAX_PROPS || gf.n > 12) return skip(`${gf.n} groups of ${gf.m} is over the cap`);
     const nf = nounAlt('m', glyph);
@@ -196,7 +196,7 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
       archetype: 'espace.sky-count',
       setting: 'espace-sky-count',
       bind: Object.fromEntries(usable.map((x, i) => [`g${i}`, { from: 'text' as const, index: x.index }])),
-      props: usable.map((_, i) => ({ id: `${nouns[Math.min(i, nouns.length - 1)]!}-${i}`, count: `$g${i}` as const, layout: 'cluster', lane: 'mid' as const })),
+      props: usable.map((_, i) => ({ id: `${glyphOf(nouns[Math.min(i, nouns.length - 1)]!)}-${i}`, count: `$g${i}` as const, layout: 'cluster', lane: 'mid' as const })),
       alt: {
         fr: `Des groupes d’objets dans l’espace : ${usable.map((_, i) => `{g${i}}`).join(', ')}.`,
         en: `Groups of objects in space: ${usable.map((_, i) => `{g${i}}`).join(', ')}.`,
