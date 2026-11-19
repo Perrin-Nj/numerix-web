@@ -10,6 +10,6 @@ import path from 'node:path';
 
 const exp = process.argv.indexOf('--export');
 const env = { ...process.env, ...(exp > 0 ? { SCENE_EXPORT: path.resolve(process.argv[exp + 1]) } : {}), VITE_CONFIG_NATIVE_IGNORE_WARNING: 'true' };
-const r = spawnSync('pnpm', ['exec', 'vitest', 'run', '--project', 'unit', 'src/game/scene-stage/validate.test.ts'], { stdio: 'inherit', env, shell: true });
+const r = spawnSync('pnpm', ['exec', 'vitest', 'run', '--project', 'unit', 'src/game/scene-stage/validate.test.ts', 'src/game/scene-stage/coverage.test.ts'], { stdio: 'inherit', env, shell: true });
 console.log(r.status === 0 ? 'check-scene-spec: ok' : 'check-scene-spec: FAILED');
 process.exit(r.status ?? 1);
