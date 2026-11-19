@@ -144,10 +144,12 @@ function draftFor(q: Raw): Draft | null {
     case 'aire.006': return per('area', 'path', 'u', { w: T(0), h: T(1) }, ['un rectangle de cases sur un grand plateau', 'a rectangle of squares on a big board']);
     case 'aire.007': return per('area2', 'path', 'u', { w: V('/data/bars/0/value'), h: V('/data/bars/1/value'), w2: V('/data/bars/2/value') }, ['un rectangle et un carré de cases', 'a rectangle and a square of squares']);
     case 'valeurs.019': case 'valeurs.020': return pieces(q, 'sum');
+    case 'partie.007': return d({ archetype: 'echecs.stairs', mode: 'hops', room: 'club', bind: { step: V('/data/step'), max: V('/data/max') }, props: [], alt: ['Un pion qui saute de {step} en {step} le long d’une rangée jusqu’à {max}.', 'A pawn hopping by {step} along a row up to {max}.'] });
+    case 'partie.012': return d({ archetype: 'echecs.hall-groups', mode: 'rooms', room: 'hall', bind: { n: T(0) }, props: [], alt: ['{n} salles du club, avec des chaises en rangées égales.', '{n} club rooms with chairs in equal rows.'] });
     case 'combinaisons.006': return d({ archetype: 'echecs.combo', mode: 'grid', a: 'pair', bind: { a: V('/data/bars/0/value'), b: V('/data/bars/1/value') }, props: [{ id: 'board', count: '$a', layout: 'tray', lane: 'mid' }, { id: 'set', count: '$b', layout: 'tray', lane: 'mid' }], alt: ['{a} plateaux et {b} jeux de pièces.', '{a} boards and {b} piece sets.'], room: 'trophy' });
     case 'motifs.006': case 'motifs.012': case 'motifs.014': case 'motifs.018': case 'motifs.019': case 'motifs.021': return stairs(q, 'pawn');
     case 'motifs.017': return stairs(q, 'trophy');
-    case 'motifs.022': case 'motifs.025': return stairs(q, 'token');
+    case 'motifs.022': case 'motifs.025': case 'motifs.026': return stairs(q, 'token');
     // perimeter and area
     case 'contour.001': return per('perim', 'ribbon', 'cm', { w: T(0), h: T(1) }, ['un échiquier de voyage', 'a travel chessboard']);
     case 'contour.002': return per('perim', 'ribbon', 'cm', { w: T(0), claim: T(1) }, ['un échiquier de poche carré', 'a square pocket chessboard']);
@@ -198,12 +200,13 @@ function draftFor(q: Raw): Draft | null {
     const list = (vis?.kind === 'bars' ? vis.data?.bars : vis?.kind === 'pictograph' ? vis.data?.rows : null) as { value?: number; count?: number }[] | null;
     if (!list?.length || list.length > 8) return null;
     const key = vis!.kind === 'bars' ? 'value' : 'count';
-    if (list.some((x) => typeof x[key] !== 'number' || (x[key] as number) > 60)) return null;
+    if (list.some((x) => typeof x[key] !== 'number')) return null;
+    const big = list.some((x) => (x[key] as number) > 60);
     const bind: Record<string, BindSource> = {};
     list.forEach((_, k) => (bind[`s${k}`] = V(`/data/${vis!.kind === 'bars' ? 'bars' : 'rows'}/${k}/${key}`)));
     const o = N[obj] ?? N.pawn!;
     const sl = list.map((_, k) => `{s${k}}`).join(', ');
-    return d({ archetype: 'echecs.stairs', mode: 'stairs', a: obj, room: obj === 'trophy' ? 'trophy' : 'club', bind, props: list.map((_, k) => ({ id: `step-${k}`, count: `$s${k}` as const, layout: 'step', lane: 'mid' as const })), alt: [`Un escalier de ${o[1]} : ${sl}.`, `A staircase of ${o[3]}: ${sl}.`] });
+    return d({ archetype: 'echecs.stairs', mode: 'stairs', a: obj, b: big ? 'tens' : '', room: obj === 'trophy' ? 'trophy' : 'club', bind, props: big ? [] : list.map((_, k) => ({ id: `step-${k}`, count: `$s${k}` as const, layout: 'step', lane: 'mid' as const })), alt: [`Un escalier de ${o[1]} : ${sl}.`, `A staircase of ${o[3]}: ${sl}.`] });
   }
   function pieces(q2: Raw, mode: 'sum' | 'more'): Draft | null {
     const bars = (q2.visual?.data?.bars ?? []) as { label: { fr: string }; value: number; icon?: string }[];

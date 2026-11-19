@@ -19,6 +19,23 @@ export default function HallGroups({ scene, phase }: ArchetypeProps) {
   const rv = scene.revealed;
   const objects = [...(obj === 'pieces' ? ['rook', 'knight', 'bishop', 'queen', 'king'] : [obj]), ...(v.tok != null ? ['token'] : []), ...(cont === 'person' ? ['person'] : []), 'chair'].filter((x, i, a) => a.indexOf(x) === i);
   const over = obj === 'chair' && v.empty != null ? 'person' : undefined;
+  if (cfg.mode === 'rooms') {
+    // n rooms of the club, each with equal rows of chairs (the counts are on the question's own cards); lettered so they can be told apart
+    const rooms = v.n ?? 0;
+    return (
+      <EcFrame scene={scene} phase={phase} objects={['chair']} gaze="board">
+        <div className="hg-root hg-rooms" style={{ '--n': rooms } as CSSProperties}>
+          {Array.from({ length: rooms }, (_, k) => (
+            <div key={k} className="hg-room mv-unit" style={{ '--i': k } as CSSProperties}>
+              <i className="hg-door" />
+              <i className="hg-seats" />
+              <b className="hg-tag hg-letter" style={{ '--i': k } as CSSProperties}>{String.fromCharCode(65 + k)}</b>
+            </div>
+          ))}
+        </div>
+      </EcFrame>
+    );
+  }
   let n = v.n ?? 0;
   let m = v.m ?? 0;
   let rem = 0;
