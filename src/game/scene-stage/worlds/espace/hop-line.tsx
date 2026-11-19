@@ -57,9 +57,11 @@ export default function HopLine({ scene }: ArchetypeProps) {
             <i className="hl-end mv-pulse" style={{ left: '100%', '--i': 1 } as never} />
           </>
         )}
+        {!gap && (
         <div className={`hl-rocket ${R && ans !== undefined ? 'hl-go' : ''}`} style={css({ '--from': pct(at, min, max), '--to': pct(R && ans !== undefined ? ans : at, min, max) })}>
           <div className="hl-hop"><Item g={rocket} i={1} /></div>
         </div>
+        )}
         {R && ans !== undefined && <b className="hl-land" style={{ left: pct(ans, min, max) }}>★</b>}
       </div>
     );

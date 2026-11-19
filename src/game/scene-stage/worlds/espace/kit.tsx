@@ -252,10 +252,10 @@ export function EsDefs({ names }: { names: readonly string[] }) {
   );
 }
 /** One counted object. Each index gets its own tint, so a count is a set of individuals. */
-export function Item({ g, i = 0 }: { g: string; i?: number }) {
+export function Item({ g, i = 0, className = '', style }: { g: string; i?: number; className?: string; style?: CSSProperties }) {
   const t = TINT[i % TINT.length]!;
   return (
-    <svg viewBox="0 0 40 50" className="es-it" style={{ '--c1': t[0], '--c2': t[1] } as CSSProperties} aria-hidden>
+    <svg viewBox="0 0 40 50" className={`es-it ${className}`} style={{ '--c1': t[0], '--c2': t[1], ...style } as CSSProperties} aria-hidden>
       <use href={`#es-${g}`} />
     </svg>
   );

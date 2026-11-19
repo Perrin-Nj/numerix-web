@@ -14,7 +14,7 @@ import './espace.css';
  */
 type Spot = { x: number; y: number; s: number };
 /** Place n objects in a w x h unit area, as large as fits (max 8 units), standing on rows. */
-function spots(n: number, w: number, h: number, max = 8): Spot[] {
+function spots(n: number, w: number, h: number, max = 11): Spot[] {
   if (n <= 0) return [];
   let best = { s: 0, cols: 1 };
   for (let cols = 1; cols <= n; cols++) {
@@ -32,11 +32,11 @@ function spots(n: number, w: number, h: number, max = 8): Spot[] {
   });
 }
 const PACK = 10;
-const Cluster = ({ n, g, x, y, w, h, tag, k0 = 0, outFrom = -1, tone = 'n', packs = true, max = 8 }: { n: number; g: string; x: number; y: number; w: number; h: number; tag?: boolean; k0?: number; outFrom?: number; tone?: 'n' | 'q'; packs?: boolean; max?: number }) => {
+const Cluster = ({ n, g, x, y, w, h, tag, k0 = 0, outFrom = -1, tone = 'n', packs = true, max = 11 }: { n: number; g: string; x: number; y: number; w: number; h: number; tag?: boolean; k0?: number; outFrom?: number; tone?: 'n' | 'q'; packs?: boolean; max?: number }) => {
   const packed = packs && n > 30;
   const np = packed ? Math.floor(n / PACK) : 0;
   const lone = packed ? n - np * PACK : n;
-  const all = spots(np + lone, w, h, packed ? 9 : max);
+  const all = spots(np + lone, w, h, packed ? 11 : max);
   return (
     <div className="es-cl" style={css({ '--cx': x, '--cy': y, '--cw': w, '--ch': h })}>
       {all.map((p, k) => (
@@ -154,7 +154,7 @@ export default function RoomCount({ scene }: ArchetypeProps) {
               <div className="es-hold-ic"><Item g={hold} i={h} /></div>
               <div className="es-hold-in">
                 {Array.from({ length: per }, (_, k) => (
-                  <i key={k} style={css({ '--k': k, '--i': h * per + k })}><Item g={g} i={h + k} /></i>
+                  g === 'panel' ? <i key={k} className="es-hi es-pcell" style={css({ '--k': k, '--i': h * per + k })} /> : <Item key={k} g={g} i={h + k} className="es-hi" style={css({ '--k': k, '--i': h * per + k })} />
                 ))}
               </div>
             </div>
@@ -162,7 +162,7 @@ export default function RoomCount({ scene }: ArchetypeProps) {
         </div>
         <div className="es-left">
           {Array.from({ length: left }, (_, k) => (
-            <i key={k} className="mv-unit" style={css({ '--i': k })}><Item g={g} i={k + 2} /></i>
+            g === 'panel' ? <i key={k} className="mv-unit es-li es-pcell" style={css({ '--i': k })} /> : <Item key={k} g={g} i={k + 2} className="mv-unit es-li" style={css({ '--i': k })} />
           ))}
           <Plate v={left} tone="out" i={2} />
         </div>
