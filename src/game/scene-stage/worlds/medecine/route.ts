@@ -1,0 +1,123 @@
+// Medecine route rules (clinic and pet clinic). Called by route.ts for the medecine world before the generic rules.
+// Every rule binds its numbers to the question (visual pointers, derive, answer when numeric) and returns null when it does not apply,
+// so the generic router (or its honest refusal) takes over. Nothing is typed by hand.
+import { numbersIn } from '../../bind';
+import type { Routed, RawQuestion } from '../../route';
+import type { SceneSpec } from '../../spec';
+
+/** Archetypes this world owns (registry.ts adds them to its loaders and meta). */
+export const MEDECINE_ARCHETYPES = ['medecine.thermometer', 'medecine.scale', 'medecine.ruler'] as const;
+
+export type MedCtx = {
+  q: RawQuestion;
+  named: string[];
+  out: (spec: Partial<SceneSpec> & Pick<SceneSpec, 'archetype' | 'setting' | 'bind' | 'props' | 'alt'>) => Routed;
+  skip: (why: string) => Routed;
+};
+
+type Bars = { title?: { fr?: string; en?: string }; bars?: { value: number }[] };
+
+/** A numeric answer (typed, or a choice whose text is a number in both languages) can be shown at the reveal. */
+function numericAnswer(q: RawQuestion): boolean {
+  if (typeof q.answer.value === 'number') return true;
+  if (q.answer.kind !== 'choice') return false;
+  const c = q.choices?.find((x) => x.id === q.answer.correct);
+  return !!c && numbersIn(c.text.fr).length > 0 && numbersIn(c.text.en).length > 0;
+}
+
+export function routeMedecine(c: MedCtx): Routed | null {
+  const { q, named, out, skip } = c;
+  const v = q.visual;
+  if (!v) return null;
+  const ans: SceneSpec['bind'] = numericAnswer(q) ? { ans: { from: 'answer', reveal_only: true } } : {};
+
+  // the dose vial: total = what was given + what is left, in drops (a vial) or treats (a box)
+  if (v.kind === 'numberline' && v.data?.style === 'vial') {
+    const segs: number[] = (v.data.segments ?? []).map((s: { value: number }) => s.value);
+    const missing = v.data.after?.segments?.[0]?.value;
+    const total = v.data.max;
+    const given = segs.reduce((a, b) => a + b, 0);
+    if (!segs.length || segs.length > 2 || typeof total !== 'number' || typeof missing !== 'number' || given + missing !== total) return skip('vial numberline that is not total = given + left');
+    if (total > 80) return skip(`a vial of ${total} is over the 80 cap`);
+    const treat = v.data.unit?.en === 'treats';
+    const num = typeof q.answer.value === 'number';
+    const bind: SceneSpec['bind'] = { total: { from: 'visual', pointer: '/data/max' } };
+    if (segs.length === 1) bind.given = { from: 'visual', pointer: '/data/segments/0/value' };
+    else {
+      bind.g0 = { from: 'visual', pointer: '/data/segments/0/value' };
+      bind.g1 = { from: 'visual', pointer: '/data/segments/1/value' };
+      bind.given = { from: 'derive', op: 'add', a: 'g0', b: 'g1' };
+    }
+    bind.left = num ? { from: 'answer', reveal_only: true } : { from: 'visual', pointer: '/data/after/segments/0/value' };
+    if (segs.length === 1 && num) bind.wrong = { from: 'derive', op: 'add', a: 'total', b: 'given', reveal_only: true };
+    const things = treat ? { fr: ['friandises', 'friandise'], en: ['treats', 'treat'] } : { fr: ['gouttes', 'goutte'], en: ['drops', 'drop'] };
+    return out({
+      archetype: 'medecine.dose-vial',
+      setting: treat ? 'clinic-corner-treat-box' : 'clinic-corner-doses',
+      requires: named,
+      bind,
+      props: total <= 60 ? [{ id: 'slots', count: '$total', layout: 'vial', lane: 'mid' }, { id: treat ? 'treats' : 'drops', count: '$given', layout: 'vial', lane: 'mid' }] : [],
+      hook: { kind: 'thought-cloud', at_ms: 600 },
+      reveal: { ok: 'fill-hop', ko: num && segs.length === 1 ? 'ghost-sum' : 'recount' },
+      alt: {
+        fr: treat
+          ? 'Un animal regarde une boîte de friandises à {total} places. Il y a {given} friandises dedans et de la place au-dessus.'
+          : `Un animal regarde un flacon de dose gradué jusqu’à {total}. Il y a {given} ${things.fr[0]} dedans et de la place au-dessus.`,
+        en: treat ? 'An animal watches a treat box with room for {total}. It holds {given} treats with space above.' : `An animal watches a dose vial marked up to {total}. It holds {given} ${things.en[0]} with room above.`,
+        reveal: { fr: `Il manque {left} ${things.fr[0]} : elles tombent une à une.`, en: `{left} ${things.en[0]} are missing: they fall in one by one.` },
+      },
+    });
+  }
+
+  // mass charts: a pet on a scale for every bar
+  const bars = v.kind === 'bars' ? (v.data as Bars) : null;
+  const title = `${bars?.title?.fr ?? ''} ${bars?.title?.en ?? ''}`;
+  if (bars && bars.bars?.length && bars.bars.length <= 5) {
+    if (/temp|°|degr/i.test(title)) {
+      return out({
+        archetype: 'medecine.thermometer',
+        setting: 'clinic-waiting-thermometers',
+        requires: named,
+        bind: { n: { from: 'visual', pointer: '/data/bars' }, ...ans },
+        props: [],
+        hook: { kind: 'light-sweep', at_ms: 500 },
+        alt: {
+          fr: 'Un mur de {n} {n:thermomètre|thermomètres} dans la salle d’attente, chacun avec son niveau et son heure.',
+          en: 'A wall of {n} {n:thermometer|thermometers} in the waiting room, each with its level and its time.',
+        },
+      });
+    }
+    if (/masse|mass|poids|weight/i.test(title)) {
+      return out({
+        archetype: 'medecine.scale',
+        setting: 'clinic-pets-scales',
+        requires: named,
+        bind: { n: { from: 'visual', pointer: '/data/bars' }, ...ans },
+        props: [],
+        hook: { kind: 'pop-in', at_ms: 500 },
+        alt: {
+          fr: '{n} {n:animal|animaux} sur des balances de la clinique ; l’aiguille et le nombre de chaque balance sont visibles.',
+          en: '{n} {n:animal|animals} on clinic scales; each scale shows its needle and its number.',
+        },
+      });
+    }
+  }
+
+  // a plain number line: a clinic measuring tape
+  if (v.kind === 'numberline' && typeof v.data?.min === 'number' && typeof v.data?.max === 'number' && typeof v.data?.step === 'number') {
+    return out({
+      archetype: 'medecine.ruler',
+      setting: 'clinic-measuring-tape',
+      requires: named,
+      bind: { min: { from: 'visual', pointer: '/data/min' }, max: { from: 'visual', pointer: '/data/max' }, step: { from: 'visual', pointer: '/data/step' }, ...ans },
+      props: [],
+      hook: { kind: 'drop-in', at_ms: 500 },
+      reveal: { ok: 'hop-wave', ko: 'nod-count' },
+      alt: {
+        fr: 'Un long mètre ruban de clinique, de {min} à {max}, avec un repère tous les {step}.',
+        en: 'A long clinic measuring tape from {min} to {max}, with a mark every {step}.',
+      },
+    });
+  }
+  return null;
+}

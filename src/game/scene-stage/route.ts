@@ -9,6 +9,7 @@ import { roomFor } from './kit/worlds';
 import type { SceneSource, SceneSpec } from './spec';
 import { CAMERAS, MAX_PROPS } from './spec';
 import type { PilotScene } from './fixtures/pilot';
+import { routeMedecine } from './worlds/medecine/route';
 
 type L = { fr: string; en: string };
 export type RawQuestion = {
@@ -124,6 +125,11 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
         reveal: { fr: 'L’heure est {hour} h {minute:pad2}.', en: 'The time is {hour}:{minute:pad2}.' },
       },
     });
+  }
+
+  if (world === 'medecine') {
+    const m = routeMedecine({ q, named, out: out as never, skip });
+    if (m) return m;
   }
 
   // "n groups of m": the relation is the picture (n containers, m of the named object in each)
