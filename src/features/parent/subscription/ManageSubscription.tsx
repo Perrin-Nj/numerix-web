@@ -129,7 +129,7 @@ function PlanCard({ id, plan, selected, current, onSelect }: { id: PlanId; plan?
       </ul>
     </>
   );
-  if (!onSelect) return <div className="relative flex flex-col gap-2 rounded-lg border-2 border-line bg-sunken p-4 text-fg">{body}</div>;
+  if (!onSelect) return <div data-card="" className="relative flex flex-col gap-2 rounded-[var(--radius-card)] border-2 border-line bg-sunken p-4 text-fg">{body}</div>;
   return (
     <RadioCard name="plan" value={id} checked={selected} onChange={onSelect}>
       {body}
@@ -218,7 +218,7 @@ export function ManageSubscription() {
               {plansQ.error && <ErrorPanel error={plansQ.error} onRetry={() => void plansQ.refetch()} />}
               {plansQ.isLoading && <Skeleton shape="block" className="h-[640px] sm:h-[270px]" />}
               {plansQ.data && (
-                <fieldset className={cn('grid gap-3', (PAID.length + 1) % 3 === 0 ? 'md:grid-cols-3' : 'sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full')}>
+                <fieldset className={cn('grid gap-3', (PAID.length + 1) % 3 === 0 ? 'md:grid-cols-3' : 'sm:grid-cols-2 sm:[&>:last-child:nth-child(even)]:col-span-full')}>
                   <legend className="sr-only">{t('plans.title')}</legend>
                   <PlanCard id="free" selected={false} current={sub.plan === 'free'} />
                   {PAID.map((id) => (
@@ -230,7 +230,7 @@ export function ManageSubscription() {
 
             <Panel title={t('method.title')}>
               <p className="mb-3 text-muted">{t('method.secure')}</p>
-              <fieldset className="grid gap-3 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-full">
+              <fieldset className="grid gap-3 sm:grid-cols-2 sm:[&>:last-child:nth-child(even)]:col-span-full">
                 <legend className="sr-only">{t('method.title')}</legend>
                 {METHODS.map((m) => (
                   <RadioCard key={m} name="method" value={m} checked={method === m} onChange={() => setMethod(m)}>
