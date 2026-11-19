@@ -60,7 +60,7 @@ const V: Record<World, Record<string, RegExp>> = {
 export const GLYPH_OF: Record<string, string> = { people: 'person', suit: 'astronaut' };
 export const glyphOf = (o: string) => GLYPH_OF[o] ?? o;
 
-export const CONTAINERS = /(?:paquets?|sacs?|boîtes?|rangées?|tables?|packs?|bags?|boxes|rows?|plateaux|trays?|étagères?|shelves|groupes?|groups?|équipes?|teams?|paniers?|baskets?|caisses?|crates?|trousses?|kits?)/i;
+export const CONTAINERS = /(?:paquets?|sacs?|boîtes?|rangées?|tables?|packs?|bags?|boxes|rows?|plateaux|trays?|étagères?|shelves|groupes?|groups?|équipes?|teams?|paniers?|baskets?|caisses?|crates?|trousses?|kits?|sachets?|pochettes?|lots?|cartons?|colis|barquettes?|flacons?|vials?|bouquets?|piles?|stacks?|tas|bols?|bowls?|assiettes?|plates?|jars?|pots?)/i;
 
 /** Objects the question names in a text (story and prompt). The gate runs it on both languages. */
 export function namedObjects(world: World, text: string): string[] {

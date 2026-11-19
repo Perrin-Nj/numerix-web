@@ -50,14 +50,14 @@ function groupPattern(text: string) {
   for (let i = 0; i + 1 < pos.length; i++) {
     const a = pos[i]!;
     const b = pos[i + 1]!;
-    const mid = /^\s*(\p{L}+)\s+(?:de|d['’]|of)\s*$/iu.exec(text.slice(a.end, b.start));
+    const mid = /^\s*(\p{L}+)\s*,?\s*(?:de|d['’]|of|avec|with|contenant|containing)\s*$/iu.exec(text.slice(a.end, b.start));
     if (!mid || !CONTAINER_WORD.test(mid[1]!)) continue;
     const after = /^\s*(\p{L}+)/u.exec(text.slice(b.end));
     return { i, n: a.n, m: b.n, container: mid[1]!.toLowerCase(), noun: after?.[1] ?? '' };
   }
   return null;
 }
-const containerKind = (w: string) => (/table/.test(w) ? 'table' : /caisse|crate/.test(w) ? 'crate' : /rang|row|plateau|tray|étag|shel/.test(w) ? 'tray' : 'box');
+const containerKind = (w: string) => (/table/.test(w) ? 'table' : /caisse|crate|carton|colis/.test(w) ? 'crate' : /rang|row|plateau|tray|étag|shel|assiette|plate|bol|bowl/.test(w) ? 'tray' : 'box');
 
 /** The one object a grid, chart or pictograph counts: from the visual's own icons, else the noun the text names. Undrawable, mixed or unnamed: refuse. */
 function countedObject(world: World, v: NonNullable<RawQuestion['visual']>, named: string[]): { glyph: string } | { refuse: string } {
