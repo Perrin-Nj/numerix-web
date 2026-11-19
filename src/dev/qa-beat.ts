@@ -141,7 +141,7 @@ export function qaBeat(id: string): QaBeat | null {
     } else if (m.criteria) {
       const r = resolve(m.criteria, id, band(s.grade));
       resolved.push({ role: m.role, asset: r.asset?.id ?? null, pool: r.pool, via: r.via });
-      if (r.asset) media.push({ role: m.role, image: ref(r.asset) });
+      if (r.asset) media.push({ role: m.role, image: ref(r.asset), ...(r.via === 'world hero' ? { hero_fallback: true } : {}) });
     }
   }
   q.media = media;

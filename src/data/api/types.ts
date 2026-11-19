@@ -22,7 +22,8 @@ export type QuestionKind = S['QuestionKind'];
 export type QuestionItem = S['QuestionItem'];
 export type QuestionVisual = S['QuestionVisual'];
 export type MediaRef = S['MediaRef'];
-export type QuestionMedia = S['QuestionMedia'];
+/** `hero_fallback`: no asset matched the question, the server sent the generic world hero. Never shown as scene content. */
+export type QuestionMedia = S['QuestionMedia'] & { hero_fallback?: boolean };
 export type CreditItem = S['CreditItem'];
 export type Narration = S['Narration'];
 /**

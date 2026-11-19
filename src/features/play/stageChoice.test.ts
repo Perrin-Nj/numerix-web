@@ -26,3 +26,10 @@ describe('stageInputs', () => {
     expect(stageInputs(q({})).showCounting).toBe(true);
   });
 });
+
+describe('stageInputs scene backdrop', () => {
+  const img = { id: 'a_1', alt: '', width: 1, height: 1, color: '#000', lqip: '', srcset: [] };
+  const q = (hero?: boolean) => ({ math_text: '', choices: [], media: [{ role: 'scene', image: img, ...(hero ? { hero_fallback: true } : {}) }] }) as unknown as Question;
+  it('keeps a matched scene photo', () => expect(stageInputs(q()).sceneMedia).toBe(img));
+  it('never uses the generic world hero as scene content', () => expect(stageInputs(q(true)).sceneMedia).toBeNull());
+});

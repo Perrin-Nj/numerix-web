@@ -74,7 +74,7 @@ async function worker() {
         story: d.question.story, prompt: d.question.prompt, math_text: d.question.math_text,
         question_kind: d.question.kind, choices: d.question.choices, items: d.question.items ?? null,
         visual: d.question.visual ?? null,
-        media_criteria: d.debug.criteria, media_resolved: d.debug.resolved,
+        media_criteria: d.debug.criteria, media_resolved: d.debug.resolved, hero_fallback: d.debug.resolved.some((r) => r.via === 'world hero'),
         scene_image: scene?.id ?? null, scene_image_alt: scene?.alt ?? null,
         stage_kind: d.stage, counting_picture_used: d.stage.question === 'counting',
         stage_in_screen: { question: pq?.kind ?? null, reveal: pr?.kind ?? null },

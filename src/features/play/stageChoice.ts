@@ -1,9 +1,11 @@
-import type { Question } from '@/data/api/types';
+import type { Question, QuestionMedia } from '@/data/api/types';
 
 /** What the play screen derives from a question before it draws the stage. Shared with the dev render-audit page. */
 export function stageInputs(q: Question | undefined) {
   const nums = (q?.math_text.match(/\d+/g) ?? []).map(Number);
-  const sceneMedia = q?.media?.find((m) => m.role === 'scene')?.image ?? null;
+  const scene = (q?.media as QuestionMedia[] | undefined)?.find((m) => m.role === 'scene');
+  // the generic world hero is a filler, never scene content: the stage then draws a calm tinted backdrop instead
+  const sceneMedia = scene && !scene.hero_fallback ? scene.image : null;
   const sprite = q?.media?.find((m) => m.role === 'object')?.image;
   // Curated questions show a counting picture only when they come with a sprite; generated ones keep the emoji picture
   const showCounting = nums.length > 0 && (q?.kind === undefined || ((q.kind === 'numeric' || q.kind === 'word') && Boolean(sprite)));

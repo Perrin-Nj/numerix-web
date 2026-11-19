@@ -40,11 +40,11 @@ export function QaQuestion({ beat, phase }: { beat: QaBeat; phase: 'question' | 
     : kind === 'answer-on-visual' && q.visual ? (
         <div className="relative flex size-full items-center justify-center">
           <div className="size-full nx-reveal-ok">
-            <QuestionVisual visual={q.visual} reveal={solution} />
+            <QuestionVisual visual={q.visual} reveal={solution} context={q.story ?? undefined} />
           </div>
         </div>
       )
-    : kind === 'visual' && q.visual ? <QuestionVisual visual={q.visual} />
+    : kind === 'visual' && q.visual ? <QuestionVisual visual={q.visual} context={q.story ?? undefined} />
     : kind === 'counting' ? <ScenePicture world={world} skillId={beat.skill} numbers={nums} mathText={q.math_text} sprite={sprite} />
     : undefined;
 
@@ -55,7 +55,7 @@ export function QaQuestion({ beat, phase }: { beat: QaBeat; phase: 'question' | 
         choicesFree
         compactStage={compact}
         mediumStage={Boolean(q.kind)}
-        visualStage={Boolean(q.visual) && !reveal}
+        visualStage={Boolean(q.visual)}
         illustration={
           <div data-qa="stage" className="size-full">
             <IllustrationFrame world={world} media={sceneMedia} fill mood={reveal ? 'success' : 'idle'} alt={t('illustration')} stageKey={`scene-${beat.id}`} stage={stage} />

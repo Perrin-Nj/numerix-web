@@ -446,7 +446,7 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
         choicesFree
         compactStage={compact}
         mediumStage={Boolean(q?.kind)}
-        visualStage={Boolean(q?.visual) && !sheetVisible}
+        visualStage={Boolean(q?.visual)}
         illustration={
           <IllustrationFrame
             world={world}
@@ -464,11 +464,11 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
                 // The answer plays on the question's OWN diagram (same board, bars, clock or grid), never on a generic scene
                 <div className="relative flex size-full items-center justify-center">
                   <div className={`size-full ${s.outcome === 'correct' ? 'nx-reveal-ok' : 'nx-reveal-soft'}`}>
-                    <QuestionVisual visual={q.visual} reveal={solution} />
+                    <QuestionVisual visual={q.visual} reveal={solution} context={q.story ?? undefined} />
                   </div>
                 </div>
               ) : kind === 'visual' && q?.visual ? (
-                <QuestionVisual visual={q.visual} />
+                <QuestionVisual visual={q.visual} context={q.story ?? undefined} />
               ) : kind === 'counting' && s.beat ? (
                 <ScenePicture world={world} skillId={s.beat.skill_id} numbers={nums} mathText={q?.math_text} sprite={sprite} />
               ) : undefined
