@@ -2,6 +2,8 @@
 import type { CSSProperties } from 'react';
 import { Layer } from '../../Layer';
 import { Glyph, GlyphDefs } from '../../kit/glyphs';
+import { MedDefs, Puppy } from '../../kit/medecine';
+import '../../kit/medecine.css';
 import { Motes } from '../../kit/Sprite';
 import { Backdrop } from '../../kit/worlds';
 import type { ArchetypeProps } from '../../registry';
@@ -44,6 +46,10 @@ export default function Ruler({ scene, locale }: ArchetypeProps) {
             <Glyph g="glove" i={1} />
           </div>
         )}
+        <MedDefs />
+        <div className="mdx-pup mdx-unit nx-anim">
+          <Puppy />
+        </div>
         <div className="mdx-tape">
           <i className="mdx-tapebody" />
           {Array.from({ length: ticks + 1 }, (_, k) => (
