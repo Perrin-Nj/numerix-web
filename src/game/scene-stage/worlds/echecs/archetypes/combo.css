@@ -10,18 +10,18 @@
 .cb-badge { display: block; animation: cb-pop 0.6s linear calc(var(--rv-base, 0s) + 0.4s + (var(--r) + var(--c)) * 0.16s) backwards; transform-origin: 50% 100%; }
 .nx-stage[data-phase='ko'] .cb-badge { animation-duration: 0.9s; animation-delay: calc(var(--rv-base, 0s) + 0.5s + var(--k) * 0.35s); }
 .cb-badge .gl { width: 100%; height: 100%; overflow: visible; }
-.cb-sum { right: 2%; bottom: -2cqh; font-size: min(8cqw, 13cqh); box-shadow: 0 0 0 0.6cqh #4fe08a; z-index: 4; animation: cb-total 0.7s var(--nx-spring) calc(var(--rv-base, 0s) + 3.6s) backwards; }
+.cb-sum { right: 2%; bottom: -2cqh; font-size: min(8cqw, 13cqh); box-shadow: 0 0 0 0.6cqh #4fe08a; z-index: 4; animation: cb-total 0.7s var(--nx-spring) calc(var(--rv-base, 0s) + 2.6s) backwards; }
 .cb-root[data-mode='three'] .cb-sum, .cb-root[data-mode='pairs'] .cb-sum, .cb-root[data-mode='die'] .cb-sum { left: 50%; right: auto; translate: -50% 0; }
 .cb-chain { position: absolute; right: 2%; top: 14%; width: 34%; display: grid; gap: 3cqh; justify-items: end; }
 .cb-chain .ec-tag { position: static; font-size: min(5.6cqw, 9cqh); }
 .cb-c1 { animation: cb-total 0.7s var(--nx-spring) calc(var(--rv-base, 0s) + 0.8s) backwards; }
 .cb-c2 { animation: cb-total 0.7s var(--nx-spring) calc(var(--rv-base, 0s) + 2s) backwards; box-shadow: 0 0 0 0.5cqh #4fe08a; }
 /* pairs */
-.cb-ring { position: absolute; left: 22%; right: 22%; top: 12%; bottom: 22%; border-radius: 50%; background: radial-gradient(ellipse at 40% 30%, #f1d9b5 0 20%, transparent 21%), conic-gradient(from 45deg, #f1d9b5 25%, #b58863 0 50%, #f1d9b5 0 75%, #b58863 0) 50% 50% / 18% 36%, #6d4a33; box-shadow: inset 0 0 0 0.8cqh #5a3a24, 0 2cqh 2.4cqh rgb(10 8 30 / 0.45); animation: cb-in 0.7s linear 0.2s backwards; }
+.cb-ring { position: absolute; left: 30%; right: 30%; top: 26%; bottom: 30%; border-radius: 50%; background: radial-gradient(ellipse at 40% 30%, #f1d9b5 0 20%, transparent 21%), conic-gradient(from 45deg, #f1d9b5 25%, #b58863 0 50%, #f1d9b5 0 75%, #b58863 0) 50% 50% / 18% 36%, #6d4a33; box-shadow: inset 0 0 0 0.8cqh #5a3a24, 0 2cqh 2.4cqh rgb(10 8 30 / 0.45); animation: cb-in 0.7s linear 0.2s backwards; }
 .cb-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .cb-lines line { stroke: #ffd36b; stroke-width: 1.4; stroke-linecap: round; vector-effect: non-scaling-stroke; animation: cb-line 0.6s var(--nx-ease-out) calc(var(--rv-base, 0s) + 0.5s + var(--k) * 0.35s) backwards; }
 .nx-stage[data-phase='ko'] .cb-lines line { animation-duration: 0.9s; animation-delay: calc(var(--rv-base, 0s) + 0.6s + var(--k) * 0.8s); }
-.cb-who { position: absolute; width: 16%; aspect-ratio: 4 / 5; translate: -50% -80%; transform-origin: 50% 100%; animation: cb-in 0.7s linear calc(0.4s + var(--i) * 0.15s) backwards; }
+.cb-who { position: absolute; width: 20%; aspect-ratio: 4 / 5; translate: -50% -80%; transform-origin: 50% 100%; animation: cb-in 0.7s linear calc(0.4s + var(--i) * 0.15s) backwards; }
 .cb-who .gl { width: 100%; height: 100%; overflow: visible; }
 /* die */
 .cb-die { position: absolute; left: 50%; top: 40%; width: 24%; aspect-ratio: 4 / 5; translate: -50% -50%; animation: cb-roll 3.6s var(--nx-ease-io) 0.6s infinite; }

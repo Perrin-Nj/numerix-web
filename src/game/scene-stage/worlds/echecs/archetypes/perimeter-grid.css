@@ -1,6 +1,7 @@
 /* echecs.perimeter-grid */
 .pg-root { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6cqw; padding-bottom: 6cqh; --th: 3.4cqh; --mt: #e0524a; --mt2: #ff8a7a; --lim: 56cqw; }
 .pg-root[data-mat='rope'] { --mt: #c9a064; --mt2: #8d6a3a; }
+.pg-root[data-mat='path'] { --mt: #2fb8a0; --mt2: #8ff0d8; }
 .pg-root[data-mat='baguette'] { --mt: #c9922b; --mt2: #ffe08a; }
 .pg-root[data-two] { --lim: 74cqw; }
 .pg-wrap { position: relative; width: min(calc(var(--lim) / var(--n, 1)), calc(50cqh * var(--ar))); aspect-ratio: var(--ar); margin: 6cqh 4cqw 8cqh; }
@@ -26,8 +27,8 @@
 .pg-top, .pg-bot { left: 50%; translate: -50% 0; }
 .pg-top { top: calc(var(--th) * -3.4); }
 .pg-bot { bottom: calc(var(--th) * -3.4); }
-.pg-left { top: 50%; left: calc(var(--th) * -1); transform: translate(-100%, -50%); }
-.pg-rt { top: 50%; right: calc(var(--th) * -1); transform: translate(100%, -50%); }
+.pg-left { top: 50%; left: 0; transform: translate(-50%, -50%); }
+.pg-rt { top: 50%; right: 0; transform: translate(50%, -50%); }
 .pg-more { opacity: 0; }
 .pg-sum { left: 50%; top: 50%; translate: -50% -50%; font-size: min(9cqw, 15cqh); box-shadow: 0 0 0 0.6cqh #4fe08a; z-index: 3; animation: pg-total 0.8s var(--nx-spring) calc(var(--rv-base, 0s) + 3.2s) backwards; }
 .pg-dr { left: 50%; translate: -50% 0; bottom: calc(var(--th) * -3.6); }

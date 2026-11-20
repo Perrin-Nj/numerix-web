@@ -2,6 +2,7 @@
 import type { CSSProperties } from 'react';
 import type { ArchetypeProps } from '../../../registry';
 import { Cluster, EcFrame, parseCfg, Tag } from '../frame';
+import './hall-groups.css';
 
 /**
  * echecs.hall-groups: "n containers of m objects" and its inverse, with the story's own objects and containers (rows of chairs, round tables of

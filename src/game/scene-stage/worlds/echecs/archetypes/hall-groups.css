@@ -1,8 +1,8 @@
 /* echecs.hall-groups: containers (bench rows, round tables, vans, boxes, teams, trays, sets, one friend each) holding the story's own objects */
 .hg-root { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 2cqh; --c1: #d7a56f; --c2: #8d5f36; padding-bottom: 3cqh; }
-.hg-groups { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; gap: 2.6cqh 2cqw; align-content: center; justify-content: center; }
-.hg-g { position: relative; flex: 0 0 calc((100% - (var(--per) - 1) * 2cqw) / var(--per)); height: calc((100% - (var(--lines) - 1) * 2.6cqh) / var(--lines)); max-height: 46cqh; transform-origin: 50% 100%; animation: hg-in 0.7s linear calc(0.2s + var(--i, 0) * 0.12s) backwards; }
-.hg-root[data-c='row'] .hg-g { max-height: none; }
+.hg-groups { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--per), minmax(0, 1fr)); grid-template-rows: repeat(var(--lines), minmax(0, 1fr)); gap: 3cqh 2cqw; align-content: center; justify-items: center; }
+.hg-g { position: relative; width: 100%; max-width: 40cqh; min-height: 0; height: 100%; transform-origin: 50% 100%; animation: hg-in 0.7s linear calc(0.2s + var(--i, 0) * 0.12s) backwards; }
+.hg-root[data-c='row'] .hg-g { max-width: none; }
 .hg-plate { position: absolute; left: 0; right: 0; bottom: 0; top: 34%; border-radius: 12% / 20%; background: linear-gradient(180deg, var(--c1), var(--c2)); box-shadow: inset 0 0.5cqh 0 rgb(255 255 255 / 0.3), 0 1.4cqh 1.8cqh rgb(10 8 30 / 0.4); }
 .hg-objs { position: absolute; left: 4%; right: 4%; top: 0; height: 80%; width: 92%; }
 /* each container its own shape */
