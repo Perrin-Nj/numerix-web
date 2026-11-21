@@ -317,4 +317,69 @@
 .es-hold-ic { width: calc(var(--is, 3.4) * 2.2 * var(--u)); }
 .es-holder { background: rgb(8 14 40 / 0.4); border-radius: calc(2 * var(--u)); padding: calc(0.6 * var(--u)); }
 
+/* ---- round 6: tag-row plates in slots, sorted at the reveal (translate only, ease with overshoot), rank badges, match partner cards ---- */
+.es-row { display: block; left: 4%; right: auto; width: calc(var(--row, 80) * var(--u) * var(--sx, 1)); }
+.es-pod { position: absolute; bottom: 0; left: calc(((var(--k) + 0.5) * var(--row, 80) / var(--rn) * var(--sx, 1) - var(--rw) / 2) * var(--u)); --sk: calc(var(--dk) * var(--sx, 1) * var(--u)); }
+.es-sorted { translate: calc(var(--sk) * -1) 0; animation: es-sort 1.3s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.4s + var(--i, 0) * 0.08s) backwards; }
+@keyframes es-sort { 0% { translate: 0 0; } 45% { translate: calc(var(--sk) * -0.5) calc(-5 * var(--u)); } 80% { translate: calc(var(--sk) * -1.06) 0; } 100% { translate: calc(var(--sk) * -1) 0; } }
+.es-rank { position: absolute; left: 50%; top: calc(-3 * var(--u)); translate: -50% 0; min-width: 1.6em; padding: 0.15em 0.35em; border-radius: 99px; font: 800 max(calc(3.4 * var(--u)), 11px) / 1 var(--font-display, system-ui); color: #1a2142; background: #ffd36b; box-shadow: 0 0 0 calc(0.3 * var(--u)) #fff; text-align: center; animation: es-total 0.6s var(--nx-spring) calc(var(--rv-base, 0s) + 1.7s + var(--to, 0) * 0.25s) backwards; }
+.es-pairp { margin-top: calc(0.6 * var(--u)); animation: es-total 0.7s var(--nx-spring) calc(var(--rv-base, 0s) + 1.5s + var(--i, 0) * 0.2s) backwards; }
+.es-top .es-pod-it { scale: 1.18; transition: scale 0.6s var(--nx-spring) calc(var(--rv-base, 0s) + 1.9s); }
+.es-top > .es-plate { background: rgb(18 90 70 / 0.95); box-shadow: 0 0 0 calc(0.5 * var(--u)) #9bffd8, 0 0 calc(4 * var(--u)) rgb(120 255 200 / 0.6); }
+.es-long .es-plate { font-size: max(calc(2.9 * var(--u)), 10px); white-space: normal; text-align: center; width: max-content; max-width: calc((var(--rw) + 3) * var(--u)); padding: 0.25em 0.45em; border-radius: calc(1.2 * var(--u)); }
+@media (prefers-reduced-motion: reduce) { .es-sorted { animation: none; } }
+
+/* ---- hop-line spans: hour hops and message badges at the reveal, the probe lands at the end ---- */
+.hl-hopchip { left: calc(100% * var(--at)); top: calc(12.5 * var(--u)); animation: es-total 0.6s var(--nx-spring) calc(var(--rv-base, 0s) + 0.5s + var(--i, 0) * 0.4s) backwards; }
+.hl-msg { position: absolute; left: calc(100% * var(--at)); top: calc(16.4 * var(--u)); width: calc(3.6 * var(--u)); height: calc(3.6 * var(--u)); margin-left: calc(-1.8 * var(--u)); border-radius: 50%; background: #8ff5ff; box-shadow: 0 0 calc(1.6 * var(--u)) #8ff5ff; animation: es-total 0.5s var(--nx-spring) calc(var(--rv-base, 0s) + 0.4s + var(--i, 0) * 0.12s) backwards; }
+.hl-msg b { position: absolute; left: 50%; bottom: 120%; translate: -50% 0; font: 800 max(calc(2.8 * var(--u)), 10px) / 1 var(--font-display, system-ui); color: #fff; text-shadow: 0 0 calc(1 * var(--u)) #000; }
+.hl-every { top: calc(2 * var(--u)); left: 0; translate: 0 0; box-shadow: 0 0 0 calc(0.35 * var(--u)) #8ff5ff; }
+.hl-span .hl-arrive { left: calc(100% * var(--len)); animation: hl-land 0.9s var(--nx-spring) calc(var(--rv-base, 0s) + 1.9s) backwards; }
+@keyframes hl-land { from { transform: translateY(calc(var(--u) * -10)) scale(0.8); opacity: 0; } 70% { transform: translateY(calc(var(--u) * 0.6)) scale(1.08, 0.92); opacity: 1; } to { transform: none; opacity: 1; } }
+.hl-gone { animation: none; opacity: 0.35; transition: opacity 0.6s linear calc(var(--rv-base, 0s) + 0.5s); }
+
+/* ---- chain piles: one star size for all piles, each pile on its own dark plinth so piles never merge with the station ---- */
+.ch-stack { grid-template-columns: repeat(var(--cols), calc(var(--sz, 5) * var(--u))); padding: calc(0.8 * var(--u)); border-radius: calc(2 * var(--u)); background: rgb(8 14 40 / 0.55); box-shadow: 0 0 0 calc(0.25 * var(--u)) rgb(160 200 255 / 0.3); }
+
+/* ---- panel-wing with several wings: narrower wings, more air, the row tags stay inside the stage ---- */
+.pw-multi { left: 12%; right: 14%; gap: calc(9 * var(--u)); }
+.pw-multi .pw-wing { width: calc(min(56, 60 / var(--wn)) * var(--u)); }
+
+/* ---- star-grid: the base map on the control-room table ---- */
+.sg-map { position: absolute; left: calc(46% - var(--cols) * var(--cs) * var(--u) / 2); top: calc((23 - var(--rows) * var(--cs) / 2) * var(--u)); width: calc(var(--cols) * var(--cs) * var(--u)); height: calc(var(--rows) * var(--cs) * var(--u)); }
+.sg-map::before { content: ''; position: absolute; inset: calc(-7 * var(--u)) calc(-3 * var(--u)) calc(-2 * var(--u)) calc(-8 * var(--u)); border-radius: calc(2.4 * var(--u)); background: rgb(8 20 48 / 0.88); box-shadow: 0 0 0 calc(0.5 * var(--u)) #6f86b8, 0 0 calc(5 * var(--u)) rgb(90 200 255 / 0.3); }
+.sg-grid { position: absolute; inset: 0; border-radius: calc(0.8 * var(--u)); background: repeating-linear-gradient(90deg, rgb(143 200 255 / 0.55) 0 calc(0.3 * var(--u)), transparent calc(0.3 * var(--u)) calc(var(--cs) * var(--u))), repeating-linear-gradient(180deg, rgb(143 200 255 / 0.55) 0 calc(0.3 * var(--u)), transparent calc(0.3 * var(--u)) calc(var(--cs) * var(--u))), rgb(30 60 110 / 0.5); box-shadow: inset 0 0 0 calc(0.3 * var(--u)) rgb(143 200 255 / 0.7); }
+.sg-ax { position: absolute; font: 800 max(calc(3.2 * var(--u)), 11px) / 1 var(--font-display, system-ui); color: #ffe9a8; }
+.sg-axx { top: calc(-3.6 * var(--u)); left: calc((var(--gx) + 0.5) * var(--cs) * var(--u)); translate: -50% 0; }
+.sg-axy { left: calc(-3.4 * var(--u)); top: calc((var(--gy) + 0.5) * var(--cs) * var(--u)); translate: -50% -50%; }
+.sg-cap { position: absolute; font: 700 max(calc(2.6 * var(--u)), 10px) / 1 var(--font-display, system-ui); color: #cfe8ff; white-space: nowrap; }
+.sg-capx { left: 0; top: calc(-6.6 * var(--u)); }
+.sg-capy { left: calc(-7.4 * var(--u)); top: 0; writing-mode: vertical-rl; }
+.sg-cell, .sg-ring, .sg-step, .sg-walker, .sg-arrow { position: absolute; left: calc(var(--gx) * var(--cs) * var(--u)); top: calc(var(--gy) * var(--cs) * var(--u)); width: calc(var(--cs) * var(--u)); height: calc(var(--cs) * var(--u)); }
+.sg-cell { display: grid; place-items: center; animation: es-drop 0.8s linear calc(0.3s + var(--i, 0) * 0.1s) backwards; }
+.sg-cell .es-it { width: 74%; }
+.sg-cell .es-pcell { width: 86%; }
+.sg-name { position: absolute; left: 50%; bottom: 2%; translate: -50% 0; padding: 0.1em 0.35em; border-radius: 99px; font: 700 max(calc(2.2 * var(--u)), 9px) / 1.1 var(--font-display, system-ui); color: #fff; background: rgb(14 22 58 / 0.85); white-space: nowrap; }
+.sg-ring { border-radius: calc(1.2 * var(--u)); box-shadow: 0 0 0 calc(0.6 * var(--u)) #9bffd8, 0 0 calc(4 * var(--u)) rgb(120 255 200 / 0.7); animation: es-total 0.7s var(--nx-spring) calc(var(--rv-base, 0s) + 0.5s + var(--i, 0) * 0.35s) backwards; }
+.sg-cnt span { position: absolute; right: -8%; top: -8%; padding: 0.1em 0.45em; border-radius: 99px; font: 800 max(calc(3 * var(--u)), 11px) / 1.1 var(--font-display, system-ui); color: #1a2142; background: #ffd36b; }
+.sg-leg { position: absolute; left: calc((var(--gx) + 0.5) * var(--cs) * var(--u)); top: calc((var(--gy) + 0.5) * var(--cs) * var(--u)); width: calc(max(var(--lw) * var(--cs), 1) * var(--u)); height: calc(max(var(--lh) * var(--cs), 1) * var(--u)); margin: calc(-0.5 * var(--u)) 0 0 calc(-0.5 * var(--u)); border-radius: 99px; background: #ffd36b; box-shadow: 0 0 calc(2 * var(--u)) #ffb347; transform-origin: calc(var(--o) * 100%) calc(var(--o) * 100%); animation: sg-grow-x 0.9s var(--nx-ease-out) calc(var(--rv-base, 0s) + 0.3s) backwards; }
+.sg-leg2 { animation-name: sg-grow-y; animation-delay: calc(var(--rv-base, 0s) + 1.2s); }
+@keyframes sg-grow-x { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes sg-grow-y { from { transform: scaleY(0); } to { transform: none; } }
+.sg-step { width: auto; height: auto; translate: calc(var(--cs) * var(--u) * 0.62) calc(var(--cs) * var(--u) * 0.05); padding: 0.1em 0.4em; border-radius: 99px; font: 800 max(calc(2.8 * var(--u)), 10px) / 1.1 var(--font-display, system-ui); color: #1a2142; background: #ffd36b; animation: es-total 0.5s var(--nx-spring) calc(var(--rv-base, 0s) + 0.6s + var(--i, 0) * 0.35s) backwards; }
+.sg-walker { display: grid; place-items: center; z-index: 2; animation: sg-walk 2.2s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.3s) backwards; }
+.sg-walker .es-it { width: 80%; }
+.sg-walker.sg-idle { animation: es-bob 3.6s var(--nx-ease-io) 1.2s infinite; }
+@keyframes sg-walk { 0% { translate: calc(var(--dx) * var(--cs) * var(--u)) calc(var(--dy) * var(--cs) * var(--u)); } 50% { translate: calc(var(--cx) * var(--cs) * var(--u)) calc(var(--cy) * var(--cs) * var(--u)); } 92% { translate: 0 calc(-0.8 * var(--u)); } 100% { translate: 0 0; } }
+.sg-arrow { display: grid; place-items: center; font: 800 calc(var(--cs) * 0.7 * var(--u)) / 1 var(--font-display, system-ui); color: #ffd36b; text-shadow: 0 0 calc(2 * var(--u)) #000; z-index: 3; animation: es-total 0.7s var(--nx-spring) calc(var(--rv-base, 0s) + 2.2s) backwards; }
+.sg-rowt { position: absolute; right: calc(-2 * var(--u)); top: calc((var(--gy) + 0.5) * var(--cs) * var(--u)); translate: 100% -50%; padding: 0.1em 0.45em; border-radius: 99px; font: 800 max(calc(3 * var(--u)), 11px) / 1.1 var(--font-display, system-ui); color: #fff; background: rgb(14 22 58 / 0.92); box-shadow: 0 0 0 calc(0.25 * var(--u)) #7ff0d0; animation: mv-count 0.8s linear calc(var(--rv-base, 0s) + 0.5s + var(--i, 0) * 0.55s) backwards; }
+@media (prefers-reduced-motion: reduce) { .sg-cell, .sg-walker, .sg-leg { animation: none; } }
+
+/* ---- the station dock: two big port lights, amber blink while the rocket comes in, green once it is docked ---- */
+.bs .st-port { fill: #ffb21c; animation: ck-blink 0.9s steps(2, jump-none) infinite; }
+.bs .st-port + .st-port { animation-delay: 0.45s; }
+.nx-stage[data-phase='ok'] .bs .st-port { fill: #4fe08a; opacity: 1; animation: es-dock-ok 2.2s linear calc(var(--rv-base, 0s)) backwards; }
+@keyframes es-dock-ok { 0%, 16%, 32%, 48%, 64% { fill: #ffb21c; opacity: 1; } 8%, 24%, 40%, 56%, 72% { fill: #ffb21c; opacity: 0.25; } 80%, 100% { fill: #4fe08a; opacity: 1; } }
+@keyframes ck-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.25; } }
+
 .es-unit:has(.es-x10)::before { content: ''; position: absolute; inset: -6% -14% -2% -14%; border-radius: 22%; background: linear-gradient(180deg, rgb(255 211 107 / 0.35), rgb(255 211 107 / 0.1)); box-shadow: 0 0 0 calc(0.3 * var(--u)) rgb(255 211 107 / 0.8); }

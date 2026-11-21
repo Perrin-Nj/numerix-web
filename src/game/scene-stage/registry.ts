@@ -28,7 +28,6 @@ const LOADERS: Record<string, () => Promise<ArchetypeModule>> = {
   'medecine.clinic-clock': () => import('./archetypes/control-clock'),
   'echecs.grid-board': () => import('./archetypes/board'),
   'medecine.mat-grid': () => import('./archetypes/board'),
-  'espace.star-grid': () => import('./archetypes/board'),
   'echecs.piece-bars': () => import('./archetypes/chart'),
   'medecine.shelf-chart': () => import('./archetypes/chart'),
   'espace.star-chart': () => import('./archetypes/chart'),

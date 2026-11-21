@@ -228,6 +228,48 @@ const SYMS: Record<string, ReactNode> = {
       <rect x="15" y="26" width="10" height="4" rx="2" fill="#8aa0c8" />
     </symbol>
   ),
+  // places of the base map (carte): greenhouse dome, docking arm, gym, tower, launch ramp, rover
+  dome: (
+    <symbol id="es-dome" viewBox="0 0 40 50">
+      <path d="M4 44 A16 18 0 0 1 36 44Z" fill="#bff3e0" fillOpacity=".55" stroke="#9be0b0" strokeWidth="1.6" />
+      <path d="M12 44 Q14 34 18 40 Q20 30 24 40 Q27 33 29 44Z" fill="#4faa5a" />
+      <rect x="2" y="43" width="36" height="5" rx="2" fill="#6b5237" />
+    </symbol>
+  ),
+  dock: (
+    <symbol id="es-dock" viewBox="0 0 40 50">
+      <rect x="4" y="20" width="18" height="16" rx="3" fill="#c3cce0" stroke="#7f8cab" strokeWidth="1.4" />
+      <rect x="22" y="23" width="12" height="10" rx="2" fill="#8a96ae" />
+      <circle cx="35" cy="24" r="2.4" fill="#ffd36b" /><circle cx="35" cy="32" r="2.4" fill="#ffd36b" />
+      <rect x="10" y="36" width="6" height="12" fill="#7f8cab" />
+    </symbol>
+  ),
+  gym: (
+    <symbol id="es-gym" viewBox="0 0 40 50">
+      <rect x="10" y="27" width="20" height="4" rx="2" fill="#aab4c6" />
+      <rect x="4" y="20" width="6" height="18" rx="2" fill="var(--c1,#e8574d)" /><rect x="30" y="20" width="6" height="18" rx="2" fill="var(--c1,#e8574d)" />
+    </symbol>
+  ),
+  tower: (
+    <symbol id="es-tower" viewBox="0 0 40 50">
+      <path d="M14 48 L18 8 H22 L26 48Z" fill="#c3cce0" stroke="#7f8cab" strokeWidth="1.2" />
+      <path d="M16 30 H24 M17 20 H23" stroke="#7f8cab" strokeWidth="1.2" /><circle cx="20" cy="6" r="3" fill="#ff7a59" />
+    </symbol>
+  ),
+  ramp: (
+    <symbol id="es-ramp" viewBox="0 0 40 50">
+      <path d="M3 46 L37 46 L37 30Z" fill="#8d96a8" stroke="#5b6580" strokeWidth="1.2" />
+      <path d="M8 46 V41 M16 46 V38 M24 46 V35 M32 46 V32" stroke="#ffd36b" strokeWidth="1.6" />
+    </symbol>
+  ),
+  rover: (
+    <symbol id="es-rover" viewBox="0 0 40 50">
+      <rect x="5" y="24" width="30" height="12" rx="4" fill="#e4e9f5" stroke="#7f8cab" strokeWidth="1.2" />
+      <rect x="11" y="16" width="14" height="9" rx="3" fill="#8ff5ff" stroke="#7f8cab" strokeWidth="1" />
+      <path d="M30 24 V12" stroke="#aab4c6" strokeWidth="1.6" /><circle cx="30" cy="11" r="2.4" fill="#ff7a59" />
+      <circle cx="11" cy="40" r="5" fill="#2b2f45" /><circle cx="29" cy="40" r="5" fill="#2b2f45" />
+    </symbol>
+  ),
   star: (
     <symbol id="es-star" viewBox="0 0 40 50">
       <path d="M20 4 L25.5 18.5 L40 19.5 L28.5 29 L32.5 44 L20 35.5 L7.5 44 L11.5 29 L0 19.5 L14.5 18.5Z" fill="var(--c1,#ffd36b)" stroke="#fff3c4" strokeWidth="1.6" strokeLinejoin="round" />
@@ -292,7 +334,7 @@ export function BigStation() {
       <rect x="42" y="44" width="46" height="22" rx="8" fill="url(#bs-hull)" stroke="#9aa6c0" strokeWidth=".8" />
       <path d="M52 50h5v5h-5z M62 50h5v5h-5z M72 50h5v5h-5z" fill="#ffd36b" />
       <rect x="26" y="41" width="14" height="28" rx="3.5" fill="#6c7791" />
-      <circle className="st-dock" cx="25" cy="50" r="2" /><circle className="st-dock" cx="25" cy="55" r="2" /><circle className="st-dock" cx="25" cy="60" r="2" />
+      <circle className="st-port" cx="24" cy="46" r="4.2" stroke="#fff" strokeWidth="1" /><circle className="st-port" cx="24" cy="64" r="4.2" stroke="#fff" strokeWidth="1" />
       <rect x="114" y="46" width="50" height="20" rx="8" fill="url(#bs-hull)" stroke="#9aa6c0" strokeWidth=".8" />
       <path d="M124 51h5v5h-5z M134 51h5v5h-5z M144 51h5v5h-5z M154 51h5v5h-5z" fill="#8ff5ff" opacity=".85" />
       <path d="M170 22h12v22h-12z M170 28h12 M170 34h12 M170 40h12" fill="#e8eefb" stroke="#aab4c6" strokeWidth=".6" />

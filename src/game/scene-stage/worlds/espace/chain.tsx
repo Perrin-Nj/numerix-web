@@ -26,16 +26,21 @@ const pad = (k: number, n: number) => ({ x: 8 + (84 * (k + 0.5)) / n, y: 21 + Ma
 export default function Chain({ scene }: ArchetypeProps) {
   const d = defOf(scene);
   const raw = nums(scene);
-  const vals = d.x === 'arith4' ? Array.from({ length: 4 }, (_, k) => raw[0]! + raw[1]! * k) : raw;
+  // arith4: four piles from a start and a step; step with a start and a step bound: the first three terms of the count, then the next one
+  const counted = d.x === 'step' && raw.length >= 2;
+  const vals = d.x === 'arith4' ? Array.from({ length: 4 }, (_, k) => raw[0]! + raw[1]! * k) : counted ? [0, 1, 2].map((k) => raw[0]! + raw[1]! * k) : raw;
   const R = scene.revealed;
   if (d.x === 'rows' || d.x === 'arith4') {
     const mx = Math.max(...vals, 1);
+    // one star size for every pile, small enough that the biggest pile fits its column (82 units shared, 26 units tall): piles never touch
+    const cols = Math.ceil(Math.sqrt(mx));
+    const sz = Math.min(5, (82 / vals.length - 3) / cols, 26 / Math.ceil(mx / cols));
     return (
       <Frame scene={scene} glyphs={[d.g]}>
-        <div className="ch-rows" style={css({ '--cn': vals.length })}>
+        <div className="ch-rows" style={css({ '--cn': vals.length, '--sz': sz.toFixed(2) })}>
           {vals.map((v, k) => (
             <div key={k} className="ch-col mv-unit" style={css({ '--i': k })}>
-              <div className="ch-stack" style={css({ '--cols': Math.ceil(Math.sqrt(v)), '--mx': mx })}>
+              <div className="ch-stack" style={css({ '--cols': Math.min(cols, v), '--mx': mx })}>
                 {Array.from({ length: v }, (_, j) => (
                   <i key={j} style={css({ '--j': j })}><Item g={d.g} i={k + j} /></i>
                 ))}
@@ -47,7 +52,7 @@ export default function Chain({ scene }: ArchetypeProps) {
       </Frame>
     );
   }
-  const step = d.x === 'step';
+  const step = d.x === 'step' && !counted;
   const next = !step ? nextOf(vals) : null;
   const shown = step ? [null, null, null, null] : vals;
   const n = shown.length + (step ? 0 : 1);

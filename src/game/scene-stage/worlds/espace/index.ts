@@ -8,6 +8,7 @@ export const ESPACE_LOADERS: Record<string, () => Promise<ArchetypeModule>> = {
   'espace.chain': () => import('./chain'),
   'espace.gauge': () => import('./gauge'),
   'espace.panel-wing': () => import('./panel-wing'),
+  'espace.star-grid': () => import('./star-grid'),
 };
 const fx = { shape: 'star', hues: [48, 200, 28] } as const;
 // objects each espace archetype really draws in its rooms (the crew member is always there; the rocket stands on every surface pad; the station hull is in the exterior)
@@ -20,4 +21,5 @@ export const ESPACE_META: Record<string, ArchetypeMeta> = {
   'espace.chain': meta(0.5, 0.42),
   'espace.gauge': meta(0.4, 0.45),
   'espace.panel-wing': meta(0.45, 0.4),
+  'espace.star-grid': meta(0.45, 0.42),
 };

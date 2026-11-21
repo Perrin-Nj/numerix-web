@@ -129,12 +129,28 @@ export default function HopLine({ scene }: ArchetypeProps) {
     const lenH = dur ? (h1 ?? 0) / 60 : clockSpan ? h1! + (m1 ?? 0) / 60 - (h0 + m0 / 60) : d.x === 'span-min' ? h0 / 60 : h0 + (m0 && m0 <= 59 && d.x === 'span-hm' ? m0 / 60 : 0);
     const hours = Math.max(1, Math.ceil(lenH));
     const label = dur ? `${h0} h ${pad(m0)} → ${h1} min` : clockSpan ? `${h0} h ${pad(m0)}` : d.x === 'span-hm' ? `${h0} h ${pad(m0)}` : d.x === 'span-min' ? `${h0} min` : `${h0} h`;
+    // reveal: hour hops along a clock span (and the duration), or one badge per message of an "every k minutes" span (and the count)
+    const every = d.x === 'span-h' && N[1] ? N[1] : 0;
+    const spanMin = clockSpan ? Math.round(lenH * 60) : 0;
+    const hops = clockSpan ? [...Array.from({ length: Math.floor(spanMin / 60) }, (_, k) => ({ at: (k + 0.5) / hours, t: '+1 h' })), ...(spanMin % 60 ? [{ at: (Math.floor(spanMin / 60) + (spanMin % 60) / 120) / hours, t: `+${spanMin % 60} min` }] : [])] : [];
+    const msgs = every ? Array.from({ length: Math.floor((h0 * 60) / every) }, (_, k) => ((k + 1) * every) / 60 / hours) : [];
     body = (
       <div className="hl-span" style={css({ '--hours': hours, '--len': lenH / hours })}>
+        {R && hops.map((h, k) => <b key={`h${k}`} className="ch-step hl-hopchip" style={css({ '--at': h.at, '--i': k })}>{h.t}</b>)}
+        {R && msgs.map((at, k) => (
+          <i key={`m${k}`} className="hl-msg" style={css({ '--at': at, '--i': k })}><b>{k + 1}</b></i>
+        ))}
+        {R && (hops.length > 0 || msgs.length > 0) && (
+          <div className="hl-probe hl-bot hl-arrive">
+            <div className="hl-hop"><Item g={rocket} i={3} /></div>
+          </div>
+        )}
+        {every > 0 && <b className="hl-km hl-every"><span>{every} min</span></b>}
+        {R && (clockSpan || (every > 0 && ans !== undefined)) && <Plate v={clockSpan ? `${Math.floor(spanMin / 60)} h ${pad(spanMin % 60)}` : `= ${ans}`} tone="n" className="es-total" />}
         <i className="hl-span-track" />
         <i className="hl-span-bar" />
         <i className="hl-ticks hl-hourticks" style={css({ '--steps': hours })} />
-        <div className="hl-probe hl-bot" style={css({ '--f': 0 })}>
+        <div className={`hl-probe hl-bot ${R && (hops.length > 0 || msgs.length > 0) ? 'hl-gone' : ''}`} style={css({ '--f': 0 })}>
           <div className="hl-hop"><Item g={rocket} i={3} /></div>
         </div>
         {clockSpan || dur ? (

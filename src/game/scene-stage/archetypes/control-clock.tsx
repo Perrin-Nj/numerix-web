@@ -101,7 +101,7 @@ export default function ControlClock({ scene }: ArchetypeProps) {
         </div>
       </Layer>
       <Layer z={0}>
-        <Sprite x={-14} y={-1} w={36}>
+        <Sprite x={-20} y={-1} w={36}>
           <div className="nx-shadow ck-shadow" />
           <div className="ck-clock">
             <ClockFace />
@@ -115,7 +115,7 @@ export default function ControlClock({ scene }: ArchetypeProps) {
             {scene.revealed && <b className="ck-digital">{hour}:{String(minute).padStart(2, '0')}</b>}
           </div>
         </Sprite>
-        <Sprite x={38} y={23.5} w={11} anchor="feet" className="ck-crew-sprite">
+        <Sprite x={32} y={23.5} w={11} anchor="feet" className="ck-crew-sprite">
           <div className="ck-crew nx-anim">
             <div className="nx-shadow ck-crew-shadow" />
             <div className="ck-crew-in nx-float">

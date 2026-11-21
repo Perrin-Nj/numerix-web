@@ -24,7 +24,7 @@ export default function PanelWing({ scene, phase }: ArchetypeProps) {
   const sat = d.x.endsWith('-sat');
   return (
     <Frame scene={scene} glyphs={sat ? ['probe'] : []} hostAt={{ x: 92, y: 47, w: 10 }}>
-      <div className="pw-wings" style={css({ '--wn': wings, '--rows': rows, '--cols': cols })}>
+      <div className={`pw-wings ${wings > 1 ? 'pw-multi' : ''}`} style={css({ '--wn': wings, '--rows': rows, '--cols': cols })}>
         {Array.from({ length: wings }, (_, w) => (
           <div key={w} className="pw-wing" style={css({ '--w': w, '--rows': dims[w]!.rows })}>
             <Plate v={`${dims[w]!.cols}`} tone="n" i={1} className="pw-coltag" />
@@ -35,7 +35,7 @@ export default function PanelWing({ scene, phase }: ArchetypeProps) {
                   {Array.from({ length: dims[w]!.cols }, (_, c) => (
                     <i key={c} className={`pw-cell ${broken && w === wings - 1 && rows * cols - (r * cols + c) <= broken ? 'pw-broken' : ''}`} />
                   ))}
-                  {phase === 'ko' && <b className="pw-rt" style={css({ '--i': r })}>{(r + 1) * dims[w]!.cols}</b>}
+                  {phase === 'ko' && (d.x !== 'wings' || w === wings - 1) && <b className="pw-rt" style={css({ '--i': r })}>{(r + 1) * dims[w]!.cols}</b>}
                 </div>
               ))}
             </div>
