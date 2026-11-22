@@ -35,6 +35,7 @@ function icons(o: unknown, out = new Set<string>()): Set<string> {
 describe.skipIf(!OUT)('scene gate', () => {
   it('gates every seed question', async () => {
     const res: Record<string, { pass: boolean; reasons: string[] }> = {};
+    const meta: Record<string, { archetype?: string; requires?: string[]; bound?: Record<string, number> }> = {};
     for (const w of WORLDS) {
       const qs = (JSON.parse(fs.readFileSync(seed(w), 'utf8')) as { questions: RawQuestion[] }).questions;
       for (const q of qs) {
@@ -49,11 +50,13 @@ describe.skipIf(!OUT)('scene gate', () => {
         }
         for (const p of checkScene(r)) add(`${p.rule}: ${p.detail}`);
         const { spec } = r;
+        meta[q.id] = { archetype: spec.archetype, requires: spec.requires };
         const named = [...new Set([...namedObjects(w, `${r.fr.story} ${r.fr.prompt}`), ...namedObjects(w, `${r.en.story} ${r.en.prompt}`)])];
         try {
           const fq = resolveScene(spec, r.fr);
           const fr = resolveScene(spec, r.fr, { reveal: true });
           const er = resolveScene(spec, r.en, { reveal: true });
+          meta[q.id]!.bound = fr.values;
           // bound numbers: same in both languages (each is already proven readable in the question by resolveScene)
           for (const k of Object.keys(fr.values)) if (fr.values[k] !== er.values[k]) add(`bound-numbers: ${k} is ${fr.values[k]} in fr and ${er.values[k]} in en`);
           // the opening must not hold the answer
@@ -103,5 +106,6 @@ describe.skipIf(!OUT)('scene gate', () => {
     }
     fs.mkdirSync(path.dirname(OUT!), { recursive: true });
     fs.writeFileSync(OUT!, JSON.stringify(res, null, 1));
+    fs.writeFileSync(path.join(path.dirname(OUT!), 'scene-meta.json'), JSON.stringify(meta, null, 1));
   }, 600000);
 });

@@ -10,7 +10,7 @@ const BASE = arg('base', 'http://localhost:3400').replace(/\/$/, '');
 const OUT = arg('out', 'C:/nx/audit');
 const ONLY = arg('only', '');
 const CONC = Number(arg('conc', '4'));
-const VPS = [['phone', 390, 844], ['desktop', 1280, 800]];
+const VPS = [['phone', 390, 844], ['desktop', 1280, 800]].filter(([n]) => !arg('vp', '') || n === arg('vp', ''));
 const PHASES = [['q', 'question', 1200], ['r', 'reveal', 2200]];
 
 const list = (await (await fetch(`${BASE}/dev/questions`)).json()).filter((q) => !ONLY || q.id.startsWith(ONLY));
