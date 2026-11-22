@@ -7,6 +7,7 @@ import { namedObjects, nounAlt } from '../../objects';
 import type { BindSource, SceneSpec } from '../../spec';
 import { CAMERAS } from '../../spec';
 import type { RawQuestion } from '../../route';
+import { movesAreLegal, type BoardData } from './legal';
 
 type Raw = RawQuestion;
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -176,13 +177,14 @@ function draftFor(q: Raw): Draft | null {
     case 'combinaisons.001': return d({ archetype: 'echecs.combo', mode: 'die', bind: { faces: ANS }, props: [], alt: ['Un dé qui roule sur la table du club.', 'A die rolling on the club table.'], altReveal: ['Le dé a {faces} faces.', 'The die has {faces} faces.'] });
     case 'combinaisons.003': return d({ archetype: 'echecs.combo', mode: 'grid', bind: { a: V('/data/bars/0/value'), b: V('/data/bars/1/value') }, props: [{ id: 'ribbon', count: '$a', layout: 'tray', lane: 'mid' }, { id: 'sticker', count: '$b', layout: 'tray', lane: 'mid' }], alt: ['{a} rubans de couleurs différentes et {b} autocollants.', '{a} ribbons of different colours and {b} stickers.'], room: 'trophy' });
     case 'combinaisons.004': return d({ archetype: 'echecs.combo', mode: 'pairs', bind: { n: V('/data/cells') }, props: [], alt: ['{n} amis du club autour d’une table.', '{n} club friends around a table.'], room: 'hall' });
+    case 'combinaisons.008': return d({ archetype: 'echecs.combo', mode: 'pairs', b: 'x2', bind: { n: V('/data/cells') }, props: [], alt: ['{n} amis du club : chaque paire joue deux parties, une avec chaque couleur.', '{n} club friends: each pair plays two games, one with each colour.'], room: 'hall' });
     case 'combinaisons.005': return d({ archetype: 'echecs.combo', mode: 'three', bind: { a: V('/data/bars/0/value'), b: V('/data/bars/1/value'), c: V('/data/bars/2/value') }, props: [{ id: 'board', count: '$a', layout: 'tray', lane: 'mid' }, { id: 'set', count: '$b', layout: 'tray', lane: 'mid' }, { id: 'trophy', count: '$c', layout: 'tray', lane: 'mid' }], alt: ['{a} plateaux, {b} jeux de pièces et {c} trophées à choisir.', '{a} boards, {b} piece sets and {c} trophies to choose from.'], room: 'trophy' });
     // order
     case 'cases.011': return d({ archetype: 'echecs.order-cards', mode: 'order', a: 'x', bind: { n: V('/data/cells') }, props: [], alt: ['{n} pions sur la rangée 4, rangés dans le désordre.', '{n} pawns on row 4, in a jumbled order.'], room: 'club' });
     case 'motifs.010': return d({ archetype: 'echecs.order-cards', mode: 'order', a: 'num', bind: { n: V('/data/cells') }, props: [], alt: ['{n} cartes numérotées dans le désordre.', '{n} numbered cards in a jumbled order.'], room: 'club' });
     case 'valeurs.012': return d({ archetype: 'echecs.order-cards', mode: 'order', a: 'rank', bind: { n: V('/data/cells') }, props: [], alt: ['{n} pièces posées dans le désordre.', '{n} pieces in a jumbled order.'], room: 'trophy' });
     case 'parcours.011': return d({ archetype: 'echecs.order-cards', mode: 'order', a: 'sq', b: 'a', bind: { n: V('/data/rows') }, props: [], alt: ['{n} cases de la colonne a, dans le désordre.', '{n} squares of column a, in a jumbled order.'], room: 'club' });
-    default: return null;
+    default: return chess(q);
   }
 
   function per(mode: string, mat: string, unit: string, bind: Record<string, BindSource>, what: [string, string]): Draft {
@@ -193,6 +195,26 @@ function draftFor(q: Raw): Draft | null {
       alt: [`${what[0]}${own ? '' : ''} : côtés de ${frs[0]} et ${frs[1]}${bind.door ? ', une porte de {door}' : ''}${bind.len ? ', un rouleau de {len}' : ''}${bind.k ? ', {k} plateaux' : ''}${bind.claim ? ', un ami dit {claim}' : ''}.`, `${what[1]}: sides of ${frs[0]} and ${frs[1]}${bind.door ? ', a door of {door}' : ''}${bind.len ? ', a roll of {len}' : ''}${bind.k ? ', {k} boards' : ''}${bind.claim ? ', a friend says {claim}' : ''}.`],
       props: [],
       room: mode.startsWith('area') ? 'hall' : 'club',
+    });
+  }
+  /** Every other chess-board question: the real board with the question's own pieces and moves. A drawn move that is not legal is refused (honest skip, never a wrong picture). */
+  function chess(q2: Raw): Draft | null {
+    const vis = q2.visual;
+    if (vis?.kind !== 'grid' || !vis.data?.board) return null;
+    const data = vis.data as unknown as BoardData;
+    if (!movesAreLegal(data) || data.cols * data.rows > 100) return null;
+    const idn = q2.id.replace('echecs.', '');
+    const mode = idn === 'aire.008' ? 'corner' : idn === 'motifs.015' || idn === 'motifs.020' ? 'pattern' : 'board';
+    const bind: Record<string, BindSource> = {};
+    if (mode === 'corner') bind.k = T(2);
+    if (mode === 'pattern') bind.len = T(0);
+    if (q2.answer.kind === 'numeric' && typeof q2.answer.value === 'number') bind.ans = ANS;
+    const dark = data.rows === 1 && /commence par (du )?noir|starts with black/i.test(`${q2.story.fr} ${q2.story.en}`);
+    bind.cols = V('/data/cols');
+    bind.rows = V('/data/rows');
+    return d({
+      archetype: 'echecs.chess-board', mode, a: dark ? 'dark' : '', bind, props: [], room: 'club',
+      alt: ['Un échiquier de {cols} colonnes et {rows} rangées, avec ses coordonnées.', 'A chessboard of {cols} columns and {rows} rows, with its coordinates.'],
     });
   }
   function stairs(q2: Raw, obj: string): Draft | null {

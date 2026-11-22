@@ -19,8 +19,10 @@
 /* pairs */
 .cb-ring { position: absolute; left: 30%; right: 30%; top: 26%; bottom: 30%; border-radius: 50%; background: radial-gradient(ellipse at 40% 30%, #f1d9b5 0 20%, transparent 21%), conic-gradient(from 45deg, #f1d9b5 25%, #b58863 0 50%, #f1d9b5 0 75%, #b58863 0) 50% 50% / 18% 36%, #6d4a33; box-shadow: inset 0 0 0 0.8cqh #5a3a24, 0 2cqh 2.4cqh rgb(10 8 30 / 0.45); animation: cb-in 0.7s linear 0.2s backwards; }
 .cb-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cb-lines .cb-l2 { stroke: #ff9fb8; }
 .cb-lines line { stroke: #ffd36b; stroke-width: 1.4; stroke-linecap: round; vector-effect: non-scaling-stroke; animation: cb-line 0.6s var(--nx-ease-out) calc(var(--rv-base, 0s) + 0.5s + var(--k) * 0.35s) backwards; }
-.nx-stage[data-phase='ko'] .cb-lines line { animation-duration: 0.9s; animation-delay: calc(var(--rv-base, 0s) + 0.6s + var(--k) * 0.8s); }
+.nx-stage[data-phase='ko'] .cb-lines line { }
+.cb-lines line { animation-duration: 0.9s; animation-delay: calc(var(--rv-base, 0s) + 0.6s + var(--k) * 0.8s); }
 .cb-who { position: absolute; width: 20%; aspect-ratio: 4 / 5; translate: -50% -80%; transform-origin: 50% 100%; animation: cb-in 0.7s linear calc(0.4s + var(--i) * 0.15s) backwards; }
 .cb-who .gl { width: 100%; height: 100%; overflow: visible; }
 /* die */

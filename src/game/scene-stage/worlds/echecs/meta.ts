@@ -8,6 +8,7 @@ export const ECHECS_LOADERS: Record<string, () => Promise<ArchetypeModule>> = {
   'echecs.order-cards': () => import('./archetypes/order-cards'),
   'echecs.combo': () => import('./archetypes/combo'),
   'echecs.stairs': () => import('./archetypes/stairs'),
+  'echecs.chess-board': () => import('./archetypes/chess-board'),
 };
 
 /** Objects every echecs archetype draws (pieces, people, chairs, tables, trophies, boards and the story things of glyphs.tsx). */
@@ -21,4 +22,5 @@ export const ECHECS_META: Record<string, ArchetypeMeta> = {
   'echecs.order-cards': at(1800),
   'echecs.combo': at(3600),
   'echecs.stairs': at(2800),
+  'echecs.chess-board': at(2600),
 };

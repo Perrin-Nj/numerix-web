@@ -40,6 +40,7 @@ export default function Combo({ scene, phase }: ArchetypeProps) {
     const pts = Array.from({ length: n }, (_, k) => ({ x: 50 + 36 * Math.cos((k / n) * 2 * Math.PI - Math.PI / 2), y: 46 + 34 * Math.sin((k / n) * 2 * Math.PI - Math.PI / 2) }));
     const lines: { a: number; b: number }[] = [];
     for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) lines.push({ a, b });
+    const twice = cfg.b === 'x2'; // each pair plays twice (one game with each colour): a second, offset line per pair
     return (
       <EcFrame scene={scene} phase={phase} objects={['person', 'board']} gaze="board">
         <div className="cb-root" data-mode="pairs">
@@ -47,12 +48,13 @@ export default function Combo({ scene, phase }: ArchetypeProps) {
           {rv && (
             <svg className="cb-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
               {lines.map((l, k) => <line key={k} x1={pts[l.a]!.x} y1={pts[l.a]!.y} x2={pts[l.b]!.x} y2={pts[l.b]!.y} style={{ '--k': k } as CSSProperties} />)}
+              {twice && lines.map((l, k) => <line key={`b${k}`} className="cb-l2" x1={pts[l.a]!.x + 1.6} y1={pts[l.a]!.y + 1.6} x2={pts[l.b]!.x + 1.6} y2={pts[l.b]!.y + 1.6} style={{ '--k': k + lines.length } as CSSProperties} />)}
             </svg>
           )}
           {pts.map((p, k) => (
             <div key={k} className="cb-who mv-unit" style={{ left: `${p.x}%`, top: `${p.y}%`, '--i': k } as CSSProperties}><Ob g="person" i={k + cfg.tone} /></div>
           ))}
-          {rv && <Tag className="cb-sum">{lines.length}</Tag>}
+          {rv && <Tag className="cb-sum">{twice ? `${lines.length} × 2 = ${lines.length * 2}` : lines.length}</Tag>}
         </div>
       </EcFrame>
     );
