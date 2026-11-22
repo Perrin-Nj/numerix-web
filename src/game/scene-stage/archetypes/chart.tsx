@@ -12,6 +12,8 @@ import './chart.css';
 type L = { fr?: string; en?: string };
 type Bar = { label?: L; value: number; icon?: string };
 type Row = { label?: L; count: number; icon?: string };
+const STARS = ['giraffe', 'hamster', 'guinea', 'ferret', 'dog', 'cat', 'rabbit', 'mouse'];
+const DROPS_MAX = 80; // drops are one dot each: a vial of 48 shows 48 dots in tens, so it can be counted
 const CAP = 40; // up to 40 things are drawn one by one (29 chairs are 29 chairs); a larger bar is a magnitude column with its number
 
 /**
@@ -28,6 +30,8 @@ export default function Chart({ scene, locale }: ArchetypeProps) {
   const bars = isBars ? (d.bars ?? []) : [];
   const rows = isBars ? [] : (d.rows ?? []);
   const max = Math.max(d.max ?? 0, ...bars.map((b) => b.value), 1);
+  const star = (scene.spec.requires ?? []).find((r) => STARS.includes(r)); // the animal the story names stands in the room
+  const mascot = star ?? skin.mascot;
   let k = 0;
   const title = d.title?.[locale];
   return (
@@ -36,17 +40,24 @@ export default function Chart({ scene, locale }: ArchetypeProps) {
         <Backdrop world={world} requires={scene.spec.requires ?? []} room={scene.spec.room} seed={scene.spec.brief?.id} />
       </Layer>
       <Layer z={0}>
-        <GlyphDefs names={[...bars.map((b) => glyphName(b.icon, fallback)), ...rows.map((r) => glyphName(r.icon, fallback)), skin.mascot]} />
+        <GlyphDefs names={[...bars.map((b) => glyphName(b.icon, fallback)), ...rows.map((r) => glyphName(r.icon, fallback)), mascot]} />
         {title && <b className="ch-title">{title}</b>}
         {isBars && (
           <div className="ch-cols">
             {bars.map((b, bi) => {
               const g = glyphName(b.icon, fallback);
               const small = b.value <= CAP;
+              const dots = g === 'drop' && b.value > 12 && b.value <= DROPS_MAX;
               return (
                 <div key={bi} className="ch-col" style={{ '--h': Math.max(b.value / max, 0.08), '--bi': bi } as CSSProperties}>
                   <b className="ch-val">{b.value}</b>
-                  {small ? (
+                  {dots ? (
+                    <div className="ch-vial" style={{ '--rows': Math.ceil(b.value / 10) } as CSSProperties}>
+                      {Array.from({ length: b.value }, (_, j) => (
+                        <i key={j} className="ch-dp mv-unit" data-ten={(j + 1) % 10 === 0 ? 1 : undefined} style={{ '--i': k++ } as CSSProperties} />
+                      ))}
+                    </div>
+                  ) : small ? (
                     <div className="ch-stack" style={{ '--cols': b.value <= 12 ? Math.min(b.value, 3) : b.value <= 24 ? 5 : 7 } as CSSProperties}>
                       {Array.from({ length: b.value }, (_, j) => (
                         <div key={j} className="ch-tok mv-unit" style={{ '--i': k++ } as CSSProperties}>
@@ -85,7 +96,7 @@ export default function Chart({ scene, locale }: ArchetypeProps) {
           </div>
         )}
         <i className="ch-floor" />
-        <div className="ch-mascot">{world === 'echecs' ? <Pawn i={4} /> : <Glyph g={skin.mascot} i={2} />}</div>
+        <div className="ch-mascot">{world === 'echecs' ? <Pawn i={4} /> : <Glyph g={mascot} i={2} />}</div>
         <Motes n={4} colour={skin.mote} />
       </Layer>
     </div>

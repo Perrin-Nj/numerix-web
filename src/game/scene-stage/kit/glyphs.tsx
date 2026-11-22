@@ -63,6 +63,18 @@ const SYMS: Record<string, ReactNode> = {
   mouse: (
     <symbol id="gl-mouse" viewBox="0 0 40 50"><ellipse cx="20" cy="40" rx="10" ry="7.5" fill="#bfa99a" /><circle cx="9" cy="22" r="6.5" fill="#d8c2b4" /><circle cx="31" cy="22" r="6.5" fill="#d8c2b4" /><circle cx="9" cy="22" r="3.4" fill="#f4b7c4" /><circle cx="31" cy="22" r="3.4" fill="#f4b7c4" /><circle cx="20" cy="27" r="10.5" fill="#cdb7a8" />{eyes(25)}<circle cx="20" cy="30.6" r="1.5" fill="#e58aa0" /></symbol>
   ),
+  hamster: (
+    <symbol id="gl-hamster" viewBox="0 0 40 50"><ellipse cx="20" cy="40" rx="12" ry="8" fill="#e8b878" /><circle cx="10" cy="17" r="4.6" fill="#d89a5c" /><circle cx="30" cy="17" r="4.6" fill="#d89a5c" /><ellipse cx="20" cy="26" rx="13" ry="11.5" fill="#f1c993" /><ellipse cx="20" cy="30" rx="8" ry="5.6" fill="#fff3e0" />{eyes(23)}<ellipse cx="20" cy="27.6" rx="1.8" ry="1.3" fill="#e58aa0" /></symbol>
+  ),
+  guinea: (
+    <symbol id="gl-guinea" viewBox="0 0 40 50"><ellipse cx="20" cy="40" rx="13" ry="8" fill="#b9733c" /><ellipse cx="20" cy="40" rx="6" ry="6" fill="#f6ead8" /><ellipse cx="9" cy="19" rx="4" ry="5" fill="#8a5028" /><ellipse cx="31" cy="19" rx="4" ry="5" fill="#8a5028" /><ellipse cx="20" cy="26" rx="12" ry="10.5" fill="#c98a52" /><path d="M20 15 C14 17 15 26 20 28 C25 26 26 17 20 15Z" fill="#f6ead8" />{eyes(24)}<ellipse cx="20" cy="29" rx="1.8" ry="1.3" fill="#3a2418" /></symbol>
+  ),
+  ferret: (
+    <symbol id="gl-ferret" viewBox="0 0 40 50"><path d="M6 46 C6 34 12 36 20 36 C30 36 34 38 34 46Z" fill="#a9957f" /><circle cx="11" cy="15" r="4" fill="#8f7b66" /><circle cx="29" cy="15" r="4" fill="#8f7b66" /><ellipse cx="20" cy="25" rx="11" ry="10" fill="#c3b2a0" /><path d="M10 22 C14 18 26 18 30 22 C28 28 12 28 10 22Z" fill="#5a4a3e" />{eyes(23)}<ellipse cx="20" cy="29" rx="5" ry="3.6" fill="#f3ebe0" /><ellipse cx="20" cy="27.6" rx="1.6" ry="1.2" fill="#e58aa0" /></symbol>
+  ),
+  giraffe: (
+    <symbol id="gl-giraffe" viewBox="0 0 40 50"><ellipse cx="20" cy="43" rx="11" ry="6" fill="#f2c24e" /><rect x="15" y="14" width="10" height="30" rx="5" fill="#f2c24e" /><ellipse cx="20" cy="12" rx="8.4" ry="7" fill="#f6d06a" /><rect x="14" y="2" width="2" height="6" fill="#a9703b" /><rect x="24" y="2" width="2" height="6" fill="#a9703b" /><circle cx="15" cy="2.2" r="1.6" fill="#a9703b" /><circle cx="25" cy="2.2" r="1.6" fill="#a9703b" /><circle cx="17" cy="28" r="2.4" fill="#b9773b" /><circle cx="23" cy="36" r="2.6" fill="#b9773b" /><circle cx="16" cy="40" r="2" fill="#b9773b" />{eyes(11)}<ellipse cx="20" cy="15.4" rx="3.6" ry="2.4" fill="#fff0cc" /></symbol>
+  ),
   plush: (
     <symbol id="gl-plush" viewBox="0 0 40 50"><ellipse cx="20" cy="39" rx="11" ry="9" fill="#c98a52" /><circle cx="10" cy="14" r="5" fill="#c98a52" /><circle cx="30" cy="14" r="5" fill="#c98a52" /><circle cx="20" cy="23" r="12" fill="#d89d62" /><ellipse cx="20" cy="27.5" rx="5.4" ry="4" fill="#f3d8b4" />{eyes(21)}<ellipse cx="20" cy="26.4" rx="1.8" ry="1.3" fill="#3a2418" /><path d="M16 38 L24 38 L20 42Z" fill="#e8574d" /></symbol>
   ),
@@ -154,7 +166,7 @@ const ALIAS: Record<string, string> = {
   'chess-pawn-b': 'pawn', 'chess-rook': 'rook', 'chess-knight': 'knight', 'chess-bishop': 'bishop', 'chess-queen': 'queen', 'chess-king': 'king',
   'water-drop': 'drop', tile: 'mat', 'tile-yellow': 'mat', 'tile-blue': 'mat', 'person-man': 'person', 'person-woman': 'person',
 };
-export const GLYPHS = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king', 'person', 'chair', 'dog', 'cat', 'rabbit', 'mouse', 'plush', 'bandage', 'drop', 'box', 'glove', 'treat', 'kibble', 'bag', 'mat', 'cell', 'panel', 'crate', 'star', 'planet', 'moon', 'rocket', 'astronaut', 'comet', 'satellite', 'capsule', 'sun'] as const;
+export const GLYPHS = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king', 'person', 'chair', 'dog', 'cat', 'rabbit', 'mouse', 'hamster', 'guinea', 'ferret', 'giraffe', 'plush', 'bandage', 'drop', 'box', 'glove', 'treat', 'kibble', 'bag', 'mat', 'cell', 'panel', 'crate', 'star', 'planet', 'moon', 'rocket', 'astronaut', 'comet', 'satellite', 'capsule', 'sun'] as const;
 export function glyphName(raw: string | undefined, fallback: string): string {
   const k = (raw ?? '').replace(/^img:/, '');
   const g = ALIAS[k] ?? k;

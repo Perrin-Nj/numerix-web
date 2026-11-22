@@ -6,7 +6,7 @@ import type { Routed, RawQuestion } from '../../route';
 import type { SceneSpec } from '../../spec';
 
 /** Archetypes this world owns (registry.ts adds them to its loaders and meta). */
-export const MEDECINE_ARCHETYPES = ['medecine.thermometer', 'medecine.scale', 'medecine.ruler', 'medecine.waiting-room'] as const;
+export const MEDECINE_ARCHETYPES = ['medecine.thermometer', 'medecine.scale', 'medecine.ruler', 'medecine.waiting-room', 'medecine.tile-floor'] as const;
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 export type MedCtx = {
@@ -26,11 +26,58 @@ function numericAnswer(q: RawQuestion): boolean {
   return !!c && numbersIn(c.text.fr).length > 0 && numbersIn(c.text.en).length > 0;
 }
 
+/** "-w<i>": the bar the answer names (the chosen text holds its label, or the typed answer equals its value), so the reveal can show the right animal. */
+export function winnerBar(q: RawQuestion, bars: { value: number; label?: { fr?: string; en?: string } }[]): string {
+  const c = q.answer.kind === 'choice' ? q.choices?.find((x) => x.id === q.answer.correct) : undefined;
+  const txt = `${c?.text.fr ?? ''} ${c?.text.en ?? ''}`.toLowerCase();
+  const i = c ? bars.findIndex((b) => [b.label?.fr, b.label?.en].some((l) => !!l && txt.includes(l.toLowerCase()))) : typeof q.answer.value === 'number' ? bars.findIndex((b) => b.value === q.answer.value) : -1;
+  return i >= 0 ? `-w${i}` : '';
+}
+
+/** The time a "what time does it end" question asks for, read from its own answer or choice text: "-e<h>:<m>" so the clock can wind to it at the reveal. */
+export function endTime(q: RawQuestion): string {
+  const p = q.prompt.fr;
+  const hm = (t: string) => /(\d{1,2})\s*h\s*(\d{2})?/.exec(t);
+  const fmt = (h: number, m: number) => `-e${h}:${m}`;
+  if (/minutes après (\d{1,2}) ?h/.test(p) && typeof q.answer.value === 'number' && q.answer.value < 60) return fmt(Number(/minutes après (\d{1,2})/.exec(p)![1]), q.answer.value);
+  const span = /de (\d{1,2}) ?h ?(\d{2}) à (\d{1,2}) ?h ?(\d{2})/.exec(p);
+  if (span) return fmt(Number(span[3]), Number(span[4]));
+  if (!/à quelle heure/i.test(p)) return '';
+  if (typeof q.answer.value === 'number' && q.answer.value >= 1 && q.answer.value <= 12) return fmt(q.answer.value, 0);
+  const c = q.answer.kind === 'choice' ? q.choices?.find((x) => x.id === q.answer.correct) : undefined;
+  const t = c && hm(c.text.fr);
+  return t ? fmt(Number(t[1]), Number(t[2] ?? 0)) : '';
+}
+
 export function routeMedecine(c: MedCtx): Routed | null {
   const { q, named, out, skip } = c;
   const v = q.visual;
   if (!v) return null;
   const ans: SceneSpec['bind'] = numericAnswer(q) ? { ans: { from: 'answer', reveal_only: true } } : {};
+
+  // the waiting-room floor of tiles (tapis.005, .007): the picture is the floor itself, never "n groups of m"
+  if (v.kind === 'grid' && numericAnswer(q) && ((v.data?.cells ?? []) as { label?: { en?: string } }[]).every((c) => /tile/.test(c.label?.en ?? ''))) {
+    const nums = numbersIn(`${q.story.fr} ${q.prompt.fr}`);
+    const rug = !/yellow/.test(JSON.stringify(v.data?.cells ?? [])) && nums.length >= 4;
+    return out({
+      archetype: 'medecine.tile-floor',
+      setting: 'clinic-waiting-floor',
+      requires: named,
+      bind: {
+        cols: { from: 'visual', pointer: '/data/cols' },
+        rows: { from: 'visual', pointer: '/data/rows' },
+        ...(rug ? { rugR: { from: 'text', index: 2 }, rugC: { from: 'text', index: 3 } } : {}),
+        ans: { from: 'answer', reveal_only: true },
+      },
+      props: [],
+      hook: { kind: 'pop-in', at_ms: 400 },
+      alt: {
+        fr: 'Le sol de la salle d’attente : {cols} colonnes et {rows} rangées de carreaux' + (rug ? ', avec un tapis posé dans un coin.' : ', bleus ou jaunes.'),
+        en: 'The waiting room floor: {cols} columns and {rows} rows of tiles' + (rug ? ', with a rug in one corner.' : ', blue or yellow.'),
+        reveal: { fr: 'Il y a {ans} carreaux à compter.', en: 'There are {ans} tiles to count.' },
+      },
+    });
+  }
 
   // every clock: the waiting room, the wall clock is the hero, a line of animals, a vet (ambient choices vary with the question id)
   if (v.kind === 'clock' && typeof v.data?.hour === 'number') {
@@ -40,7 +87,7 @@ export function routeMedecine(c: MedCtx): Routed | null {
     const kinds = [first, pool[(h >>> 2) % 3]!, pool[(h >>> 4) % 3]!].slice(0, 2 + (h % 3)).join('.');
     return out({
       archetype: 'medecine.waiting-room',
-      setting: `clinic-waiting-queue-${2 + (h % 3)}-${(h >>> 6) % 4}-${kinds}`,
+      setting: `clinic-waiting-queue-${2 + (h % 3)}-${(h >>> 6) % 4}-${kinds}${endTime(q)}-d${(h >>> 8) % 4}`,
       requires: named,
       bind: { hour: { from: 'visual', pointer: '/data/hour' }, minute: { from: 'visual', pointer: '/data/minute' } },
       props: [],
@@ -49,7 +96,7 @@ export function routeMedecine(c: MedCtx): Routed | null {
       alt: {
         fr: 'Une très grande horloge ronde dans la salle d’attente de la clinique, avec une petite et une grande aiguille. Des animaux attendent en file sur un banc et une vétérinaire sourit près de la porte.',
         en: 'A very big round clock in the clinic waiting room, with a small hand and a big hand. Animals wait in a line on a bench and a smiling vet stands by the door.',
-        reveal: { fr: 'L’heure est {hour} h {minute:pad2}.', en: 'The time is {hour}:{minute:pad2}.' },
+        reveal: endTime(q) ? { fr: 'Les aiguilles avancent jusqu’à l’heure de la réponse.', en: 'The hands move on to the time of the answer.' } : { fr: 'L’heure est {hour} h {minute:pad2}.', en: 'The time is {hour}:{minute:pad2}.' },
       },
     });
   }
@@ -114,7 +161,7 @@ export function routeMedecine(c: MedCtx): Routed | null {
     if (/masse|mass|poids|weight/i.test(title)) {
       return out({
         archetype: 'medecine.scale',
-        setting: 'clinic-pets-scales',
+        setting: `clinic-pets-scales${winnerBar(q, bars.bars as { value: number; label?: { fr?: string; en?: string } }[])}`,
         requires: named,
         bind: { n: { from: 'visual', pointer: '/data/bars' }, ...numAns },
         props: [],

@@ -40,6 +40,7 @@ const LOADERS: Record<string, () => Promise<ArchetypeModule>> = {
   'medecine.ruler': () => import('./worlds/medecine/ruler'),
   'medecine.group-tens': () => import('./worlds/medecine/group-tens'),
   'medecine.waiting-room': () => import('./worlds/medecine/waiting-room'),
+  'medecine.tile-floor': () => import('./worlds/medecine/tile-floor'),
   ...ESPACE_LOADERS,
 };
 
@@ -52,7 +53,7 @@ export const ARCHETYPE_META: Record<string, ArchetypeMeta> = {
 const gridBurst = (fx: ArchetypeMeta['fx'], sky: string, world: ArchetypeMeta['world'], can: readonly string[]): ArchetypeMeta => ({ burst: { x: 0.5, y: 0.5 }, burstDelay: (_s, p) => (p === 'ok' ? 1400 : 2600), fx, sky, world, can });
 const CHESS = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king', 'person', 'board', 'chair', 'trophy', 'clock'];
 const BOXES = ['table', 'box', 'bag', 'crate'];
-const CLINIC = ['dog', 'cat', 'rabbit', 'mouse', 'plush', 'bandage', 'drop', 'box', 'glove', 'treat', 'kibble', 'bag', 'mat', 'clock', 'scale', 'vial'];
+const CLINIC = ['dog', 'cat', 'rabbit', 'mouse', 'hamster', 'guinea', 'ferret', 'giraffe', 'plush', 'bandage', 'drop', 'box', 'glove', 'treat', 'kibble', 'bag', 'mat', 'clock', 'scale', 'vial'];
 const SPACE = ['rocket', 'station', 'planet', 'star', 'moon', 'astronaut', 'comet', 'satellite', 'capsule', 'sun', 'clock', 'people', 'suit', 'panel', 'crate'];
 const chessFx = { shape: 'paper', hues: [48, 190, 340, 28] } as const;
 const clinicFx = { shape: 'bubble', hues: [175, 190, 48] } as const;
@@ -67,11 +68,12 @@ ARCHETYPE_META['espace.star-chart'] = gridBurst(spaceFx, '#0c1633', 'espace', SP
 ARCHETYPE_META['echecs.group-by'] = gridBurst(chessFx, '#9fc7e3', 'echecs', [...CHESS, ...BOXES]);
 ARCHETYPE_META['medecine.group-by'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', [...CLINIC, ...BOXES]);
 ARCHETYPE_META['espace.group-by'] = gridBurst(spaceFx, '#0c1633', 'espace', [...SPACE, ...BOXES]);
-const MEDX = ['dog', 'cat', 'rabbit', 'mouse', 'plush', 'clock', 'scale', 'vial', 'box', 'bag', 'glove'];
+const MEDX = ['dog', 'cat', 'rabbit', 'mouse', 'hamster', 'guinea', 'ferret', 'giraffe', 'plush', 'clock', 'scale', 'vial', 'box', 'bag', 'glove'];
 ARCHETYPE_META['medecine.thermometer'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', MEDX);
 ARCHETYPE_META['medecine.scale'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', MEDX);
 ARCHETYPE_META['medecine.group-tens'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', [...MEDX, 'bandage', 'treat', 'kibble', 'drop', 'mat']);
 ARCHETYPE_META['medecine.waiting-room'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', MEDX);
+ARCHETYPE_META['medecine.tile-floor'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', [...MEDX, 'mat']);
 ARCHETYPE_META['medecine.ruler'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', MEDX);
 ARCHETYPE_META['espace.sky-count'] = gridBurst(spaceFx, '#0c1633', 'espace', SPACE);
 

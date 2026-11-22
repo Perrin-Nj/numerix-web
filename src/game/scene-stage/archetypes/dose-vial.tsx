@@ -47,7 +47,7 @@ function pathCss(scope: string, uid: string, given: number, left: number, t0: nu
   return `@keyframes dvp-${n}{${dropper}}@keyframes dvl-${n}{${eyes}}${sel} .dv-dropper-move{animation:dvp-${n} ${dur}}${sel} .pp-pupils{animation:dvl-${n} ${dur}}`;
 }
 
-function Backdrop() {
+function Backdrop({ lean }: { lean?: boolean }) {
   return (
     <>
       <div className="dv-wall" />
@@ -58,7 +58,7 @@ function Backdrop() {
         <b />
       </div>
       <div className="dv-shelf">
-        {[0, 1, 2, 3, 4].map((k) => (
+        {(lean ? [0, 2, 4] : [0, 1, 2, 3, 4]).map((k) => (
           <i key={k} style={{ '--k': k } as CSSProperties} />
         ))}
       </div>
@@ -102,7 +102,7 @@ export default function DoseVial({ scene }: ArchetypeProps) {
     <div className="dv-root" data-id={uid} data-unit={treat ? 'treat' : 'drop'} style={{ '--left': left, '--step': left > 20 ? '0.2s' : '0.42s', '--step-ko': left > 20 ? '0.3s' : '0.6s' } as CSSProperties}>
       <style>{css}</style>
       <Layer z={-170} par={-1} drift="a">
-        <Backdrop />
+        <Backdrop lean={bead} />
         <Motes n={6} colour="rgb(255 255 240 / 0.9)" />
       </Layer>
       <Layer z={-55} par={-0.4} drift="b">
@@ -130,7 +130,7 @@ export default function DoseVial({ scene }: ArchetypeProps) {
               <div className="nx-gloss" />
             </div>
             {/* empty places: faint guides, then the missing drops fall into them */}
-            {Array.from({ length: left }, (_, k) => {
+            {Array.from({ length: bead ? 0 : left }, (_, k) => { // beads: no guides, keeps a 70-drop vial under the 250-node budget
               const { r, c } = cellPos(given + k);
               return <i key={`g${k}`} className="dv-guide" style={{ gridColumn: c + 1, gridRow: rows - r }} />;
             })}
@@ -152,7 +152,7 @@ export default function DoseVial({ scene }: ArchetypeProps) {
               );
             })}
             {marks.map((m, r) => (
-              <b key={m} className="dv-mark" style={{ gridRow: rows - r }}>
+              <b key={m} className="dv-mark" style={{ gridRow: rows - r, gridColumn: COLS + 2 }}>
                 {m}
               </b>
             ))}

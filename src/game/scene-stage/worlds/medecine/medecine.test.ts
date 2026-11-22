@@ -32,7 +32,7 @@ describe('medecine samples', () => {
   it('scale pets: icon, then label, never a stand-in animal', () => {
     expect(petOf({ value: 3, icon: 'dog' }, '')).toBe('dog');
     expect(petOf({ value: 3, label: { fr: 'lapin', en: 'rabbit' } }, '')).toBe('rabbit');
-    expect(petOf({ value: 3, label: { fr: 'furet', en: 'ferret' } }, 'dog')).toBeNull();
+    expect(petOf({ value: 3, label: { fr: 'furet', en: 'ferret' } }, 'dog')).toBe('ferret');
     expect(petOf({ value: 3, label: { fr: 'semaine 1', en: 'week 1' } }, 'cat')).toBe('cat');
   });
 });
@@ -64,5 +64,33 @@ describe.skipIf(!fs.existsSync(seed))('medecine variety', () => {
       else seen.set(key, q.id);
     }
     expect(clash).toEqual([]);
+  });
+});
+
+describe.skipIf(!fs.existsSync(seed))('medecine reveal numbers', () => {
+  const qs = fs.existsSync(seed) ? (JSON.parse(fs.readFileSync(seed, 'utf8')) as { questions: RawQuestion[] }).questions : [];
+  const routed = (id: string) => {
+    const q = qs.find((x) => x.id === id)!;
+    const r = routeQuestion('medecine', q);
+    if ('skip' in r) throw new Error(r.skip);
+    return { q, r };
+  };
+  it('tapis.005 and tapis.007 draw the floor and reveal the real answer (44, 47), not n x m', () => {
+    for (const [id, want] of [['medecine.tapis.005', 44], ['medecine.tapis.007', 47]] as const) {
+      const { q, r } = routed(id);
+      expect(r.spec.archetype).toBe('medecine.tile-floor');
+      const src = { story: r.fr.story, prompt: r.fr.prompt, calc: q.answer.calc, correctAnswer: q.answer.value, visual: q.visual } as never;
+      expect(resolveScene(r.spec, src, { reveal: true }).values.ans).toBe(want);
+    }
+  });
+  it('poids.006 points at the rabbit (bar 1), not the ferret', () => {
+    expect(routed('medecine.poids.006').r.spec.setting).toMatch(/-w1$/);
+  });
+  it('time-after questions carry the answer time', () => {
+    const e = (id: string) => /-e(\d+:\d+)/.exec(routed(id).r.spec.setting)?.[1];
+    expect([e('medecine.horaire.004'), e('medecine.horaire.006'), e('medecine.horaire.009'), e('medecine.horaire.014'), e('medecine.salle.007')]).toEqual(['3:0', '2:45', '4:30', '3:1', '10:0']);
+  });
+  it('the animals the story names are in the routed scene', () => {
+    expect(routed('medecine.peluches.007').r.spec.requires).toContain('giraffe');
   });
 });

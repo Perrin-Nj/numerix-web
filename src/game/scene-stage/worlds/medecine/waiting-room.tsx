@@ -13,7 +13,8 @@ import { Vet } from './vet';
 /** The setting string carries the ambient choices (never a counted object): `clinic-waiting-queue-<pets>-<vet look>-<kind.kind...>`; the room says `room`. */
 export function parseQueue(setting: string) {
   const m = /queue-(\d)-(\d)-([a-z.]+)/.exec(setting);
-  return { pets: m ? Number(m[1]) : 3, look: m ? Number(m[2]) : 0, kinds: (m?.[3] ?? 'dog.cat').split('.') };
+  const e = /-e(\d+):(\d+)/.exec(setting);
+  return { pets: m ? Number(m[1]) : 3, look: m ? Number(m[2]) : 0, kinds: (m?.[3] ?? 'dog.cat').split('.'), end: e ? { h: Number(e[1]), m: Number(e[2]) } : null, dress: Number(/-d(\d)$/.exec(setting)?.[1] ?? 0) };
 }
 
 /**
@@ -26,24 +27,28 @@ export default function WaitingRoom({ scene }: ArchetypeProps) {
   const hour = scene.values.hour;
   const minute = scene.values.minute ?? 0;
   if (hour === undefined) throw new Error('medecine.waiting-room needs an hour');
-  const { pets, look, kinds } = parseQueue(scene.spec.setting);
-  const hourA = ((hour % 12) + minute / 60) * 30;
-  const minA = minute * 6;
-  const t = ((hour % 12) * 30 * Math.PI) / 180;
+  const { pets, look, kinds, end, dress } = parseQueue(scene.spec.setting);
+  // a "what time does it end" question: the hands wind on to the answer at the reveal and the chip shows that time
+  const sweep = !!end && scene.revealed;
+  const [sh, sm] = sweep && end ? [end.h, end.m] : [hour, minute];
+  const hourA = ((sh % 12) + sm / 60) * 30;
+  const minA = sm * 6;
+  const t = ((sh % 12) * 30 * Math.PI) / 180;
   const numStyle = { left: `${50 + Math.sin(t) * 31}%`, top: `${50 - Math.cos(t) * 31}%` } as CSSProperties;
   const line = Array.from({ length: pets }, (_, k) => kinds[k % kinds.length]!);
   return (
-    <div className="wr-root">
+    <div className="wr-root" data-dress={dress}>
       <Layer z={-150} par={-0.8} drift="a">
         <Backdrop world="medecine" requires={(scene.spec.requires ?? []).filter((r) => r !== 'clock')} room="waiting" />
         <i className="wr-door" />
         <i className="wr-sign" />
+        <i className="wr-dress" />
       </Layer>
       <Layer z={0}>
         <GlyphDefs names={[...new Set(line)]} />
         <div className="wr-clock-wrap">
           <i className="nx-shadow wr-clock-shadow" />
-          <div className="ck-clock wr-clock">
+          <div className={`ck-clock wr-clock${sweep ? ' wr-sweep' : ''}`}>
             <ClockFace />
             <div className="nx-gloss ck-gloss" />
             <i className="mv-ring ck-ring" style={{ '--i': 0 } as CSSProperties} />
@@ -55,7 +60,7 @@ export default function WaitingRoom({ scene }: ArchetypeProps) {
           </div>
           {scene.revealed && (
             <b className="wr-digital">
-              {hour}:{String(minute).padStart(2, '0')}
+              {sh}:{String(sm).padStart(2, '0')}
             </b>
           )}
         </div>
