@@ -33,7 +33,7 @@ export function QaQuestion({ beat, phase, qaAll = false }: { beat: QaBeat; phase
         order: Array.isArray(ca) && ca.every((x) => typeof x === 'string') && q.items?.cards ? { sequence: ca as string[], cards: q.items.cards } : undefined,
       }
     : undefined;
-  const sceneStage = sceneStageFor(q, reveal ? 'ok' : 'question', ca, q.visual ? <QuestionVisual visual={q.visual} /> : null, qaAll);
+  const sceneStage = sceneStageFor(q, reveal ? 'ok' : 'question', ca, q.visual ? <QuestionVisual visual={q.visual} /> : null, qaAll, beat.id);
   const kind = stageKind({ hasScene: Boolean(sceneStage), hasBeat: true, outcomeStage: reveal, showHow: false, hasMethodVisual: false, hasVisual: Boolean(q.visual), showCounting });
   const stage =
     kind === 'scene' ? sceneStage

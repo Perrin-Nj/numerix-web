@@ -9,9 +9,10 @@ import { sceneApproved } from '@/game/scene-stage/approval';
  * (the three default worlds, served by the API; see specs/001-three-worlds-premium/contract-delta.md), or null so the
  * caller keeps its current stage. Swappable: only this file knows where the spec and the numbers come from.
  */
-export function sceneStageFor(q: Question | undefined, phase: StagePhase, correctAnswer: unknown, fallback: ReactNode, qaAll = false): ReactNode | null {
-  if (!sceneApproved(q?.id, appConfig.features.scenes, qaAll)) return null;
-  const spec = (q as (Question & { scene?: SceneSpec }) | undefined)?.scene;
+export function sceneStageFor(q: Question | undefined, phase: StagePhase, correctAnswer: unknown, fallback: ReactNode, qaAll = false, id?: string): ReactNode | null {
+  const qq = q as (Question & { id?: string; scene?: SceneSpec }) | undefined; // id: the bank question id (contract-delta), absent until the API sends it
+  if (!sceneApproved(id ?? qq?.id, appConfig.features.scenes, qaAll)) return null;
+  const spec = qq?.scene;
   if (!q || !spec) return null;
   const answer = typeof correctAnswer === 'number' || typeof correctAnswer === 'string' ? correctAnswer : null;
   return (
