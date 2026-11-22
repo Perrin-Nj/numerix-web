@@ -25,6 +25,8 @@ type Asset = { id: string; kind: string; world: string; band: string; mood: stri
 export type QaBeat = {
   id: string; world: string; grade: number; skill: string;
   question: Question; correctAnswer: unknown; explain: string | null;
+  /** Reveal part of the scene spec, from the same spec file the API serves (QA_SCENE_SPECS). */
+  sceneReveal?: Record<string, unknown> | null;
   debug: { criteria: Crit[]; resolved: { role: string; asset: string | null; pool: string[]; via: string }[] };
 };
 
@@ -113,6 +115,15 @@ function resolve(c: Crit, qid: string, b: string, child = ''): { asset: Asset | 
 
 const ref = (a: Asset): MediaRef => ({ id: a.id, alt: a.alt, width: a.w, height: a.h, color: a.color, lqip: a.lqip, srcset: a.widths.map((w) => ({ w, url: `${BASE.replace(/\/$/, '')}/${a.id}-${w}.webp` })) });
 
+let specCache: Record<string, { question: unknown; reveal: Record<string, unknown> }> | undefined;
+/** The scene specs the API seeds (seed/scene/specs.json): the dev route renders exactly what production would deliver. */
+function sceneSpecs() {
+  if (!specCache) {
+    try { specCache = JSON.parse(readFileSync(process.env.QA_SCENE_SPECS ?? 'C:/nx/sd-api/seed/scene/specs.json', 'utf8')); } catch { specCache = {}; }
+  }
+  return specCache!;
+}
+
 export function qaBeat(id: string): QaBeat | null {
   const s = allSeeds().get(id);
   if (!s) return null;
@@ -150,5 +161,7 @@ export function qaBeat(id: string): QaBeat | null {
     a.kind === 'choice' ? choiceValue(t(s.choices?.find((c) => c.id === a.correct)?.text)) :
     a.kind === 'order' ? a.sequence : a.kind === 'match' ? a.pairs :
     a.kind === 'range' ? (a.exact_for_check ?? ((a.min ?? 0) + (a.max ?? 0)) / 2) : a.value ?? null;
-  return { id, world: s.world, grade: s.grade, skill: s.skill, question: q, correctAnswer, explain: t(s.explain) || null, debug: { criteria: (s.media ?? []).map((m) => m.criteria ?? {}), resolved } };
+  const entry = sceneSpecs()[id];
+  if (entry) q.scene = entry.question as Record<string, unknown>;
+  return { id, world: s.world, grade: s.grade, skill: s.skill, question: q, sceneReveal: (entry?.reveal as Record<string, unknown> | undefined) ?? null, correctAnswer, explain: t(s.explain) || null, debug: { criteria: (s.media ?? []).map((m) => m.criteria ?? {}), resolved } };
 }
