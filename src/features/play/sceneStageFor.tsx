@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { appConfig } from '@/config/app';
 import type { Question } from '@/data/api/types';
 import { SceneStage, type SceneSpec, type StagePhase } from '@/game/scene-stage';
 
@@ -8,6 +9,7 @@ import { SceneStage, type SceneSpec, type StagePhase } from '@/game/scene-stage'
  * caller keeps its current stage. Swappable: only this file knows where the spec and the numbers come from.
  */
 export function sceneStageFor(q: Question | undefined, phase: StagePhase, correctAnswer: unknown, fallback: ReactNode): ReactNode | null {
+  if (!appConfig.features.scenes) return null;
   const spec = (q as (Question & { scene?: SceneSpec }) | undefined)?.scene;
   if (!q || !spec) return null;
   const answer = typeof correctAnswer === 'number' || typeof correctAnswer === 'string' ? correctAnswer : null;

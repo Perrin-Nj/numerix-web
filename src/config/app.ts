@@ -26,6 +26,8 @@ export const appConfig = {
     subscriptionUi: publicEnv.NEXT_PUBLIC_FEATURE_SUBSCRIPTION_UI,
     /** The one-time welcome gift on the kid home. Other gifts and cards are unaffected. */
     welcomeGift: publicEnv.NEXT_PUBLIC_FEATURE_WELCOME_GIFT,
+    /** The illustrated scene stage on story questions. Off: the stage shows the question visual or the neutral stage. */
+    scenes: publicEnv.NEXT_PUBLIC_FEATURE_SCENES,
   },
   defaults: {
     sound: publicEnv.NEXT_PUBLIC_SOUND_DEFAULT,

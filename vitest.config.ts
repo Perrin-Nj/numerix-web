@@ -15,7 +15,7 @@ export default defineConfig({
   test: {
     projects: [
       // Pure logic (scene binding, validators): node, no browser
-      { test: { name: 'unit', environment: 'node', include: ['src/**/*.test.ts'] } },
+      { resolve: { alias: { '@': path.join(dirname, 'src') } }, test: { name: 'unit', environment: 'node', include: ['src/**/*.test.ts'] } },
       {
         extends: true,
         plugins: [
