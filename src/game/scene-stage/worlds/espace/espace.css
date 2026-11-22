@@ -324,7 +324,7 @@
 .es-sorted { translate: calc(var(--sk) * -1) 0; animation: es-sort 1.3s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.4s + var(--i, 0) * 0.08s) backwards; }
 @keyframes es-sort { 0% { translate: 0 0; } 45% { translate: calc(var(--sk) * -0.5) calc(-5 * var(--u)); } 80% { translate: calc(var(--sk) * -1.06) 0; } 100% { translate: calc(var(--sk) * -1) 0; } }
 .es-rank { position: absolute; left: 50%; top: calc(-3 * var(--u)); translate: -50% 0; min-width: 1.6em; padding: 0.15em 0.35em; border-radius: 99px; font: 800 max(calc(3.4 * var(--u)), 11px) / 1 var(--font-display, system-ui); color: #1a2142; background: #ffd36b; box-shadow: 0 0 0 calc(0.3 * var(--u)) #fff; text-align: center; animation: es-total 0.6s var(--nx-spring) calc(var(--rv-base, 0s) + 1.7s + var(--to, 0) * 0.25s) backwards; }
-.es-pairp { margin-top: calc(0.6 * var(--u)); animation: es-total 0.7s var(--nx-spring) calc(var(--rv-base, 0s) + 1.5s + var(--i, 0) * 0.2s) backwards; }
+.es-pairp { margin-top: calc(3.4 * var(--u)); animation: es-total 0.7s var(--nx-spring) calc(var(--rv-base, 0s) + 1.5s + var(--i, 0) * 0.2s) backwards; }
 .es-top .es-pod-it { scale: 1.18; transition: scale 0.6s var(--nx-spring) calc(var(--rv-base, 0s) + 1.9s); }
 .es-top > .es-plate { background: rgb(18 90 70 / 0.95); box-shadow: 0 0 0 calc(0.5 * var(--u)) #9bffd8, 0 0 calc(4 * var(--u)) rgb(120 255 200 / 0.6); }
 .es-long .es-plate { font-size: max(calc(2.9 * var(--u)), 10px); white-space: normal; text-align: center; width: max-content; max-width: calc((var(--rw) + 3) * var(--u)); padding: 0.25em 0.45em; border-radius: calc(1.2 * var(--u)); }
@@ -385,7 +385,5 @@
 
 .es-unit:has(.es-x10)::before { content: ''; position: absolute; inset: -6% -14% -2% -14%; border-radius: 22%; background: linear-gradient(180deg, rgb(255 211 107 / 0.35), rgb(255 211 107 / 0.1)); box-shadow: 0 0 0 calc(0.3 * var(--u)) rgb(255 211 107 / 0.8); }
 
-/* the released answer, on the picture itself, whatever the scene draws: top left of the stage, away from the crew member */
-.es-ans { position: absolute; left: 4%; top: 3%; z-index: 6; padding: 0.2em 0.7em; border-radius: 99px; font: 800 max(calc(5.4 * var(--u)), 15px) / 1.1 var(--font-display, system-ui); color: #fff; background: rgb(18 90 70 / 0.95); box-shadow: 0 0 0 calc(0.5 * var(--u)) #9bffd8, 0 calc(1.2 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.45), 0 0 calc(4 * var(--u)) rgb(120 255 200 / 0.5); animation: es-total 0.9s var(--nx-spring) calc(var(--rv-base, 0s) + 1.4s) backwards; }
 /* a match partner hangs from its card on a short line */
-.es-pairp::before { content: ''; position: absolute; left: 50%; top: calc(-1.5 * var(--u)); width: calc(0.6 * var(--u)); height: calc(1.5 * var(--u)); translate: -50% 0; background: #7ff0d0; border-radius: 99px; }
+.es-pairp::before { content: ''; position: absolute; left: 50%; top: calc(-3.2 * var(--u)); width: calc(0.9 * var(--u)); height: calc(3.2 * var(--u)); translate: -50% 0; background: linear-gradient(#7ff0d0, #ffd36b); border-radius: 99px; box-shadow: 0 0 calc(1.5 * var(--u)) #7ff0d0; }

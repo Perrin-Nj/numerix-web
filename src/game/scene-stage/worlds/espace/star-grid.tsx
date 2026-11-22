@@ -67,10 +67,17 @@ export default function StarGrid({ scene, locale }: ArchetypeProps) {
         {Array.from({ length: rows }, (_, k) => <b key={`r${k}`} className="sg-ax sg-axy" style={css({ '--gy': k })}>{k + 1}</b>)}
         <i className="sg-grid" />
         {cells.map((c, k) => (
-          <div key={k} className="sg-cell mv-unit" style={{ ...at(c), '--i': k } as never}>
-            {panels ? <i className="es-pcell" /> : <Item g={glyphOfCell(c)} i={k} />}
-            {!panels && <span className="sg-name">{c.label?.[locale === 'en' ? 'en' : 'fr']}</span>}
-          </div>
+          // a "which square is it" question keeps its target a "?" until the reveal: the picture must not read the answer out
+          mode === 'ring' && !R && k === (sel[0] ?? 0) ? (
+            <div key={k} className="sg-cell mv-unit" style={{ ...at(c), '--i': k } as never}>
+              <Plate v="?" tone="q" className="mv-pulse" />
+            </div>
+          ) : (
+            <div key={k} className="sg-cell mv-unit" style={{ ...at(c), '--i': k } as never}>
+              {panels ? <i className="es-pcell" /> : <Item g={glyphOfCell(c)} i={k} />}
+              {!panels && <span className="sg-name">{c.label?.[locale === 'en' ? 'en' : 'fr']}</span>}
+            </div>
+          )
         ))}
         {mode === 'rover' && a && !R && <div className="sg-walker sg-idle" style={at(a)}><Item g="rover" i={2} /></div>}
         {panels && R && Array.from({ length: rows }, (_, k) => <b key={`t${k}`} className="sg-rowt" style={css({ '--gy': k, '--i': k })}>{(k + 1) * cols}</b>)}

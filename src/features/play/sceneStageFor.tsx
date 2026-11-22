@@ -41,6 +41,7 @@ export function answerShown(a: unknown, estimate: boolean): string | undefined {
     const p = 10 ** Math.floor(Math.log10(Math.abs(a)));
     return `≈ ${Math.round(a / p) * p}`;
   }
+  if (typeof a === 'boolean') return a ? '@true' : '@false'; // true/false tile: the stage words it in the child's language
   if (typeof a === 'string') return a;
   if (Array.isArray(a) && a.length && a.every((x) => typeof x === 'number')) return (a as number[]).join(' r ');
   return undefined;

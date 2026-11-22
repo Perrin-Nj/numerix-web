@@ -44,7 +44,6 @@ export function Frame({ scene, glyphs, host = true, hostAt, children, className 
             <Host x={hostAt?.x ?? 90} y={hostAt?.y ?? 46} w={hostAt?.w ?? 12} i={[...(scene.spec.brief?.id ?? scene.spec.setting)].reduce((a, c) => a + c.charCodeAt(0), 0) % 4} />
           </div>
         )}
-        {scene.shown && <b className="es-ans" aria-hidden>✓ {scene.shown}</b>}
         <Motes n={4} colour="rgb(255 240 200 / 0.85)" />
       </Layer>
     </div>
