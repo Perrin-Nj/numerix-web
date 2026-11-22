@@ -2,6 +2,170 @@
 import type { PilotScene } from '../../fixtures/pilot';
 export const ECHECS_SAMPLES: PilotScene[] = [
  {
+  "id": "echecs.cases.001",
+  "world": "echecs",
+  "grade": 1,
+  "spec": {
+   "v": 1,
+   "archetype": "echecs.chess-board",
+   "setting": "board...t3",
+   "subjects": [],
+   "room": "club",
+   "requires": [
+    "pawn",
+    "board"
+   ],
+   "bind": {
+    "ans": {
+     "from": "answer",
+     "reveal_only": true
+    },
+    "cols": {
+     "from": "visual",
+     "pointer": "/data/cols"
+    },
+    "rows": {
+     "from": "visual",
+     "pointer": "/data/rows"
+    }
+   },
+   "props": [],
+   "camera": {
+    "preset": "dolly-in",
+    "tilt_deg": 3,
+    "drift": "slow"
+   },
+   "light": {
+    "key": "cool-top",
+    "fx": [
+     "dust"
+    ]
+   },
+   "hook": {
+    "kind": "ghost-finger",
+    "at_ms": 600
+   },
+   "reveal": {
+    "ok": "regroup-glow",
+    "ko": "nod-count"
+   },
+   "brief": {
+    "id": "echecs.cases.001",
+    "setting": [],
+    "camera": [],
+    "light": [],
+    "idle": [],
+    "hook": [],
+    "ok": [],
+    "ko": []
+   },
+   "alt": {
+    "fr": "Un échiquier de {cols} colonnes et {rows} rangées, avec ses coordonnées. Dans le club d’échecs, un entraîneur sourit et regarde.",
+    "en": "A chessboard of {cols} columns and {rows} rows, with its coordinates. In the chess club, a coach watches and smiles."
+   }
+  },
+  "fr": {
+   "id": "echecs.cases.001",
+   "story": "Léa joue sur un échiquier de 4 colonnes. On compte depuis la gauche.",
+   "prompt": "Dans quelle colonne est le pion ?",
+   "calc": "3",
+   "visual": {
+    "kind": "grid",
+    "data": {
+     "cols": 4,
+     "rows": 4,
+     "board": true,
+     "cells": [
+      {
+       "x": 3,
+       "y": 2,
+       "label": {
+        "fr": "img:chess-pawn-b",
+        "en": "img:chess-pawn-b"
+       }
+      }
+     ],
+     "axes": "numbers",
+     "after": {
+      "marks": [
+       {
+        "x": 3,
+        "y": 1,
+        "tone": "info"
+       },
+       {
+        "x": 3,
+        "y": 3,
+        "tone": "info"
+       },
+       {
+        "x": 3,
+        "y": 4,
+        "tone": "info"
+       },
+       {
+        "x": 3,
+        "y": 2,
+        "tone": "good"
+       }
+      ]
+     }
+    }
+   },
+   "correctAnswer": 3
+  },
+  "en": {
+   "id": "echecs.cases.001",
+   "story": "Lea plays on a board with 4 columns. We count from the left.",
+   "prompt": "Which column is the pawn in?",
+   "calc": "3",
+   "visual": {
+    "kind": "grid",
+    "data": {
+     "cols": 4,
+     "rows": 4,
+     "board": true,
+     "cells": [
+      {
+       "x": 3,
+       "y": 2,
+       "label": {
+        "fr": "img:chess-pawn-b",
+        "en": "img:chess-pawn-b"
+       }
+      }
+     ],
+     "axes": "numbers",
+     "after": {
+      "marks": [
+       {
+        "x": 3,
+        "y": 1,
+        "tone": "info"
+       },
+       {
+        "x": 3,
+        "y": 3,
+        "tone": "info"
+       },
+       {
+        "x": 3,
+        "y": 4,
+        "tone": "info"
+       },
+       {
+        "x": 3,
+        "y": 2,
+        "tone": "good"
+       }
+      ]
+     }
+    }
+   },
+   "correctAnswer": 3
+  }
+ },
+ {
   "id": "echecs.cases.011",
   "world": "echecs",
   "grade": 2,
@@ -216,6 +380,324 @@ export const ECHECS_SAMPLES: PilotScene[] = [
     }
    },
    "correctAnswer": null
+  }
+ },
+ {
+  "id": "echecs.parcours.003",
+  "world": "echecs",
+  "grade": 1,
+  "spec": {
+   "v": 1,
+   "archetype": "echecs.chess-board",
+   "setting": "board...t11",
+   "subjects": [],
+   "room": "club",
+   "requires": [
+    "rook"
+   ],
+   "bind": {
+    "ans": {
+     "from": "answer",
+     "reveal_only": true
+    },
+    "cols": {
+     "from": "visual",
+     "pointer": "/data/cols"
+    },
+    "rows": {
+     "from": "visual",
+     "pointer": "/data/rows"
+    }
+   },
+   "props": [],
+   "camera": {
+    "preset": "dolly-in",
+    "tilt_deg": 3,
+    "drift": "slow"
+   },
+   "light": {
+    "key": "cool-top",
+    "fx": [
+     "dust"
+    ]
+   },
+   "hook": {
+    "kind": "breathe-gaps",
+    "at_ms": 700
+   },
+   "reveal": {
+    "ok": "regroup-glow",
+    "ko": "nod-count"
+   },
+   "brief": {
+    "id": "echecs.parcours.003",
+    "setting": [],
+    "camera": [],
+    "light": [],
+    "idle": [],
+    "hook": [],
+    "ok": [],
+    "ko": []
+   },
+   "alt": {
+    "fr": "Un échiquier de {cols} colonnes et {rows} rangées, avec ses coordonnées. Dans le club d’échecs, un entraîneur sourit et regarde.",
+    "en": "A chessboard of {cols} columns and {rows} rows, with its coordinates. In the chess club, a coach watches and smiles."
+   }
+  },
+  "fr": {
+   "id": "echecs.parcours.003",
+   "story": "La tour de Léa roule sur une rangée. Elle glisse de 4 cases, puis de 3.",
+   "prompt": "Combien de cases en tout ?",
+   "calc": "4+3",
+   "visual": {
+    "kind": "grid",
+    "data": {
+     "cols": 8,
+     "rows": 1,
+     "board": true,
+     "cells": [
+      {
+       "x": 1,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-rook",
+        "en": "img:chess-rook"
+       }
+      }
+     ],
+     "after": {
+      "arrows": [
+       {
+        "from": {
+         "x": 1,
+         "y": 1
+        },
+        "to": {
+         "x": 5,
+         "y": 1
+        }
+       },
+       {
+        "from": {
+         "x": 5,
+         "y": 1
+        },
+        "to": {
+         "x": 8,
+         "y": 1
+        }
+       }
+      ]
+     }
+    }
+   },
+   "correctAnswer": 7
+  },
+  "en": {
+   "id": "echecs.parcours.003",
+   "story": "Lea’s rook rolls along a row. It slides 4 squares, then 3 more.",
+   "prompt": "How many squares in all?",
+   "calc": "4+3",
+   "visual": {
+    "kind": "grid",
+    "data": {
+     "cols": 8,
+     "rows": 1,
+     "board": true,
+     "cells": [
+      {
+       "x": 1,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-rook",
+        "en": "img:chess-rook"
+       }
+      }
+     ],
+     "after": {
+      "arrows": [
+       {
+        "from": {
+         "x": 1,
+         "y": 1
+        },
+        "to": {
+         "x": 5,
+         "y": 1
+        }
+       },
+       {
+        "from": {
+         "x": 5,
+         "y": 1
+        },
+        "to": {
+         "x": 8,
+         "y": 1
+        }
+       }
+      ]
+     }
+    }
+   },
+   "correctAnswer": 7
+  }
+ },
+ {
+  "id": "echecs.parcours.007",
+  "world": "echecs",
+  "grade": 2,
+  "spec": {
+   "v": 1,
+   "archetype": "echecs.chess-board",
+   "setting": "board...t23",
+   "subjects": [],
+   "room": "club",
+   "requires": [
+    "knight"
+   ],
+   "bind": {
+    "cols": {
+     "from": "visual",
+     "pointer": "/data/cols"
+    },
+    "rows": {
+     "from": "visual",
+     "pointer": "/data/rows"
+    }
+   },
+   "props": [],
+   "camera": {
+    "preset": "dolly-in",
+    "tilt_deg": 3,
+    "drift": "slow"
+   },
+   "light": {
+    "key": "window-morning",
+    "fx": [
+     "dust"
+    ]
+   },
+   "hook": {
+    "kind": "pop-in",
+    "at_ms": 600
+   },
+   "reveal": {
+    "ok": "regroup-glow",
+    "ko": "nod-count"
+   },
+   "brief": {
+    "id": "echecs.parcours.007",
+    "setting": [],
+    "camera": [],
+    "light": [],
+    "idle": [],
+    "hook": [],
+    "ok": [],
+    "ko": []
+   },
+   "alt": {
+    "fr": "Un échiquier de {cols} colonnes et {rows} rangées, avec ses coordonnées. Dans le club d’échecs, un entraîneur sourit et regarde.",
+    "en": "A chessboard of {cols} columns and {rows} rows, with its coordinates. In the chess club, a coach watches and smiles."
+   }
+  },
+  "fr": {
+   "id": "echecs.parcours.007",
+   "story": "Le cavalier de Léa part de b1. Il monte de 2 cases, puis va d’une case à droite.",
+   "prompt": "Où arrive-t-il ?",
+   "visual": {
+    "kind": "grid",
+    "data": {
+     "cols": 4,
+     "rows": 4,
+     "board": true,
+     "cells": [
+      {
+       "x": 2,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-knight",
+        "en": "img:chess-knight"
+       }
+      }
+     ],
+     "after": {
+      "arrows": [
+       {
+        "from": {
+         "x": 2,
+         "y": 1
+        },
+        "to": {
+         "x": 3,
+         "y": 3
+        },
+        "via": {
+         "x": 2,
+         "y": 3
+        }
+       }
+      ],
+      "marks": [
+       {
+        "x": 3,
+        "y": 3,
+        "tone": "good"
+       }
+      ]
+     }
+    }
+   },
+   "correctAnswer": "c3"
+  },
+  "en": {
+   "id": "echecs.parcours.007",
+   "story": "Lea’s knight starts on b1. It goes up 2 squares, then 1 square to the right.",
+   "prompt": "Where does it land?",
+   "visual": {
+    "kind": "grid",
+    "data": {
+     "cols": 4,
+     "rows": 4,
+     "board": true,
+     "cells": [
+      {
+       "x": 2,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-knight",
+        "en": "img:chess-knight"
+       }
+      }
+     ],
+     "after": {
+      "arrows": [
+       {
+        "from": {
+         "x": 2,
+         "y": 1
+        },
+        "to": {
+         "x": 3,
+         "y": 3
+        },
+        "via": {
+         "x": 2,
+         "y": 3
+        }
+       }
+      ],
+      "marks": [
+       {
+        "x": 3,
+        "y": 3,
+        "tone": "good"
+       }
+      ]
+     }
+    }
+   },
+   "correctAnswer": "c3"
   }
  },
  {
@@ -528,6 +1010,196 @@ export const ECHECS_SAMPLES: PilotScene[] = [
     }
    },
    "correctAnswer": 4
+  }
+ },
+ {
+  "id": "echecs.motifs.006",
+  "world": "echecs",
+  "grade": 1,
+  "spec": {
+   "v": 1,
+   "archetype": "echecs.stairs",
+   "setting": "stairs.pawn..t19",
+   "subjects": [],
+   "room": "club",
+   "requires": [
+    "pawn"
+   ],
+   "bind": {
+    "s0": {
+     "from": "visual",
+     "pointer": "/data/rows/0/count"
+    },
+    "s1": {
+     "from": "visual",
+     "pointer": "/data/rows/1/count"
+    },
+    "s2": {
+     "from": "visual",
+     "pointer": "/data/rows/2/count"
+    },
+    "s3": {
+     "from": "visual",
+     "pointer": "/data/rows/3/count"
+    },
+    "ans": {
+     "from": "answer",
+     "reveal_only": true
+    }
+   },
+   "props": [
+    {
+     "id": "step-0",
+     "count": "$s0",
+     "layout": "step",
+     "lane": "mid"
+    },
+    {
+     "id": "step-1",
+     "count": "$s1",
+     "layout": "step",
+     "lane": "mid"
+    },
+    {
+     "id": "step-2",
+     "count": "$s2",
+     "layout": "step",
+     "lane": "mid"
+    },
+    {
+     "id": "step-3",
+     "count": "$s3",
+     "layout": "step",
+     "lane": "mid"
+    }
+   ],
+   "camera": {
+    "preset": "orbit",
+    "tilt_deg": 3,
+    "drift": "slow"
+   },
+   "light": {
+    "key": "window-morning",
+    "fx": [
+     "dust"
+    ]
+   },
+   "hook": {
+    "kind": "ghost-finger",
+    "at_ms": 800
+   },
+   "reveal": {
+    "ok": "regroup-glow",
+    "ko": "nod-count"
+   },
+   "brief": {
+    "id": "echecs.motifs.006",
+    "setting": [],
+    "camera": [],
+    "light": [],
+    "idle": [],
+    "hook": [],
+    "ok": [],
+    "ko": []
+   },
+   "alt": {
+    "fr": "Un escalier de pions : {s0}, {s1}, {s2}, {s3}. Dans le club d’échecs, un entraîneur sourit et regarde.",
+    "en": "A staircase of pawns: {s0}, {s1}, {s2}, {s3}. In the chess club, a coach watches and smiles."
+   }
+  },
+  "fr": {
+   "id": "echecs.motifs.006",
+   "story": "Léa pose des pions : 1 pion, puis 2, puis 3, puis 4.",
+   "prompt": "Combien de pions pose-t-elle ensuite ?",
+   "calc": "4+1",
+   "visual": {
+    "kind": "pictograph",
+    "data": {
+     "title": {
+      "fr": "Pions posés",
+      "en": "Pawns placed"
+     },
+     "each": 1,
+     "rows": [
+      {
+       "label": {
+        "fr": "coup 1",
+        "en": "move 1"
+       },
+       "count": 1
+      },
+      {
+       "label": {
+        "fr": "coup 2",
+        "en": "move 2"
+       },
+       "count": 2
+      },
+      {
+       "label": {
+        "fr": "coup 3",
+        "en": "move 3"
+       },
+       "count": 3
+      },
+      {
+       "label": {
+        "fr": "coup 4",
+        "en": "move 4"
+       },
+       "count": 4
+      }
+     ]
+    }
+   },
+   "correctAnswer": 5
+  },
+  "en": {
+   "id": "echecs.motifs.006",
+   "story": "Lea lays pawns: 1 pawn, then 2, then 3, then 4.",
+   "prompt": "How many does she lay next?",
+   "calc": "4+1",
+   "visual": {
+    "kind": "pictograph",
+    "data": {
+     "title": {
+      "fr": "Pions posés",
+      "en": "Pawns placed"
+     },
+     "each": 1,
+     "rows": [
+      {
+       "label": {
+        "fr": "coup 1",
+        "en": "move 1"
+       },
+       "count": 1
+      },
+      {
+       "label": {
+        "fr": "coup 2",
+        "en": "move 2"
+       },
+       "count": 2
+      },
+      {
+       "label": {
+        "fr": "coup 3",
+        "en": "move 3"
+       },
+       "count": 3
+      },
+      {
+       "label": {
+        "fr": "coup 4",
+        "en": "move 4"
+       },
+       "count": 4
+      }
+     ]
+    }
+   },
+   "correctAnswer": 5
   }
  },
  {
@@ -3696,6 +4368,587 @@ export const ECHECS_SAMPLES: PilotScene[] = [
   }
  },
  {
+  "id": "echecs.partie.012",
+  "world": "echecs",
+  "grade": 3,
+  "spec": {
+   "v": 1,
+   "archetype": "echecs.hall-groups",
+   "setting": "rooms.order..t36",
+   "subjects": [],
+   "room": "hall",
+   "requires": [
+    "chair"
+   ],
+   "bind": {
+    "n": {
+     "from": "visual",
+     "pointer": "/data/rooms"
+    }
+   },
+   "props": [],
+   "camera": {
+    "preset": "push-side",
+    "tilt_deg": 3,
+    "drift": "slow"
+   },
+   "light": {
+    "key": "rim-right",
+    "fx": [
+     "dust"
+    ]
+   },
+   "hook": {
+    "kind": "breathe-gaps",
+    "at_ms": 500
+   },
+   "reveal": {
+    "ok": "regroup-glow",
+    "ko": "nod-count"
+   },
+   "brief": {
+    "id": "echecs.partie.012",
+    "setting": [],
+    "camera": [],
+    "light": [],
+    "idle": [],
+    "hook": [],
+    "ok": [],
+    "ko": []
+   },
+   "alt": {
+    "fr": "{n} salles du club, avec des chaises en rangées égales. Dans la salle du tournoi, un entraîneur sourit et regarde.",
+    "en": "{n} club rooms, with chairs in equal rows. In the tournament hall, a coach watches and smiles."
+   }
+  },
+  "fr": {
+   "id": "echecs.partie.012",
+   "story": "Au club, quatre salles ont des chaises en rangées égales.",
+   "prompt": "Range les salles du plus petit au plus grand nombre de chaises.",
+   "visual": {
+    "kind": "rooms",
+    "data": {
+     "rooms": [
+      {
+       "rows": 2,
+       "per": 10,
+       "text": "2 × 10"
+      },
+      {
+       "rows": 3,
+       "per": 4,
+       "text": "3 × 4"
+      },
+      {
+       "rows": 5,
+       "per": 5,
+       "text": "5 × 5"
+      },
+      {
+       "rows": 4,
+       "per": 4,
+       "text": "4 × 4"
+      }
+     ]
+    }
+   },
+   "correctAnswer": "3,1,4,2"
+  },
+  "en": {
+   "id": "echecs.partie.012",
+   "story": "At the club, four rooms have chairs in equal rows.",
+   "prompt": "Order the rooms from fewest to most chairs.",
+   "visual": {
+    "kind": "rooms",
+    "data": {
+     "rooms": [
+      {
+       "rows": 2,
+       "per": 10,
+       "text": "2 × 10"
+      },
+      {
+       "rows": 3,
+       "per": 4,
+       "text": "3 × 4"
+      },
+      {
+       "rows": 5,
+       "per": 5,
+       "text": "5 × 5"
+      },
+      {
+       "rows": 4,
+       "per": 4,
+       "text": "4 × 4"
+      }
+     ]
+    }
+   },
+   "correctAnswer": "3,1,4,2"
+  }
+ },
+ {
+  "id": "echecs.partie.013",
+  "world": "echecs",
+  "grade": 3,
+  "spec": {
+   "v": 1,
+   "archetype": "echecs.hall-groups",
+   "setting": "rooms.match..t39",
+   "subjects": [],
+   "room": "hall",
+   "requires": [
+    "chair"
+   ],
+   "bind": {
+    "n": {
+     "from": "visual",
+     "pointer": "/data/rooms"
+    }
+   },
+   "props": [],
+   "camera": {
+    "preset": "dolly-in",
+    "tilt_deg": 3,
+    "drift": "slow"
+   },
+   "light": {
+    "key": "cool-top",
+    "fx": [
+     "dust"
+    ]
+   },
+   "hook": {
+    "kind": "pop-in",
+    "at_ms": 600
+   },
+   "reveal": {
+    "ok": "regroup-glow",
+    "ko": "nod-count"
+   },
+   "brief": {
+    "id": "echecs.partie.013",
+    "setting": [],
+    "camera": [],
+    "light": [],
+    "idle": [],
+    "hook": [],
+    "ok": [],
+    "ko": []
+   },
+   "alt": {
+    "fr": "{n} salles du club, avec des chaises en rangées égales. Dans la salle du tournoi, un entraîneur sourit et regarde.",
+    "en": "{n} club rooms, with chairs in equal rows. In the tournament hall, a coach watches and smiles."
+   }
+  },
+  "fr": {
+   "id": "echecs.partie.013",
+   "story": "Noah associe des salles du club à leur nombre de chaises.",
+   "prompt": "Relie chaque salle à son nombre de chaises.",
+   "visual": {
+    "kind": "rooms",
+    "data": {
+     "rooms": [
+      {
+       "rows": 2,
+       "per": 5,
+       "text": "2 × 5"
+      },
+      {
+       "rows": 3,
+       "per": 10,
+       "text": "3 × 10"
+      },
+      {
+       "rows": 4,
+       "per": 4,
+       "text": "4 × 4"
+      }
+     ]
+    }
+   },
+   "correctAnswer": "10|30|16"
+  },
+  "en": {
+   "id": "echecs.partie.013",
+   "story": "Noah matches club rooms to their number of chairs.",
+   "prompt": "Match each room to its number of chairs.",
+   "visual": {
+    "kind": "rooms",
+    "data": {
+     "rooms": [
+      {
+       "rows": 2,
+       "per": 5,
+       "text": "2 × 5"
+      },
+      {
+       "rows": 3,
+       "per": 10,
+       "text": "3 × 10"
+      },
+      {
+       "rows": 4,
+       "per": 4,
+       "text": "4 × 4"
+      }
+     ]
+    }
+   },
+   "correctAnswer": "10|30|16"
+  }
+ },
+ {
+  "id": "echecs.motifs.015",
+  "world": "echecs",
+  "grade": 2,
+  "spec": {
+   "v": 1,
+   "archetype": "echecs.chess-board",
+   "setting": "pattern...t6",
+   "subjects": [],
+   "room": "club",
+   "requires": [
+    "pawn",
+    "knight"
+   ],
+   "bind": {
+    "len": {
+     "from": "text",
+     "index": 0
+    },
+    "ans": {
+     "from": "answer",
+     "reveal_only": true
+    },
+    "cols": {
+     "from": "visual",
+     "pointer": "/data/cols"
+    },
+    "rows": {
+     "from": "visual",
+     "pointer": "/data/rows"
+    }
+   },
+   "props": [],
+   "camera": {
+    "preset": "push-side",
+    "tilt_deg": 3,
+    "drift": "slow"
+   },
+   "light": {
+    "key": "ceiling-lamp",
+    "fx": [
+     "dust"
+    ]
+   },
+   "hook": {
+    "kind": "ghost-finger",
+    "at_ms": 800
+   },
+   "reveal": {
+    "ok": "regroup-glow",
+    "ko": "nod-count"
+   },
+   "brief": {
+    "id": "echecs.motifs.015",
+    "setting": [],
+    "camera": [],
+    "light": [],
+    "idle": [],
+    "hook": [],
+    "ok": [],
+    "ko": []
+   },
+   "alt": {
+    "fr": "Un échiquier de {cols} colonnes et {rows} rangées, avec ses coordonnées. Dans le club d’échecs, un entraîneur sourit et regarde.",
+    "en": "A chessboard of {cols} columns and {rows} rows, with its coordinates. In the chess club, a coach watches and smiles."
+   }
+  },
+  "fr": {
+   "id": "echecs.motifs.015",
+   "story": "Léa aligne ses pièces : pion, cavalier, cavalier, puis ça recommence.",
+   "prompt": "Parmi les 9 premières pièces, combien sont des cavaliers ?",
+   "calc": "3*2",
+   "visual": {
+    "kind": "grid",
+    "data": {
+     "cols": 9,
+     "rows": 1,
+     "board": true,
+     "cells": [
+      {
+       "x": 1,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-pawn-b",
+        "en": "img:chess-pawn-b"
+       }
+      },
+      {
+       "x": 2,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-knight",
+        "en": "img:chess-knight"
+       }
+      },
+      {
+       "x": 3,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-knight",
+        "en": "img:chess-knight"
+       }
+      },
+      {
+       "x": 4,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-pawn-b",
+        "en": "img:chess-pawn-b"
+       }
+      },
+      {
+       "x": 5,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-knight",
+        "en": "img:chess-knight"
+       }
+      },
+      {
+       "x": 6,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-knight",
+        "en": "img:chess-knight"
+       }
+      }
+     ]
+    }
+   },
+   "correctAnswer": 6
+  },
+  "en": {
+   "id": "echecs.motifs.015",
+   "story": "Lea lines up her pieces: pawn, knight, knight, then it starts again.",
+   "prompt": "Among the first 9 pieces, how many are knights?",
+   "calc": "3*2",
+   "visual": {
+    "kind": "grid",
+    "data": {
+     "cols": 9,
+     "rows": 1,
+     "board": true,
+     "cells": [
+      {
+       "x": 1,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-pawn-b",
+        "en": "img:chess-pawn-b"
+       }
+      },
+      {
+       "x": 2,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-knight",
+        "en": "img:chess-knight"
+       }
+      },
+      {
+       "x": 3,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-knight",
+        "en": "img:chess-knight"
+       }
+      },
+      {
+       "x": 4,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-pawn-b",
+        "en": "img:chess-pawn-b"
+       }
+      },
+      {
+       "x": 5,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-knight",
+        "en": "img:chess-knight"
+       }
+      },
+      {
+       "x": 6,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-knight",
+        "en": "img:chess-knight"
+       }
+      }
+     ]
+    }
+   },
+   "correctAnswer": 6
+  }
+ },
+ {
+  "id": "echecs.partie.017",
+  "world": "echecs",
+  "grade": 3,
+  "spec": {
+   "v": 1,
+   "archetype": "echecs.hall-groups",
+   "setting": "array.rook.set.t16",
+   "subjects": [],
+   "room": "club",
+   "requires": [
+    "rook",
+    "set"
+   ],
+   "bind": {
+    "n": {
+     "from": "visual",
+     "pointer": "/data/rows"
+    },
+    "m": {
+     "from": "visual",
+     "pointer": "/data/rows/0/count"
+    }
+   },
+   "props": [
+    {
+     "id": "set",
+     "count": "$n",
+     "layout": "group",
+     "lane": "mid"
+    },
+    {
+     "id": "rook",
+     "count": "$m",
+     "layout": "group",
+     "lane": "mid"
+    }
+   ],
+   "camera": {
+    "preset": "orbit",
+    "tilt_deg": 3,
+    "drift": "slow"
+   },
+   "light": {
+    "key": "cool-top",
+    "fx": [
+     "dust"
+    ]
+   },
+   "hook": {
+    "kind": "breathe-gaps",
+    "at_ms": 500
+   },
+   "reveal": {
+    "ok": "regroup-glow",
+    "ko": "nod-count"
+   },
+   "brief": {
+    "id": "echecs.partie.017",
+    "setting": [],
+    "camera": [],
+    "light": [],
+    "idle": [],
+    "hook": [],
+    "ok": [],
+    "ko": []
+   },
+   "alt": {
+    "fr": "{n} {n:jeu|jeux}, avec {m} {m:tour|tours} dans chacune. Dans le club d’échecs, un entraîneur sourit et regarde.",
+    "en": "{n} {n:chess set|chess sets}, with {m} {m:rook|rooks} in each. In the chess club, a coach watches and smiles."
+   }
+  },
+  "fr": {
+   "id": "echecs.partie.017",
+   "story": "Un jeu d’échecs a 4 tours, 2 blanches et 2 noires. Mateo prépare 3 jeux pour le club.",
+   "prompt": "Combien de tours y a-t-il dans les 3 jeux ?",
+   "visual": {
+    "kind": "pictograph",
+    "data": {
+     "title": {
+      "fr": "Tours par jeu",
+      "en": "Rooks per set"
+     },
+     "each": 1,
+     "rows": [
+      {
+       "label": {
+        "fr": "jeu 1",
+        "en": "set 1"
+       },
+       "count": 4
+      },
+      {
+       "label": {
+        "fr": "jeu 2",
+        "en": "set 2"
+       },
+       "count": 4
+      },
+      {
+       "label": {
+        "fr": "jeu 3",
+        "en": "set 3"
+       },
+       "count": 4
+      }
+     ]
+    }
+   },
+   "correctAnswer": "12"
+  },
+  "en": {
+   "id": "echecs.partie.017",
+   "story": "A chess set has 4 rooks, 2 white and 2 black. Mateo gets 3 sets ready for the club.",
+   "prompt": "How many rooks are there in the 3 sets?",
+   "visual": {
+    "kind": "pictograph",
+    "data": {
+     "title": {
+      "fr": "Tours par jeu",
+      "en": "Rooks per set"
+     },
+     "each": 1,
+     "rows": [
+      {
+       "label": {
+        "fr": "jeu 1",
+        "en": "set 1"
+       },
+       "count": 4
+      },
+      {
+       "label": {
+        "fr": "jeu 2",
+        "en": "set 2"
+       },
+       "count": 4
+      },
+      {
+       "label": {
+        "fr": "jeu 3",
+        "en": "set 3"
+       },
+       "count": 4
+      }
+     ]
+    }
+   },
+   "correctAnswer": "12"
+  }
+ },
+ {
   "id": "echecs.contour.001",
   "world": "echecs",
   "grade": 3,
@@ -4542,6 +5795,10 @@ export const ECHECS_SAMPLES: PilotScene[] = [
     "s3": {
      "from": "visual",
      "pointer": "/data/bars/3/value"
+    },
+    "ans": {
+     "from": "answer",
+     "reveal_only": true
     }
    },
    "props": [
@@ -4946,6 +6203,260 @@ export const ECHECS_SAMPLES: PilotScene[] = [
     }
    },
    "correctAnswer": 23
+  }
+ },
+ {
+  "id": "echecs.aire.008",
+  "world": "echecs",
+  "grade": 4,
+  "spec": {
+   "v": 1,
+   "archetype": "echecs.chess-board",
+   "setting": "corner...t25",
+   "subjects": [],
+   "room": "club",
+   "requires": [
+    "board"
+   ],
+   "bind": {
+    "k": {
+     "from": "text",
+     "index": 2
+    },
+    "ans": {
+     "from": "answer",
+     "reveal_only": true
+    },
+    "cols": {
+     "from": "visual",
+     "pointer": "/data/cols"
+    },
+    "rows": {
+     "from": "visual",
+     "pointer": "/data/rows"
+    }
+   },
+   "props": [],
+   "camera": {
+    "preset": "push-side",
+    "tilt_deg": 3,
+    "drift": "slow"
+   },
+   "light": {
+    "key": "pastel-evening",
+    "fx": [
+     "dust"
+    ]
+   },
+   "hook": {
+    "kind": "ghost-finger",
+    "at_ms": 500
+   },
+   "reveal": {
+    "ok": "regroup-glow",
+    "ko": "nod-count"
+   },
+   "brief": {
+    "id": "echecs.aire.008",
+    "setting": [],
+    "camera": [],
+    "light": [],
+    "idle": [],
+    "hook": [],
+    "ok": [],
+    "ko": []
+   },
+   "alt": {
+    "fr": "Un échiquier de {cols} colonnes et {rows} rangées, avec ses coordonnées. Dans le club d’échecs, un entraîneur sourit et regarde.",
+    "en": "A chessboard of {cols} columns and {rows} rows, with its coordinates. In the chess club, a coach watches and smiles."
+   }
+  },
+  "fr": {
+   "id": "echecs.aire.008",
+   "story": "Un échiquier de 8 cases sur 8 perd un coin. Noah retire un carré de 3 cases sur 3.",
+   "prompt": "Combien de cases restent sur l’échiquier ?",
+   "calc": "8*8-3*3",
+   "visual": {
+    "kind": "grid",
+    "data": {
+     "cols": 8,
+     "rows": 8,
+     "board": true,
+     "cells": [],
+     "axes": "numbers"
+    }
+   },
+   "correctAnswer": 55
+  },
+  "en": {
+   "id": "echecs.aire.008",
+   "story": "A board of 8 squares by 8 loses a corner. Noah removes a square of 3 squares by 3.",
+   "prompt": "How many squares are left on the board?",
+   "calc": "8*8-3*3",
+   "visual": {
+    "kind": "grid",
+    "data": {
+     "cols": 8,
+     "rows": 8,
+     "board": true,
+     "cells": [],
+     "axes": "numbers"
+    }
+   },
+   "correctAnswer": 55
+  }
+ },
+ {
+  "id": "echecs.combinaisons.008",
+  "world": "echecs",
+  "grade": 4,
+  "spec": {
+   "v": 1,
+   "archetype": "echecs.combo",
+   "setting": "pairs..x2.t24",
+   "subjects": [],
+   "room": "hall",
+   "requires": [],
+   "bind": {
+    "n": {
+     "from": "visual",
+     "pointer": "/data/cells"
+    }
+   },
+   "props": [],
+   "camera": {
+    "preset": "push-side",
+    "tilt_deg": 3,
+    "drift": "slow"
+   },
+   "light": {
+    "key": "ceiling-lamp",
+    "fx": [
+     "dust"
+    ]
+   },
+   "hook": {
+    "kind": "ghost-finger",
+    "at_ms": 500
+   },
+   "reveal": {
+    "ok": "regroup-glow",
+    "ko": "nod-count"
+   },
+   "brief": {
+    "id": "echecs.combinaisons.008",
+    "setting": [],
+    "camera": [],
+    "light": [],
+    "idle": [],
+    "hook": [],
+    "ok": [],
+    "ko": []
+   },
+   "alt": {
+    "fr": "{n} amis du club : chaque paire joue deux parties, une avec chaque couleur. Dans la salle du tournoi, un entraîneur sourit et regarde.",
+    "en": "{n} club friends: each pair plays two games, one with each colour. In the tournament hall, a coach watches and smiles."
+   }
+  },
+  "fr": {
+   "id": "echecs.combinaisons.008",
+   "story": "Quatre amis jouent chacun contre chacun. Pour chaque paire, il y a deux parties : chacun a les blancs une fois.",
+   "prompt": "Combien de parties en tout ?",
+   "calc": "(3+2+1)*2",
+   "visual": {
+    "kind": "grid",
+    "data": {
+     "cols": 4,
+     "rows": 1,
+     "board": true,
+     "cells": [
+      {
+       "x": 1,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-pawn-b",
+        "en": "img:chess-pawn-b"
+       }
+      },
+      {
+       "x": 2,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-pawn-b",
+        "en": "img:chess-pawn-b"
+       }
+      },
+      {
+       "x": 3,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-pawn-b",
+        "en": "img:chess-pawn-b"
+       }
+      },
+      {
+       "x": 4,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-pawn-b",
+        "en": "img:chess-pawn-b"
+       }
+      }
+     ],
+     "axes": "numbers"
+    }
+   },
+   "correctAnswer": 12
+  },
+  "en": {
+   "id": "echecs.combinaisons.008",
+   "story": "Four friends each play against every other friend. For each pair there are two games: each has white once.",
+   "prompt": "How many games in all?",
+   "calc": "(3+2+1)*2",
+   "visual": {
+    "kind": "grid",
+    "data": {
+     "cols": 4,
+     "rows": 1,
+     "board": true,
+     "cells": [
+      {
+       "x": 1,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-pawn-b",
+        "en": "img:chess-pawn-b"
+       }
+      },
+      {
+       "x": 2,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-pawn-b",
+        "en": "img:chess-pawn-b"
+       }
+      },
+      {
+       "x": 3,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-pawn-b",
+        "en": "img:chess-pawn-b"
+       }
+      },
+      {
+       "x": 4,
+       "y": 1,
+       "label": {
+        "fr": "img:chess-pawn-b",
+        "en": "img:chess-pawn-b"
+       }
+      }
+     ],
+     "axes": "numbers"
+    }
+   },
+   "correctAnswer": 12
   }
  }
 ] as unknown as PilotScene[];

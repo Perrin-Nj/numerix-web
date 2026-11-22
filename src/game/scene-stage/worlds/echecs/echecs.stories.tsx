@@ -21,6 +21,18 @@ type Story = StoryObj<typeof meta>;
 const first = ECHECS_SAMPLES[0]!;
 const one = (id: string, phase: StagePhase, extra: Partial<Story> = {}): Story => ({ args: { spec: first.spec, source: first.fr }, render: () => <Box p={BY_ID[`echecs.${id}`] ?? first} phase={phase} />, ...extra });
 
+export const KnightPath: Story = one('parcours.007', 'ok');
+export const KnightPathMiss: Story = one('parcours.007', 'ko');
+export const KnightQuestion: Story = one('parcours.007', 'question');
+export const RookSlides: Story = one('parcours.003', 'ok');
+export const CornerRemoved: Story = one('aire.008', 'ok');
+export const KnightPattern: Story = one('motifs.015', 'ok');
+export const RoundRobinTwice: Story = one('combinaisons.008', 'ok');
+export const RoomsOrder: Story = one('partie.012', 'ok');
+export const RoomsMatch: Story = one('partie.013', 'ok');
+export const RookSets: Story = one('partie.017', 'ok');
+export const StairsFilled: Story = one('motifs.006', 'ok');
+export const ColumnQuestion: Story = one('cases.001', 'ok');
 export const PerimeterRibbon: Story = one('contour.001', 'question');
 export const PerimeterRibbonRight: Story = one('contour.001', 'ok');
 export const PerimeterRibbonGentleMiss: Story = one('contour.001', 'ko');

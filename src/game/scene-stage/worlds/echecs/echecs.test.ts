@@ -20,7 +20,7 @@ const qs: RawQuestion[] = seed ? (JSON.parse(fs.readFileSync(seed, 'utf8')) as {
 const briefDir = [process.env.SCENE_BRIEFS_DIR, path.resolve(__dirname, '../../../../../specs/001-three-worlds-premium/scene-briefs'), 'C:/Users/Wandj/OneDrive/Documents/Numerix/Services/frontend/specs/001-three-worlds-premium/scene-briefs'].find((d) => d && fs.existsSync(d));
 const mine = qs.map((q) => ({ q, s: routeEchecs(q) })).filter((x): x is { q: RawQuestion; s: NonNullable<ReturnType<typeof routeEchecs>> } => !!x.s);
 
-const SAMPLE = ['contour.001', 'contour.007', 'aire.005', 'partie.004', 'partie.009', 'partie.010', 'partie.023', 'tournoi.002', 'tournoi.003', 'valeurs.004', 'valeurs.010', 'combinaisons.001', 'combinaisons.003', 'combinaisons.004', 'cases.011', 'motifs.018'];
+const SAMPLE = ['contour.001', 'contour.007', 'aire.005', 'partie.004', 'partie.009', 'partie.010', 'partie.023', 'tournoi.002', 'tournoi.003', 'valeurs.004', 'valeurs.010', 'combinaisons.001', 'combinaisons.003', 'combinaisons.004', 'cases.011', 'motifs.018', 'parcours.007', 'parcours.003', 'aire.008', 'motifs.015', 'combinaisons.008', 'partie.012', 'partie.013', 'partie.017', 'motifs.006', 'cases.001'];
 describe.skipIf(!seed)('echecs scenes', () => {
   it.skipIf(!process.env.ECHECS_FIXTURES_OUT)('writes the Storybook sample fixtures (ECHECS_FIXTURES_OUT)', () => {
     const rows = mine.filter(({ q }) => SAMPLE.includes(q.id.replace('echecs.', ''))).map(({ s }) => s);
