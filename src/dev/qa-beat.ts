@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import type { MediaRef, Question } from '@/data/api/types';
+import { entryOf } from '@/game/scene-stage/delivery';
 import { routeQuestion, type RawQuestion } from '@/game/scene-stage/route';
 import { PILOT_SCENES } from '@/game/scene-stage/fixtures/pilot';
 import { espaceClockDocked } from '@/game/scene-stage/fixtures/espace-clock';
@@ -29,6 +30,8 @@ type Asset = { id: string; kind: string; world: string; band: string; mood: stri
 export type QaBeat = {
   id: string; world: string; grade: number; skill: string;
   question: Question; correctAnswer: unknown; explain: string | null;
+  /** Reveal part of the scene spec, from the same spec file the API serves (QA_SCENE_SPECS). */
+  sceneReveal?: Record<string, unknown> | null;
   debug: { criteria: Crit[]; resolved: { role: string; asset: string | null; pool: string[]; via: string }[] };
 };
 
@@ -156,12 +159,13 @@ export function qaBeat(id: string): QaBeat | null {
     }
   }
   q.media = media;
-  const spec = sceneSpecFor(s.world, s);
-  if (spec) (q as Question & { scene?: SceneSpec }).scene = spec;
   const a = s.answer;
   const correctAnswer =
     a.kind === 'choice' ? choiceValue(t(s.choices?.find((c) => c.id === a.correct)?.text)) :
     a.kind === 'order' ? a.sequence : a.kind === 'match' ? a.pairs :
     a.kind === 'range' ? (a.exact_for_check ?? ((a.min ?? 0) + (a.max ?? 0)) / 2) : a.value ?? null;
-  return { id, world: s.world, grade: s.grade, skill: s.skill, question: q, correctAnswer, explain: t(s.explain) || null, debug: { criteria: (s.media ?? []).map((m) => m.criteria ?? {}), resolved } };
+  const spec = sceneSpecFor(s.world, s);
+  const entry = spec ? entryOf(spec) : null; // the same split the API delivers: question part now, reveal part with the answer
+  if (entry) q.scene = entry.question as never;
+  return { id, world: s.world, grade: s.grade, skill: s.skill, question: q, sceneReveal: (entry?.reveal as unknown as Record<string, unknown> | undefined) ?? null, correctAnswer, explain: t(s.explain) || null, debug: { criteria: (s.media ?? []).map((m) => m.criteria ?? {}), resolved } };
 }
