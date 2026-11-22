@@ -189,6 +189,7 @@
 .hl-hourticks { top: calc(9 * var(--u)); }
 .hl-lab { position: absolute; top: calc(18 * var(--u)); translate: -50% 0; font: 800 max(calc(4.6 * var(--u)), 13px) / 1 var(--font-display, system-ui); color: #fff; text-shadow: 0 0 calc(1.4 * var(--u)) rgb(0 0 0 / 0.8); font-variant-numeric: tabular-nums; }
 .hl-mark { position: absolute; top: calc(-9 * var(--u)); translate: -50% 0; display: grid; justify-items: center; }
+.hl-ans { top: calc(-16 * var(--u)); animation: es-total 0.8s var(--nx-spring) calc(var(--rv-base, 0s) + 1.9s) backwards; }
 .hl-pin { width: calc(0.5 * var(--u)); height: calc(9 * var(--u)); background: #ffd36b; margin-top: calc(0.4 * var(--u)); }
 .hl-end { position: absolute; top: calc(14.2 * var(--u)); width: calc(1.6 * var(--u)); height: calc(1.6 * var(--u)); margin-left: calc(-0.8 * var(--u)); border-radius: 50%; background: #ffd36b; box-shadow: 0 0 calc(2 * var(--u)) #ffd36b; }
 .hl-rocket { position: absolute; left: var(--from); top: calc(1 * var(--u)); width: calc(11 * var(--u)); margin-left: calc(-5.5 * var(--u)); }

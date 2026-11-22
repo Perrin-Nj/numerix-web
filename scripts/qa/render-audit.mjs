@@ -11,7 +11,7 @@ const OUT = arg('out', 'C:/nx/audit');
 const ONLY = arg('only', '');
 const CONC = Number(arg('conc', '4'));
 const VPS = [['phone', 390, 844], ['desktop', 1280, 800]].filter(([n]) => !arg('vp', '') || n === arg('vp', ''));
-const PHASES = [['q', 'question', 1200], ['r', 'reveal', 2200]];
+const PHASES = [['q', 'question', 1200], ['r', 'reveal', 4500]];
 
 const list = (await (await fetch(`${BASE}/dev/questions`)).json()).filter((q) => !ONLY || q.id.startsWith(ONLY));
 if (!list.length) throw new Error('no question matched (is the web running with QA_RENDER_AUDIT=1?)');

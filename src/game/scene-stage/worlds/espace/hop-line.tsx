@@ -62,6 +62,7 @@ export default function HopLine({ scene }: ArchetypeProps) {
           <div className="hl-hop"><Item g={rocket} i={1} /></div>
         </div>
         )}
+        {R && ans !== undefined && !gap && <div className="hl-mark hl-ans" style={{ left: pct(ans, min, max) }}><Plate v={ans} tone="n" /></div>}
         {R && ans !== undefined && <b className="hl-land" style={{ left: pct(ans, min, max) }}>★</b>}
       </div>
     );
