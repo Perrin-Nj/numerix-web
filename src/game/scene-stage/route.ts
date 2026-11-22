@@ -11,6 +11,7 @@ import { CAMERAS, MAX_PROPS } from './spec';
 import type { PilotScene } from './fixtures/pilot';
 import { routeMedecine } from './worlds/medecine/route';
 import { compose } from './worlds/medecine/compositions';
+import { routeEspace } from './worlds/espace/route';
 
 type L = { fr: string; en: string };
 export type RawQuestion = {
@@ -21,8 +22,10 @@ export type RawQuestion = {
   prompt: L;
   math_text?: L;
   visual?: { kind: string; data?: Record<string, any> } | null; // eslint-disable-line @typescript-eslint/no-explicit-any
-  answer: { kind: string; value?: unknown; calc?: string; correct?: string };
+  answer: { kind: string; value?: unknown; calc?: string; correct?: string; sequence?: string[]; pairs?: string[][] };
   choices?: { id: string; text: L; [k: string]: unknown }[];
+  /** order and match questions: the cards the child moves (order: a list; match: left and right columns) */
+  items?: { id: string; text: L; key?: string }[] | { left: { id: string; text: L }[]; right: { id: string; text: L }[] };
 };
 export type Routed = PilotScene | { id: string; skip: string };
 
@@ -86,6 +89,10 @@ function countedObject(world: World, v: NonNullable<RawQuestion['visual']>, name
 
 export function routeQuestion(world: World, q: RawQuestion): Routed {
   const skip = (why: string) => ({ id: q.id, skip: why });
+  if (world === 'espace') {
+    const hand = routeEspace(q);
+    if (hand) return hand;
+  }
   const fr = source(q, 'fr');
   const en = source(q, 'en');
   const h = hash(q.id);

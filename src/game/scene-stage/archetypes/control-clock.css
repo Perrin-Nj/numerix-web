@@ -1,6 +1,9 @@
 /* espace.control-clock: huge wall clock, window with rocket, steam and a supply drone. Base style = settled picture.
    Window geometry (art units from the stage centre): left +6, top -27, width 40, height 46. The clock overlaps its left edge. */
-.ck-root { position: absolute; inset: 0; --hs: 52; --wf: 1.12; --u: min(calc(var(--wf, 1) * 1cqw), calc(100cqh / var(--hs))); --wl: calc(50% + var(--u) * 6 * var(--sx, 1)); --wt: calc(50% - var(--u) * 27); --ww: calc(var(--u) * 40); --wh: calc(var(--u) * 46); }
+.ck-root { position: absolute; inset: 0; --hs: 52; --wf: 1.12; --u: min(calc(var(--wf, 1) * 1cqw), calc(100cqh / var(--hs))); --ux: max(var(--u), 0.9cqw); --wl: calc(50% + var(--ux) * 0.5); --wt: calc(50% - var(--u) * 27); --ww: calc(var(--ux) * 40); --wh: calc(var(--u) * 46); }
+/* horizontal unit: equal to --u on phones and tablets (the picture spans -42 to +46 percent of the width, nothing clipped at 360 px); on wide TV stages,
+   where --u is bound by the height, positions and the window spread with the width so the room fills about 85 percent of it */
+.ck-root .nx-sprite { left: calc(50% + var(--x, 0) * var(--ux)); }
 
 /* Far lane: the morning scenery inside the window, static */
 .ck-sky { position: absolute; left: var(--wl); top: var(--wt); width: var(--ww); height: var(--wh); overflow: hidden; background: linear-gradient(180deg, #8fc6ee 0%, #cfe6f4 52%, #ffe2bd 100%); }
@@ -162,3 +165,10 @@
 .ck-gloss::after { background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.16), transparent); }
 
 @container stage (max-aspect-ratio: 9 / 5) { .ck-radar, .ck-monitors { display: none; } }
+
+/* round 5: the detailed station (worlds/espace/kit BigStation) sits where the old one did, its dock on the same spot; the crew member has a face and reacts like the others */
+.ck-root .bs { position: absolute; left: 40.3%; top: 24%; width: 55%; height: auto; display: block; }
+.ck-crew-fig { display: block; width: 100%; height: auto; }
+.nx-stage[data-phase='ok'] .ck-crew .cr-eyes, .nx-stage[data-phase='ok'] .ck-crew .cr-hm { opacity: 0; }
+.nx-stage[data-phase='ok'] .ck-crew .cr-glad, .nx-stage[data-phase='ok'] .ck-crew .cr-smile { opacity: 1; }
+.nx-stage[data-phase='ko'] .ck-crew .cr-brow { opacity: 1; }
