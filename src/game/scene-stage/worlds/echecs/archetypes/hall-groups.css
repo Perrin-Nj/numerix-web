@@ -73,3 +73,15 @@
 .hg-seats { position: absolute; left: 10%; right: 10%; top: 8%; height: 58%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 50'%3E%3Cpath d='M11 8H29V26H11Z' fill='%23b9774b'/%3E%3Crect x='9' y='26' width='22' height='5' rx='1.5' fill='%238d5632'/%3E%3Cpath d='M11 31V46M29 31V46' stroke='%238d5632' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 25% 25% repeat; }
 .hg-letter { transform: translateX(-50%) scale(1); bottom: -1.6cqh; }
 .nx-stage[data-phase='ok'] .hg-room { animation: hg-cheer 0.9s linear calc(var(--rv-base, 0s) + 0.3s + var(--i, 0) * 0.22s) backwards; }
+
+/* rooms as cards: up to three in a row, four or more in a grid of two columns; the total and rank sit on the card */
+.hg-rooms { flex-wrap: wrap; align-content: center; gap: 4cqh 3cqw; padding: 3cqh 2cqw 7cqh; }
+.hg-rooms .hg-room { flex: 0 0 calc(100% / var(--pr) - 3cqw); max-width: none; height: calc(88% / var(--ln)); min-height: 26cqh; }
+.hg-chairs { position: absolute; left: 6%; right: 6%; top: 5%; bottom: 18%; width: auto; height: auto; }
+.hg-rtotal { left: auto; right: 3%; top: 3%; bottom: auto; font-size: min(4cqw, 6cqh); }
+.hg-rank { position: absolute; left: 3%; top: 3%; min-width: 1.6em; text-align: center; font: 800 min(5cqw, 8cqh) / 1.4 var(--font-display, system-ui); color: #2a2236; background: #ffd36b; border-radius: 99px; font-style: normal; animation: hg-fade 0.7s var(--nx-spring) calc(var(--rv-base, 0s) + 0.9s) backwards; }
+.hg-pair { position: absolute; left: 50%; top: 100%; translate: -50% 20%; font: 800 min(4.4cqw, 6.4cqh) / 1 var(--font-display, system-ui); font-style: normal; color: #fff; background: rgb(20 24 50 / 0.9); padding: 0.15em 0.6em; border-radius: 99px; animation: hg-fade 0.7s var(--nx-spring) calc(var(--rv-base, 0s) + 0.9s) backwards; }
+@keyframes hg-fade { 0% { scale: 0.3; opacity: 0; } 60% { scale: 1.15; opacity: 1; } 100% { scale: 1; } }
+/* chess sets: the box is open and low, the rooks stand in plain view above its rim */
+.hg-root[data-c='set'] .hg-objs { top: 0; height: 74%; }
+.hg-root[data-c='set'] .hg-g::after { height: 26%; }

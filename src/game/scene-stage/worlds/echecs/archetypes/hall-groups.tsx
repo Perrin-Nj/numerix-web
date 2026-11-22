@@ -21,16 +21,21 @@ export default function HallGroups({ scene, phase }: ArchetypeProps) {
   const objects = [...(obj === 'pieces' ? ['rook', 'knight', 'bishop', 'queen', 'king'] : [obj]), ...(v.tok != null ? ['token'] : []), ...(cont === 'person' ? ['person'] : []), 'chair'].filter((x, i, a) => a.indexOf(x) === i);
   const over = obj === 'chair' && v.empty != null ? 'person' : undefined;
   if (cfg.mode === 'rooms') {
-    // n rooms of the club, each with equal rows of chairs (the counts are on the question's own cards); lettered so they can be told apart
-    const rooms = v.n ?? 0;
+    // order or match of rooms: each card is a room of rows x chairs read from the question's own items; the reveal ranks them (or pairs them with their total)
+    const rooms = ((scene.visual?.data ?? {}) as { rooms?: { rows: number; per: number; text: string }[] }).rooms ?? [];
+    const txt = rv ? scene.answerText : undefined;
+    const ranks = cfg.a === 'order' && txt ? txt.split(',').map(Number) : null;
+    const partners = cfg.a === 'match' && txt ? txt.split('|') : null;
     return (
       <EcFrame scene={scene} phase={phase} objects={['chair']} gaze="board">
-        <div className="hg-root hg-rooms" style={{ '--n': rooms } as CSSProperties}>
-          {Array.from({ length: rooms }, (_, k) => (
+        <div className="hg-root hg-rooms" style={{ '--n': rooms.length, '--pr': rooms.length > 3 ? 2 : rooms.length, '--ln': Math.ceil(rooms.length / (rooms.length > 3 ? 2 : rooms.length)) } as CSSProperties}>
+          {rooms.map((r, k) => (
             <div key={k} className="hg-room mv-unit" style={{ '--i': k } as CSSProperties}>
-              <i className="hg-door" />
-              <i className="hg-seats" />
-              <b className="hg-tag hg-letter" style={{ '--i': k } as CSSProperties}>{String.fromCharCode(65 + k)}</b>
+              <Cluster g="chair" n={r.rows * r.per} cols={r.per} tint={k + cfg.tone} className="hg-chairs" />
+              <b className="hg-tag hg-letter" style={{ '--i': k } as CSSProperties}>{cfg.a === 'order' ? `${String.fromCharCode(65 + k)} : ${r.text}` : r.text}</b>
+              {rv && <Tag className="hg-rtotal">{r.rows * r.per}</Tag>}
+              {ranks?.[k] ? <i className="hg-rank">{ranks[k]}</i> : null}
+              {partners?.[k] ? <em className="hg-pair">{partners[k]}</em> : null}
             </div>
           ))}
         </div>

@@ -35,3 +35,5 @@
 @keyframes st-walk { from { translate: -5cqh 0; } to { translate: calc(88cqw - 5cqh) 0; } }
 @keyframes st-bob { 0%, 100% { transform: none; } 40% { transform: translateY(-40%) scale(0.95, 1.08); } 80% { transform: scale(1.06, 0.94); } }
 .st-step { left: 50%; top: 18%; translate: -50% 0; font-size: min(7cqw, 11cqh); }
+
+.st-fill { border-style: solid; border-color: #4fe08a; animation: st-in 0.7s var(--nx-spring) calc(var(--rv-base, 0s) + 0.6s) backwards !important; }

@@ -35,6 +35,7 @@ export default function Stairs({ scene, phase }: ArchetypeProps) {
   }
   const keys = Object.keys(scene.values).filter((k) => /^s\d+$/.test(k)).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
   const tens = cfg.b === 'tens';
+  const ans = scene.values.ans;
   const steps = keys.map((k, i) => ({ n: scene.values[k]!, k: i }));
   const draw = (n: number) => (tens ? Math.ceil(n / 10) : n);
   const max = Math.max(...steps.map((s) => draw(s.n)), 1);
@@ -51,7 +52,14 @@ export default function Stairs({ scene, phase }: ArchetypeProps) {
           </div>
         ))}
         {tens && <Tag className="st-ten">10 = 1</Tag>}
-        <div className="st-col st-next" style={{ '--i': steps.length, '--h': 0.6 } as CSSProperties}><b className="st-q">?</b></div>
+        {rv && ans != null ? (
+          <div className="st-col st-next st-fill mv-unit" style={{ '--i': steps.length, '--h': Math.min(1, Math.max(0.3, draw(ans) / max)) } as CSSProperties}>
+            <Cluster g={tens ? 'token' : obj} n={Math.min(draw(ans), 40)} cols={Math.min(cols, Math.max(draw(ans), 1))} tint={cfg.tone} className="st-objs" />
+            <Tag className="st-val">{ans}</Tag>
+          </div>
+        ) : (
+          <div className="st-col st-next" style={{ '--i': steps.length, '--h': 0.6 } as CSSProperties}><b className="st-q">?</b></div>
+        )}
       </div>
     </EcFrame>
   );

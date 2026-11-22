@@ -31,7 +31,7 @@ export default function PerimeterGrid({ scene, phase }: ArchetypeProps) {
   const shapes = two ? [{ w, h }, { w: w2, h: h2 }] : Array.from({ length: k }, () => ({ w, h }));
   const per = (s: { w: number; h: number }) => 2 * (s.w + s.h);
   // derived at the reveal only: never typed, always from the bound sides
-  const shown = shapes.map((s) => (frame ? 4 * (s.w - 1) : area ? s.w * s.h : per(s) - door));
+  const shown = shapes.map((s) => (frame ? 2 * s.w + 2 * s.h - 4 : area ? s.w * s.h : per(s) - door));
   const lab = (n: number) => `${n}${unit ? ` ${unit}` : ''}`;
   return (
     <EcFrame scene={scene} phase={phase} objects={mat === 'path' ? [] : [mat]} gaze="board">
@@ -45,7 +45,12 @@ export default function PerimeterGrid({ scene, phase }: ArchetypeProps) {
                 <i className="pg-grid" />
                 {area && !frame && Array.from({ length: s.h }, (_, r) => <i key={r} className="pg-row" style={{ '--r': r, '--rows': s.h } as CSSProperties}><b className="pg-rc">{s.w * (r + 1)}</b></i>)}
                 {frame && <i className="pg-hole" />}
-                {!area && (
+                {frame && scene.revealed && (
+                  <>
+                    {([['t', s.w], ['r', s.h - 2], ['b', s.w], ['l', s.h - 2]] as const).map(([side, n], j) => <i key={side} className={`pg-bd pg-bd-${side}`} style={{ '--j': j } as CSSProperties}><b>{n}</b></i>)}
+                  </>
+                )}
+                {!area && !frame && (
                   <>
                     <i className="pg-bar pg-t" /><i className="pg-bar pg-r" /><i className="pg-bar pg-b" /><i className="pg-bar pg-l" />
                     {door > 0 && <i className="pg-door" />}
@@ -54,8 +59,8 @@ export default function PerimeterGrid({ scene, phase }: ArchetypeProps) {
                 )}
                 {!roll && <Tag className="pg-top">{lab(s.w)}</Tag>}
                 {!roll && <Tag className="pg-left">{lab(s.h)}</Tag>}
-                {!area && !roll && <Tag className="pg-bot pg-more">{lab(s.w)}</Tag>}
-                {!area && !roll && <Tag className="pg-rt pg-more">{lab(s.h)}</Tag>}
+                {!area && !frame && !roll && <Tag className="pg-bot pg-more">{lab(s.w)}</Tag>}
+                {!area && !frame && !roll && <Tag className="pg-rt pg-more">{lab(s.h)}</Tag>}
                 {door > 0 && <Tag className="pg-dr">{lab(door)}</Tag>}
                 {scene.revealed && !roll && <Tag className="pg-sum">{area && !frame ? `${s.w} × ${s.h} = ${shown[i]}` : lab(shown[i]!)}</Tag>}
               </div>

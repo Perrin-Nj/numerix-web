@@ -30,7 +30,7 @@
 .pg-left { top: 50%; left: 0; transform: translate(-50%, -50%); }
 .pg-rt { top: 50%; right: 0; transform: translate(50%, -50%); }
 .pg-more { opacity: 0; }
-.pg-sum { left: 50%; top: 50%; translate: -50% -50%; font-size: min(9cqw, 15cqh); box-shadow: 0 0 0 0.6cqh #4fe08a; z-index: 3; animation: pg-total 0.8s var(--nx-spring) calc(var(--rv-base, 0s) + 3.2s) backwards; }
+.pg-sum { left: 50%; top: 50%; translate: -50% -50%; font-size: min(9cqw, 15cqh); box-shadow: 0 0 0 0.6cqh #4fe08a; z-index: 3; animation: pg-total 0.8s var(--nx-spring) calc(var(--rv-base, 0s) + 2.2s) backwards; }
 .pg-dr { left: 50%; translate: -50% 0; bottom: calc(var(--th) * -3.6); }
 .pg-claim { left: 6%; top: 3%; }
 .pg-len { right: 4%; top: 6%; }
@@ -50,10 +50,10 @@
 @keyframes pg-total { from { scale: 0; } to { scale: 1; } }
 /* reveal: both phases show the same material; right celebrates, wrong lays and counts the sides one by one, gently */
 .nx-stage[data-phase='ok'] .pg-bar, .nx-stage[data-phase='ko'] .pg-bar, .nx-stage[data-phase='ok'] .pg-more, .nx-stage[data-phase='ko'] .pg-more { opacity: 1; }
-.nx-stage[data-phase='ok'] .pg-t { animation: pg-lay-x 0.6s var(--nx-ease-out) calc(var(--rv-base, 0s) + 0.5s) backwards; }
-.nx-stage[data-phase='ok'] .pg-r { animation: pg-lay-y 0.6s var(--nx-ease-out) calc(var(--rv-base, 0s) + 1.1s) backwards; }
-.nx-stage[data-phase='ok'] .pg-b { animation: pg-lay-x 0.6s var(--nx-ease-out) calc(var(--rv-base, 0s) + 1.7s) backwards; }
-.nx-stage[data-phase='ok'] .pg-l { animation: pg-lay-y 0.6s var(--nx-ease-out) calc(var(--rv-base, 0s) + 2.3s) backwards; }
+.nx-stage[data-phase='ok'] .pg-t { animation: pg-lay-x 0.6s var(--nx-ease-out) calc(var(--rv-base, 0s) + 0.4s) backwards; }
+.nx-stage[data-phase='ok'] .pg-r { animation: pg-lay-y 0.45s var(--nx-ease-out) calc(var(--rv-base, 0s) + 0.8s) backwards; }
+.nx-stage[data-phase='ok'] .pg-b { animation: pg-lay-x 0.45s var(--nx-ease-out) calc(var(--rv-base, 0s) + 1.2s) backwards; }
+.nx-stage[data-phase='ok'] .pg-l { animation: pg-lay-y 0.45s var(--nx-ease-out) calc(var(--rv-base, 0s) + 1.6s) backwards; }
 .nx-stage[data-phase='ko'] .pg-t { animation: pg-lay-x 0.8s var(--nx-ease-out) calc(var(--rv-base, 0s) + 0.6s) backwards; }
 .nx-stage[data-phase='ko'] .pg-r { animation: pg-lay-y 0.8s var(--nx-ease-out) calc(var(--rv-base, 0s) + 1.6s) backwards; }
 .nx-stage[data-phase='ko'] .pg-b { animation: pg-lay-x 0.8s var(--nx-ease-out) calc(var(--rv-base, 0s) + 2.6s) backwards; }
@@ -69,3 +69,12 @@
 .nx-stage[data-phase='ko'] .pg-row { animation-duration: 0.8s; animation-delay: calc(var(--rv-base, 0s) + 0.6s + var(--r) * 0.7s); }
 @keyframes pg-row { from { opacity: 0; transform: translateX(-3%); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pg-board, .pg-spool, .pg-sum { animation: none; } }
+
+/* frame: the border cells themselves light, side by side (top row, right column, bottom row, left column), each strip counts its cells */
+.pg-bd { position: absolute; display: grid; place-items: center; background: rgb(79 224 138 / 0.55); box-shadow: inset 0 0 0 0.4cqh #4fe08a; z-index: 2; animation: pg-row 0.5s var(--nx-ease-out) calc(var(--rv-base, 0s) + 0.4s + var(--j) * 0.4s) backwards; transform-origin: 0 50%; }
+.pg-bd b { font: 800 min(4.2cqw, 6.4cqh) / 1 var(--font-display, system-ui); color: #fff; background: rgb(20 24 50 / 0.86); padding: 0.1em 0.5em; border-radius: 99px; }
+.pg-bd-t, .pg-bd-b { left: 0; right: 0; height: calc(100% / var(--h)); }
+.pg-bd-t { top: 0; } .pg-bd-b { bottom: 0; }
+.pg-bd-l, .pg-bd-r { top: calc(100% / var(--h)); bottom: calc(100% / var(--h)); width: calc(100% / var(--w)); }
+.pg-bd-l { left: 0; } .pg-bd-r { right: 0; }
+.nx-stage[data-phase='ko'] .pg-bd { animation-duration: 0.8s; animation-delay: calc(var(--rv-base, 0s) + 0.6s + var(--j) * 0.9s); }

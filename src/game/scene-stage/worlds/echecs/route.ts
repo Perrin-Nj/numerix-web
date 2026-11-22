@@ -146,7 +146,7 @@ function draftFor(q: Raw): Draft | null {
     case 'aire.007': return per('area2', 'path', 'u', { w: V('/data/bars/0/value'), h: V('/data/bars/1/value'), w2: V('/data/bars/2/value') }, ['un rectangle et un carré de cases', 'a rectangle and a square of squares']);
     case 'valeurs.019': case 'valeurs.020': return pieces(q, 'sum');
     case 'partie.007': return d({ archetype: 'echecs.stairs', mode: 'hops', room: 'club', bind: { step: V('/data/step'), max: V('/data/max') }, props: [], alt: ['Un pion qui saute de {step} en {step} le long d’une rangée jusqu’à {max}.', 'A pawn hopping by {step} along a row up to {max}.'] });
-    case 'partie.012': return d({ archetype: 'echecs.hall-groups', mode: 'rooms', room: 'hall', bind: { n: T(0) }, props: [], alt: ['{n} salles du club, avec des chaises en rangées égales.', '{n} club rooms with chairs in equal rows.'] });
+    case 'partie.012': case 'partie.013': return roomsDraft(q);
     case 'combinaisons.006': return d({ archetype: 'echecs.combo', mode: 'grid', a: 'pair', bind: { a: V('/data/bars/0/value'), b: V('/data/bars/1/value') }, props: [{ id: 'board', count: '$a', layout: 'tray', lane: 'mid' }, { id: 'set', count: '$b', layout: 'tray', lane: 'mid' }], alt: ['{a} plateaux et {b} jeux de pièces.', '{a} boards and {b} piece sets.'], room: 'trophy' });
     case 'motifs.006': case 'motifs.012': case 'motifs.014': case 'motifs.018': case 'motifs.019': case 'motifs.021': return stairs(q, 'pawn');
     case 'motifs.017': return stairs(q, 'trophy');
@@ -217,6 +217,11 @@ function draftFor(q: Raw): Draft | null {
       alt: ['Un échiquier de {cols} colonnes et {rows} rangées, avec ses coordonnées.', 'A chessboard of {cols} columns and {rows} rows, with its coordinates.'],
     });
   }
+  /** Order or match of rooms: every card is a room of `rows x per` chairs read from the question's own items. */
+  function roomsDraft(q2: Raw): Draft | null {
+    if (!roomsOf(q2)) return null;
+    return d({ archetype: 'echecs.hall-groups', mode: 'rooms', a: q2.answer.kind, room: 'hall', bind: { n: V('/data/rooms') }, props: [], alt: ['{n} salles du club, avec des chaises en rangées égales.', '{n} club rooms, with chairs in equal rows.'] });
+  }
   function stairs(q2: Raw, obj: string): Draft | null {
     const vis = q2.visual;
     const list = (vis?.kind === 'bars' ? vis.data?.bars : vis?.kind === 'pictograph' ? vis.data?.rows : null) as { value?: number; count?: number }[] | null;
@@ -226,6 +231,7 @@ function draftFor(q: Raw): Draft | null {
     const big = list.some((x) => (x[key] as number) > 60);
     const bind: Record<string, BindSource> = {};
     list.forEach((_, k) => (bind[`s${k}`] = V(`/data/${vis!.kind === 'bars' ? 'bars' : 'rows'}/${k}/${key}`)));
+    if (q2.answer.kind === 'numeric' && typeof q2.answer.value === 'number') bind.ans = ANS;
     const o = N[obj] ?? N.pawn!;
     const sl = list.map((_, k) => `{s${k}}`).join(', ');
     return d({ archetype: 'echecs.stairs', mode: 'stairs', a: obj, b: big ? 'tens' : '', room: obj === 'trophy' ? 'trophy' : 'club', bind, props: big ? [] : list.map((_, k) => ({ id: `step-${k}`, count: `$s${k}` as const, layout: 'step', lane: 'mid' as const })), alt: [`Un escalier de ${o[1]} : ${sl}.`, `A staircase of ${o[3]}: ${sl}.`] });
@@ -248,6 +254,27 @@ function draftFor(q: Raw): Draft | null {
   }
 }
 
+/** The rooms of an order or match question ("2 rangées de 10"), as the rows and chairs per row drawn on each card; null when an item does not read that way. */
+export function roomsOf(q: Raw): { rows: number; per: number; text: string }[] | null {
+  const it = q.items;
+  const list = it ? (Array.isArray(it) ? it : it.left) : null;
+  if (!list?.length || list.length > 6 || !['order', 'match'].includes(q.answer.kind)) return null;
+  const rooms = list.map((x) => {
+    const m = /(\d+)\s*(?:rangées?|rows?)\s*(?:de|of)\s*(\d+)/i.exec(x.text.fr);
+    const e = /(\d+)\s*(?:rangées?|rows?)\s*(?:de|of)\s*(\d+)/i.exec(x.text.en);
+    return m && e && m[1] === e[1] && m[2] === e[2] ? { rows: Number(m[1]), per: Number(m[2]), text: `${m[1]} × ${m[2]}` } : null;
+  });
+  return rooms.every(Boolean) && rooms.every((r) => r!.rows * r!.per <= 60) ? (rooms as { rows: number; per: number; text: string }[]) : null;
+}
+/** The answer of an order ("rank of each card": 3,1,4,2) or a match (partner text of each left card, joined by |), as the card scenes read it. */
+function answerText(q: Raw, l: 'fr' | 'en'): string | null {
+  const a = q.answer;
+  const it = q.items;
+  if (a.kind === 'order' && a.sequence && Array.isArray(it)) return it.map((x) => a.sequence!.indexOf(x.id) + 1).join(',');
+  if (a.kind === 'match' && a.pairs && it && !Array.isArray(it)) return it.left.map((x) => it.right.find((y) => y.id === a.pairs!.find((p) => p[0] === x.id)?.[1])?.text[l] ?? '').join('|');
+  return null;
+}
+
 /** Builds the scene of an echecs question, or null when no echecs rule fits it (the shared router takes over). */
 export function routeEchecs(q: Raw): PilotScene | null {
   const dr = draftFor(q);
@@ -261,14 +288,15 @@ export function routeEchecs(q: Raw): PilotScene | null {
   const tx = (l: 'fr' | 'en') => `${q.story[l]} ${q.prompt[l]}`;
   const named = [...new Set([...namedObjects('echecs', tx('fr')), ...namedObjects('echecs', tx('en'))])];
   const a = q.answer;
+  const rooms = dr.mode === 'rooms' ? roomsOf(q) : null;
   const src = (l: 'fr' | 'en') => ({
     id: q.id,
     story: q.story[l],
     prompt: q.prompt[l],
     math_text: q.math_text?.[l],
     calc: a.calc,
-    visual: q.visual ?? null,
-    correctAnswer: typeof a.value === 'number' ? a.value : a.kind === 'choice' ? (q.choices?.find((c) => c.id === a.correct)?.text[l] ?? null) : null,
+    visual: rooms ? { kind: 'rooms', data: { rooms } } : (q.visual ?? null),
+    correctAnswer: typeof a.value === 'number' ? a.value : a.kind === 'choice' ? (q.choices?.find((c) => c.id === a.correct)?.text[l] ?? null) : rooms ? answerText(q, l) : null,
   });
   const setting = [dr.mode, dr.a ?? '', dr.b ?? '', `t${tone}`].join('.');
   const roomFr = ROOM_FR[room];
