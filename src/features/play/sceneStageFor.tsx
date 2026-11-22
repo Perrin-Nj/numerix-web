@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { appConfig } from '@/config/app';
 import type { Question } from '@/data/api/types';
 import { SceneStage, type SceneSpec, type StagePhase } from '@/game/scene-stage';
+import { runtimePlates, type RunItems } from '@/game/scene-stage/worlds/espace/plates';
 import { mergeReveal, type SceneQuestionPart } from '@/game/scene-stage/delivery';
 import { sceneApproved } from '@/game/scene-stage/approval';
 
@@ -18,12 +19,29 @@ export function sceneStageFor(q: Question | undefined, phase: StagePhase, correc
   if (!q || !base) return null;
   const spec: SceneSpec = mergeReveal(base, phase === 'question' ? null : reveal);
   const answer = typeof correctAnswer === 'number' || typeof correctAnswer === 'string' ? correctAnswer : null;
+  const reveal_ = phase !== 'question';
+  // the tag row paints the cards or choices the child already sees; their rank, partner and winner come from the released answer
+  const plates = !q.visual && spec.archetype === 'espace.tag-row' ? runtimePlates(q.items as RunItems | undefined, q.choices as (number | string)[], correctAnswer, reveal_) : null;
+  const visual = q.visual ?? (plates ? { kind: 'plates', data: plates } : undefined);
+  const shown = reveal_ ? answerShown(correctAnswer, q.kind === 'estimate') : undefined;
   return (
     <SceneStage
       spec={spec}
-      source={{ story: q.story ?? '', prompt: q.prompt ?? '', math_text: q.math_text, visual: q.visual, correctAnswer: answer }}
+      source={{ story: q.story ?? '', prompt: q.prompt ?? '', math_text: q.math_text, visual, correctAnswer: answer, shown }}
       phase={phase}
       fallback={fallback}
     />
   );
+}
+
+/** The answer as a badge text: a number, a text, a quotient with its remainder, or a rounded estimate (the number the explanation states). */
+export function answerShown(a: unknown, estimate: boolean): string | undefined {
+  if (typeof a === 'number') {
+    if (!estimate || a === 0) return String(a);
+    const p = 10 ** Math.floor(Math.log10(Math.abs(a)));
+    return `≈ ${Math.round(a / p) * p}`;
+  }
+  if (typeof a === 'string') return a;
+  if (Array.isArray(a) && a.length && a.every((x) => typeof x === 'number')) return (a as number[]).join(' r ');
+  return undefined;
 }

@@ -44,7 +44,7 @@ export default function Gauge({ scene }: ArchetypeProps) {
         {vals.map((v, k) => (
           <Tank key={k} i={k} lvl={v} from={v} max={mx} label={String.fromCharCode(65 + k)} />
         ))}
-        {R && <Plate v={`= ${vals.reduce((s, x) => s + x, 0)} L`} className="es-total" />}
+        {R && <Plate v={scene.shown?.startsWith('≈') ? `${scene.shown} L` : `= ${vals.reduce((s, x) => s + x, 0)} L`} className="es-total" />}
       </div>
     );
   } else if (d.x === 'two' || d.x === 'cmp') {
@@ -54,7 +54,7 @@ export default function Gauge({ scene }: ArchetypeProps) {
         <Tank i={0} lvl={a} from={a} max={mx} label="1" />
         {d.x === 'two' && <b className="es-op gg-plus">+</b>}
         <Tank i={1} lvl={b} from={b} max={mx} label="2" />
-        {R && <Plate v={d.x === 'two' ? `${a + b} L` : `${Math.abs(a - b)} L`} className="es-total" />}
+        {R && <Plate v={scene.shown?.startsWith('≈') ? `${scene.shown} L` : d.x === 'two' ? `${a + b} L` : `${Math.abs(a - b)} L`} className="es-total" />}
       </div>
     );
   } else {

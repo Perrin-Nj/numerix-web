@@ -57,6 +57,8 @@ export type SceneSource = {
   calc?: string;
   visual?: { kind: string; data?: Record<string, unknown> } | null;
   correctAnswer?: number | string | null;
+  /** The answer as the child reads it ("39", "≈ 600", "4 r 2"), set by the play screen once the answer is released; drawn on the picture at the reveal. */
+  shown?: string;
 };
 
 export type Cell = { x: number; y: number };
@@ -70,6 +72,8 @@ export type ResolvedScene = {
   revealed: boolean;
   /** The correct answer as text, only once revealed (order: rank of each card "2,1,3"; match: partner text per card joined by "|"; choice: its text). */
   answerText?: string;
+  /** The answer as text for a badge on the picture, only once revealed. */
+  shown?: string;
   signature: string;
 };
 

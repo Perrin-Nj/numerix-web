@@ -22,3 +22,17 @@ describe.skipIf(!fs.existsSync(FILE))('routed espace questions draw a scene', ()
     expect(bad).toEqual([]);
   });
 });
+
+describe.skipIf(!fs.existsSync(FILE))('espace order questions', () => {
+  it('the answer sequence is the displayed cards sorted by their key, both ways', () => {
+    const qs = (JSON.parse(fs.readFileSync(FILE, 'utf8')) as { questions: (RawQuestion & { answer: { kind: string; sequence: string[]; by: string } })[] }).questions;
+    const bad: string[] = [];
+    for (const q of qs.filter((x) => x.answer.kind === 'order')) {
+      const cards = q.items as { id: string; key: string }[];
+      const keys = q.answer.sequence.map((id) => Number(cards.find((c) => c.id === id)?.key));
+      const sorted = [...keys].sort((a, b) => (q.answer.by === 'desc' ? b - a : a - b));
+      if (keys.some(Number.isNaN) || keys.join() !== sorted.join() || new Set(q.answer.sequence).size !== cards.length) bad.push(q.id);
+    }
+    expect(bad).toEqual([]);
+  });
+});

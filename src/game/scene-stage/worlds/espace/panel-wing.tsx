@@ -43,7 +43,7 @@ export default function PanelWing({ scene, phase }: ArchetypeProps) {
             {sat && <div className="pw-sat"><Item g="probe" i={2} /></div>}
           </div>
         ))}
-        {R && <Plate v={`= ${total}`} className="es-total" />}
+        {R && <Plate v={scene.shown?.startsWith('≈') ? scene.shown : `= ${total}`} className="es-total" />}
       </div>
     </Frame>
   );
