@@ -96,7 +96,7 @@ export default function Chart({ scene, locale }: ArchetypeProps) {
           </div>
         )}
         <i className="ch-floor" />
-        <div className="ch-mascot">{world === 'echecs' ? <Pawn i={4} /> : <Glyph g={mascot} i={2} />}</div>
+        <div className="ch-mascot" data-star={star ? 1 : undefined}>{world === 'echecs' ? <Pawn i={4} /> : <Glyph g={mascot} i={2} />}</div>
         <Motes n={4} colour={skin.mote} />
       </Layer>
     </div>
