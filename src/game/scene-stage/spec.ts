@@ -5,7 +5,7 @@ export type Locale = 'fr' | 'en';
 
 /** Where a number (or a list of cells) comes from. `answer` is reveal only and never reaches the entrance. */
 export type BindSource =
-  | { from: 'text'; index: number }
+  | { from: 'text'; index: number; digits?: true }
   | { from: 'calc'; index: number }
   | { from: 'math_text'; index: number }
   | { from: 'visual'; pointer: string }

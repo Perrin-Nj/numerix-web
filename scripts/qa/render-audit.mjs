@@ -29,7 +29,7 @@ const probe = () => {
   const texts = [...st.querySelectorAll('svg text')].map((t) => t.textContent.trim()).filter(Boolean);
   const labels = [...st.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label')).filter(Boolean);
   const innerText = st.innerText.replace(/\s+/g, ' ').trim();
-  return { imgs, texts, labels, innerText, svgs: st.querySelectorAll('svg').length, kind: document.querySelector('main')?.dataset.qaKind ?? null };
+  return { imgs, texts, labels, innerText, svgs: st.querySelectorAll('svg').length, kind: document.querySelector('main')?.dataset.qaKind ?? null, drawn: Boolean(st.querySelector('[data-scene]')) };
 };
 
 async function shoot(q, vp, [tag, phase, wait]) {
@@ -64,6 +64,7 @@ async function worker() {
         shots[`${vp}-${ph[0]}`] = r;
         if (r.error) fails.push(`${vp}-${ph[0]}: ${r.error}`);
         if (r.errs?.length) fails.push(`${vp}-${ph[0]}: page error ${r.errs[0]}`);
+        if (r.probe?.kind === 'scene' && !r.probe.drawn) fails.push(`${vp}-${ph[0]}: scene stage fell back to the photo`);
         if (r.probe?.imgs.some((i) => !i.ok)) fails.push(`${vp}-${ph[0]}: broken image in stage`);
       }
       const pq = shots['phone-q'].probe, pr = shots['phone-r'].probe;

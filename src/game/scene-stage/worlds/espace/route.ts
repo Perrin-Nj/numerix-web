@@ -23,6 +23,7 @@ type Row = {
   ans?: boolean; // bind the numeric answer, reveal only
   vis?: string[]; // visual pointers bound as v0, v1...
   no?: string; // refused: no honest picture can bind the numbers
+  step?: boolean; // n0 = first written number, n1 = second minus first: the step of a sequence the story lists (the calc never reaches the child)
   b?: BindSource[]; // explicit sources bound as n0, n1, ... (a pictograph count and a text number)
   sel?: number[]; // grid: the visual cells the reveal points at (path: from, to; count: the counted cells; ring: the asked cell)
 };
@@ -99,7 +100,7 @@ export const ROWS: Record<string, Row> = {
   'espace.constellations.110': S('next', 'star', 'exterior', [0, 1, 2, 3, 4]),
   'espace.constellations.111': S('next', 'probe', 'exterior', [0, 1, 2, 3]),
   'espace.constellations.112': S('rule', 'star', 'control', [0, 1, 2, 3]),
-  'espace.constellations.113': S('arith4', 'star', 'exterior', [], { no: 'the step 4 is only in the calc (never sent to the child) and the spelled days (one, two) shift the text numbers in en' }),
+  'espace.constellations.113': S('arith4', 'star', 'exterior', [], { step: true }),
   'espace.constellations.114': T('star', 'control', 0, { noun: 'chain' }),
   // orbites: the solar wings
   'espace.orbites.101': W('one', 'exterior', [0, 1]),
@@ -318,6 +319,7 @@ export function routeEspace(q: RawQuestion): PilotScene | { id: string; skip: st
   const h = hash(q.id);
   const bind: Record<string, BindSource> = {};
   r.n?.forEach((idx, k) => (bind[`n${k}`] = { from: 'text', index: idx }));
+  if (r.step) Object.assign(bind, { n0: { from: 'text', index: 0, digits: true }, t1: { from: 'text', index: 1, digits: true }, n1: { from: 'derive', op: 'sub', a: 't1', b: 'n0' } });
   r.c?.forEach((idx, k) => (bind[`n${k}`] = { from: 'calc', index: idx }));
   r.vis?.forEach((p, k) => (bind[`v${k}`] = { from: 'visual', pointer: p }));
   r.b?.forEach((b, k) => (bind[`n${k}`] = b));

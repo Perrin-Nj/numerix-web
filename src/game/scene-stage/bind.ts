@@ -22,7 +22,8 @@ function pointer(root: unknown, ptr: string): unknown {
 function readNumber(b: BindSource, src: SceneSource): number | undefined {
   switch (b.from) {
     case 'text':
-      return numbersIn(`${src.story} ${src.prompt}`)[b.index];
+      // digits: only written digits count ("day two, 7" reads 7 in both languages; the spelled day is not a value)
+      return b.digits ? (`${src.story} ${src.prompt}`.match(/\d+/g) ?? []).map(Number)[b.index] : numbersIn(`${src.story} ${src.prompt}`)[b.index];
     case 'calc':
       return numbersIn(src.calc)[b.index];
     case 'math_text':
