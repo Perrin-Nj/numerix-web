@@ -10,6 +10,9 @@ import type { SceneSource, SceneSpec } from './spec';
 import { CAMERAS, MAX_PROPS } from './spec';
 import type { PilotScene } from './fixtures/pilot';
 import { routeEchecs } from './worlds/echecs/route';
+import { routeMedecine } from './worlds/medecine/route';
+import { compose } from './worlds/medecine/compositions';
+import { routeEspace } from './worlds/espace/route';
 
 type L = { fr: string; en: string };
 export type RawQuestion = {
@@ -20,8 +23,10 @@ export type RawQuestion = {
   prompt: L;
   math_text?: L;
   visual?: { kind: string; data?: Record<string, any> } | null; // eslint-disable-line @typescript-eslint/no-explicit-any
-  answer: { kind: string; value?: unknown; calc?: string; correct?: string };
+  answer: { kind: string; value?: unknown; calc?: string; correct?: string; sequence?: string[]; pairs?: string[][] };
   choices?: { id: string; text: L; [k: string]: unknown }[];
+  /** order and match questions: the cards the child moves (order: a list; match: left and right columns) */
+  items?: { id: string; text: L; key?: string }[] | { left: { id: string; text: L }[]; right: { id: string; text: L }[] };
 };
 export type Routed = PilotScene | { id: string; skip: string };
 
@@ -42,6 +47,11 @@ function source(q: RawQuestion, lang: 'fr' | 'en'): SceneSource {
   let correct: number | string | null = null;
   if (typeof a.value === 'number') correct = a.value;
   else if (a.kind === 'choice') correct = q.choices?.find((c) => c.id === a.correct)?.text[lang] ?? null;
+  else if (a.kind === 'order' && Array.isArray(q.items) && a.sequence) correct = q.items.map((it) => a.sequence!.indexOf(it.id) + 1).join(','); // rank of each card, in card order
+  else if (a.kind === 'match' && q.items && !Array.isArray(q.items) && a.pairs) {
+    const items = q.items;
+    correct = items.left.map((l) => items.right.find((r) => r.id === a.pairs!.find((pr) => pr[0] === l.id)?.[1])?.text[lang] ?? '').join('|');
+  }
   return { id: q.id, story: q.story[lang], prompt: q.prompt[lang], math_text: q.math_text?.[lang], calc: a.calc, visual: q.visual ?? null, correctAnswer: correct };
 }
 
@@ -89,6 +99,10 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
     const own = routeEchecs(q);
     if (own) return own;
   }
+  if (world === 'espace') {
+    const hand = routeEspace(q);
+    if (hand) return hand;
+  }
   const fr = source(q, 'fr');
   const en = source(q, 'en');
   const h = hash(q.id);
@@ -107,7 +121,14 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
     reveal: { ok: 'hop-wave' as const, ko: 'recount' as const },
   };
   const brief = { id: q.id, setting: [], camera: [], light: [], idle: [], hook: [], ok: [], ko: [] };
-  const out = (spec: Omit<SceneSpec, 'v' | 'subjects' | 'requires' | 'camera' | 'light' | 'hook' | 'reveal'> & Partial<SceneSpec>): Routed => ({ id: q.id, world, grade: q.grade, spec: { ...common, brief, ...spec } as SceneSpec, fr, en });
+  const med = world === 'medecine' ? compose(q.id) : null;
+  const dressed = med ? { ...common, room: med.room ?? common.room, camera: { ...common.camera, preset: med.camera }, light: { ...common.light, key: med.light }, hook: { ...common.hook, kind: med.hook } } : common;
+  const out = (spec: Omit<SceneSpec, 'v' | 'subjects' | 'requires' | 'camera' | 'light' | 'hook' | 'reveal'> & Partial<SceneSpec>): Routed => ({ id: q.id, world, grade: q.grade, spec: { ...dressed, brief, ...spec } as SceneSpec, fr, en });
+
+  if (world === 'medecine') {
+    const m = routeMedecine({ q, named, out: out as never, skip });
+    if (m) return m;
+  }
 
   if (v?.kind === 'clock' && (world === 'espace' || world === 'medecine') && typeof v.data?.hour === 'number') {
     const where = world === 'espace' ? (/s.approche|approach|arrive|arriv(?:e|ent|ing)/i.test(txtFr) ? 'approach' : /arrim|dock/i.test(txtFr) ? 'docked' : 'pad') : 'clinic';
@@ -134,10 +155,24 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
   // "n groups of m": the relation is the picture (n containers, m of the named object in each)
   const gf = groupPattern(txtFr);
   const ge = groupPattern(txtEn);
-  if (gf && ge && gf.i === ge.i) {
+  const overCap = !!gf && (gf.n * gf.m > MAX_PROPS || gf.n > 12);
+  // a grid that is a plain n x m mat is drawn as the grid itself (its own cells), not as groups
+  if (gf && ge && gf.i === ge.i && !(overCap && v?.kind === 'grid' && ((v.data?.cells ?? []) as unknown[]).length <= MAX_PROPS)) {
     const glyph = CELLISH.test(gf.noun) ? 'cell' : namedObjects(world, gf.noun).map(glyphOf).find(isGlyph);
     if (!glyph) return skip(`"${gf.n} ${gf.container} of ${gf.m} ${gf.noun}": the kit has no glyph for "${gf.noun}"`);
-    if (gf.n * gf.m > MAX_PROPS || gf.n > 12) return skip(`${gf.n} groups of ${gf.m} is over the cap`);
+    if (overCap && world === 'medecine' && gf.n <= 12) {
+      // too many to draw one by one: tens rods and ones in every container (bound n and m, nothing typed)
+      const gl2 = glyph === 'cell' ? 'mat' : glyph;
+      const nf2 = nounAlt('m', gl2);
+      return out({
+        archetype: 'medecine.group-tens',
+        setting: `medecine-group-${containerKind(gf.container)}`,
+        bind: { n: { from: 'text', index: gf.i }, m: { from: 'text', index: gf.i + 1 }, ...(typeof q.answer.value === 'number' ? { ans: { from: 'answer' as const, reveal_only: true } } : {}) }, // the plate shows the asked number, not always n x m
+        props: [{ id: 'groups', count: '$n', layout: 'group', lane: 'mid' }, { id: gl2, count: 0, layout: 'group', lane: 'mid' }],
+        alt: { fr: `{n} {n:groupe|groupes}, avec ${nf2.fr} dans chacun, rangés par dizaines.`, en: `{n} {n:group|groups}, with ${nf2.en} in each, packed in tens.` },
+      });
+    }
+    if (overCap) return skip(`${gf.n} groups of ${gf.m} is over the cap`);
     const nf = nounAlt('m', glyph);
     return out({
       archetype: `${world}.group-by`,
