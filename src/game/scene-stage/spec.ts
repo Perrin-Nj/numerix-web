@@ -32,6 +32,8 @@ export type SceneSpec = {
   archetype: string;
   setting: string;
   subjects: string[];
+  /** The room the generic archetypes stand in (kit/worlds.css): club, hall, study | clinic, waiting, pets | control, cargo, greenhouse, surface. */
+  room?: string;
   /** Story objects this scene draws for its question (objects.ts ids). check-scene-spec: every object the question names is listed here and drawable by the archetype. */
   requires?: string[];
   bind: Record<string, BindSource>;
@@ -66,6 +68,8 @@ export type ResolvedScene = {
   /** Visual kind and data when the question has one the child must read. */
   visual?: SceneSource['visual'];
   revealed: boolean;
+  /** The correct answer as text, only once revealed (order: rank of each card "2,1,3"; match: partner text per card joined by "|"; choice: its text). */
+  answerText?: string;
   signature: string;
 };
 
@@ -101,6 +105,6 @@ export function validateSpec(s: SceneSpec, knownArchetypes: readonly string[]): 
     } else if (p.count < 0 || p.count > MAX_PROPS) e.push(`prop ${p.id}: literal count ${p.count} out of 0..${MAX_PROPS}`);
   }
   const texts = [s.alt.fr, s.alt.en, ...(s.alt.reveal ? [s.alt.reveal.fr, s.alt.reveal.en] : [])];
-  for (const t of texts) for (const m of t.matchAll(/\{(\w+)\}/g)) if (!(m[1]! in s.bind)) e.push(`alt uses {${m[1]}} with no binding`);
+  for (const t of texts) for (const m of t.matchAll(/\{(\w+)(?::[^}]*)?\}/g)) if (!(m[1]! in s.bind)) e.push(`alt uses {${m[1]}} with no binding`);
   return e;
 }

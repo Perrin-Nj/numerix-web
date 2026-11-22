@@ -79,7 +79,7 @@
 
 .nx-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 
-.nx-replay { position: absolute; right: 6px; bottom: 6px; z-index: 6; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 9999px; border: 0; background: rgb(20 16 40 / 0.45); color: #fff; opacity: 0.8; cursor: pointer; }
+.nx-replay { position: absolute; right: 6px; top: 6px; z-index: 6; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 9999px; border: 0; background: rgb(20 16 40 / 0.45); color: #fff; opacity: 0.8; cursor: pointer; }
 .nx-replay:hover { opacity: 1; }
 .nx-replay:focus-visible { outline: 3px solid var(--focus-ring, #2d5bff); outline-offset: 2px; opacity: 1; }
 .nx-replay svg { width: 20px; height: 20px; }

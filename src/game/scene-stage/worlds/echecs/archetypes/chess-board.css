@@ -1,0 +1,39 @@
+/* echecs.chess-board: only transform, translate, scale and opacity animate */
+.ch-root { position: absolute; inset: 0; display: grid; place-items: center; --dur: 1.2s; }
+.ch-root[data-phase='ko'] { --dur: 2.2s; }
+.ch-board { position: relative; --s: min(calc(80cqw / var(--cols)), calc(62cqh / var(--rows))); width: calc(var(--cols) * var(--s)); height: calc(var(--rows) * var(--s)); margin: 0 0 8cqh 4cqw; box-shadow: 0 0 0 calc(var(--s) * 0.1) #5a3a24, 0 calc(var(--s) * 0.3) calc(var(--s) * 0.5) rgb(10 8 30 / 0.5); animation: ch-in 0.8s linear 0.2s backwards; }
+/* two quadrants of a 2 x 2 tile: top left and top right; the tile repeats */
+.ch-squares { position: absolute; inset: 0; --tl: #f0dcb4; --tr: #a46c45; background: repeating-conic-gradient(var(--tr) 0 25%, var(--tl) 0 50%) 0 0 / calc(var(--s) * 2) calc(var(--s) * 2); }
+.ch-squares[data-tl='dark'] { --tl: #a46c45; --tr: #f0dcb4; }
+.ch-ranks, .ch-files { position: absolute; display: grid; font: 800 calc(var(--s) * 0.32) / 1 var(--font-display, system-ui); color: #fff; pointer-events: none; }
+.ch-ranks { right: 100%; top: 0; bottom: 0; width: calc(var(--s) * 0.45); grid-template-rows: repeat(var(--rows), 1fr); margin-right: calc(var(--s) * 0.12); }
+.ch-files { top: 100%; left: 0; right: 0; height: calc(var(--s) * 0.45); grid-template-columns: repeat(var(--cols), 1fr); margin-top: calc(var(--s) * 0.12); }
+.ch-ranks i, .ch-files i { display: grid; place-items: center; font-style: normal; text-shadow: 0 0 3px rgb(20 24 50 / 0.95), 0 0 6px rgb(20 24 50 / 0.95); }
+.ch-pc, .ch-mark, .ch-trail, .ch-land { position: absolute; left: 0; top: 0; width: calc(100% / var(--cols)); height: calc(100% / var(--rows)); translate: calc(var(--x) * 100%) calc(var(--y) * 100%); }
+.ch-pc { z-index: 3; display: grid; place-items: center; padding: 3%; transform-origin: 50% 90%; animation: ch-drop 0.6s linear calc(0.5s + var(--i, 0) * 0.05s) backwards; }
+.ch-pc .gl { width: 100%; height: 100%; overflow: visible; }
+.ch-txt { font: 800 calc(var(--s) * 0.5) / 1 var(--font-display, system-ui); color: #2a2236; }
+.ch-n { position: absolute; right: -6%; top: -8%; min-width: 1.4em; padding: 0.1em 0.3em; border-radius: 99px; background: rgb(20 24 50 / 0.92); color: #fff; font: 800 calc(var(--s) * 0.32) / 1.2 var(--font-display, system-ui); text-align: center; animation: ch-pop 0.5s var(--nx-spring) calc(var(--rv-base, 0s) + 0.5s + var(--k) * 0.18s) backwards; }
+.ch-mark { z-index: 1; border-radius: 10%; animation: ch-pop 0.6s var(--nx-spring) calc(var(--rv-base, 0s) + 0.6s + var(--k) * 0.1s) backwards; }
+.ch-mark[data-tone='good'] { box-shadow: inset 0 0 0 calc(var(--s) * 0.08) #4fe08a; background: rgb(79 224 138 / 0.4); }
+.ch-mark:not([data-tone='good']) { background: radial-gradient(circle, rgb(110 190 255 / 0.95) 0 16%, transparent 18%); }
+.ch-trail { z-index: 2; background: radial-gradient(circle, #ffd36b 0 13%, transparent 15%); animation: ch-pop 0.4s linear calc(var(--rv-base, 0s) + 0.5s + var(--t) * var(--dur)) backwards; }
+.ch-land { z-index: 1; border-radius: 10%; box-shadow: inset 0 0 0 calc(var(--s) * 0.08) #ffd36b; background: rgb(255 211 107 / 0.35); animation: ch-pop 0.6s var(--nx-spring) calc(var(--rv-base, 0s) + 0.5s + var(--dur)) backwards; }
+.ch-gone { position: absolute; right: 0; top: 0; z-index: 2; width: calc(var(--k) * var(--s)); height: calc(var(--k) * var(--s)); background: repeating-linear-gradient(45deg, rgb(30 24 60 / 0.9) 0 6px, rgb(80 68 130 / 0.9) 6px 12px); box-shadow: inset 0 0 0 2px #fff6; animation: ch-pop 0.7s var(--nx-spring) 0.9s backwards; }
+.ch-ans { right: auto; left: 50%; top: auto; bottom: 0; translate: -50% 0; }
+.ch-board [data-mover] { z-index: 4; }
+[data-mover][data-legs='1'] { --go: ch-go1; --t: 1s; }
+[data-mover][data-legs='2'] { --go: ch-go2; --t: 1.5s; }
+[data-mover][data-legs='3'] { --go: ch-go3; --t: 2s; }
+.ch-root[data-phase='ok'] [data-mover] { animation: var(--go) var(--t) var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.5s) both, ch-squash 0.5s linear calc(var(--rv-base, 0s) + 0.5s + var(--dur)) backwards; }
+.ch-root[data-phase='ko'] [data-mover] { animation: var(--go) calc(var(--t) * 1.8) var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.6s) both; }
+.nx-stage[data-hook='breathe-gaps'][data-phase='question'] .ch-pc:first-of-type, .nx-stage[data-hook='ghost-finger'][data-phase='question'] .ch-pc:first-of-type { animation: ch-nudge 2.8s var(--nx-ease-io) calc(var(--hook-at, 0.4s) + 1s) infinite; }
+@keyframes ch-in { 0% { transform: translateY(-30cqh); opacity: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); } 25% { opacity: 1; } 70% { transform: scale(1.03, 0.97); } 100% { transform: none; } }
+@keyframes ch-drop { 0% { transform: translateY(-20cqh); opacity: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); } 30% { opacity: 1; } 70% { transform: scale(1.1, 0.9); } 100% { transform: none; } }
+@keyframes ch-pop { 0% { scale: 0.3; opacity: 0; } 60% { scale: 1.15; opacity: 1; } 100% { scale: 1; } }
+@keyframes ch-squash { 0%, 100% { transform: none; } 40% { transform: scale(1.18, 0.82); } 70% { transform: scale(0.95, 1.08); } }
+@keyframes ch-nudge { 0%, 100% { transform: none; } 40% { transform: translateY(-8%) rotate(-3deg); } }
+@keyframes ch-go1 { 0% { translate: calc((var(--x) + var(--mx0)) * 100%) calc((var(--y) + var(--my0)) * 100%); } 100% { translate: calc((var(--x) + var(--mx1)) * 100%) calc((var(--y) + var(--my1)) * 100%); } }
+@keyframes ch-go2 { 0% { translate: calc((var(--x) + var(--mx0)) * 100%) calc((var(--y) + var(--my0)) * 100%); } 50% { translate: calc((var(--x) + var(--mx1)) * 100%) calc((var(--y) + var(--my1)) * 100%); } 100% { translate: calc((var(--x) + var(--mx2)) * 100%) calc((var(--y) + var(--my2)) * 100%); } }
+@keyframes ch-go3 { 0% { translate: calc((var(--x) + var(--mx0)) * 100%) calc((var(--y) + var(--my0)) * 100%); } 33% { translate: calc((var(--x) + var(--mx1)) * 100%) calc((var(--y) + var(--my1)) * 100%); } 67% { translate: calc((var(--x) + var(--mx2)) * 100%) calc((var(--y) + var(--my2)) * 100%); } 100% { translate: calc((var(--x) + var(--mx3)) * 100%) calc((var(--y) + var(--my3)) * 100%); } }
+@media (prefers-reduced-motion: reduce) { .ch-board, .ch-pc, .ch-mark, .ch-trail, .ch-land, .ch-n, .ch-gone { animation: none !important; } }

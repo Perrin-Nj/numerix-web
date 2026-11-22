@@ -1,0 +1,49 @@
+/* medecine.waiting-room. The clock is the hero: about half the stage height. Hands, rings and glow reuse control-clock.css (.ck-*). */
+.wr-root { position: absolute; inset: 0; --u: min(1cqw, calc(100cqh / 46)); }
+.wr-door { position: absolute; right: 5%; top: 14%; width: 17%; height: 46%; border-radius: 8% 8% 0 0; background: linear-gradient(180deg, #8ed1c6, #5fb2a5); box-shadow: inset 0 0 0 0.8cqh #fff, 0 1cqh 1.6cqh rgb(10 40 60 / 0.25); }
+.wr-sign { position: absolute; right: 8%; top: 8%; width: 11%; height: 5%; border-radius: 99px; background: #fff; box-shadow: 0 0 0 0.5cqh #8ed1c6; }
+.wr-clock-wrap { position: absolute; left: 4%; top: 4%; width: min(60cqh, 50cqw); aspect-ratio: 1; }
+.wr-clock { width: 100%; }
+.wr-clock-shadow { position: absolute; left: 8%; right: -4%; bottom: -4%; height: 14%; border-radius: 50%; background: rgb(20 40 56 / 0.28); }
+.wr-digital { position: absolute; left: 50%; bottom: -9%; transform: translateX(-50%); font: 800 min(7cqw, 9cqh) / 1 var(--font-display, system-ui); color: #fff; background: rgb(20 40 56 / 0.88); padding: 0.16em 0.6em; border-radius: 99px; box-shadow: 0 0 0 0.5cqh #4fe08a; animation: wr-pop 0.7s var(--nx-spring) calc(var(--rv-base, 0s) + 1.1s) backwards; }
+@keyframes wr-pop { from { transform: translateX(-50%) scale(0); } }
+.wr-vet { position: absolute; right: 6%; bottom: 10%; width: min(20cqw, 40cqh); transform-origin: 50% 100%; }
+.wr-bench { position: absolute; left: 3%; right: 30%; bottom: 5%; height: 34%; display: flex; align-items: flex-end; justify-content: flex-start; gap: 1.5%; padding-left: 2%; }
+.wr-seat { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; border-radius: 30% 30% 12% 12% / 60% 60% 20% 20%; background: linear-gradient(180deg, #7ec8bd, #4fa89c); box-shadow: 0 1cqh 0 #3d8a80; }
+.wr-pet { position: relative; width: min(16cqw, 28cqh); margin-bottom: 8%; transform-origin: 50% 100%; animation: wr-in 0.7s var(--nx-spring) calc(0.5s + var(--i) * 0.16s) backwards; }
+.wr-pet-in { transform-origin: 50% 100%; animation: nx-breathe 3.4s var(--nx-ease-io) calc(var(--i) * 0.7s) infinite, wr-sway 7s var(--nx-ease-io) calc(var(--i) * 1.1s) infinite alternate; }
+.wr-pet .gl { width: 100%; height: auto; display: block; overflow: visible; }
+@keyframes wr-in { from { transform: translateX(-6cqw) scale(0.9, 1.08); opacity: 0; } }
+@keyframes wr-sway { from { rotate: -2deg; } to { rotate: 2.5deg; } }
+.nx-stage[data-phase='ok'] .wr-pet { animation: wr-hop 0.8s linear calc(var(--rv-base, 0s) + 0.6s + var(--i) * 0.2s) 2; }
+@keyframes wr-hop { 0%, 100% { transform: none; } 30% { transform: translateY(-4cqh) scale(0.97, 1.06); } 60% { transform: scale(1.05, 0.95); } }
+.nx-stage[data-phase='ko'] .wr-pet-in { animation: none; rotate: -7deg; transition: rotate 0.9s var(--nx-ease-io) calc(var(--rv-base, 0s) + 0.6s + var(--i) * 0.15s); }
+@media (prefers-reduced-motion: reduce) { .wr-pet, .wr-pet-in, .wr-digital { animation: none !important; } }
+.wr-root .md-decor { display: none; }
+/* very wide stages (desktop, TV): the line of animals stands to the right of the clock instead of in front of it */
+@container (min-aspect-ratio: 2 / 1) {
+  .wr-clock-wrap { left: calc(50% - min(60cqh, 50cqw) / 2); }
+  .wr-root .wr-dress { left: 8% !important; }
+  .wr-bench { left: 2%; right: calc(50% + min(60cqh, 50cqw) / 2 + 2%); height: 40%; }
+  .wr-pet { width: min(calc((48cqw - min(60cqh, 50cqw) / 2) / 4 - 1.5cqw), 34cqh); }
+  .wr-vet { width: min(14cqw, 48cqh); }
+}
+
+/* the hands wind on from the start time to the answer's time; no loop animation may fight the transition */
+.wr-sweep .ck-hand { animation: none !important; transition: rotate 2.2s cubic-bezier(0.4, 0, 0.2, 1) 0.5s; }
+
+/* room dressing: every id picks one of four, so the 17 clock scenes do not share one picture */
+.wr-dress { position: absolute; left: 62%; top: 12%; width: 14%; aspect-ratio: 1; }
+.wr-dress::before, .wr-dress::after { content: ''; position: absolute; }
+.wr-root[data-dress='0'] .wr-dress { left: 64%; top: 10%; width: 12%; aspect-ratio: 3 / 4; border-radius: 6%; background: #fff; box-shadow: 0 0 0 0.6cqh #f2b36b; }
+.wr-root[data-dress='0'] .wr-dress::before { inset: 14% 18% 40%; background: #5ab9aa; border-radius: 12%; }
+.wr-root[data-dress='0'] .wr-dress::after { inset: 66% 18% 14%; background: repeating-linear-gradient(180deg, #c8d6d2 0 18%, transparent 18% 40%); }
+.wr-root[data-dress='1'] .wr-dress { left: 62%; top: 30%; width: 9%; aspect-ratio: 1 / 1.6; }
+.wr-root[data-dress='1'] .wr-dress::before { left: 12%; right: 12%; bottom: 0; height: 36%; background: #c2704f; border-radius: 8% 8% 24% 24%; }
+.wr-root[data-dress='1'] .wr-dress::after { left: 0; right: 0; top: 0; bottom: 30%; background: radial-gradient(ellipse at 30% 60%, #4aa86a 0 30%, transparent 32%), radial-gradient(ellipse at 70% 45%, #5fbf7e 0 32%, transparent 34%), radial-gradient(ellipse at 50% 25%, #3f9a5f 0 30%, transparent 32%); }
+.wr-root[data-dress='2'] .wr-dress { left: 60%; top: 34%; width: 18%; aspect-ratio: 1.5; border-radius: 10%; background: linear-gradient(180deg, rgb(150 215 235 / 0.8), rgb(80 170 205 / 0.8)); box-shadow: 0 0 0 0.7cqh #fff; }
+.wr-root[data-dress='2'] .wr-dress::before { left: 22%; top: 36%; width: 24%; height: 18%; border-radius: 50% 20% 20% 50%; background: #ff9d5c; }
+.wr-root[data-dress='2'] .wr-dress::after { left: 62%; top: 52%; width: 18%; height: 14%; border-radius: 50% 20% 20% 50%; background: #ffd36b; }
+.wr-root[data-dress='3'] .wr-dress { left: 60%; top: 24%; width: 20%; height: 3%; border-radius: 99px; background: #e8d6b8; box-shadow: 0 0.8cqh 1cqh rgb(10 40 60 / 0.25); }
+.wr-root[data-dress='3'] .wr-dress::before { left: 6%; bottom: 100%; width: 22%; height: 700%; background: #fff; border-radius: 12%; box-shadow: 0 0 0 0.4cqh #8ed1c6; }
+.wr-root[data-dress='3'] .wr-dress::after { left: 38%; bottom: 100%; width: 22%; height: 500%; background: #f2877a; border-radius: 12%; box-shadow: calc(var(--u, 1cqw) * 7) 0 0 #7fd0c7; }

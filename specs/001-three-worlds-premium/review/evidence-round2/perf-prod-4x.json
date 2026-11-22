@@ -1,0 +1,80 @@
+{
+ "espace.horloge.pilot-approach": {
+  "label": "Une très grande horloge ronde dans la salle de contrôle, avec une petite et une grande aiguille. Dehors, une fusée, la station et un petit drone. L’heure est 2 h 05.",
+  "role": "img",
+  "nodes": 99,
+  "layers": 4,
+  "svgs": 3,
+  "frames": 555,
+  "p50": 16.7,
+  "p95": 18,
+  "over20": 0.7,
+  "flashHz": 0.71,
+  "tier": "full"
+ },
+ "medecine.doses.001": {
+  "label": "Un chiot regarde un flacon de dose gradué jusqu’à 20. Il y a 12 gouttes dedans et de la place au-dessus. Le compte-gouttes ajoute les 8 gouttes qui manquent.",
+  "role": "img",
+  "nodes": 222,
+  "layers": 3,
+  "svgs": 28,
+  "frames": 556,
+  "p50": 16.7,
+  "p95": 18.1,
+  "over20": 0.9,
+  "flashHz": 0.28,
+  "tier": "full"
+ },
+ "echecs.partie.011": {
+  "label": "Un échiquier de 5 colonnes et 4 rangées, avec 20 éléments posés.",
+  "role": "img",
+  "nodes": 113,
+  "layers": 2,
+  "svgs": 22,
+  "frames": 557,
+  "p50": 16.7,
+  "p95": 18.3,
+  "over20": 2.2,
+  "flashHz": 0.22,
+  "tier": "full"
+ },
+ "medecine.pansements.003": {
+  "label": "Un tapis de la clinique de 4 colonnes et 8 rangées, avec 32 éléments posés.",
+  "role": "img",
+  "nodes": 139,
+  "layers": 2,
+  "svgs": 34,
+  "frames": 556,
+  "p50": 16.6,
+  "p95": 18.1,
+  "over20": 1.1,
+  "flashHz": 0.22,
+  "tier": "full"
+ },
+ "espace.etoiles.103": {
+  "label": "Des groupes d’objets dans l’espace : 4, 10.",
+  "role": "img",
+  "nodes": 91,
+  "layers": 2,
+  "svgs": 16,
+  "frames": 483,
+  "p50": 16.7,
+  "p95": 18.1,
+  "over20": 1,
+  "flashHz": 0.24,
+  "tier": "full"
+ },
+ "echecs.tournoi.002": {
+  "label": "Un graphique de 2 colonnes, chaque colonne est une pile de personnages.",
+  "role": "img",
+  "nodes": 80,
+  "layers": 2,
+  "svgs": 9,
+  "frames": 556,
+  "p50": 16.6,
+  "p95": 18,
+  "over20": 0.7,
+  "flashHz": 0.22,
+  "tier": "full"
+ }
+}
