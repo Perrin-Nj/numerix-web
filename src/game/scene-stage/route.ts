@@ -46,6 +46,11 @@ function source(q: RawQuestion, lang: 'fr' | 'en'): SceneSource {
   let correct: number | string | null = null;
   if (typeof a.value === 'number') correct = a.value;
   else if (a.kind === 'choice') correct = q.choices?.find((c) => c.id === a.correct)?.text[lang] ?? null;
+  else if (a.kind === 'order' && Array.isArray(q.items) && a.sequence) correct = q.items.map((it) => a.sequence!.indexOf(it.id) + 1).join(','); // rank of each card, in card order
+  else if (a.kind === 'match' && q.items && !Array.isArray(q.items) && a.pairs) {
+    const items = q.items;
+    correct = items.left.map((l) => items.right.find((r) => r.id === a.pairs!.find((pr) => pr[0] === l.id)?.[1])?.text[lang] ?? '').join('|');
+  }
   return { id: q.id, story: q.story[lang], prompt: q.prompt[lang], math_text: q.math_text?.[lang], calc: a.calc, visual: q.visual ?? null, correctAnswer: correct };
 }
 
@@ -157,7 +162,7 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
       return out({
         archetype: 'medecine.group-tens',
         setting: `medecine-group-${containerKind(gf.container)}`,
-        bind: { n: { from: 'text', index: gf.i }, m: { from: 'text', index: gf.i + 1 } },
+        bind: { n: { from: 'text', index: gf.i }, m: { from: 'text', index: gf.i + 1 }, ...(typeof q.answer.value === 'number' ? { ans: { from: 'answer' as const, reveal_only: true } } : {}) }, // the plate shows the asked number, not always n x m
         props: [{ id: 'groups', count: '$n', layout: 'group', lane: 'mid' }, { id: gl2, count: 0, layout: 'group', lane: 'mid' }],
         alt: { fr: `{n} {n:groupe|groupes}, avec ${nf2.fr} dans chacun, rangés par dizaines.`, en: `{n} {n:group|groups}, with ${nf2.en} in each, packed in tens.` },
       });

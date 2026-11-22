@@ -68,6 +68,8 @@ export type ResolvedScene = {
   /** Visual kind and data when the question has one the child must read. */
   visual?: SceneSource['visual'];
   revealed: boolean;
+  /** The correct answer as text, only once revealed (order: rank of each card "2,1,3"; match: partner text per card joined by "|"; choice: its text). */
+  answerText?: string;
   signature: string;
 };
 

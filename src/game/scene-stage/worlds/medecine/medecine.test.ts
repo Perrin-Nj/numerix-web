@@ -93,4 +93,13 @@ describe.skipIf(!fs.existsSync(seed))('medecine reveal numbers', () => {
   it('the animals the story names are in the routed scene', () => {
     expect(routed('medecine.peluches.007').r.spec.requires).toContain('giraffe');
   });
+  it('order and match cards: ranks and partner texts reach the reveal, nothing before it', () => {
+    const { q, r } = routed('medecine.horaire.011');
+    expect(r.spec.archetype).toBe('medecine.card-row');
+    const o = resolveScene(r.spec, { story: r.fr.story, prompt: r.fr.prompt, visual: r.fr.visual, correctAnswer: r.fr.correctAnswer }, { reveal: true });
+    expect(o.answerText).toBe('4,1,3,2'); // 7 h 45 first, then 8 h 30, 9 h, 10 h 15
+    expect(resolveScene(r.spec, r.fr).answerText).toBeUndefined();
+    expect(q.answer.kind).toBe('order');
+    expect(resolveScene(routed('medecine.horaire.012').r.spec, routed('medecine.horaire.012').r.fr, { reveal: true }).answerText).toBe('trois heures et demie|six heures et quart|dix heures moins le quart');
+  });
 });

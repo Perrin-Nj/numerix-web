@@ -52,7 +52,7 @@ export default function GroupTens({ scene }: ArchetypeProps) {
             </div>
           ))}
         </div>
-        {scene.revealed && <b className="gp-total">{n * m}</b>}
+        {scene.revealed && <b className="gp-total">{scene.values.ans ?? n * m}</b>}
         <Motes n={4} colour="rgb(255 245 210 / 0.9)" />
       </Layer>
     </div>

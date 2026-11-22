@@ -6,7 +6,7 @@ import type { Routed, RawQuestion } from '../../route';
 import type { SceneSpec } from '../../spec';
 
 /** Archetypes this world owns (registry.ts adds them to its loaders and meta). */
-export const MEDECINE_ARCHETYPES = ['medecine.thermometer', 'medecine.scale', 'medecine.ruler', 'medecine.waiting-room', 'medecine.tile-floor'] as const;
+export const MEDECINE_ARCHETYPES = ['medecine.thermometer', 'medecine.scale', 'medecine.ruler', 'medecine.waiting-room', 'medecine.tile-floor', 'medecine.card-row'] as const;
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 export type MedCtx = {
@@ -75,6 +75,24 @@ export function routeMedecine(c: MedCtx): Routed | null {
         fr: 'Le sol de la salle d’attente : {cols} colonnes et {rows} rangées de carreaux' + (rug ? ', avec un tapis posé dans un coin.' : ', bleus ou jaunes.'),
         en: 'The waiting room floor: {cols} columns and {rows} rows of tiles' + (rug ? ', with a rug in one corner.' : ', blue or yellow.'),
         reveal: { fr: 'Il y a {ans} carreaux à compter.', en: 'There are {ans} tiles to count.' },
+      },
+    });
+  }
+
+  // cards that carry their own text (times, masses, sums): the cards are the picture; order and match change at the reveal
+  const gcells = (v.kind === 'grid' ? (v.data?.cells ?? []) : []) as { label?: { fr?: string; en?: string } }[];
+  if (v.kind === 'grid' && v.data?.rows === 1 && gcells.length >= 2 && gcells.length <= 6 && gcells.every((c) => c.label?.fr && !/^img:/.test(c.label.fr))) {
+    return out({
+      archetype: 'medecine.card-row',
+      setting: `clinic-cards-${q.answer.kind}`,
+      requires: named,
+      bind: { n: { from: 'visual', pointer: '/data/cells' }, ...ans },
+      props: [],
+      hook: { kind: 'drop-in', at_ms: 400 },
+      alt: {
+        fr: '{n} cartes de la clinique, chacune avec son nombre ou son heure écrit dessus.',
+        en: '{n} clinic cards, each with its number or time written on it.',
+        reveal: { fr: 'Les cartes se rangent ou se relient dans le bon ordre.', en: 'The cards move or pair up in the right order.' },
       },
     });
   }

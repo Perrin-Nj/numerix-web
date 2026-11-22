@@ -40,6 +40,7 @@ const LOADERS: Record<string, () => Promise<ArchetypeModule>> = {
   'medecine.ruler': () => import('./worlds/medecine/ruler'),
   'medecine.group-tens': () => import('./worlds/medecine/group-tens'),
   'medecine.waiting-room': () => import('./worlds/medecine/waiting-room'),
+  'medecine.card-row': () => import('./worlds/medecine/card-row'),
   'medecine.tile-floor': () => import('./worlds/medecine/tile-floor'),
   ...ESPACE_LOADERS,
 };
@@ -73,6 +74,7 @@ ARCHETYPE_META['medecine.thermometer'] = gridBurst(clinicFx, '#bfe6dc', 'medecin
 ARCHETYPE_META['medecine.scale'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', MEDX);
 ARCHETYPE_META['medecine.group-tens'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', [...MEDX, 'bandage', 'treat', 'kibble', 'drop', 'mat']);
 ARCHETYPE_META['medecine.waiting-room'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', MEDX);
+ARCHETYPE_META['medecine.card-row'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', CLINIC);
 ARCHETYPE_META['medecine.tile-floor'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', [...MEDX, 'mat']);
 ARCHETYPE_META['medecine.ruler'] = gridBurst(clinicFx, '#bfe6dc', 'medecine', MEDX);
 ARCHETYPE_META['espace.sky-count'] = gridBurst(spaceFx, '#0c1633', 'espace', SPACE);
