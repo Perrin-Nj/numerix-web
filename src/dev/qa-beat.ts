@@ -2,6 +2,10 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import type { MediaRef, Question } from '@/data/api/types';
+import { routeQuestion, type RawQuestion } from '@/game/scene-stage/route';
+import { PILOT_SCENES } from '@/game/scene-stage/fixtures/pilot';
+import { espaceClockDocked } from '@/game/scene-stage/fixtures/espace-clock';
+import type { SceneSpec } from '@/game/scene-stage';
 
 /**
  * Render-audit helper (dev only). Rebuilds the Beat the API would send for a bank question, from the seed JSON
@@ -113,6 +117,13 @@ function resolve(c: Crit, qid: string, b: string, child = ''): { asset: Asset | 
 
 const ref = (a: Asset): MediaRef => ({ id: a.id, alt: a.alt, width: a.w, height: a.h, color: a.color, lqip: a.lqip, srcset: a.widths.map((w) => ({ w, url: `${BASE.replace(/\/$/, '')}/${a.id}-${w}.webp` })) });
 
+/** The scene spec the API will send with the question: the routed one (same source as the scene gate), or null when routing refuses. */
+export function sceneSpecFor(world: string, seed: unknown): SceneSpec | null {
+  const raw = seed as RawQuestion;
+  const r = [...PILOT_SCENES, espaceClockDocked].find((p) => p.id === raw.id) ?? routeQuestion(world as 'echecs' | 'medecine' | 'espace', raw);
+  return 'spec' in r ? r.spec : null;
+}
+
 export function qaBeat(id: string): QaBeat | null {
   const s = allSeeds().get(id);
   if (!s) return null;
@@ -145,6 +156,8 @@ export function qaBeat(id: string): QaBeat | null {
     }
   }
   q.media = media;
+  const spec = sceneSpecFor(s.world, s);
+  if (spec) (q as Question & { scene?: SceneSpec }).scene = spec;
   const a = s.answer;
   const correctAnswer =
     a.kind === 'choice' ? choiceValue(t(s.choices?.find((c) => c.id === a.correct)?.text)) :

@@ -22,6 +22,7 @@ type Row = {
   noun?: string; // key of NOUN when it differs from the glyph
   ans?: boolean; // bind the numeric answer, reveal only
   vis?: string[]; // visual pointers bound as v0, v1...
+  no?: string; // refused: no honest picture can bind the numbers
   b?: BindSource[]; // explicit sources bound as n0, n1, ... (a pictograph count and a text number)
   sel?: number[]; // grid: the visual cells the reveal points at (path: from, to; count: the counted cells; ring: the asked cell)
 };
@@ -98,7 +99,7 @@ export const ROWS: Record<string, Row> = {
   'espace.constellations.110': S('next', 'star', 'exterior', [0, 1, 2, 3, 4]),
   'espace.constellations.111': S('next', 'probe', 'exterior', [0, 1, 2, 3]),
   'espace.constellations.112': S('rule', 'star', 'control', [0, 1, 2, 3]),
-  'espace.constellations.113': S('arith4', 'star', 'exterior', [], { c: [0, 1] }),
+  'espace.constellations.113': S('arith4', 'star', 'exterior', [], { no: 'the step 4 is only in the calc (never sent to the child) and the spelled days (one, two) shift the text numbers in en' }),
   'espace.constellations.114': T('star', 'control', 0, { noun: 'chain' }),
   // orbites: the solar wings
   'espace.orbites.101': W('one', 'exterior', [0, 1]),
@@ -311,6 +312,7 @@ export function undrawn(named: string[], r: Row): string | null {
 export function routeEspace(q: RawQuestion): PilotScene | { id: string; skip: string } | null {
   const r = ROWS[q.id];
   if (!r) return null;
+  if (r.no) return { id: q.id, skip: r.no };
   const fr = src(q, 'fr');
   const en = src(q, 'en');
   const h = hash(q.id);

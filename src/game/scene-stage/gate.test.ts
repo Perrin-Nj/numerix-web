@@ -4,7 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, it } from 'vitest';
+import { describe, it, vi } from 'vitest';
+import { photoFallback } from '@/dev/stage-check';
+
+vi.hoisted(() => { process.env.NEXT_PUBLIC_FEATURE_SCENES = 'true'; });
 import { hasProvenance, numbersIn, resolveScene } from './bind';
 import { describeScene } from './describe';
 import { glyphOf, namedObjects, type World } from './objects';
@@ -48,6 +51,8 @@ describe.skipIf(!OUT)('scene gate', () => {
           res[q.id] = { pass: false, reasons: why };
           continue;
         }
+        const photo = photoFallback(q, r.spec);
+        if (photo) add(photo);
         for (const p of checkScene(r)) add(`${p.rule}: ${p.detail}`);
         const { spec } = r;
         meta[q.id] = { archetype: spec.archetype, requires: spec.requires };
