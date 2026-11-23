@@ -43,13 +43,13 @@ export function values(c: Ctx, p: Extract<BayPlan, { kind: 'values' }>) {
   });
   c.tick((a) => {
     pieces.forEach((m, i) => {
-      m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.1 - i * 0.15) / 0.6), 0.001) * 1.5);
+      m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.1 - i * 0.15) / 0.6), 0.001) * 2.2);
     });
     flat.forEach(({ i, j, k }) => {
-      let x = px(i) + 1.1;
-      let y = 0.1 + j * 0.2;
+      let x = px(i) + 1.5;
+      let y = 0.1 + j * 0.24;
       let z = 0.8;
-      let s = 1.5 * Math.max(pop((a.enter * 2 - 0.15 - k * 0.02) / 0.5), 0.001);
+      let s = 1.9 * Math.max(pop((a.enter * 2 - 0.15 - k * 0.02) / 0.5), 0.001);
       if (p.ans !== null) {
         if (p.mode === 'sum') {
           const f = ease((a.e * 2.6 - 0.2 - k * 0.04) / 0.5);
@@ -117,7 +117,7 @@ export function rect(c: Ctx, p: Extract<BayPlan, { kind: 'rect' }>) {
         const k = (r - 1) * cols + q - 1;
         const lit = p.total !== null && (mode === 'area' ? stag(a.e, k, cols * rows, 0.1, 0.85, 0.2) > 0.5 : mode === 'frame' ? edge(q, r) && a.e > 0.3 : false);
         tiles.set(k, px(q), py(r), lit ? 0.1 : 0, pop((a.enter * 2 - 0.1 - k * 0.01) / 0.5));
-        tiles.tint(k, lit ? 1 : (q + r) % 2 ? 0.95 : 0.7, lit ? 0.8 : (q + r) % 2 ? 0.85 : 0.62, lit ? 0.25 : (q + r) % 2 ? 0.71 : 0.5);
+        tiles.tint(k, lit ? 1 : (q + r) % 2 ? 1 : 0.62, lit ? 0.8 : (q + r) % 2 ? 0.9 : 0.4, lit ? 0.25 : (q + r) % 2 ? 0.7 : 0.22);
       }
     }
     tiles.commit();

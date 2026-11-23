@@ -21,7 +21,7 @@ export function board(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
     for (let q = 1; q <= p.cols; q++) {
       const dark = (q + r + (p.dark ? 1 : 0)) % 2 === 0;
       tiles.set((r - 1) * p.cols + q - 1, px(q), py(r), 0, 1);
-      const rgb: [number, number, number] = p.checker === 'chess' ? (dark ? [0.71, 0.53, 0.39] : [0.95, 0.85, 0.71]) : dark ? [0.56, 0.85, 0.82] : [1, 0.83, 0.42];
+      const rgb: [number, number, number] = p.checker === 'chess' ? (dark ? [0.5, 0.3, 0.16] : [1, 0.94, 0.8]) : dark ? [0.56, 0.85, 0.82] : [1, 0.83, 0.42];
       tiles.tint((r - 1) * p.cols + q - 1, rgb[0], rgb[1], rgb[2]);
     }
   }

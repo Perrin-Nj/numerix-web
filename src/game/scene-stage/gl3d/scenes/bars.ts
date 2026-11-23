@@ -48,7 +48,7 @@ export function bars(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
       if (it.label) plate(c, it.label, 'q', -5.6, y + 0.5, 0.8, 0.9);
     });
   }
-  const sc = p.pict ? Math.min(0.62, 8 / Math.max(...p.items.map((i) => i.v), 1), 4.4 / n) * 1.6 : Math.min(1.7, (11 / n / (p.items.some((i) => i.v > 12) ? 3 : 1)) * 0.8 + 0.4);
+  const sc = p.pict ? Math.min(0.62, 8 / Math.max(...p.items.map((i) => i.v), 1), 4.4 / n) * 2.0 : Math.min(2.0, (11 / n / (p.items.some((i) => i.v > 12) ? 3 : 1)) * 0.8 + 0.6);
   const sp = sparkles(c);
   let fired = false;
   c.tick((a) => {

@@ -22,8 +22,8 @@ export const PAL = { gold: '#ffd166', amber: '#ffb347', teal: '#4fd1c5', pink: '
 export type EnvTheme = 'space' | 'hall' | 'clinic';
 const THEME = {
   space: { bg: '#2a2342', wall: '#6a5584', floor: '#d9b58a', win: '#0f1636', hemi: ['#ffe9c7', '#6b4f7a'] as const },
-  hall: { bg: '#3a2c20', wall: '#8a6a4a', floor: '#d8c7a4', win: '#9fc7e3', hemi: ['#fff1d6', '#7a5a3a'] as const },
-  clinic: { bg: '#cfeee6', wall: '#bfe6dc', floor: '#f1e6d0', win: '#e9fbf6', hemi: ['#ffffff', '#9fd5c8'] as const },
+  hall: { bg: '#6e4a2a', wall: '#cfa070', floor: '#ecdcb4', win: '#c3e5f8', hemi: ['#fff6e0', '#a07850'] as const },
+  clinic: { bg: '#cfeee6', wall: '#a9e0d2', floor: '#f6ecd6', win: '#f3fffb', hemi: ['#ffffff', '#8fcfc0'] as const },
 };
 const LIGHT: Record<string, { c: string; p: [number, number, number] }> = {
   'warm-left': { c: '#ffd9a0', p: [-7, 9, 5] },
@@ -75,7 +75,7 @@ export function buildEnv(scene: Scene, theme: EnvTheme, light: string, own: <T e
     scene.add(gm);
   } else {
     // hall: tall wooden pillars; clinic: pale shelf frames. Plain boxes, same depth cue as the gantry.
-    const col = theme === 'hall' ? '#b58a5a' : '#ffffff';
+    const col = theme === 'hall' ? '#e0b684' : '#ffffff';
     for (const s of [-1, 1]) {
       const b = new Mesh(own(new BoxGeometry(0.6, 8, 0.6)), own(new MeshStandardMaterial({ color: col, roughness: 0.8 })));
       b.position.set(s * 5.2, 4, -3.6);

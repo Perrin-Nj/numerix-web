@@ -11,9 +11,10 @@ const known = (o: string) => WT.has(o) || ['person', 'star', 'crew'].includes(o)
 
 export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | null {
   const world = scene.spec.archetype.split('.')[0]!;
+  const orig = scene.spec.fb ?? scene.spec.archetype; // the 2.5D archetype this scene replaces (the router records it as `fb` once it draws in 3D)
   const R = scene.revealed;
   const setting = scene.spec.setting;
-  if (scene.spec.archetype === 'medecine.card-row') {
+  if (orig === 'medecine.card-row') {
     const cells = ((scene.visual?.data ?? {}) as { cells?: { label?: L }[] }).cells ?? [];
     const labels = cells.map((c) => c.label?.[locale] ?? '');
     if (!labels.length || labels.length > 6 || labels.some((t) => !t)) return null;
@@ -24,7 +25,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const noun = (scene.spec.requires ?? []).find((r) => known(r) || ['dog', 'cat', 'rabbit'].includes(r));
     return { kind: 'tags', token: noun ? tokenOf(noun) : 'card', labels, win: null, rank: rank && rank.length === labels.length && rank.every((x) => Number.isFinite(x)) ? rank : null, pair: pair && pair.length === labels.length ? pair : null, ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
   }
-  if (scene.spec.archetype === 'echecs.compare-take') {
+  if (orig === 'echecs.compare-take') {
     const mode = setting.split('.')[0];
     const v = scene.values;
     const pieces = scene.spec.props.filter((p) => p.count === 1).map((p, k) => ({ token: tokenOf(p.id.replace(/-\d+$/, '')), coins: v[`p${k}`] ?? Number.NaN }));
@@ -37,7 +38,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const vals = pieces.map((p) => p.coins);
     return { kind: 'values', mode, pieces, x: 0, ans: R ? (mode === 'sum' ? vals.reduce((a, b) => a + b, 0) : vals.length === 2 ? Math.abs(vals[0]! - vals[1]!) : Math.max(...vals)) : null };
   }
-  if (scene.spec.archetype === 'echecs.perimeter-grid') {
+  if (orig === 'echecs.perimeter-grid') {
     const [m0 = '', obj = '', unit = ''] = setting.split('.');
     const v = scene.values;
     const w = v.w;
@@ -51,10 +52,10 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     void obj;
     return { kind: 'rect', mode, w, h, unit: unit === 'u' ? '' : unit, cols: mode === 'frame' ? Math.min(w, 10) : cols, rows: mode === 'frame' ? Math.min(w, 10) : rows, total: R ? total : null };
   }
-  const stairs0 = scene.spec.archetype === 'echecs.stairs';
+  const stairs0 = orig === 'echecs.stairs';
   const fallback = stairs0 ? glyphName(setting.split('.')[1], 'pawn') : glyphName(setting.split('-').pop(), world === 'echecs' ? 'pawn' : 'cell');
-  const stairs = scene.spec.archetype === 'echecs.stairs' && (scene.visual?.kind === 'bars' || scene.visual?.kind === 'pictograph');
-  if (scene.spec.archetype === 'echecs.hall-groups') {
+  const stairs = orig === 'echecs.stairs' && (scene.visual?.kind === 'bars' || scene.visual?.kind === 'pictograph');
+  if (orig === 'echecs.hall-groups') {
     const [hm = '', obj = '', holder = ''] = setting.split('.');
     const v = scene.values;
     if (!known(obj)) return null;
@@ -85,7 +86,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const style = stairs ? 'stairs' : /thermometers/.test(setting) ? 'thermo' : /-scales/.test(setting) ? 'scale' : 'stack';
     return { kind: 'bars', style, token: tokenOf(glyphName(items[0]!.icon, fallback)), pict, items: items.map(({ label, v }) => ({ label, v })), max: Math.max(d.max ?? 0, ...items.map((i) => i.v), 1), ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
   }
-  const chess = scene.spec.archetype.endsWith('chess-board');
+  const chess = orig.endsWith('chess-board');
   const isGrid = /-grid-/.test(setting) && scene.visual?.kind === 'grid';
   if ((chess && setting.startsWith('board.')) || isGrid) {
     const d = scene.visual?.data as (BoardData & { cells?: { x: number; y: number; label?: L }[] }) | undefined;
