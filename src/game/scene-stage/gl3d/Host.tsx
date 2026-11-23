@@ -60,7 +60,13 @@ function Canvas3D({ scene, plan, phase, onWeak }: ArchetypeProps & { plan: NonNu
     // the engine lives as long as the canvas: scene and plan changes go through `show`
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced]);
-  return <canvas ref={canvas} aria-hidden data-bay={plan.kind} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />;
+  return (
+    <>
+      <canvas ref={canvas} aria-hidden data-bay={plan.kind} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }} />
+      {/* a soft vignette keeps the eye on the middle of the room */}
+      <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', boxShadow: 'inset 0 0 70px rgba(30,15,40,0.28)' }} />
+    </>
+  );
 }
 
 export default function Gl3dHost(props: ArchetypeProps) {

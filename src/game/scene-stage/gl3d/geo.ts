@@ -73,8 +73,11 @@ export function tokenGeo(t: Token): BufferGeometry {
       return merge([paint(new CylinderGeometry(0.1, 0.34, 0.6, 8), 0x8fe3d6, at(0, 0.3, 0)), paint(new CylinderGeometry(0.1, 0.1, 0.28, 8), 0xdff7f2, at(0, 0.72, 0))]);
     case 'tool':
       return merge([paint(new CylinderGeometry(0.06, 0.06, 0.8, 6), 0x9b6633, at(0, 0.4, 0)), paint(new BoxGeometry(0.46, 0.16, 0.12), 0xb8c2cc, at(0, 0.78, 0))]);
-    case 'card':
-      return paint(new BoxGeometry(0.6, 0.8, 0.06), 0xfff3d6, at(0, 0.4, 0, -0.2, 0, 0));
+    case 'card': {
+      const plate = new CylinderGeometry(0.5, 0.5, 0.1, 20);
+      plate.scale(1.25, 1, 1);
+      return merge([paint(plate, 0xfff3d6, at(0, 0.45, 0, Math.PI / 2, 0, 0)), paint(new SphereGeometry(0.14, 6, 4), 0xff8fb1, at(0, 0.45, 0.07)), paint(new SphereGeometry(0.07, 6, 4), 0xff8fb1, at(-0.2, 0.62, 0.07)), paint(new SphereGeometry(0.07, 6, 4), 0xff8fb1, at(0.2, 0.62, 0.07))]);
+    }
     case 'comet':
       return merge([paint(new OctahedronGeometry(0.34, 0), 0xcfe8ff, at(0, 0.5, 0)), paint(new ConeGeometry(0.28, 1.1, 6), 0x8fc7ff, at(-0.7, 0.5, 0, 0, 0, Math.PI / 2))]);
     case 'probe':

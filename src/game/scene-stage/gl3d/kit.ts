@@ -5,6 +5,7 @@ import {
 } from 'three';
 import type { Ctx } from './engine';
 import { gantryGeo } from './geo';
+import { clinicProps, hallFloorTexture, hallProps } from './env-props';
 
 export const ease = (x: number) => 1 - (1 - MathUtils.clamp(x, 0, 1)) ** 3;
 /** Overshoot pop-in, 0 to 1 (then settles). */
@@ -22,8 +23,8 @@ export const PAL = { gold: '#ffd166', amber: '#ffb347', teal: '#4fd1c5', pink: '
 export type EnvTheme = 'space' | 'hall' | 'clinic';
 const THEME = {
   space: { bg: '#2a2342', wall: '#6a5584', floor: '#d9b58a', win: '#0f1636', hemi: ['#ffe9c7', '#6b4f7a'] as const },
-  hall: { bg: '#6e4a2a', wall: '#cfa070', floor: '#ecdcb4', win: '#c3e5f8', hemi: ['#fff6e0', '#a07850'] as const },
-  clinic: { bg: '#cfeee6', wall: '#a9e0d2', floor: '#f6ecd6', win: '#f3fffb', hemi: ['#ffffff', '#8fcfc0'] as const },
+  hall: { bg: '#7a5230', wall: '#e3b98a', floor: '#ecdcb4', win: '#c3e5f8', hemi: ['#fff6e0', '#a07850'] as const },
+  clinic: { bg: '#dff5ee', wall: '#c8eee4', floor: '#f6ecd6', win: '#f3fffb', hemi: ['#ffffff', '#8fcfc0'] as const },
 };
 const LIGHT: Record<string, { c: string; p: [number, number, number] }> = {
   'warm-left': { c: '#ffd9a0', p: [-7, 9, 5] },
@@ -61,9 +62,14 @@ export function buildEnv(scene: Scene, theme: EnvTheme, light: string, own: <T e
     mesh.receiveShadow = !basic;
     scene.add(mesh);
   };
-  slab(34, 18, T.floor, 0, 0, 0, -Math.PI / 2);
+  if (theme === 'hall') {
+    const fl = new Mesh(own(new PlaneGeometry(34, 18)), own(new MeshStandardMaterial({ map: hallFloorTexture(own), roughness: 0.8 })));
+    fl.rotation.x = -Math.PI / 2;
+    fl.receiveShadow = true;
+    scene.add(fl);
+  } else slab(34, 18, T.floor, 0, 0, 0, -Math.PI / 2);
   slab(34, 12, T.wall, 0, 4, -5);
-  slab(9.4, 4.4, T.win, 0, 4.6, -4.95, 0, true);
+  if (theme === 'space') slab(9.4, 4.4, T.win, 0, 4.6, -4.95, 0, true);
   if (theme === 'space') {
     const a = new Float32Array(90 * 3);
     for (let i = 0; i < 90; i++) a.set([(((i * 37) % 100) / 100) * 9 - 4.5, (((i * 61) % 100) / 100) * 3.8 + 2.8, -4.85], i * 3);
@@ -74,14 +80,8 @@ export function buildEnv(scene: Scene, theme: EnvTheme, light: string, own: <T e
     gm.castShadow = true;
     scene.add(gm);
   } else {
-    // hall: tall wooden pillars; clinic: pale shelf frames. Plain boxes, same depth cue as the gantry.
-    const col = theme === 'hall' ? '#e0b684' : '#ffffff';
-    for (const s of [-1, 1]) {
-      const b = new Mesh(own(new BoxGeometry(0.6, 8, 0.6)), own(new MeshStandardMaterial({ color: col, roughness: 0.8 })));
-      b.position.set(s * 5.2, 4, -3.6);
-      b.castShadow = true;
-      scene.add(b);
-    }
+    if (theme === 'hall') hallProps(scene, own);
+    else clinicProps(scene, own);
   }
 }
 

@@ -9,11 +9,11 @@ const piece = (name: string): BufferGeometry => {
   const d = 0xc98a4b;
   switch (name) {
     case 'pawn':
-      return merge([base(d), paint(new CylinderGeometry(0.1, 0.24, 0.5, 10), c, at(0, 0.38, 0)), paint(new SphereGeometry(0.2, 10, 8), c, at(0, 0.74, 0))]);
+      return merge([base(d), paint(new CylinderGeometry(0.1, 0.24, 0.5, 10), c, at(0, 0.38, 0)), paint(new TorusGeometry(0.15, 0.04, 6, 12), 0xffd166, at(0, 0.58, 0, Math.PI / 2, 0, 0)), paint(new SphereGeometry(0.2, 10, 8), c, at(0, 0.74, 0))]);
     case 'rook':
-      return merge([base(d), paint(new CylinderGeometry(0.24, 0.3, 0.66, 10), c, at(0, 0.45, 0)), paint(new CylinderGeometry(0.32, 0.32, 0.16, 10), c, at(0, 0.84, 0)), paint(new BoxGeometry(0.12, 0.12, 0.12), c, at(0.2, 0.98, 0)), paint(new BoxGeometry(0.12, 0.12, 0.12), c, at(-0.2, 0.98, 0)), paint(new BoxGeometry(0.12, 0.12, 0.12), c, at(0, 0.98, 0.2))]);
+      return merge([base(d), paint(new CylinderGeometry(0.24, 0.3, 0.66, 10), c, at(0, 0.45, 0)), paint(new CylinderGeometry(0.32, 0.32, 0.16, 10), c, at(0, 0.84, 0)), paint(new BoxGeometry(0.12, 0.12, 0.12), c, at(0.2, 0.98, 0)), paint(new BoxGeometry(0.12, 0.12, 0.12), c, at(-0.2, 0.98, 0)), paint(new BoxGeometry(0.12, 0.12, 0.12), c, at(0, 0.98, 0.2)), paint(new BoxGeometry(0.12, 0.12, 0.12), c, at(0, 0.98, -0.2)), paint(new TorusGeometry(0.27, 0.04, 6, 12), 0xffd166, at(0, 0.7, 0, Math.PI / 2, 0, 0))]);
     case 'knight':
-      return merge([base(d), paint(new CylinderGeometry(0.2, 0.28, 0.5, 8), c, at(0, 0.38, 0)), paint(new BoxGeometry(0.28, 0.5, 0.5), c, at(0, 0.82, 0.1, 0.5, 0, 0)), paint(new ConeGeometry(0.08, 0.2, 4), c, at(0.08, 1.12, -0.05)), paint(new ConeGeometry(0.08, 0.2, 4), c, at(-0.08, 1.12, -0.05))]);
+      return merge([base(d), paint(new CylinderGeometry(0.2, 0.28, 0.5, 8), c, at(0, 0.38, 0)), paint(new BoxGeometry(0.28, 0.5, 0.5), c, at(0, 0.82, 0.1, 0.5, 0, 0)), paint(new ConeGeometry(0.08, 0.2, 4), c, at(0.08, 1.12, -0.05)), paint(new ConeGeometry(0.08, 0.2, 4), c, at(-0.08, 1.12, -0.05)), paint(new BoxGeometry(0.2, 0.32, 0.3), c, at(0, 0.66, 0.38, 0.9, 0, 0)), paint(new BoxGeometry(0.08, 0.5, 0.14), 0x8a5a2b, at(0, 0.9, -0.2, -0.3, 0, 0)), paint(new SphereGeometry(0.05, 6, 4), 0x2d2140, at(0.15, 0.92, 0.3))]);
     case 'bishop':
       return merge([base(d), paint(new ConeGeometry(0.26, 0.8, 10), c, at(0, 0.5, 0)), paint(new SphereGeometry(0.16, 8, 6), c, at(0, 0.98, 0)), paint(new SphereGeometry(0.06, 6, 4), c, at(0, 1.18, 0))]);
     case 'queen':
@@ -29,7 +29,8 @@ function animal(body: number, ear: 'point' | 'tall' | 'floppy' | 'round' | 'none
   const parts: BufferGeometry[] = [paint(new SphereGeometry(0.34, 10, 8), body, at(0, 0.36, 0).scale({ x: o.long ? 1.5 : 1.1, y: 0.9, z: 0.9 } as never))];
   const hy = 0.62 + neck;
   if (neck) parts.push(paint(new CylinderGeometry(0.1, 0.13, neck, 6), body, at(0.18, 0.6 + neck / 2, 0)));
-  parts.push(paint(new SphereGeometry(0.22, 10, 8), body, at(0.22, hy, 0)), paint(new SphereGeometry(0.04, 6, 4), 0x2d2140, at(0.38, hy + 0.04, 0.1)), paint(new SphereGeometry(0.04, 6, 4), 0x2d2140, at(0.38, hy + 0.04, -0.1)));
+  for (const [x, z] of [[0.18, 0.16], [0.18, -0.16], [-0.18, 0.16], [-0.18, -0.16]] as const) parts.push(paint(new SphereGeometry(0.1, 6, 4), body, at(x, 0.08, z)));
+  parts.push(paint(new SphereGeometry(0.12, 8, 6), 0xfff3e6, at(0.38, hy - 0.06, 0)), paint(new SphereGeometry(0.05, 6, 4), 0x2d2140, at(0.49, hy - 0.02, 0)), paint(new SphereGeometry(0.22, 10, 8), body, at(0.22, hy, 0)), paint(new SphereGeometry(0.05, 6, 4), 0x2d2140, at(0.36, hy + 0.08, 0.1)), paint(new SphereGeometry(0.05, 6, 4), 0x2d2140, at(0.36, hy + 0.08, -0.1)), paint(new SphereGeometry(0.1, 6, 4), 0xff9ec4, at(0.3, hy - 0.04, 0.16)), paint(new SphereGeometry(0.1, 6, 4), 0xff9ec4, at(0.3, hy - 0.04, -0.16)));
   const e = (z: number) => {
     if (ear === 'point') return paint(new ConeGeometry(0.07, 0.2, 4), body, at(0.2, hy + 0.26, z));
     if (ear === 'tall') return paint(new CylinderGeometry(0.05, 0.06, 0.42, 5), body, at(0.18, hy + 0.36, z));
