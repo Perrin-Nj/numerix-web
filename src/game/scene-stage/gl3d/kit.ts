@@ -1,7 +1,7 @@
 // Shared 3D kit: environments per world, number plates, counted-object instancing, sparkles, reveal helpers. Kind low-poly look, warm palette.
 import {
   AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DynamicDrawUsage, Fog, HemisphereLight, InstancedMesh, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  Object3D, PlaneGeometry, Points, PointsMaterial, SRGBColorSpace, Sprite, SpriteMaterial, type Scene,
+  type Material, Object3D, PlaneGeometry, Points, PointsMaterial, SRGBColorSpace, Sprite, SpriteMaterial, type Scene,
 } from 'three';
 import type { Ctx } from './engine';
 import { gantryGeo } from './geo';
@@ -93,7 +93,7 @@ export function solid(c: Ctx, roughness = 0.65) {
 export function colour(c: Ctx, hex: string, o: { emissive?: number; opacity?: number; roughness?: number } = {}) {
   return c.own(new MeshStandardMaterial({ color: hex, emissive: o.emissive ? hex : '#000000', emissiveIntensity: o.emissive ?? 0, roughness: o.roughness ?? 0.4, transparent: o.opacity !== undefined, opacity: o.opacity ?? 1, depthWrite: o.opacity === undefined }));
 }
-export function mesh(c: Ctx, g: BufferGeometry, m: MeshStandardMaterial, shadow = true) {
+export function mesh(c: Ctx, g: BufferGeometry, m: Material, shadow = true) {
   const x = new Mesh(c.own(g), m);
   x.castShadow = shadow;
   x.receiveShadow = shadow;

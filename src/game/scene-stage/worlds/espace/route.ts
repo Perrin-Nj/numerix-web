@@ -5,8 +5,7 @@ import type { BindSource, SceneSpec } from '../../spec';
 import { CAMERAS } from '../../spec';
 import type { PilotScene } from '../../fixtures/pilot';
 import { namedObjects } from '../../objects';
-import { numbersIn, resolveScene } from '../../bind';
-import { ARCHETYPE_OF, bayPlan } from '../../gl3d/plan';
+import { numbersIn } from '../../bind';
 import type { RawQuestion } from '../../route';
 import type { EsRoom } from './Rooms';
 
@@ -350,13 +349,6 @@ export function routeEspace(q: RawQuestion): PilotScene | { id: string; skip: st
     brief: { id: q.id, setting: [], camera: [], light: [], idle: [], hook: [], ok: [], ko: [] },
     alt: alt(r, q),
   };
-  // the 3D scene of the same row when its shape has one (the 2.5D archetype stays as the fallback the 3D host draws)
-  try {
-    const plan = bayPlan(resolveScene(spec, fr, { reveal: true }));
-    if (plan && bayPlan(resolveScene(spec, fr))) spec.archetype = ARCHETYPE_OF[plan.kind];
-  } catch {
-    /* an unbindable scene is refused by the gate, not here */
-  }
   return { id: q.id, world: 'espace', grade: q.grade, spec, fr, en } as PilotScene;
 }
 export type { L };

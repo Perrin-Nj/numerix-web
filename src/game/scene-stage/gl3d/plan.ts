@@ -8,18 +8,21 @@ export type BayPlan =
   | { kind: 'tags'; token: Token; labels: string[]; win: number | null; rank: number[] | null }
   | { kind: 'share'; a: number; b: number; holders: number | null; left: number | null }
   | { kind: 'pile'; mode: 'add' | 'sub' | 'pile'; token: Token; a: number; b: number; packed: boolean; total: number | null }
+  | { kind: 'grid'; mode: 'path' | 'count' | 'ring'; cols: number; rows: number; cells: { x: number; y: number; label: string }[]; sel: number[]; target: number | null; ans: number | null }
+  | { kind: 'clock'; hour: number; minute: number; rockets: number }
   | { kind: 'track'; lo: number; hi: number; steps: number; labels: number[]; at: number; mark: number | null; gap: [number, number] | null; ans: number | null };
 
 /** The 2.5D archetype that draws the same setting; the 3D scene falls back to it. */
 export function fallbackOf(scene: ResolvedScene): string {
+  if (scene.spec.setting.startsWith('espace-clock-')) return 'espace.control-clock';
   const mode = scene.spec.setting.split(':')[1] ?? '';
-  return mode === 'tags' ? 'espace.tag-row' : mode === 'gauge' ? 'espace.gauge' : mode === 'hop' ? 'espace.hop-line' : 'espace.room-count';
+  return mode === 'tags' ? 'espace.tag-row' : mode === 'gauge' ? 'espace.gauge' : mode === 'hop' ? 'espace.hop-line' : mode === 'grid' ? 'espace.star-grid' : 'espace.room-count';
 }
 
 /** Bound numbers n0..n7 in order, the ones that exist. */
 const nums = (s: ResolvedScene): number[] => Array.from({ length: 8 }, (_, k) => s.values[`n${k}`]).filter((v): v is number => v !== undefined);
 /** The registered 3D archetype id of a plan: they share one host module, the id names the family for the gate and the API list. */
-export const ARCHETYPE_OF: Record<BayPlan['kind'], string> = { tanks: 'espace.bay3d', tags: 'espace.bay3d', share: 'espace.bay3d', pile: 'espace.pile3d', track: 'espace.track3d' };
+export const ARCHETYPE_OF: Record<BayPlan['kind'], string> = { tanks: 'espace.bay3d', tags: 'espace.bay3d', share: 'espace.bay3d', pile: 'espace.pile3d', track: 'espace.track3d', clock: 'espace.clock3d', grid: 'espace.grid3d' };
 
 const niceMax = (v: number) => {
   const m = 10 ** Math.floor(Math.log10(Math.max(v, 1)));
@@ -29,10 +32,27 @@ export const MAX_3D = 60;
 export const PACK = 10;
 
 /** Null when this scene shape has no 3D picture (the caller then draws the 2.5D archetype). */
-export function bayPlan(scene: ResolvedScene): BayPlan | null {
+export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPlan | null {
   const [, mode = '', g = '', , x = ''] = scene.spec.setting.split(':');
   const R = scene.revealed;
   const N = nums(scene);
+  if (scene.spec.setting.startsWith('espace-clock-')) {
+    if (scene.spec.setting !== 'espace-clock-pad') return null; // approach and docked views draw the station: the 2.5D scene keeps them
+    const { hour, minute = 0, rockets = 1 } = scene.values;
+    return hour === undefined ? null : { kind: 'clock', hour, minute, rockets: Math.max(1, Math.min(6, rockets)) };
+  }
+  if (mode === 'grid') {
+    const [gm = '', ...rest] = x.split('.');
+    if (gm !== 'path' && gm !== 'count' && gm !== 'ring') return null; // rover and panels keep their 2.5D scene
+    const cols = scene.values.cols;
+    const rows = scene.values.rows;
+    const cells = ((scene.visual?.data as { cells?: { x: number; y: number; label?: { fr?: string; en?: string } }[] } | undefined)?.cells ?? []).slice(0, 12).map((c) => ({ x: c.x, y: c.y, label: c.label?.[locale] ?? '' }));
+    if (!cols || !rows || cols > 6 || rows > 6 || !cells.length || cells.some((c) => c.x < 1 || c.y < 1 || c.x > cols || c.y > rows)) return null;
+    const sel = rest.map(Number).filter((k) => Number.isInteger(k) && k >= 0 && k < cells.length);
+    if (!sel.length || (gm === 'path' && sel.length < 2)) return null;
+    // "which square is it": the asked cell stays a "?" until the reveal
+    return { kind: 'grid', mode: gm, cols, rows, cells, sel: R ? sel : [], target: gm === 'ring' && !R ? sel[0]! : null, ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
+  }
   if (mode === 'gauge' && x === 'bars') {
     const bars = (scene.visual?.data as { bars?: { value: number }[] } | undefined)?.bars ?? [];
     const vals = bars.map((b) => b.value).filter((v) => Number.isFinite(v) && v >= 0);

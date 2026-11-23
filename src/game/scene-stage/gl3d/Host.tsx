@@ -64,7 +64,7 @@ function Canvas3D({ scene, plan, phase, onWeak }: ArchetypeProps & { plan: NonNu
 
 export default function Gl3dHost(props: ArchetypeProps) {
   const { scene } = props;
-  const plan = useMemo(() => bayPlan(scene), [scene]);
+  const plan = useMemo(() => bayPlan(scene, props.locale), [scene, props.locale]);
   const [ok, setOk] = useState<boolean | null>(null); // null on the server and at first paint: nothing drawn, no flash of the wrong picture
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect

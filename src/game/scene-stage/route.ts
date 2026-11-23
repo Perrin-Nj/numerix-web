@@ -2,7 +2,8 @@
 // with every number bound to the question. Pure and node runnable: used by the coverage check, the dev route and (until the API serves `scene`) the play screen.
 // A question that no rule fits is REFUSED with a reason, never given a wrong scene or a substitute glyph (a star is not a person, a pawn is not a chair);
 // the play screen then falls back to the neutral stage plus the question's own visual.
-import { numbersIn, numbersWithPos } from './bind';
+import { numbersIn, numbersWithPos, resolveScene } from './bind';
+import { ARCHETYPE_OF, bayPlan } from './gl3d/plan';
 import { CONTAINERS, glyphOf, namedObjects, nounAlt, type World } from './objects';
 import { GLYPHS } from './kit/glyphs';
 import { roomFor } from './kit/worlds';
@@ -93,7 +94,24 @@ function countedObject(world: World, v: NonNullable<RawQuestion['visual']>, name
   return { glyph: g ?? 'cell' };
 }
 
+/** An espace scene whose shape has a 3D picture draws it (archetype espace.*3d); the 2.5D archetype of the same setting stays as the 3D host's fallback. */
+function to3d(r: Routed): Routed {
+  if ('skip' in r) return r;
+  try {
+    const plan = bayPlan(resolveScene(r.spec, r.fr, { reveal: true }));
+    if (plan && bayPlan(resolveScene(r.spec, r.fr))) r.spec.archetype = ARCHETYPE_OF[plan.kind];
+  } catch {
+    /* an unbindable scene is refused by the gate, not here */
+  }
+  return r;
+}
+
 export function routeQuestion(world: World, q: RawQuestion): Routed {
+  const r = routeInner(world, q);
+  return world === 'espace' ? to3d(r) : r;
+}
+
+function routeInner(world: World, q: RawQuestion): Routed {
   const skip = (why: string) => ({ id: q.id, skip: why });
   if (world === 'echecs') {
     const own = routeEchecs(q);
