@@ -53,7 +53,7 @@ export function gantryGeo(): BufferGeometry {
     parts.push(b(s * 4.6, 4, 0, 0.3, 8, 0.3), b(s * 5.4, 4, 0, 0.3, 8, 0.3));
     for (let k = 0; k < 4; k++) parts.push(b(s * 5, 1 + k * 2, 0, 0.9, 0.12, 0.12, 0.7 * (k % 2 ? 1 : -1)));
   }
-  parts.push(b(0, 7.9, 0, 11, 0.3, 0.3), b(0, 5.2, 0, 11, 0.12, 0.12));
+  parts.push(b(0, 7.9, 0, 11, 0.3, 0.3)); // no low cross beam: it would cut through the plates
   return merge(parts);
 }
 

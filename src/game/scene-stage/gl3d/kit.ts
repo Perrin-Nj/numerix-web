@@ -70,7 +70,7 @@ export function buildEnv(scene: Scene, theme: EnvTheme, light: string, own: <T e
     const g = own(new BufferGeometry().setAttribute('position', new BufferAttribute(a, 3)));
     scene.add(new Points(g, own(new PointsMaterial({ color: '#fff3c4', size: 0.07, sizeAttenuation: true }))));
     const gm = new Mesh(own(gantryGeo()), own(new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.7 })));
-    gm.position.set(0, 0, -3.6);
+    gm.position.set(0, 0, -4.4);
     gm.castShadow = true;
     scene.add(gm);
   } else {
@@ -103,31 +103,37 @@ export function mesh(c: Ctx, g: BufferGeometry, m: Material, shadow = true) {
 
 /** A number plate: a camera-facing sprite with canvas-drawn digits. */
 export function plate(c: Ctx, text: string, tone: 'n' | 'q' | 'win' | 'out', x: number, y: number, z: number, s = 1): Sprite {
+  const k = Math.max(s, 0.9); // below 0.9 the digits fall under 11 px on a 390 px phone
+  const W = Math.min(640, Math.max(200, 70 + 44 * text.length));
   const cv = document.createElement('canvas');
-  cv.width = 256;
+  cv.width = W;
   cv.height = 128;
   const g = cv.getContext('2d')!;
   g.fillStyle = tone === 'win' ? PAL.gold : tone === 'q' ? PAL.cream : tone === 'out' ? '#ffd9d0' : '#ffffff';
   g.strokeStyle = '#4a3a5a';
   g.lineWidth = 8;
   g.beginPath();
-  g.roundRect(8, 8, 240, 112, 30);
+  g.roundRect(8, 8, W - 16, 112, 30);
   g.fill();
   g.stroke();
   g.fillStyle = PAL.ink;
   g.font = 'bold 72px system-ui, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(text, 128, 68, 220);
+  g.fillText(text, W / 2, 68, W - 36);
   const tex = c.own(new CanvasTexture(cv));
   tex.colorSpace = SRGBColorSpace;
   const sp = new Sprite(c.own(new SpriteMaterial({ map: tex, transparent: true, depthTest: false })));
   sp.position.set(x, y, z);
-  sp.scale.set(1.6 * s, 0.8 * s, 1);
+  sp.userData.sx = 0.8 * k * (W / 128);
+  sp.userData.sy = 0.8 * k;
+  sp.scale.set(sp.userData.sx, sp.userData.sy, 1);
   sp.renderOrder = 10;
   c.root.add(sp);
   return sp;
 }
+/** Scale a plate to k times its natural size (0 hides it): the pop-in of a reveal plate. */
+export const fit = (sp: Sprite, k: number) => sp.scale.set(sp.userData.sx * k, sp.userData.sy * k, 1);
 
 const tc = new Color();
 /** n identical objects as ONE instanced draw call. `set` places object k (position, uniform scale, y rotation, optional colour). */

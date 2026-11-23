@@ -2,7 +2,7 @@
 import { AdditiveBlending, BoxGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight } from 'three';
 import type { Ctx } from '../engine';
 import { crateGeo, rocketGeo, tankFrameGeo, tokenGeo } from '../geo';
-import { PAL, colour, counted, ease, plate, pop, solid, sparkles } from '../kit';
+import { PAL, colour, counted, ease, fit, plate, pop, solid, sparkles } from '../kit';
 import type { BayPlan } from '../plan';
 
 type P<K extends BayPlan['kind']> = Extract<BayPlan, { kind: K }>;
@@ -103,7 +103,7 @@ export function tags(c: Ctx, p: P<'tags'>) {
       const f2 = ease(a.e * 2 - 0.5 - i * 0.12);
       if (it.extra) {
         it.extra.position.x = px;
-        it.extra.scale.set(1.6 * 0.9 * f2, 0.8 * 0.9 * f2, 1);
+        fit(it.extra, f2);
       }
       if (it.line) {
         it.line.position.set(px, 0.5, 0.6 + 0.9 * f2);
@@ -123,7 +123,7 @@ export function share(c: Ctx, p: P<'share'>) {
   const crateG = c.own(crateGeo(2));
   const sol = solid(c);
   const H = Math.max(holders ?? 0, 1);
-  const cx = (h: number) => 0.4 + (h % 4) * 2.1;
+  const cx = (h: number) => -0.2 + (h % 4) * 2.0;
   const cz = (h: number) => 1.0 - Math.floor(h / 4) * 2.2;
   const crates = Array.from({ length: H }, (_, h) => {
     const m = new Mesh(crateG, sol);

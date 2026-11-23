@@ -3,7 +3,7 @@
 import { BoxGeometry, Mesh, MathUtils } from 'three';
 import type { Ctx } from '../engine';
 import { tokenGeo } from '../geo';
-import { colour, counted, ease, plate, pop, solid, sparkles } from '../kit';
+import { colour, counted, ease, fit, plate, pop, solid, sparkles } from '../kit';
 import type { BayPlan } from '../plan';
 
 export function chain(c: Ctx, p: Extract<BayPlan, { kind: 'chain' }>) {
@@ -36,8 +36,8 @@ export function chain(c: Ctx, p: Extract<BayPlan, { kind: 'chain' }>) {
     ghost.position.y = pos[n - 1]!.y - 0.5 + Math.sin(a.t * 1.6) * 0.1;
     (ghost.material as import('three').MeshStandardMaterial).opacity = MathUtils.lerp(0.3, 1, f);
     beams.forEach((b, k) => (b.scale.x = b.scale.y = 1 + 0.5 * Math.sin(a.t * 4 - k)));
-    if (tags) tags.scale.set(1.6 * 1.2 * f, 0.8 * 1.2 * f, 1);
-    steps.forEach((s, k) => s.scale.set(1.6 * 0.7 * ease(a.e * 2 - 0.4 - k * 0.1), 0.8 * 0.7 * ease(a.e * 2 - 0.4 - k * 0.1), 1));
+    if (tags) fit(tags, 1.2 * f);
+    steps.forEach((s, k) => fit(s, ease(a.e * 2 - 0.4 - k * 0.1)));
     if (!fired && a.ok && p.next !== null && f > 0.9) {
       fired = true;
       sp.go(pos[n - 1]!.x, pos[n - 1]!.y, 0.4);

@@ -1,7 +1,7 @@
 // Fuel and water in litres as real glass tanks: add and sub (the level moves), steps (down then up), two (two tanks poured into a third), cmp (two tanks and their gap).
 import { BoxGeometry, type Group, Mesh } from 'three';
 import type { Ctx } from '../engine';
-import { PAL, colour, ease, plate, pop, sparkles } from '../kit';
+import { PAL, colour, ease, fit, plate, pop, sparkles } from '../kit';
 import type { BayPlan } from '../plan';
 import { tankKit } from './bay';
 
@@ -51,7 +51,7 @@ export function gauge(c: Ctx, p: Extract<BayPlan, { kind: 'gauge' }>) {
     }
     if (endTag) {
       const k = ease(anim.e * 2 - 0.6);
-      endTag.scale.set(1.6 * 1.2 * k, 0.8 * 1.2 * k, 1);
+      fit(endTag, 1.2 * k);
     }
     if (!fired && anim.ok && anim.e > 0.8) {
       fired = true;

@@ -50,7 +50,10 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
   groups.forEach((g, gi) => plate(c, `${g.n}`, gi ? 'q' : 'n', g.cx, 3.1, 0.6));
   if (two) plate(c, '+', 'n', 0, 2.2, 0.6, 0.7);
   if (mode === 'sub') plate(c, `− ${b}`, 'out', 4.6, 2.6, 1.2, 0.9);
-  items.filter((i) => i.pack).forEach((i) => plate(c, `×${PACK}`, 'q', i.x, 1.5, i.z + 0.4, 0.6));
+  groups.forEach((g) => {
+    const first = items.find((i) => i.pack && Math.abs(i.x - g.cx) < wide);
+    if (packed && first && g.n >= PACK) plate(c, `×${PACK}`, 'q', g.cx, 2.2, 1.6, 0.9); // one legend per group: a crate is ten
+  });
   if (p.total !== null && mode !== 'pile') plate(c, `${p.total}`, 'win', 0, 4.4, 0.6, 1.3);
   let fired = false;
   c.tick((a) => {
