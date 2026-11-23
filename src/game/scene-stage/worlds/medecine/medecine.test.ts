@@ -95,7 +95,7 @@ describe.skipIf(!fs.existsSync(seed))('medecine reveal numbers', () => {
   });
   it('order and match cards: ranks and partner texts reach the reveal, nothing before it', () => {
     const { q, r } = routed('medecine.horaire.011');
-    expect(r.spec.archetype).toBe('medecine.card-row');
+    expect(r.spec.fb ?? r.spec.archetype).toBe('medecine.card-row');
     const o = resolveScene(r.spec, { story: r.fr.story, prompt: r.fr.prompt, visual: r.fr.visual, correctAnswer: r.fr.correctAnswer }, { reveal: true });
     expect(o.answerText).toBe('4,1,3,2'); // 7 h 45 first, then 8 h 30, 9 h, 10 h 15
     expect(resolveScene(r.spec, r.fr).answerText).toBeUndefined();

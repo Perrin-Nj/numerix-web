@@ -13,6 +13,17 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
   const world = scene.spec.archetype.split('.')[0]!;
   const R = scene.revealed;
   const setting = scene.spec.setting;
+  if (scene.spec.archetype === 'medecine.card-row') {
+    const cells = ((scene.visual?.data ?? {}) as { cells?: { label?: L }[] }).cells ?? [];
+    const labels = cells.map((c) => c.label?.[locale] ?? '');
+    if (!labels.length || labels.length > 6 || labels.some((t) => !t)) return null;
+    const kind = setting.split('-').pop();
+    const txt = R ? scene.answerText : undefined;
+    const rank = kind === 'order' && txt ? txt.split(',').map((x) => Number(x) - 1) : null;
+    const pair = kind === 'match' && txt ? txt.split('|') : null;
+    const noun = (scene.spec.requires ?? []).find((r) => known(r) || ['dog', 'cat', 'rabbit'].includes(r));
+    return { kind: 'tags', token: noun ? tokenOf(noun) : 'card', labels, win: null, rank: rank && rank.length === labels.length && rank.every((x) => Number.isFinite(x)) ? rank : null, pair: pair && pair.length === labels.length ? pair : null, ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
+  }
   const stairs0 = scene.spec.archetype === 'echecs.stairs';
   const fallback = stairs0 ? glyphName(setting.split('.')[1], 'pawn') : glyphName(setting.split('-').pop(), world === 'echecs' ? 'pawn' : 'cell');
   const stairs = scene.spec.archetype === 'echecs.stairs' && (scene.visual?.kind === 'bars' || scene.visual?.kind === 'pictograph');

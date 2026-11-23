@@ -88,8 +88,10 @@ export function tags(c: Ctx, p: P<'tags'>) {
     l.position.set(x(p.win), 5, 3.6);
     c.root.add(l);
   }
+  const ansTag = p.ans !== null && p.ans !== undefined ? plate(c, `${p.ans}`, 'win', 0, 6.4, 0.6, 1.2) : null;
   let fired = false;
   c.tick((a) => {
+    if (ansTag) fit(ansTag, ease(a.e * 2 - 0.9));
     items.forEach((it, i) => {
       const grow = Math.max(pop((a.enter * 2 - 0.3 - i * 0.25) / 0.8), 0.001);
       const px = MathUtils.lerp(x(i), it.to, ease(a.e * 1.6));
