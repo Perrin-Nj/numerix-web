@@ -75,7 +75,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     }
     return null;
   }
-  if (stairs || (/-chart-/.test(setting) && (scene.visual?.kind === 'bars' || scene.visual?.kind === 'pictograph'))) {
+  if (stairs || (/-chart-|thermometers|-scales/.test(setting) && (scene.visual?.kind === 'bars' || scene.visual?.kind === 'pictograph'))) {
     const vis = scene.visual;
     if (!vis) return null;
     const d = vis.data as { bars?: { label?: L; value: number; icon?: string }[]; rows?: { label?: L; count: number; icon?: string }[]; max?: number };
