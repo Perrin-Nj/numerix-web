@@ -62,7 +62,8 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const { cols, rows } = scene.values;
     const cells = ((scene.visual?.data ?? {}) as { cells?: unknown[] }).cells ?? [];
     if (!cols || !rows || cols > 12 || rows > 10 || cells.length !== cols * rows) return null; // an L-shaped or holed floor keeps its own picture
-    return { kind: 'rect', mode: 'area', w: cols, h: rows, unit: '', cols, rows, total: R ? (scene.values.ans ?? cols * rows) : null };
+    if (R && scene.values.ans !== undefined && scene.values.ans !== cols * rows) return null; // the answer is not n x m: the 2.5D floor draws the real shape
+    return { kind: 'rect', mode: 'area', w: cols, h: rows, unit: '', cols, rows, total: R ? cols * rows : null };
   }
   if (orig === 'medecine.ruler') {
     const d = scene.visual?.data as { min?: number; max?: number; step?: number; labels?: number[]; pins?: { value: number; label?: L }[] } | undefined;
