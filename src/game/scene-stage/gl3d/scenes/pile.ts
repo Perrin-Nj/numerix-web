@@ -39,7 +39,7 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
   groups.forEach((g, gi) => {
     const np = packed ? Math.floor(g.n / PACK) : 0;
     const nl = packed ? g.n % PACK : g.n;
-    const all = spots(np + nl, g.cx, 0.6, wide, 3.4, np ? 1.5 : 1.0);
+    const all = spots(np + nl, g.cx, 0.6, wide, 3.4, np ? 1.6 : 1.5);
     all.forEach((s, k) => {
       const pack = k < np;
       items.push({ x: s.x, z: s.z, from: g.from, pack, idx: pack ? pi++ : li++, out: mode === 'sub' && gi === 0 && k >= a - b, k: items.length });
@@ -71,7 +71,7 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
           s *= 1 - g * 0.2;
         }
       }
-      (it.pack ? packs! : loose).set(it.idx, x, y, z, s * (it.pack ? 1.0 : 1.0));
+      (it.pack ? packs! : loose).set(it.idx, x, y, z, s * (it.pack ? 1.7 : packed ? 1.3 : 1.9));
       if (it.out && !it.pack) loose.tint(it.idx, 1, 0.65, 0.6);
     });
     loose.commit();

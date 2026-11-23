@@ -12,7 +12,7 @@ export function track(c: Ctx, p: Extract<BayPlan, { kind: 'track' }>) {
   const Z = 1.2;
   const slab = mesh(c, new BoxGeometry(W + 1.2, 0.25, 1.4), colour(c, '#5b4f78', { roughness: 0.6 }));
   slab.position.set(0, 0.12, Z);
-  const ticks = counted(c, new BoxGeometry(0.08, 0.1, 0.9), solid(c), p.steps + 1);
+  const ticks = counted(c, new BoxGeometry(0.1, 0.12, 0.9), colour(c, '#ffffff', { roughness: 0.5 }), p.steps + 1);
   const cols = Array.from({ length: p.steps + 1 }, (_, k) => k);
   const sp = sparkles(c);
   // the labelled numbers the question shows (never the answer)
@@ -54,7 +54,7 @@ export function track(c: Ctx, p: Extract<BayPlan, { kind: 'track' }>) {
       const v2 = p.lo + ((p.hi - p.lo) * k) / p.steps;
       const lit = p.ans !== null && Math.abs(v2 - p.ans) < (p.hi - p.lo) / p.steps / 2 && f > 0.95;
       ticks.set(k, X(v2), 0.3, Z, Math.max(enter, 0.001) * (lit ? 2.2 : 1));
-      ticks.tint(k, lit ? 3 : 1, lit ? 2.4 : 1, lit ? 0.6 : 1);
+      ticks.tint(k, 1, lit ? 0.85 : 0.75, lit ? 0.2 : 0.55);
     });
     ticks.commit();
     if (!fired && a.ok && p.ans !== null && f >= 1) {

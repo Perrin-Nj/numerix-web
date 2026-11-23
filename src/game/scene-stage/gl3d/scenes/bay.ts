@@ -95,7 +95,7 @@ export function tags(c: Ctx, p: P<'tags'>) {
       const px = MathUtils.lerp(x(i), it.to, ease(a.e * 1.6));
       const up = it.lit ? ease(a.e * 2) : 0;
       it.g.position.set(px, up * 0.9 + Math.sin(a.t * 1.3 + i) * 0.03, 0.6);
-      it.g.scale.setScalar(grow * (rockety ? 1.35 : 1));
+      it.g.scale.setScalar(grow * (rockety ? (n > 3 ? 0.95 : 1.35) : 1));
       it.g.rotation.y = Math.sin(a.t * 0.4 + i) * 0.1;
       it.f.visible = it.lit && up > 0.05;
       it.f.scale.set(1, Math.max(up * (0.85 + 0.15 * Math.sin(a.t * 30)), 0.001), 1);

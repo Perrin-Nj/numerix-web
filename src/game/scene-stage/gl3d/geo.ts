@@ -57,7 +57,7 @@ export function gantryGeo(): BufferGeometry {
   return merge(parts);
 }
 
-export type Token = 'mini' | 'crate' | 'canister' | 'star' | 'person' | 'ball' | 'meal';
+export type Token = 'comet' | 'probe' | 'mini' | 'crate' | 'canister' | 'star' | 'person' | 'ball' | 'meal';
 /** The counted objects, each about 0.8 tall and standing on y=0, one vertex-coloured geometry (one instanced draw call). */
 export function tokenGeo(t: Token): BufferGeometry {
   switch (t) {
@@ -66,6 +66,10 @@ export function tokenGeo(t: Token): BufferGeometry {
       g.scale(0.3, 0.3, 0.3);
       return g;
     }
+    case 'comet':
+      return merge([paint(new OctahedronGeometry(0.34, 0), 0xcfe8ff, at(0, 0.5, 0)), paint(new ConeGeometry(0.28, 1.1, 6), 0x8fc7ff, at(-0.7, 0.5, 0, 0, 0, Math.PI / 2))]);
+    case 'probe':
+      return merge([paint(new SphereGeometry(0.3, 8, 6), 0xdfe6ee, at(0, 0.5, 0)), paint(new BoxGeometry(0.9, 0.04, 0.4), 0x3d6fd1, at(0, 0.5, 0)), paint(new CylinderGeometry(0.03, 0.03, 0.5, 4), 0xe8b04a, at(0, 0.95, 0))]);
     case 'canister':
       return merge([paint(new CylinderGeometry(0.3, 0.3, 0.8, 10), 0x4fd1c5, at(0, 0.4, 0)), paint(new CylinderGeometry(0.31, 0.31, 0.12, 10), 0xe8b04a, at(0, 0.55, 0)), paint(new CylinderGeometry(0.1, 0.1, 0.14, 6), 0x6b5b7a, at(0, 0.86, 0))]);
     case 'star':
@@ -81,4 +85,4 @@ export function tokenGeo(t: Token): BufferGeometry {
   }
 }
 /** Glyph ids of the 2.5D kit (route rows) to the 3D token that stands for them. */
-export const tokenOf = (g: string): Token => ({ mini: 'mini', rocket: 'mini', canister: 'canister', tank: 'canister', star: 'star', crew: 'person', astronaut: 'person', suit: 'person', meal: 'meal', tomato: 'ball' })[g] as Token | undefined ?? 'crate';
+export const tokenOf = (g: string): Token => ({ mini: 'mini', rocket: 'mini', comet: 'comet', probe: 'probe', canister: 'canister', tank: 'canister', star: 'star', crew: 'person', astronaut: 'person', suit: 'person', meal: 'meal', tomato: 'ball' })[g] as Token | undefined ?? 'crate';

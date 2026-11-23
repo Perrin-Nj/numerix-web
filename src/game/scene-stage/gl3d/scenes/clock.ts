@@ -37,7 +37,7 @@ function face(c: Ctx) {
 export function clock(c: Ctx, p: Extract<BayPlan, { kind: 'clock' }>) {
   const R = 2.5;
   const cy = 4.6;
-  const cz = -4.7;
+  const cz = -3.0;
   const dial = new Mesh(c.own(new CircleGeometry(R, 48)), c.own(new MeshBasicMaterial({ map: face(c) })));
   dial.position.set(0, cy, cz);
   c.root.add(dial);
