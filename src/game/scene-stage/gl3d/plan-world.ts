@@ -24,6 +24,33 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const noun = (scene.spec.requires ?? []).find((r) => known(r) || ['dog', 'cat', 'rabbit'].includes(r));
     return { kind: 'tags', token: noun ? tokenOf(noun) : 'card', labels, win: null, rank: rank && rank.length === labels.length && rank.every((x) => Number.isFinite(x)) ? rank : null, pair: pair && pair.length === labels.length ? pair : null, ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
   }
+  if (scene.spec.archetype === 'echecs.compare-take') {
+    const mode = setting.split('.')[0];
+    const v = scene.values;
+    const pieces = scene.spec.props.filter((p) => p.count === 1).map((p, k) => ({ token: tokenOf(p.id.replace(/-\d+$/, '')), coins: v[`p${k}`] ?? Number.NaN }));
+    if (mode === 'take') {
+      const { t, x } = v;
+      if (!t || !x || x >= t || t > 16) return null;
+      return { kind: 'values', mode, pieces: pieces.slice(0, 1).map((p) => ({ token: p.token, coins: t })), x, ans: R ? t - x : null };
+    }
+    if ((mode !== 'sum' && mode !== 'more') || !pieces.length || pieces.length !== scene.spec.props.length || pieces.length > 5 || pieces.some((p) => !(p.coins >= 1 && p.coins <= 12) || !known(p.token))) return null;
+    const vals = pieces.map((p) => p.coins);
+    return { kind: 'values', mode, pieces, x: 0, ans: R ? (mode === 'sum' ? vals.reduce((a, b) => a + b, 0) : vals.length === 2 ? Math.abs(vals[0]! - vals[1]!) : Math.max(...vals)) : null };
+  }
+  if (scene.spec.archetype === 'echecs.perimeter-grid') {
+    const [m0 = '', obj = '', unit = ''] = setting.split('.');
+    const v = scene.values;
+    const w = v.w;
+    if (!w || v.k !== undefined || v.claim !== undefined || v.w2 !== undefined) return null;
+    const mode = m0 === 'area' ? 'area' : m0 === 'perim' ? 'perim' : m0 === 'frame' ? 'frame' : null;
+    if (!mode) return null;
+    const h = mode === 'frame' ? w : (v.h ?? w);
+    const cols = Math.min(w, 12);
+    const rows = Math.min(h, 10);
+    const total = mode === 'area' ? w * h : mode === 'perim' ? 2 * (w + h) : w * w - (w - 2) * (w - 2);
+    void obj;
+    return { kind: 'rect', mode, w, h, unit: unit === 'u' ? '' : unit, cols: mode === 'frame' ? Math.min(w, 10) : cols, rows: mode === 'frame' ? Math.min(w, 10) : rows, total: R ? total : null };
+  }
   const stairs0 = scene.spec.archetype === 'echecs.stairs';
   const fallback = stairs0 ? glyphName(setting.split('.')[1], 'pawn') : glyphName(setting.split('-').pop(), world === 'echecs' ? 'pawn' : 'cell');
   const stairs = scene.spec.archetype === 'echecs.stairs' && (scene.visual?.kind === 'bars' || scene.visual?.kind === 'pictograph');
