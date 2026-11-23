@@ -109,32 +109,43 @@ export function mesh(c: Ctx, g: BufferGeometry, m: Material, shadow = true) {
 /** A number plate: a camera-facing sprite with canvas-drawn digits. */
 export function plate(c: Ctx, text: string, tone: 'n' | 'q' | 'win' | 'out', x: number, y: number, z: number, s = 1): Sprite {
   const k = Math.max(s, 1.25); // below 1.25 the digits fall under 11 px on a 390 px phone
-  const W = Math.min(640, Math.max(120, 56 + 46 * text.length));
+  // a long text takes two lines (split at the space nearest the middle) so a plate never grows past its slot
+  let lines = [text];
+  if (text.length > 9 && text.includes(' ')) {
+    const mid = text.length / 2;
+    let cut = -1;
+    for (let q = 0; q < text.length; q++) if (text[q] === ' ' && (cut < 0 || Math.abs(q - mid) < Math.abs(cut - mid))) cut = q;
+    lines = [text.slice(0, cut), text.slice(cut + 1)];
+  }
+  const longest = Math.max(...lines.map((l) => l.length));
+  const W = Math.min(560, Math.max(120, 56 + 46 * longest));
+  const H = lines.length > 1 ? 200 : 128;
   const cv = document.createElement('canvas');
   cv.width = W;
-  cv.height = 128;
+  cv.height = H;
   const g = cv.getContext('2d')!;
   g.fillStyle = tone === 'win' ? PAL.gold : tone === 'q' ? PAL.cream : tone === 'out' ? '#ffd9d0' : '#ffffff';
   g.strokeStyle = '#4a3a5a';
   g.lineWidth = 8;
   g.beginPath();
-  g.roundRect(8, 8, W - 16, 112, 30);
+  g.roundRect(8, 8, W - 16, H - 16, 30);
   g.fill();
   g.stroke();
   g.fillStyle = PAL.ink;
   g.font = 'bold 84px system-ui, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(text, W / 2, 70, W - 30);
+  lines.forEach((l, q) => g.fillText(l, W / 2, (H / (lines.length * 2)) * (2 * q + 1) + 4, W - 30));
   const tex = c.own(new CanvasTexture(cv));
   tex.colorSpace = SRGBColorSpace;
   const sp = new Sprite(c.own(new SpriteMaterial({ map: tex, transparent: true, depthTest: false })));
   sp.position.set(x, y, z);
   sp.userData.sx = 0.8 * k * (W / 128);
-  sp.userData.sy = 0.8 * k;
+  sp.userData.sy = 0.8 * k * (H / 128);
   sp.scale.set(sp.userData.sx, sp.userData.sy, 1);
   sp.renderOrder = 10;
   c.root.add(sp);
+  c.plates?.push(sp);
   return sp;
 }
 /** Scale a plate to k times its natural size (0 hides it): the pop-in of a reveal plate. */
@@ -202,4 +213,27 @@ export function sparkles(c: Ctx, n = 28) {
       life = 1.1;
     },
   };
+}
+
+/** One layout rule for every plate of a content: plates that overlap on screen are pushed apart (the later one moves up, then sideways) so no label sits on another. */
+export function separatePlates(plates: Sprite[]) {
+  const live = plates.filter((p) => p.parent);
+  for (let pass = 0; pass < 6; pass++) {
+    let moved = false;
+    for (let i = 0; i < live.length; i++) {
+      for (let j = i + 1; j < live.length; j++) {
+        const a = live[i]!;
+        const b = live[j]!;
+        const dx = Math.abs(a.position.x - b.position.x);
+        const dy = Math.abs(a.position.y - b.position.y);
+        const w = (a.userData.sx + b.userData.sx) / 2;
+        const h = (a.userData.sy + b.userData.sy) / 2;
+        if (dx < w * 0.98 && dy < h * 0.98 && Math.abs(a.position.z - b.position.z) < 3) {
+          b.position.y += h - dy + 0.05;
+          moved = true;
+        }
+      }
+    }
+    if (!moved) break;
+  }
 }

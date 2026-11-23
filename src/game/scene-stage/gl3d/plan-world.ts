@@ -20,6 +20,12 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
   const orig = scene.spec.fb ?? scene.spec.archetype; // the 2.5D archetype this scene replaces (the router records it as `fb` once it draws in 3D)
   const R = scene.revealed;
   const setting = scene.spec.setting;
+  const pl = (scene.visual?.data as { plates?: { t?: string[]; rank?: number[]; pair?: string[] } } | undefined)?.plates;
+  if (pl?.t && pl.t.length >= 2 && pl.t.length <= 6 && pl.t.every((x) => x)) {
+    const noun = (scene.spec.requires ?? []).find((r) => known(r) && !['clock', 'scale'].includes(r));
+    const hasPair = pl.pair?.some((x) => x) ?? false;
+    return { kind: 'tags', token: noun && !['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'].includes(noun) ? tokenOf(noun) : 'card', labels: pl.t, win: null, rank: R && pl.rank?.length === pl.t.length ? pl.rank : null, pair: R && hasPair && pl.pair?.length === pl.t.length ? pl.pair : null, ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
+  }
   if (orig === 'medecine.card-row') {
     const cells = ((scene.visual?.data ?? {}) as { cells?: { label?: L }[] }).cells ?? [];
     const labels = cells.map((c) => c.label?.[locale] ?? '');
@@ -61,15 +67,18 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
   if (orig === 'medecine.group-by' || orig === 'medecine.group-tens') {
     const { n, m } = scene.values;
     const glyph = scene.spec.props[1]?.id.replace(/-\d+$/, '') ?? '';
-    if (!n || !m || n > 24 || m > 24 || n * m > 240 || !known(glyph)) return null;
-    return { kind: 'array', token: tokenOf(glyph), holder: setting.split('-').pop() ?? 'box', n, m, total: R ? n * m : null };
+    if (!n || !m || n > 24 || m > 120 || !known(glyph)) return null;
+    return { kind: 'array', token: tokenOf(glyph), holder: setting.split('-').pop() ?? 'box', n, m, total: R ? n * m : null, big: m > 24 || n * m > 240 };
   }
   if (orig === 'medecine.tile-floor') {
     const { cols, rows } = scene.values;
     const cells = ((scene.visual?.data ?? {}) as { cells?: unknown[] }).cells ?? [];
-    if (!cols || !rows || cols > 12 || rows > 10 || cells.length !== cols * rows) return null; // an L-shaped or holed floor keeps its own picture
-    if (R && scene.values.ans !== undefined && scene.values.ans !== cols * rows) return null; // the answer is not n x m: the 2.5D floor draws the real shape
-    return { kind: 'rect', mode: 'area', w: cols, h: rows, unit: '', cols, rows, total: R ? cols * rows : null };
+    if (!cols || !rows || cols > 12 || rows > 10 || !cells.length) return null;
+    const shape = (cells as { x: number; y: number }[]).map((q) => ({ x: q.x, y: q.y }));
+    // an L-shaped or holed floor draws only its own tiles; the total is the released answer, never n x m
+    const total = R ? (scene.values.ans ?? (shape.length === cols * rows ? cols * rows : null)) : null;
+    if (R && total === null) return null;
+    return { kind: 'rect', mode: 'area', w: cols, h: rows, unit: '', cols, rows, total, shape: shape.length === cols * rows ? undefined : shape };
   }
   if (orig === 'medecine.ruler') {
     const d = scene.visual?.data as { min?: number; max?: number; step?: number; labels?: number[]; pins?: { value: number; label?: L }[] } | undefined;
@@ -82,7 +91,8 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const { total, given, left } = scene.values;
     if (!total || !given || given >= total || total > 120) return null;
     if (setting.endsWith('treat-box')) return { kind: 'pile', mode: 'gap', token: 'treat', a: total, b: given, c: 0, packed: false, total: R ? total : null };
-    return { kind: 'vial', total, given, left: R ? (left ?? total - given) : null };
+    const pet = speciesOf(...(scene.spec.requires ?? []), scene.spec.brief?.id);
+    return { kind: 'vial', total, given, left: R ? (left ?? total - given) : null, pet: pet ? tokenOf(pet) : undefined };
   }
   if (orig === 'medecine.waiting-room') {
     const { hour, minute = 0 } = scene.values;

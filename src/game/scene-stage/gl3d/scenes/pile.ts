@@ -118,6 +118,7 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
 /** n containers of m objects (rows of chairs, tables of players, boxes of pawns): every container is a low tray with exactly m objects; the total shows at the reveal. */
 export function array(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
   const { n, m } = p;
+  if (p.big) return bigGroups(c, p);
   const rowsN = Math.ceil(n / 6);
   const perRow = Math.ceil(n / rowsN);
   const slotW = 11 / perRow;
@@ -149,6 +150,29 @@ export function array(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
     if (!fired && a.ok && p.total !== null && a.e > 0.8) {
       fired = true;
       sp.go(0, 4.5, 0.6);
+    }
+  });
+}
+
+/** Groups too big to count one by one (9 sacks of 48): every group is one sack with its count; the total shows at the reveal. */
+function bigGroups(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
+  const { n, m } = p;
+  const holder = p.holder === 'tray' ? 'crate' : p.holder === 'box' ? 'box' : 'bag';
+  const perRow = Math.min(n, 5);
+  const rowsN = Math.ceil(n / perRow);
+  const slotW = 11 / perRow;
+  const inst = counted(c, tokenGeo(holder), solid(c), n);
+  const sp = sparkles(c);
+  for (let i = 0; i < n; i++) plate(c, `${m}`, 'q', -5.5 + slotW * ((i % perRow) + 0.5), 2.4 - Math.floor(i / perRow) * 0.2, 1.6 - Math.floor(i / perRow) * 2.4 + 0.8, 1);
+  if (p.total !== null) plate(c, `${p.total}`, 'win', 0, 5.6, 0.6, 1.3);
+  const sc = Math.min(2.6, slotW * 1.3, 4.2 / rowsN);
+  let fired = false;
+  c.tick((a) => {
+    for (let i = 0; i < n; i++) inst.set(i, -5.5 + slotW * ((i % perRow) + 0.5), Math.sin(stag(a.e, i, n, 0.1, 0.8, 0.25) * Math.PI) * 0.6, 1.6 - Math.floor(i / perRow) * 2.4, sc * pop((a.enter * 2 - 0.1 - i * 0.05) / 0.5));
+    inst.commit();
+    if (!fired && a.ok && p.total !== null && a.e > 0.8) {
+      fired = true;
+      sp.go(0, 5, 0.6);
     }
   });
 }

@@ -108,10 +108,11 @@ function thermo(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
     b.position.y = 0.4;
     g.add(l, b, new Mesh(tube, glass));
     c.root.add(g);
-    plate(c, `${it.v}`, 'n', x, 5.3, 0.6, 1);
+    if (p.ans !== null) plate(c, `${it.v}`, 'n', x, 5.3, 0.6, 1); // the readings are on the tubes; the degrees are written at the reveal
     if (it.label) plate(c, it.label, 'q', x, -0.1 + 0.55, 1.4, 0.9);
     return { l, v: it.v };
   });
+  if (p.ans !== null) plate(c, `${p.ans}`, 'win', 0, 6.6, 0.8, 1.3);
   c.tick((a) => items.forEach((it, i) => (it.l.scale.y = Math.max(0.02, (it.v / p.max) * 0.95 * ease(a.enter * 2 - 0.3 - i * 0.15)))));
 }
 

@@ -1,13 +1,15 @@
 // Imperative three.js engine for the 3D scenes: no react-three-fiber, named imports only (small lazy chunk).
 // One engine per canvas: renderer (dpr capped at 2, soft shadows), camera rigs, one rAF loop that sleeps when off screen, pointer parallax,
 // an fps guard and context-loss hook, and disposal of every geometry, material and texture a scene made.
-import { Group, MathUtils, PCFSoftShadowMap, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
-import { buildEnv, type EnvTheme } from './kit';
+import { Group, MathUtils, type Sprite, PCFSoftShadowMap, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import { buildEnv, separatePlates, type EnvTheme } from './kit';
 
 export type Anim = { t: number; dt: number; /** 0..1 entrance */ enter: number; /** 0..1 reveal */ e: number; ok: boolean; reduced: boolean };
 type Disposable = { dispose(): void };
 export type Ctx = {
   root: Group;
+  /** The plates of this content (collected by kit.plate, laid out by kit.separatePlates after the build). */
+  plates?: Sprite[];
   anim: Anim;
   /** Register anything with dispose() (geometry, material, texture): it is freed when the content is replaced or the engine ends. */
   own<T extends Disposable>(x: T): T;
@@ -137,7 +139,9 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
         A.e = rv ? 1 : 0;
       } else if (rv) revealAt = A.t + (A.enter < 1 ? (1 - A.enter) * 2.2 : 0.15); // a reveal born on a fresh mount waits for the entrance
       else revealAt = -1;
-      build({ root, anim: A, own: (x) => (owned.push(x), x), tick: (f) => void ticks.push(f) });
+      const plates: Sprite[] = [];
+      build({ root, plates, anim: A, own: (x) => (owned.push(x), x), tick: (f) => void ticks.push(f) });
+      separatePlates(plates);
       if (o.reduced) render();
     },
     setVisible(v) {

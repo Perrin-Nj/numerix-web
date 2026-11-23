@@ -63,11 +63,16 @@ export function cols(c: Ctx, p: Extract<BayPlan, { kind: 'cols' }>) {
   const mx = Math.max(...p.vals, 1);
   const k0 = Math.ceil(Math.sqrt(mx));
   const sz = Math.min(0.9, 9.5 / (n * (k0 + 1)), 4 / Math.ceil(mx / k0));
-  const total = p.vals.reduce((s, v) => s + v, 0);
+  const total = p.vals.reduce((s, v, i) => s + (p.hideLast && i === p.vals.length - 1 ? 0 : v), 0);
   const inst = counted(c, tokenGeo(p.token), solid(c), Math.max(total, 1));
+  inst.mesh.count = total;
   const slot = 11 / n;
   const items: { x: number; y: number; z: number; k: number }[] = [];
   p.vals.forEach((v, col) => {
+    if (p.hideLast && col === p.vals.length - 1) {
+      plate(c, '?', 'q', -5.5 + slot * (col + 0.5), 1.6, 0.6, 1);
+      return;
+    }
     const cc = Math.min(k0, Math.max(v, 1));
     for (let j = 0; j < v; j++) items.push({ x: -5.5 + slot * (col + 0.5) + ((j % cc) - (cc - 1) / 2) * sz * 1.05, y: Math.floor(j / cc) * sz * 0.95, z: 0.6, k: items.length });
     plate(c, `${v}`, 'n', -5.5 + slot * (col + 0.5), Math.ceil(v / cc) * sz * 0.95 + 1.4, 0.6, 1);

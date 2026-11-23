@@ -13,7 +13,7 @@ import type { PilotScene } from './fixtures/pilot';
 import { routeEchecs } from './worlds/echecs/route';
 import { routeMedecine } from './worlds/medecine/route';
 import { compose } from './worlds/medecine/compositions';
-import { routeEspace } from './worlds/espace/route';
+import { plates as platesOf, routeEspace } from './worlds/espace/route';
 
 type L = { fr: string; en: string };
 export type RawQuestion = {
@@ -95,8 +95,15 @@ function countedObject(world: World, v: NonNullable<RawQuestion['visual']>, name
 }
 
 /** An espace scene whose shape has a 3D picture draws it (archetype espace.*3d); the 2.5D archetype of the same setting stays as the 3D host's fallback. */
-function to3d(r: Routed): Routed {
+function to3d(r: Routed, q?: RawQuestion): Routed {
   if ('skip' in r) return r;
+  // the child's own cards (order) or left and right columns (match) ride on the visual as data.plates: texts, rank, partner. The 3D scene draws them and sorts or pairs them at the reveal.
+  if (q?.items && (q.answer.kind === 'order' || q.answer.kind === 'match') && r.fr.visual?.kind !== 'plates') {
+    for (const lang of ['fr', 'en'] as const) {
+      const pl = platesOf(q, lang);
+      if (pl) r[lang].visual = { kind: r[lang].visual?.kind ?? 'plates', data: { ...(r[lang].visual?.data ?? {}), plates: pl } };
+    }
+  }
   try {
     const plan = bayPlan(resolveScene(r.spec, r.fr, { reveal: true }));
     if (plan && bayPlan(resolveScene(r.spec, r.fr))) {
@@ -112,7 +119,7 @@ function to3d(r: Routed): Routed {
 
 export function routeQuestion(world: World, q: RawQuestion): Routed {
   const r = routeInner(world, q);
-  return to3d(r);
+  return to3d(r, q);
 }
 
 function routeInner(world: World, q: RawQuestion): Routed {

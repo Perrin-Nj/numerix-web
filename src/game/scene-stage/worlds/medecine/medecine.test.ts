@@ -78,7 +78,7 @@ describe.skipIf(!fs.existsSync(seed))('medecine reveal numbers', () => {
   it('tapis.005 and tapis.007 draw the floor and reveal the real answer (44, 47), not n x m', () => {
     for (const [id, want] of [['medecine.tapis.005', 44], ['medecine.tapis.007', 47]] as const) {
       const { q, r } = routed(id);
-      expect(r.spec.archetype).toBe('medecine.tile-floor');
+      expect(r.spec.fb ?? r.spec.archetype).toBe('medecine.tile-floor');
       const src = { story: r.fr.story, prompt: r.fr.prompt, calc: q.answer.calc, correctAnswer: q.answer.value, visual: q.visual } as never;
       expect(resolveScene(r.spec, src, { reveal: true }).values.ans).toBe(want);
     }

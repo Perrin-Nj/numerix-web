@@ -9,7 +9,7 @@ export type BayPlan =
   | { kind: 'tags'; token: Token; labels: string[]; win: number | null; rank: number[] | null; pair: string[] | null; ans?: number | null }
   | { kind: 'share'; token: Token; deal: boolean; holder: string; a: number; b: number; holders: number | null; left: number | null }
   | { kind: 'pile'; mode: 'add' | 'sub' | 'pile' | 'pairs' | 'packs' | 'steps' | 'gap'; token: Token; a: number; b: number; c: number; packed: boolean; total: number | null }
-  | { kind: 'cols'; token: Token; vals: number[] }
+  | { kind: 'cols'; token: Token; vals: number[]; hideLast?: boolean }
   | { kind: 'route'; mode: 'route' | 'remain' | 'two'; token: Token; a: number; b: number; ans: number | null }
   | { kind: 'span'; hours: number; lenH: number; start: string; end: string | null; hops: string[]; msgs: number; every: number; total: string | null; token: Token }
   | { kind: 'gauge'; mode: 'add' | 'sub' | 'steps' | 'two' | 'cmp'; a: number; b: number; c: number; cap: number; end: number | null; label: string | null }
@@ -17,12 +17,12 @@ export type BayPlan =
   | { kind: 'chain'; token: Token; vals: number[]; next: number | null; rule: boolean; step: number | null }
   | { kind: 'bars'; style: 'stack' | 'stairs' | 'thermo' | 'scale'; token: Token; pict: boolean; ghost?: boolean; next?: number | null; items: { label: string; v: number; token?: Token }[]; max: number; ans: number | null }
   | { kind: 'values'; mode: 'sum' | 'more' | 'take'; pieces: { token: Token; coins: number }[]; x: number; ans: number | null }
-  | { kind: 'rect'; mode: 'area' | 'perim' | 'frame'; w: number; h: number; unit: string; cols: number; rows: number; total: number | null; k?: number; claim?: number }
-  | { kind: 'array'; token: Token; holder: string; n: number; m: number; total: number | null; empty?: number }
+  | { kind: 'rect'; mode: 'area' | 'perim' | 'frame'; w: number; h: number; unit: string; cols: number; rows: number; total: number | null; k?: number; claim?: number; shape?: { x: number; y: number }[] }
+  | { kind: 'array'; token: Token; holder: string; n: number; m: number; total: number | null; empty?: number; big?: boolean }
   | { kind: 'board'; world: string; cols: number; rows: number; yUp: boolean; checker: 'chess' | 'mat'; dark: boolean; cells: { x: number; y: number; token: Token }[]; arrows: { from: { x: number; y: number }; to: { x: number; y: number }; via?: { x: number; y: number } }[] | null; marks: { x: number; y: number; good: boolean }[] | null; ans: number | null }
   | { kind: 'grid'; mode: 'path' | 'count' | 'ring' | 'rover'; legs: { right: number; down: number } | null; cols: number; rows: number; cells: { x: number; y: number; label: string }[]; sel: number[]; target: number | null; ans: number | null }
   | { kind: 'clock'; hour: number; minute: number; rockets: number; view: 'pad' | 'approach' | 'docked' | 'clinic'; pets?: Token[] }
-  | { kind: 'vial'; total: number; given: number; left: number | null }
+  | { kind: 'vial'; total: number; given: number; left: number | null; pet?: Token }
   | { kind: 'track'; lo: number; hi: number; steps: number; labels: number[]; at: number; mark: number | null; gap: [number, number] | null; ans: number | null; token?: Token; pins?: { v: number; label: string }[] };
 
 /** The 2.5D archetype that draws the same setting; the 3D scene falls back to it. */
@@ -93,7 +93,7 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
   if (mode === 'chain') {
     if (x === 'rows' || x === 'arith4') {
       const vals = x === 'arith4' ? Array.from({ length: 4 }, (_, k) => (N[0] ?? 0) + (N[1] ?? 0) * k) : N;
-      return vals.length < 2 || vals.length > 5 || Math.max(...vals) > 40 || Math.min(...vals) < 0 ? null : { kind: 'cols', token: tokenOf(g), vals };
+      return vals.length < 2 || vals.length > 5 || Math.max(...vals) > 40 || Math.min(...vals) < 0 ? null : { kind: 'cols', token: tokenOf(g), vals, hideLast: x === 'arith4' && !R }; // the last term is the asked one: it stays a question mark until the reveal
     }
     if (x === 'step') {
       if (N.length >= 2) return { kind: 'chain', token: tokenOf(g), vals: [0, 1, 2].map((k) => N[0]! + N[1]! * k), next: R ? N[0]! + N[1]! * 3 : null, rule: true, step: null };
@@ -191,7 +191,7 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     const mark = scene.values.n9 ?? v.arrow ?? (N.length === 1 ? N[0]! : null);
     const gap: [number, number] | null = mark === null && N.length >= 2 ? [N[0]!, N[1]!] : null;
     const at = mark ?? (gap ? (gap[0] + gap[1]) / 2 : min);
-    return { kind: 'track', lo: min, hi: max, steps, labels: (v.labels ?? [min, max]).slice(0, 12), at, mark, gap, ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
+    return { kind: 'track', lo: min, hi: max, steps, labels: (v.labels ?? [min, max]).slice(0, 12).filter((l) => R || mark === null || Math.abs(l - mark) !== 1 || l === min || l === max), at, mark, gap, ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
   }
   return null;
 }

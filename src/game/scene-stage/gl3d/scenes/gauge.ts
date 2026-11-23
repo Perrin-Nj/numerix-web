@@ -1,7 +1,8 @@
 // Fuel and water in litres as real glass tanks: add and sub (the level moves), steps (down then up), two (two tanks poured into a third), cmp (two tanks and their gap).
 import { BoxGeometry, type Group, Mesh } from 'three';
+import { tokenGeo } from '../geo';
 import type { Ctx } from '../engine';
-import { PAL, colour, ease, fit, plate, pop, sparkles } from '../kit';
+import { PAL, colour, ease, fit, plate, pop, solid, sparkles } from '../kit';
 import type { BayPlan } from '../plan';
 import { tankKit } from './bay';
 
@@ -64,14 +65,23 @@ export function gauge(c: Ctx, p: Extract<BayPlan, { kind: 'gauge' }>) {
 export function vial(c: Ctx, p: Extract<BayPlan, { kind: 'vial' }>) {
   const mk = tankKit(c);
   const t = mk('#4aa8ff');
-  t.g.position.x = 0;
+  t.g.position.x = 1.6;
   const sp = sparkles(c);
-  plate(c, `${p.given}`, 'q', -2.6, 2.2, 0.9, 1);
-  plate(c, `${p.total}`, 'n', 2.6, 5.0, 0.9, 1);
-  const tag = p.left !== null ? plate(c, `${p.left}`, 'win', 2.6, 3.2, 0.9, 1.3) : null;
+  let pet: Mesh | null = null;
+  if (p.pet) {
+    pet = new Mesh(c.own(tokenGeo(p.pet).scale(2.6, 2.6, 2.6)), solid(c));
+    pet.castShadow = true;
+    pet.position.set(-3.2, 0, 1.2);
+    c.root.add(pet);
+  }
+  plate(c, `${p.given}`, 'q', -0.6, 2.2, 0.9, 1);
+  plate(c, `${p.total}`, 'n', 4.2, 5.0, 0.9, 1);
+  const tag = p.left !== null ? plate(c, `${p.left}`, 'win', 4.2, 3.2, 0.9, 1.3) : null;
   let fired = false;
   c.tick((a) => {
     t.g.scale.setScalar(Math.max(pop((a.enter * 2 - 0.2) / 0.7), 0.001) * 1.4);
+    pet?.scale.setScalar(Math.max(pop((a.enter * 2 - 0.4) / 0.7), 0.001));
+    if (pet) pet.position.y = ease(a.e * 2 - 0.4) * Math.abs(Math.sin(a.t * 6)) * 0.4;
     const fill = ease(a.enter * 2 - 0.5);
     const f = ease(a.e * 1.4 - 0.25);
     const lvl = (p.given / p.total + (p.left !== null ? (1 - p.given / p.total) * f : 0)) * 0.92;
