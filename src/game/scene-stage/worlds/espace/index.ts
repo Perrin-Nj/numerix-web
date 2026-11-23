@@ -9,7 +9,9 @@ export const ESPACE_LOADERS: Record<string, () => Promise<ArchetypeModule>> = {
   'espace.gauge': () => import('./gauge'),
   'espace.panel-wing': () => import('./panel-wing'),
   'espace.star-grid': () => import('./star-grid'),
-  'espace.bay3d': () => import('./bay3d/Bay3D'),
+  'espace.bay3d': () => import('../../gl3d/Host'),
+  'espace.pile3d': () => import('../../gl3d/Host'),
+  'espace.track3d': () => import('../../gl3d/Host'),
 };
 const fx = { shape: 'star', hues: [48, 200, 28] } as const;
 // objects each espace archetype really draws in its rooms (the crew member is always there; the rocket stands on every surface pad; the station hull is in the exterior)
@@ -24,4 +26,6 @@ export const ESPACE_META: Record<string, ArchetypeMeta> = {
   'espace.panel-wing': meta(0.45, 0.4),
   'espace.star-grid': meta(0.45, 0.42),
   'espace.bay3d': meta(0.5, 0.45),
+  'espace.pile3d': meta(0.5, 0.45),
+  'espace.track3d': meta(0.5, 0.45),
 };

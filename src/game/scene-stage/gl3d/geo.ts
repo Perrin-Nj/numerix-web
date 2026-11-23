@@ -1,5 +1,5 @@
 // Low-poly geometry made in code: one vertex-coloured BufferGeometry per object, so each counted object is one draw call (or one InstancedMesh).
-import { BoxGeometry, BufferAttribute, type BufferGeometry, Color, ConeGeometry, CylinderGeometry, Euler, Matrix4, Quaternion, SphereGeometry, Vector3 } from 'three';
+import { BoxGeometry, BufferAttribute, type BufferGeometry, Color, ConeGeometry, CylinderGeometry, Euler, Matrix4, OctahedronGeometry, Quaternion, SphereGeometry, TorusGeometry, Vector3 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const at = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => new Matrix4().compose(new Vector3(x, y, z), new Quaternion().setFromEuler(new Euler(rx, ry, rz)), new Vector3(1, 1, 1));
@@ -56,3 +56,29 @@ export function gantryGeo(): BufferGeometry {
   parts.push(b(0, 7.9, 0, 11, 0.3, 0.3), b(0, 5.2, 0, 11, 0.12, 0.12));
   return merge(parts);
 }
+
+export type Token = 'mini' | 'crate' | 'canister' | 'star' | 'person' | 'ball' | 'meal';
+/** The counted objects, each about 0.8 tall and standing on y=0, one vertex-coloured geometry (one instanced draw call). */
+export function tokenGeo(t: Token): BufferGeometry {
+  switch (t) {
+    case 'mini': {
+      const g = rocketGeo();
+      g.scale(0.3, 0.3, 0.3);
+      return g;
+    }
+    case 'canister':
+      return merge([paint(new CylinderGeometry(0.3, 0.3, 0.8, 10), 0x4fd1c5, at(0, 0.4, 0)), paint(new CylinderGeometry(0.31, 0.31, 0.12, 10), 0xe8b04a, at(0, 0.55, 0)), paint(new CylinderGeometry(0.1, 0.1, 0.14, 6), 0x6b5b7a, at(0, 0.86, 0))]);
+    case 'star':
+      return merge([paint(new OctahedronGeometry(0.42, 0), 0xffd166, at(0, 0.5, 0, 0, 0.6, 0)), paint(new TorusGeometry(0.5, 0.04, 4, 8), 0xffb347, at(0, 0.5, 0, Math.PI / 2, 0, 0))]);
+    case 'person':
+      return merge([paint(new CylinderGeometry(0.22, 0.3, 0.55, 8), 0xff8a5c, at(0, 0.28, 0)), paint(new SphereGeometry(0.24, 8, 6), 0xfff1d6, at(0, 0.72, 0)), paint(new SphereGeometry(0.17, 6, 4), 0x6ec6ff, at(0, 0.72, 0.12))]);
+    case 'ball':
+      return merge([paint(new SphereGeometry(0.34, 8, 6), 0xe8553d, at(0, 0.34, 0)), paint(new ConeGeometry(0.1, 0.14, 5), 0x6bbf4a, at(0, 0.72, 0))]);
+    case 'meal':
+      return merge([paint(new CylinderGeometry(0.34, 0.3, 0.3, 10), 0xffb347, at(0, 0.15, 0)), paint(new CylinderGeometry(0.28, 0.28, 0.1, 10), 0xb6e35a, at(0, 0.34, 0))]);
+    default:
+      return merge([paint(new BoxGeometry(0.7, 0.7, 0.7), 0xc98a4b, at(0, 0.35, 0)), paint(new BoxGeometry(0.72, 0.12, 0.2), 0xe8b04a, at(0, 0.5, 0.36))]);
+  }
+}
+/** Glyph ids of the 2.5D kit (route rows) to the 3D token that stands for them. */
+export const tokenOf = (g: string): Token => ({ mini: 'mini', rocket: 'mini', canister: 'canister', tank: 'canister', star: 'star', crew: 'person', astronaut: 'person', suit: 'person', meal: 'meal', tomato: 'ball' })[g] as Token | undefined ?? 'crate';

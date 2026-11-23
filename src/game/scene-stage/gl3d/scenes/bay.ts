@@ -1,0 +1,146 @@
+// The rocket bay scenes: glass tanks (gauge bars), numbered rockets (tag rows) and a counted share into crates.
+import { AdditiveBlending, ConeGeometry, CylinderGeometry, DoubleSide, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight } from 'three';
+import type { Ctx } from '../engine';
+import { crateGeo, rocketGeo, tankFrameGeo, tokenGeo } from '../geo';
+import { PAL, colour, counted, ease, plate, pop, solid, sparkles } from '../kit';
+import type { BayPlan } from '../plan';
+
+type P<K extends BayPlan['kind']> = Extract<BayPlan, { kind: K }>;
+
+export function tanks(c: Ctx, p: P<'tanks'>) {
+  const frame = c.own(tankFrameGeo());
+  const glass = c.own(new CylinderGeometry(0.88, 0.88, 3, 16, 1, true).translate(0, 1.7, 0));
+  const liq = c.own(new CylinderGeometry(0.8, 0.8, 3, 16).translate(0, 1.7, 0));
+  const sol = solid(c);
+  const gl = c.own(new MeshStandardMaterial({ color: '#d9f3ff', transparent: true, opacity: 0.28, roughness: 0.05, depthWrite: false, side: DoubleSide }));
+  const sp = sparkles(c);
+  const mk = (color: string) => {
+    const g = new Group();
+    const f = new Mesh(frame, sol);
+    f.castShadow = true;
+    const l = new Mesh(liq, colour(c, color, { emissive: 0.25, roughness: 0.3 }));
+    g.add(f, l, new Mesh(glass, gl));
+    g.position.z = 0.8;
+    c.root.add(g);
+    return { g, l };
+  };
+  const COL = [PAL.amber, PAL.teal, PAL.pink, PAL.lime];
+  const n = p.vals.length;
+  const smalls = p.vals.map((v, i) => ({ ...mk(COL[i % 4]!), v, tag: plate(c, `${v} L`, 'q', 0, 4.9, 0.8) }));
+  const big = p.total !== null ? { ...mk(PAL.gold), tag: plate(c, `${p.total} L`, 'win', 4.3, 5.8, 0.4, 1.2) } : null;
+  if (big) big.g.position.set(4.3, 0, 0.4);
+  let fired = false;
+  c.tick((a) => {
+    smalls.forEach((s, i) => {
+      const x = (i - (n - 1) / 2) * 2.3 - 2.0 * ease(a.e * 2.5);
+      s.g.position.x = x;
+      s.tag.position.x = x;
+      s.g.scale.setScalar(Math.max(pop((a.enter * 2 - 0.2 - i * 0.2) / 0.7), 0.001));
+      s.l.scale.y = Math.max(0.02, (s.v / p.capSmall) * ease(a.enter * 2 - 0.5) * 0.92);
+    });
+    if (big && p.total !== null && p.capBig) {
+      big.g.scale.setScalar(Math.max(pop(a.e * 2.2 - 0.3), 0.001) * 1.3);
+      big.l.scale.y = Math.max(0.02, (p.total / p.capBig) * ease(a.e * 1.4 - 0.45) * 0.92);
+      if (!fired && a.ok && a.e > 0.8) {
+        fired = true;
+        sp.go(4.3, 4.2, 0.4);
+      }
+    }
+  });
+}
+
+export function tags(c: Ctx, p: P<'tags'>) {
+  const rockety = p.token === 'mini';
+  const geo = c.own(rockety ? rocketGeo() : tokenGeo(p.token).scale(2.4, 2.4, 2.4));
+  const sol = solid(c);
+  const flameMat = c.own(new MeshBasicMaterial({ color: PAL.amber, blending: AdditiveBlending, transparent: true }));
+  const flameGeo = c.own(new ConeGeometry(0.3, 1.2, 8));
+  const n = p.labels.length;
+  const gap = Math.min(3.4, 9 / n);
+  const x = (i: number) => (i - (n - 1) / 2) * gap;
+  const sp = sparkles(c);
+  const items = p.labels.map((t, i) => {
+    const g = new Group();
+    const r = new Mesh(geo, sol);
+    r.castShadow = true;
+    const f = new Mesh(flameGeo, flameMat);
+    f.position.y = -0.5;
+    f.rotation.x = Math.PI;
+    g.add(r);
+    if (rockety) g.add(f);
+    c.root.add(g);
+    const to = p.rank ? x(p.rank[i]!) : x(i);
+    return { g, f, to, tag: plate(c, t, p.win === i ? 'win' : 'q', x(i), 4.8, 0.6), lit: p.win === i };
+  });
+  if (p.win !== null) {
+    const l = new PointLight('#ffe29a', 30, 9);
+    l.position.set(x(p.win), 5, 3.6);
+    c.root.add(l);
+  }
+  let fired = false;
+  c.tick((a) => {
+    items.forEach((it, i) => {
+      const grow = Math.max(pop((a.enter * 2 - 0.3 - i * 0.25) / 0.8), 0.001);
+      const px = MathUtils.lerp(x(i), it.to, ease(a.e * 1.6));
+      const up = it.lit ? ease(a.e * 2) : 0;
+      it.g.position.set(px, up * 0.9 + Math.sin(a.t * 1.3 + i) * 0.03, 0.6);
+      it.g.scale.setScalar(grow * (rockety ? 1.35 : 1));
+      it.g.rotation.y = Math.sin(a.t * 0.4 + i) * 0.1;
+      it.f.visible = it.lit && up > 0.05;
+      it.f.scale.set(1, Math.max(up * (0.85 + 0.15 * Math.sin(a.t * 30)), 0.001), 1);
+      it.tag.position.set(px, it.lit ? 5.5 : 4.8, 0.6);
+    });
+    if (!fired && a.ok && p.win !== null && a.e > 0.6) {
+      fired = true;
+      sp.go(x(p.win), 5.4, 0.6);
+    }
+  });
+}
+
+export function share(c: Ctx, p: P<'share'>) {
+  const { a: total, b: per, holders, left } = p;
+  const rock = counted(c, rocketGeo().scale(0.4, 0.4, 0.4), solid(c), total);
+  const crateG = c.own(crateGeo(2));
+  const sol = solid(c);
+  const H = Math.max(holders ?? 0, 1);
+  const cx = (h: number) => 0.4 + (h % 4) * 2.1;
+  const cz = (h: number) => 1.0 - Math.floor(h / 4) * 2.2;
+  const crates = Array.from({ length: H }, (_, h) => {
+    const m = new Mesh(crateG, sol);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    m.position.set(cx(h), 0, cz(h));
+    c.root.add(m);
+    return m;
+  });
+  plate(c, `${total}`, 'q', -3.6, 3.2, 0.8);
+  plate(c, `${per}`, 'q', cx(0), 2.2, cz(0), 0.8);
+  if (holders !== null) {
+    plate(c, `${holders}`, 'win', cx(0) + 1.2, 3.6, 0, 1.1);
+    plate(c, `+${left}`, 'n', -3.6, 1.7, 1.6 - Math.ceil((holders * per) / 6) * 0.8 + 0.4, 0.8);
+  }
+  c.tick((a) => {
+    for (let k = 0; k < total; k++) {
+      const hx = -6.2 + (k % 6) * 0.95 + (Math.floor(k / 6) % 2) * 0.3;
+      const hz = 1.6 - Math.floor(k / 6) * 0.8;
+      let px = hx;
+      let pz = hz;
+      let py = 0;
+      if (holders !== null && k < holders * per) {
+        const h = Math.floor(k / per);
+        const s = k % per;
+        const f = ease((a.e * 3 - 0.9 - k * 0.05) / 0.8);
+        px = MathUtils.lerp(hx, cx(h) + ((s % 3) - 1) * 0.5, f);
+        pz = MathUtils.lerp(hz, cz(h) + (Math.floor(s / 3) - 0.5) * 0.6, f);
+        py = Math.sin(f * Math.PI) * 2.5 + f * 0.25;
+      }
+      rock.set(k, px, py, pz, ease((a.enter * 2 - 0.2 - k * 0.04) / 0.5));
+    }
+    rock.commit();
+    crates.forEach((m, h) => {
+      const shown = h === 0 ? ease(a.enter * 2 - 0.4) : holders !== null ? ease(a.e * 3 - 0.2 - h * 0.12) : 0;
+      m.visible = shown > 0.01;
+      m.scale.setScalar(Math.max(shown, 0.001) * 0.92);
+    });
+  });
+}

@@ -1,0 +1,27 @@
+// The lazy chunk: three.js, the engine and the scene builders. Host.tsx imports this only when a 3D scene is actually drawn.
+import type { ResolvedScene } from '../spec';
+import { mountEngine, type Ctx, type Opts } from './engine';
+import type { BayPlan } from './plan';
+import { share, tags, tanks } from './scenes/bay';
+import { pile } from './scenes/pile';
+import { track } from './scenes/track';
+
+function build(c: Ctx, p: BayPlan) {
+  switch (p.kind) {
+    case 'tanks': return tanks(c, p);
+    case 'tags': return tags(c, p);
+    case 'share': return share(c, p);
+    case 'pile': return pile(c, p);
+    case 'track': return track(c, p);
+  }
+}
+
+export type Handle = { show(scene: ResolvedScene, plan: BayPlan, phase: 'question' | 'ok' | 'ko'): void; setVisible(v: boolean): void; dispose(): void };
+export function mountScene(canvas: HTMLCanvasElement, o: Opts): Handle {
+  const e = mountEngine(canvas, o);
+  return {
+    show: (scene, plan, phase) => e.setContent((c) => build(c, plan), scene.revealed, phase === 'ok'),
+    setVisible: (v) => e.setVisible(v),
+    dispose: () => e.dispose(),
+  };
+}

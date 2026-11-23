@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ResolvedScene } from '../../../spec';
+import type { ResolvedScene } from '../spec';
 import { bayPlan, fallbackOf } from './plan';
 
 const mk = (setting: string, values: Record<string, number>, revealed: boolean, visual?: ResolvedScene['visual']) => ({ spec: { setting }, values, props: {}, revealed, visual }) as unknown as ResolvedScene;
@@ -21,8 +21,23 @@ describe('bay3d plan', () => {
     expect(bayPlan(mk('es:share:mini:cargo:crate', { n0: 23, n1: 5 }, false))).toEqual({ kind: 'share', a: 23, b: 5, holders: null, left: null });
     expect(bayPlan(mk('es:share:mini:cargo:crate', { n0: 23, n1: 5 }, true))).toMatchObject({ holders: 4, left: 3 });
   });
+  it('pile: add and sub counts, the total only at the reveal, big counts pack by ten', () => {
+    expect(bayPlan(mk('es:add:star:quarters', { n0: 3, n1: 4 }, false))).toMatchObject({ kind: 'pile', mode: 'add', a: 3, b: 4, packed: false, total: null });
+    expect(bayPlan(mk('es:add:star:quarters', { n0: 3, n1: 4 }, true))).toMatchObject({ total: 7 });
+    expect(bayPlan(mk('es:sub:meal:quarters', { n0: 9, n1: 4 }, true))).toMatchObject({ mode: 'sub', total: 5 });
+    expect(bayPlan(mk('es:add:canister:surface', { n0: 45, n1: 20 }, false))).toMatchObject({ packed: true });
+    expect(bayPlan(mk('es:sub:canister:surface', { n0: 46, n1: 18 }, false))).toBeNull();
+    expect(bayPlan(mk('es:add:star:quarters', { n0: 400, n1: 4 }, false))).toBeNull();
+  });
+  it('track: mark and gap from the question, the answer only at the reveal', () => {
+    const line = { kind: 'line', data: { min: 10, max: 30, step: 2, labels: [10, 30] } };
+    const q = bayPlan(mk('es:hop:rocket:surface:line', { n9: 19 }, false, line));
+    expect(q).toMatchObject({ kind: 'track', mark: 19, at: 19, ans: null, steps: 10 });
+    expect(bayPlan(mk('es:hop:rocket:surface:line', { n9: 19, ans: 20 }, true, line))).toMatchObject({ ans: 20 });
+    expect(bayPlan(mk('es:hop:rocket:surface:line', { n0: 84, n1: 86 }, false, line))).toMatchObject({ mark: null, gap: [84, 86], at: 85 });
+  });
   it('unsupported shapes return null and fall back to the matching 2.5D archetype', () => {
-    expect(bayPlan(mk('es:add:canister:surface', { n0: 45, n1: 20 }, false))).toBeNull();
+    expect(bayPlan(mk('es:steps:canister:surface', { n0: 45, n1: 20 }, false))).toBeNull();
     expect(bayPlan(mk('es:share:mini:cargo:crate', { n0: 500, n1: 5 }, false))).toBeNull();
     expect(bayPlan(mk('es:tags:rocket:surface:num', { n: 3 }, false))).toBeNull();
     expect(fallbackOf(mk('es:tags:x:y', {}, false))).toBe('espace.tag-row');

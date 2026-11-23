@@ -5,7 +5,8 @@ import type { BindSource, SceneSpec } from '../../spec';
 import { CAMERAS } from '../../spec';
 import type { PilotScene } from '../../fixtures/pilot';
 import { namedObjects } from '../../objects';
-import { numbersIn } from '../../bind';
+import { numbersIn, resolveScene } from '../../bind';
+import { ARCHETYPE_OF, bayPlan } from '../../gl3d/plan';
 import type { RawQuestion } from '../../route';
 import type { EsRoom } from './Rooms';
 
@@ -35,9 +36,6 @@ const G = (x: string, room: EsRoom, n: number[], o: Partial<Row> = {}): Row => (
 const W = (x: string, room: EsRoom, n: number[], o: Partial<Row> = {}): Row => ({ k: 'wing', x, g: 'panel', room, n, ...o });
 const M = (x: string, sel: number[], o: Partial<Row> = {}): Row => ({ k: 'grid', x, g: 'map', room: 'control', sel, ...o });
 const PICT: BindSource = { from: 'visual', pointer: '/data/rows/0/count' };
-
-/** Questions drawn by the WebGL rocket bay (espace.bay3d); the same row also drives the 2.5D fallback it draws when 3D is unavailable. */
-export const BAY3D_IDS: ReadonlySet<string> = new Set(['espace.fusee.110', 'espace.decompte.101', 'espace.partage.102']);
 
 export const ROWS: Record<string, Row> = {
   // decompte: numbers on rockets, stars, tanks, modules; the number line
@@ -330,7 +328,7 @@ export function routeEspace(q: RawQuestion): PilotScene | { id: string; skip: st
   if (r.cnt !== undefined) bind.n = { from: 'text', index: r.cnt };
   if (r.k === 'hop' && r.x === 'line' && !r.n?.length) bind.n9 = { from: 'visual', pointer: '/data/arrow' };
   if (r.ans) bind.ans = { from: 'answer', reveal_only: true };
-  const archetype = BAY3D_IDS.has(q.id) ? 'espace.bay3d' : { tags: 'espace.tag-row', grid: 'espace.star-grid', count: 'espace.room-count', hop: 'espace.hop-line', chain: 'espace.chain', gauge: 'espace.gauge', wing: 'espace.panel-wing' }[r.k];
+  const archetype = { tags: 'espace.tag-row', grid: 'espace.star-grid', count: 'espace.room-count', hop: 'espace.hop-line', chain: 'espace.chain', gauge: 'espace.gauge', wing: 'espace.panel-wing' }[r.k];
   const named = [...new Set([...namedObjects('espace', `${fr.story} ${fr.prompt}`), ...namedObjects('espace', `${en.story} ${en.prompt}`)])];
     const setting = `es:${r.k === 'count' ? (r.m ?? '') : r.k === 'tags' ? 'tags' : r.k === 'grid' ? 'grid' : r.k === 'wing' ? 'wing' : r.k}:${r.g}:${r.room}:${r.k === 'count' ? (r.x ?? '') : r.k === 'tags' ? (r.m ?? 'num') : r.k === 'grid' ? [r.x, ...r.sel!].join('.') : r.k === 'hop' && r.m === 'remain' ? `${r.x}-remain` : r.x}`;
   const why = r.k === 'grid' ? null : undrawn(named, r); // the map draws every place its cells name
@@ -352,6 +350,13 @@ export function routeEspace(q: RawQuestion): PilotScene | { id: string; skip: st
     brief: { id: q.id, setting: [], camera: [], light: [], idle: [], hook: [], ok: [], ko: [] },
     alt: alt(r, q),
   };
+  // the 3D scene of the same row when its shape has one (the 2.5D archetype stays as the fallback the 3D host draws)
+  try {
+    const plan = bayPlan(resolveScene(spec, fr, { reveal: true }));
+    if (plan && bayPlan(resolveScene(spec, fr))) spec.archetype = ARCHETYPE_OF[plan.kind];
+  } catch {
+    /* an unbindable scene is refused by the gate, not here */
+  }
   return { id: q.id, world: 'espace', grade: q.grade, spec, fr, en } as PilotScene;
 }
 export type { L };
