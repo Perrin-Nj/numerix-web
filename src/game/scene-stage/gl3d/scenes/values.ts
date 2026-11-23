@@ -97,6 +97,8 @@ export function rect(c: Ctx, p: Extract<BayPlan, { kind: 'rect' }>) {
   const unit = p.unit ? ` ${p.unit}` : '';
   g.add(plate(c, `${p.w}${unit}`, 'q', 0, py(0.2) + 0.1, 0.4, 1));
   if (mode === 'perim' && p.h !== p.w) g.add(plate(c, `${p.h}${unit}`, 'q', px(0) - 0.6, 0, 0.4, 1));
+  if (p.k !== undefined) g.add(plate(c, `× ${p.k}`, 'q', px(cols + 1), 0, 0.4, 1));
+  if (p.claim !== undefined) g.add(plate(c, `${p.claim}${unit}`, 'out', 0, py(rows + 0.9), 0.4, 1));
   const totalTag = p.total !== null ? plate(c, `${p.total}${mode === 'perim' ? unit : ''}`, 'win', 0, 6.4, 0.8, 1.3) : null;
   // the perimeter ribbon: a lit frame that runs round the board at the reveal
   const sides = mode === 'perim' ? [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]].map(([x0, y0, x1, y1]) => {

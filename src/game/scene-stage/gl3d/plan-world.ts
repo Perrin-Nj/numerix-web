@@ -25,7 +25,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const noun = (scene.spec.requires ?? []).find((r) => known(r) || ['dog', 'cat', 'rabbit'].includes(r));
     return { kind: 'tags', token: noun ? tokenOf(noun) : 'card', labels, win: null, rank: rank && rank.length === labels.length && rank.every((x) => Number.isFinite(x)) ? rank : null, pair: pair && pair.length === labels.length ? pair : null, ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
   }
-  if (orig === 'echecs.compare-take') {
+  if (orig === 'echecs.compare-take' && scene.visual?.kind !== 'pictograph') {
     const mode = setting.split('.')[0];
     const v = scene.values;
     const pieces = scene.spec.props.filter((p) => p.count === 1).map((p, k) => ({ token: tokenOf(p.id.replace(/-\d+$/, '')), coins: v[`p${k}`] ?? Number.NaN }));
@@ -42,15 +42,15 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const [m0 = '', obj = '', unit = ''] = setting.split('.');
     const v = scene.values;
     const w = v.w;
-    if (!w || v.k !== undefined || v.claim !== undefined || v.w2 !== undefined) return null;
+    if (!w || v.w2 !== undefined) return null;
     const mode = m0 === 'area' ? 'area' : m0 === 'perim' ? 'perim' : m0 === 'frame' ? 'frame' : null;
     if (!mode) return null;
     const h = mode === 'frame' ? w : (v.h ?? w);
     const cols = Math.min(w, 12);
     const rows = Math.min(h, 10);
-    const total = mode === 'area' ? w * h : mode === 'perim' ? 2 * (w + h) : w * w - (w - 2) * (w - 2);
+    const total = mode === 'area' ? w * h : mode === 'perim' ? 2 * (w + h) * (v.k !== undefined ? v.k : 1) : w * w - (w - 2) * (w - 2);
     void obj;
-    return { kind: 'rect', mode, w, h, unit: unit === 'u' ? '' : unit, cols: mode === 'frame' ? Math.min(w, 10) : cols, rows: mode === 'frame' ? Math.min(w, 10) : rows, total: R ? total : null };
+    return { kind: 'rect', mode, w, h, unit: unit === 'u' ? '' : unit, cols: mode === 'frame' ? Math.min(w, 10) : cols, rows: mode === 'frame' ? Math.min(w, 10) : rows, total: R ? total : null, k: v.k, claim: v.claim };
   }
   if (orig === 'medecine.group-by' || orig === 'medecine.group-tens') {
     const { n, m } = scene.values;
@@ -94,8 +94,9 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     if (!known(obj)) return null;
     if (hm === 'array') {
       const { n, m } = v;
-      if (!n || !m || n > 12 || m > 12 || n * m > 90 || ['empty', 'res', 'x', 'tok'].some((k) => v[k] !== undefined)) return null;
-      return { kind: 'array', token: tokenOf(obj), holder, n, m, total: R ? n * m : null };
+      const empty = v.empty ?? 0;
+      if (!n || !m || n > 12 || m > 12 || n * m > 90 || ['res', 'x', 'tok'].some((k) => v[k] !== undefined) || empty < 0 || empty >= n * m) return null;
+      return { kind: 'array', token: tokenOf(obj), holder, n, m, total: R ? n * m - empty : null, empty };
     }
     if (hm === 'divide' || hm === 'share') {
       const deal = hm === 'share';
@@ -109,7 +110,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     }
     return null;
   }
-  if (stairs || (/-chart-|thermometers|-scales/.test(setting) && (scene.visual?.kind === 'bars' || scene.visual?.kind === 'pictograph'))) {
+  if (stairs || (orig === 'echecs.compare-take' && scene.visual?.kind === 'pictograph') || (/-chart-|thermometers|-scales/.test(setting) && (scene.visual?.kind === 'bars' || scene.visual?.kind === 'pictograph'))) {
     const vis = scene.visual;
     if (!vis) return null;
     const d = vis.data as { bars?: { label?: L; value: number; icon?: string }[]; rows?: { label?: L; count: number; icon?: string }[]; max?: number };

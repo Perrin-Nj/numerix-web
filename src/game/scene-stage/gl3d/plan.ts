@@ -17,8 +17,8 @@ export type BayPlan =
   | { kind: 'chain'; token: Token; vals: number[]; next: number | null; rule: boolean; step: number | null }
   | { kind: 'bars'; style: 'stack' | 'stairs' | 'thermo' | 'scale'; token: Token; pict: boolean; items: { label: string; v: number }[]; max: number; ans: number | null }
   | { kind: 'values'; mode: 'sum' | 'more' | 'take'; pieces: { token: Token; coins: number }[]; x: number; ans: number | null }
-  | { kind: 'rect'; mode: 'area' | 'perim' | 'frame'; w: number; h: number; unit: string; cols: number; rows: number; total: number | null }
-  | { kind: 'array'; token: Token; holder: string; n: number; m: number; total: number | null }
+  | { kind: 'rect'; mode: 'area' | 'perim' | 'frame'; w: number; h: number; unit: string; cols: number; rows: number; total: number | null; k?: number; claim?: number }
+  | { kind: 'array'; token: Token; holder: string; n: number; m: number; total: number | null; empty?: number }
   | { kind: 'board'; world: string; cols: number; rows: number; yUp: boolean; checker: 'chess' | 'mat'; dark: boolean; cells: { x: number; y: number; token: Token }[]; arrows: { from: { x: number; y: number }; to: { x: number; y: number }; via?: { x: number; y: number } }[] | null; marks: { x: number; y: number; good: boolean }[] | null; ans: number | null }
   | { kind: 'grid'; mode: 'path' | 'count' | 'ring' | 'rover'; legs: { right: number; down: number } | null; cols: number; rows: number; cells: { x: number; y: number; label: string }[]; sel: number[]; target: number | null; ans: number | null }
   | { kind: 'clock'; hour: number; minute: number; rockets: number; view: 'pad' | 'approach' | 'docked' | 'clinic'; pets?: Token[] }

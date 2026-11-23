@@ -138,6 +138,8 @@ export function array(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
       trays.set(i, cx, 0.06, cz, pop((a.enter * 2 - i * 0.06) / 0.5));
       for (let j = 0; j < m; j++) {
         const wave = Math.sin(stag(a.e, i * m + j, n * m, 0.1, 0.8, 0.2) * Math.PI) * 0.5;
+        const dim = p.empty !== undefined && i * m + j >= n * m - p.empty;
+        if (dim) inst.tint(i * m + j, 0.35, 0.35, 0.4);
         inst.set(i * m + j, cx + ((j % k) - (k - 1) / 2) * sz * 1.05, 0.12 + wave, cz + (Math.floor(j / k) - (Math.ceil(m / k) - 1) / 2) * sz * 1.05, sz * 1.9 * pop((a.enter * 2 - 0.1 - i * 0.06 - j * 0.01) / 0.5));
       }
     }
