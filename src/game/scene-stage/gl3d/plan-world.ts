@@ -85,6 +85,11 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const pets = m[3]!.split('.').filter((x) => known(x)).slice(0, 6).map((x) => tokenOf(x));
     return { kind: 'clock', hour, minute, rockets: 1, view: 'clinic', pets: pets.length ? pets : ['dog'] };
   }
+  if (orig === 'echecs.combo' && setting.startsWith('grid.')) {
+    const { a, b } = scene.values;
+    if (!a || !b || a > 12 || b > 12 || a * b > 90) return null;
+    return { kind: 'array', token: 'badge', holder: 'row', n: a, m: b, total: R ? a * b : null };
+  }
   const stairs0 = orig === 'echecs.stairs';
   const fallback = stairs0 ? glyphName(setting.split('.')[1], 'pawn') : glyphName(setting.split('-').pop(), world === 'echecs' ? 'pawn' : 'cell');
   const stairs = orig === 'echecs.stairs' && (scene.visual?.kind === 'bars' || scene.visual?.kind === 'pictograph');
@@ -116,8 +121,9 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const d = vis.data as { bars?: { label?: L; value: number; icon?: string }[]; rows?: { label?: L; count: number; icon?: string }[]; max?: number };
     const pict = vis.kind === 'pictograph';
     const items = pict ? (d.rows ?? []).map((r) => ({ label: r.label?.[locale] ?? '', v: r.count, icon: r.icon })) : (d.bars ?? []).map((b) => ({ label: b.label?.[locale] ?? '', v: b.value, icon: b.icon }));
-    if (!items.length || items.length > (pict ? 6 : 8) || items.some((i) => !Number.isFinite(i.v) || i.v < 0 || i.v > 120)) return null;
     const style = stairs ? 'stairs' : /thermometers/.test(setting) ? 'thermo' : /-scales/.test(setting) ? 'scale' : 'stack';
+    const counted = style === 'stack' || style === 'stairs'; // stacks draw one object per unit; a scale or a thermometer reads any size
+    if (!items.length || items.length > (pict ? 6 : 8) || items.some((i) => !Number.isFinite(i.v) || i.v < 0 || (counted && i.v > 120))) return null;
     return { kind: 'bars', style, token: tokenOf(glyphName(items[0]!.icon, fallback)), pict, items: items.map(({ label, v }) => ({ label, v })), max: Math.max(d.max ?? 0, ...items.map((i) => i.v), 1), ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
   }
   const chess = orig.endsWith('chess-board');
