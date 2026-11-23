@@ -3,21 +3,49 @@ import { glyphName } from '../kit/glyphs';
 import type { ResolvedScene } from '../spec';
 import { pieceOfLabel, type BoardData } from '../worlds/echecs/legal';
 import { tokenOf } from './geo';
+import { WORLD_TOKENS as WT } from './tokens';
 import type { BayPlan } from './plan';
 
 type L = { fr?: string; en?: string };
+const known = (o: string) => WT.has(o) || ['person', 'star', 'crew'].includes(o);
 
 export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | null {
   const world = scene.spec.archetype.split('.')[0]!;
   const R = scene.revealed;
   const setting = scene.spec.setting;
-  const fallback = glyphName(setting.split('-').pop(), world === 'echecs' ? 'pawn' : 'cell');
-  if (/-chart-/.test(setting) && (scene.visual?.kind === 'bars' || scene.visual?.kind === 'pictograph')) {
-    const d = scene.visual.data as { bars?: { label?: L; value: number; icon?: string }[]; rows?: { label?: L; count: number; icon?: string }[]; max?: number };
-    const pict = scene.visual.kind === 'pictograph';
+  const stairs0 = scene.spec.archetype === 'echecs.stairs';
+  const fallback = stairs0 ? glyphName(setting.split('.')[1], 'pawn') : glyphName(setting.split('-').pop(), world === 'echecs' ? 'pawn' : 'cell');
+  const stairs = scene.spec.archetype === 'echecs.stairs' && (scene.visual?.kind === 'bars' || scene.visual?.kind === 'pictograph');
+  if (scene.spec.archetype === 'echecs.hall-groups') {
+    const [hm = '', obj = '', holder = ''] = setting.split('.');
+    const v = scene.values;
+    if (!known(obj)) return null;
+    if (hm === 'array') {
+      const { n, m } = v;
+      if (!n || !m || n > 12 || m > 12 || n * m > 90 || ['empty', 'res', 'x', 'tok'].some((k) => v[k] !== undefined)) return null;
+      return { kind: 'array', token: tokenOf(obj), holder, n, m, total: R ? n * m : null };
+    }
+    if (hm === 'divide' || hm === 'share') {
+      const deal = hm === 'share';
+      const a = v.total;
+      const b = deal ? v.n : v.g;
+      if (!a || !b || a > 70) return null;
+      const holders = deal ? b : Math.floor(a / b);
+      const per = deal ? Math.floor(a / b) : b;
+      if (holders < 1 || holders > 8 || per < 1) return null;
+      return { kind: 'share', token: tokenOf(obj), deal, holder: holder || 'box', a, b, holders: R ? holders : null, left: R ? a - holders * per : null };
+    }
+    return null;
+  }
+  if (stairs || (/-chart-/.test(setting) && (scene.visual?.kind === 'bars' || scene.visual?.kind === 'pictograph'))) {
+    const vis = scene.visual;
+    if (!vis) return null;
+    const d = vis.data as { bars?: { label?: L; value: number; icon?: string }[]; rows?: { label?: L; count: number; icon?: string }[]; max?: number };
+    const pict = vis.kind === 'pictograph';
     const items = pict ? (d.rows ?? []).map((r) => ({ label: r.label?.[locale] ?? '', v: r.count, icon: r.icon })) : (d.bars ?? []).map((b) => ({ label: b.label?.[locale] ?? '', v: b.value, icon: b.icon }));
     if (!items.length || items.length > (pict ? 6 : 8) || items.some((i) => !Number.isFinite(i.v) || i.v < 0 || i.v > 120)) return null;
-    return { kind: 'bars', token: tokenOf(glyphName(items[0]!.icon, fallback)), pict, items: items.map(({ label, v }) => ({ label, v })), max: Math.max(d.max ?? 0, ...items.map((i) => i.v), 1), ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
+    const style = stairs ? 'stairs' : /thermometers/.test(setting) ? 'thermo' : /-scales/.test(setting) ? 'scale' : 'stack';
+    return { kind: 'bars', style, token: tokenOf(glyphName(items[0]!.icon, fallback)), pict, items: items.map(({ label, v }) => ({ label, v })), max: Math.max(d.max ?? 0, ...items.map((i) => i.v), 1), ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
   }
   const chess = scene.spec.archetype.endsWith('chess-board');
   const isGrid = /-grid-/.test(setting) && scene.visual?.kind === 'grid';

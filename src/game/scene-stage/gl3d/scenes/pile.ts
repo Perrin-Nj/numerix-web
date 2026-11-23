@@ -1,6 +1,6 @@
 // Counted objects on the bay floor. Modes: add (a here, b arrive), sub (b of the a are taken away), pile (n objects), pairs (n pairs), packs (n crates of m plus loose),
 // steps (a, minus b, plus c), gap (a slots, b filled; the rest fill at the reveal). A crate of ten is one bigger crate with a single x10 legend.
-import { CylinderGeometry } from 'three';
+import { BoxGeometry, CylinderGeometry } from 'three';
 import type { Ctx } from '../engine';
 import { crateGeo, tokenGeo } from '../geo';
 import { colour, counted, ease, plate, pop, solid, sparkles, stag } from '../kit';
@@ -111,6 +111,41 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
     if (!fired && an.ok && p.total !== null && an.e > 0.7) {
       fired = true;
       sp.go(0, 4, 0.6);
+    }
+  });
+}
+
+/** n containers of m objects (rows of chairs, tables of players, boxes of pawns): every container is a low tray with exactly m objects; the total shows at the reveal. */
+export function array(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
+  const { n, m } = p;
+  const perRow = Math.min(n, n > 6 ? Math.ceil(n / 2) : n);
+  const rows = Math.ceil(n / perRow);
+  const slotW = 11 / perRow;
+  const w = Math.min(slotW * 0.9, 3.2);
+  const k = Math.min(m, Math.max(1, Math.ceil(Math.sqrt(m * 1.6))));
+  const sz = Math.min(0.9, (w * 0.9) / k, 2.2 / Math.ceil(m / k));
+  const inst = counted(c, tokenGeo(p.token), solid(c), n * m);
+  const trays = counted(c, new BoxGeometry(w, 0.12, Math.min(2.6, 0.5 + Math.ceil(m / k) * sz)), colour(c, '#c9a27a', { roughness: 0.9 }), n);
+  const sp = sparkles(c);
+  plate(c, `${n}`, 'n', -5.4, 3.6, 0.6, 1);
+  plate(c, `${m}`, 'q', 5.4, 3.6, 0.6, 1);
+  if (p.total !== null) plate(c, `${p.total}`, 'win', 0, 5.4, 0.6, 1.3);
+  let fired = false;
+  c.tick((a) => {
+    for (let i = 0; i < n; i++) {
+      const cx = -5.5 + slotW * ((i % perRow) + 0.5);
+      const cz = 1.4 - Math.floor(i / perRow) * 2.8;
+      trays.set(i, cx, 0.06, cz, pop((a.enter * 2 - i * 0.06) / 0.5));
+      for (let j = 0; j < m; j++) {
+        const wave = Math.sin(stag(a.e, i * m + j, n * m, 0.1, 0.8, 0.2) * Math.PI) * 0.5;
+        inst.set(i * m + j, cx + ((j % k) - (k - 1) / 2) * sz * 1.05, 0.12 + wave, cz + (Math.floor(j / k) - (Math.ceil(m / k) - 1) / 2) * sz * 1.05, sz * 1.6 * pop((a.enter * 2 - 0.1 - i * 0.06 - j * 0.01) / 0.5));
+      }
+    }
+    inst.commit();
+    trays.commit();
+    if (!fired && a.ok && p.total !== null && a.e > 0.8) {
+      fired = true;
+      sp.go(0, 4.5, 0.6);
     }
   });
 }

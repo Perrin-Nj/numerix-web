@@ -66,6 +66,9 @@ const THING: Record<string, () => BufferGeometry> = {
   cell: () => paint(new BoxGeometry(0.7, 0.5, 0.7), 0x9be0b0, at(0, 0.25, 0)),
   chair: () => merge([paint(new BoxGeometry(0.6, 0.1, 0.6), 0xc98a4b, at(0, 0.4, 0)), paint(new BoxGeometry(0.6, 0.55, 0.1), 0xc98a4b, at(0, 0.7, -0.25)), ...[[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]].map(([x, z]) => paint(new BoxGeometry(0.08, 0.36, 0.08), 0x9b6633, at(x, 0.18, z)))]),
   trophy: () => merge([paint(new CylinderGeometry(0.4, 0.15, 0.5, 10), 0xffd166, at(0, 0.7, 0)), paint(new CylinderGeometry(0.08, 0.08, 0.3, 6), 0xffd166, at(0, 0.3, 0)), paint(new BoxGeometry(0.5, 0.12, 0.5), 0x9b6633, at(0, 0.06, 0))]),
+  token: () => merge([paint(new CylinderGeometry(0.34, 0.34, 0.12, 14), 0xffd166, at(0, 0.1, 0)), paint(new CylinderGeometry(0.22, 0.22, 0.14, 14), 0xffb347, at(0, 0.1, 0))]),
+  badge: () => merge([paint(new CylinderGeometry(0.34, 0.34, 0.1, 6), 0xe8553d, at(0, 0.3, 0, Math.PI / 2, 0, 0)), paint(new CylinderGeometry(0.16, 0.16, 0.12, 6), 0xfff3d6, at(0, 0.3, 0, Math.PI / 2, 0, 0))]),
+  die: () => merge([paint(new BoxGeometry(0.6, 0.6, 0.6), 0xffffff, at(0, 0.3, 0)), paint(new SphereGeometry(0.06, 4, 3), 0x2d2140, at(0, 0.62, 0)), paint(new SphereGeometry(0.06, 4, 3), 0x2d2140, at(0.31, 0.3, 0)), paint(new SphereGeometry(0.06, 4, 3), 0x2d2140, at(0, 0.3, 0.31))]),
   ribbon: () => paint(new BoxGeometry(0.8, 0.08, 0.3), 0xe8553d, at(0, 0.04, 0)),
 };
 export const WORLD_TOKENS = new Set(['pawn', 'rook', 'knight', 'bishop', 'queen', 'king', ...Object.keys(THING)]);
