@@ -3,6 +3,8 @@ import type { ResolvedScene } from '../spec';
 import { mountEngine, type Ctx, type Opts } from './engine';
 import type { BayPlan } from './plan';
 import { share, tags, tanks } from './scenes/bay';
+import { gauge } from './scenes/gauge';
+import { wing } from './scenes/wing';
 import { clock } from './scenes/clock';
 import { grid } from './scenes/grid';
 import { pile } from './scenes/pile';
@@ -17,6 +19,8 @@ function build(c: Ctx, p: BayPlan) {
     case 'track': return track(c, p);
     case 'clock': return clock(c, p);
     case 'grid': return grid(c, p);
+    case 'gauge': return gauge(c, p);
+    case 'wing': return wing(c, p);
   }
 }
 

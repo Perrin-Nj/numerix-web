@@ -8,6 +8,8 @@ export type BayPlan =
   | { kind: 'tags'; token: Token; labels: string[]; win: number | null; rank: number[] | null; pair: string[] | null }
   | { kind: 'share'; a: number; b: number; holders: number | null; left: number | null }
   | { kind: 'pile'; mode: 'add' | 'sub' | 'pile'; token: Token; a: number; b: number; packed: boolean; total: number | null }
+  | { kind: 'gauge'; mode: 'add' | 'sub' | 'steps' | 'two' | 'cmp'; a: number; b: number; c: number; cap: number; end: number | null; label: string | null }
+  | { kind: 'wing'; dims: { rows: number; cols: number }[]; broken: number; total: number | null }
   | { kind: 'grid'; mode: 'path' | 'count' | 'ring'; cols: number; rows: number; cells: { x: number; y: number; label: string }[]; sel: number[]; target: number | null; ans: number | null }
   | { kind: 'clock'; hour: number; minute: number; rockets: number }
   | { kind: 'track'; lo: number; hi: number; steps: number; labels: number[]; at: number; mark: number | null; gap: [number, number] | null; ans: number | null };
@@ -16,13 +18,13 @@ export type BayPlan =
 export function fallbackOf(scene: ResolvedScene): string {
   if (scene.spec.setting.startsWith('espace-clock-')) return 'espace.control-clock';
   const mode = scene.spec.setting.split(':')[1] ?? '';
-  return mode === 'tags' ? 'espace.tag-row' : mode === 'gauge' ? 'espace.gauge' : mode === 'hop' ? 'espace.hop-line' : mode === 'grid' ? 'espace.star-grid' : 'espace.room-count';
+  return mode === 'tags' ? 'espace.tag-row' : mode === 'gauge' ? 'espace.gauge' : mode === 'hop' ? 'espace.hop-line' : mode === 'grid' ? 'espace.star-grid' : mode === 'wing' ? 'espace.panel-wing' : 'espace.room-count';
 }
 
 /** Bound numbers n0..n7 in order, the ones that exist. */
 const nums = (s: ResolvedScene): number[] => Array.from({ length: 8 }, (_, k) => s.values[`n${k}`]).filter((v): v is number => v !== undefined);
 /** The registered 3D archetype id of a plan: they share one host module, the id names the family for the gate and the API list. */
-export const ARCHETYPE_OF: Record<BayPlan['kind'], string> = { tanks: 'espace.bay3d', tags: 'espace.bay3d', share: 'espace.bay3d', pile: 'espace.pile3d', track: 'espace.track3d', clock: 'espace.clock3d', grid: 'espace.grid3d' };
+export const ARCHETYPE_OF: Record<BayPlan['kind'], string> = { tanks: 'espace.bay3d', tags: 'espace.bay3d', share: 'espace.bay3d', pile: 'espace.pile3d', track: 'espace.track3d', clock: 'espace.clock3d', grid: 'espace.grid3d', gauge: 'espace.bay3d', wing: 'espace.wing3d' };
 
 const niceMax = (v: number) => {
   const m = 10 ** Math.floor(Math.log10(Math.max(v, 1)));
@@ -52,6 +54,23 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     if (!sel.length || (gm === 'path' && sel.length < 2)) return null;
     // "which square is it": the asked cell stays a "?" until the reveal
     return { kind: 'grid', mode: gm, cols, rows, cells, sel: R ? sel : [], target: gm === 'ring' && !R ? sel[0]! : null, ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
+  }
+  if (mode === 'gauge' && (x === 'add' || x === 'sub' || x === 'steps' || x === 'two' || x === 'cmp')) {
+    const [a, b, c = 0] = N;
+    if (!a || !b || (x === 'steps' && !c)) return null;
+    const end = x === 'add' || x === 'two' ? a + b : x === 'steps' ? a - b + c : x === 'sub' ? a - b : Math.abs(a - b);
+    if (end < 0) return null;
+    const cap = niceMax(x === 'cmp' ? Math.max(a, b) : Math.max(a, a + b, x === 'steps' ? a - b + c : 0, x === 'steps' ? a + c : 0));
+    return { kind: 'gauge', mode: x, a, b, c, cap, end: R ? end : null, label: R ? (scene.shown?.startsWith('≈') ? scene.shown : `${end} L`) : null };
+  }
+  if (mode === 'wing') {
+    const [n0 = 0, n1 = 0, n2 = 0, n3 = 0] = N;
+    if (x.endsWith('-sat')) return null;
+    const dims = x === 'mixed' ? [{ rows: n0, cols: n1 }, { rows: n2, cols: n3 }] : x === 'wings' ? Array.from({ length: n0 }, () => ({ rows: n1, cols: n2 })) : x === 'one' || x === 'broken' ? [{ rows: n0, cols: n1 }] : null;
+    if (!dims || dims.length > 3 || dims.some((d) => d.rows < 1 || d.cols < 1 || d.rows > 11 || d.cols > 9)) return null;
+    const broken = x === 'broken' ? n2 : 0;
+    const total = dims.reduce((sum, d) => sum + d.rows * d.cols, 0) - broken;
+    return { kind: 'wing', dims, broken, total: R ? total : null };
   }
   if (mode === 'gauge' && x === 'bars') {
     const bars = (scene.visual?.data as { bars?: { value: number }[] } | undefined)?.bars ?? [];

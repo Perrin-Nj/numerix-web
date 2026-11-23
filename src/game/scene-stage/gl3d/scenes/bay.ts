@@ -7,14 +7,14 @@ import type { BayPlan } from '../plan';
 
 type P<K extends BayPlan['kind']> = Extract<BayPlan, { kind: K }>;
 
-export function tanks(c: Ctx, p: P<'tanks'>) {
+/** Glass tank factory shared by the gauge scenes: steel frame, liquid (scaled from the bottom), glass. */
+export function tankKit(c: Ctx) {
   const frame = c.own(tankFrameGeo());
   const glass = c.own(new CylinderGeometry(0.88, 0.88, 3, 16, 1, true).translate(0, 1.7, 0));
   const liq = c.own(new CylinderGeometry(0.8, 0.8, 3, 16).translate(0, 1.7, 0));
   const sol = solid(c);
   const gl = c.own(new MeshStandardMaterial({ color: '#d9f3ff', transparent: true, opacity: 0.28, roughness: 0.05, depthWrite: false, side: DoubleSide }));
-  const sp = sparkles(c);
-  const mk = (color: string) => {
+  return (color: string) => {
     const g = new Group();
     const f = new Mesh(frame, sol);
     f.castShadow = true;
@@ -24,6 +24,11 @@ export function tanks(c: Ctx, p: P<'tanks'>) {
     c.root.add(g);
     return { g, l };
   };
+}
+
+export function tanks(c: Ctx, p: P<'tanks'>) {
+  const mk = tankKit(c);
+  const sp = sparkles(c);
   const COL = [PAL.amber, PAL.teal, PAL.pink, PAL.lime];
   const n = p.vals.length;
   const smalls = p.vals.map((v, i) => ({ ...mk(COL[i % 4]!), v, tag: plate(c, `${v} L`, 'q', 0, 4.9, 0.8) }));

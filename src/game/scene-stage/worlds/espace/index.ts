@@ -14,6 +14,7 @@ export const ESPACE_LOADERS: Record<string, () => Promise<ArchetypeModule>> = {
   'espace.track3d': () => import('../../gl3d/Host'),
   'espace.clock3d': () => import('../../gl3d/Host'),
   'espace.grid3d': () => import('../../gl3d/Host'),
+  'espace.wing3d': () => import('../../gl3d/Host'),
 };
 const fx = { shape: 'star', hues: [48, 200, 28] } as const;
 // objects each espace archetype really draws in its rooms (the crew member is always there; the rocket stands on every surface pad; the station hull is in the exterior)
@@ -32,4 +33,5 @@ export const ESPACE_META: Record<string, ArchetypeMeta> = {
   'espace.track3d': meta(0.5, 0.45),
   'espace.clock3d': meta(0.5, 0.45),
   'espace.grid3d': meta(0.5, 0.45),
+  'espace.wing3d': meta(0.5, 0.45),
 };
