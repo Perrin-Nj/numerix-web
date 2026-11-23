@@ -1,7 +1,8 @@
 // Solar wings of the station: rows of real panels on a mast (one instanced draw call). The reveal runs a light along the rows and shows the total.
 import { BoxGeometry, CylinderGeometry, Group, Mesh } from 'three';
 import type { Ctx } from '../engine';
-import { colour, counted, ease, fit, mesh, plate, pop, sparkles } from '../kit';
+import { tokenGeo } from '../geo';
+import { colour, counted, ease, fit, mesh, plate, pop, solid, sparkles } from '../kit';
 import type { BayPlan } from '../plan';
 
 export function wing(c: Ctx, p: Extract<BayPlan, { kind: 'wing' }>) {
@@ -26,6 +27,11 @@ export function wing(c: Ctx, p: Extract<BayPlan, { kind: 'wing' }>) {
     g.add(plate(c, `${d.rows}`, 'q', -(d.cols * s) / 2 - 0.9, 0, 0.3, 0.8));
     return { g, inst, d, cx };
   });
+  if (p.sat) {
+    const probe = mesh(c, tokenGeo('probe').scale(2, 2, 2), solid(c));
+    probe.position.set(5.2, 4.6, 1.2);
+    c.tick((a) => (probe.position.y = 4.6 + Math.sin(a.t * 1.4) * 0.15));
+  }
   const base = mesh(c, new BoxGeometry(11, 0.2, 1.2), colour(c, '#5b4f78'), false);
   base.position.set(0, 0.1, 0.6);
   const totalTag = p.total !== null ? plate(c, `= ${p.total}`, 'win', 0, 6.4, 0.8, 1.3) : null;

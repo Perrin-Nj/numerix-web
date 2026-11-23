@@ -6,13 +6,16 @@ import { tokenOf, type Token } from './geo';
 export type BayPlan =
   | { kind: 'tanks'; vals: number[]; capSmall: number; total: number | null; capBig: number | null }
   | { kind: 'tags'; token: Token; labels: string[]; win: number | null; rank: number[] | null; pair: string[] | null }
-  | { kind: 'share'; a: number; b: number; holders: number | null; left: number | null }
-  | { kind: 'pile'; mode: 'add' | 'sub' | 'pile'; token: Token; a: number; b: number; packed: boolean; total: number | null }
+  | { kind: 'share'; token: Token; deal: boolean; holder: string; a: number; b: number; holders: number | null; left: number | null }
+  | { kind: 'pile'; mode: 'add' | 'sub' | 'pile' | 'pairs' | 'packs' | 'steps' | 'gap'; token: Token; a: number; b: number; c: number; packed: boolean; total: number | null }
+  | { kind: 'cols'; token: Token; vals: number[] }
+  | { kind: 'route'; mode: 'route' | 'remain' | 'two'; token: Token; a: number; b: number; ans: number | null }
+  | { kind: 'span'; hours: number; lenH: number; start: string; end: string | null; hops: string[]; msgs: number; every: number; total: string | null; token: Token }
   | { kind: 'gauge'; mode: 'add' | 'sub' | 'steps' | 'two' | 'cmp'; a: number; b: number; c: number; cap: number; end: number | null; label: string | null }
-  | { kind: 'wing'; dims: { rows: number; cols: number }[]; broken: number; total: number | null }
-  | { kind: 'chain'; token: Token; vals: number[]; next: number | null; rule: boolean }
-  | { kind: 'grid'; mode: 'path' | 'count' | 'ring'; cols: number; rows: number; cells: { x: number; y: number; label: string }[]; sel: number[]; target: number | null; ans: number | null }
-  | { kind: 'clock'; hour: number; minute: number; rockets: number }
+  | { kind: 'wing'; dims: { rows: number; cols: number }[]; broken: number; total: number | null; sat: boolean }
+  | { kind: 'chain'; token: Token; vals: number[]; next: number | null; rule: boolean; step: number | null }
+  | { kind: 'grid'; mode: 'path' | 'count' | 'ring' | 'rover'; legs: { right: number; down: number } | null; cols: number; rows: number; cells: { x: number; y: number; label: string }[]; sel: number[]; target: number | null; ans: number | null }
+  | { kind: 'clock'; hour: number; minute: number; rockets: number; view: 'pad' | 'approach' | 'docked' }
   | { kind: 'track'; lo: number; hi: number; steps: number; labels: number[]; at: number; mark: number | null; gap: [number, number] | null; ans: number | null };
 
 /** The 2.5D archetype that draws the same setting; the 3D scene falls back to it. */
@@ -25,7 +28,7 @@ export function fallbackOf(scene: ResolvedScene): string {
 /** Bound numbers n0..n7 in order, the ones that exist. */
 const nums = (s: ResolvedScene): number[] => Array.from({ length: 8 }, (_, k) => s.values[`n${k}`]).filter((v): v is number => v !== undefined);
 /** The registered 3D archetype id of a plan: they share one host module, the id names the family for the gate and the API list. */
-export const ARCHETYPE_OF: Record<BayPlan['kind'], string> = { tanks: 'espace.bay3d', tags: 'espace.bay3d', share: 'espace.bay3d', pile: 'espace.pile3d', track: 'espace.track3d', clock: 'espace.clock3d', grid: 'espace.grid3d', chain: 'espace.chain3d', gauge: 'espace.bay3d', wing: 'espace.wing3d' };
+export const ARCHETYPE_OF: Record<BayPlan['kind'], string> = { tanks: 'espace.bay3d', tags: 'espace.bay3d', share: 'espace.bay3d', pile: 'espace.pile3d', track: 'espace.track3d', clock: 'espace.clock3d', grid: 'espace.grid3d', chain: 'espace.chain3d', gauge: 'espace.bay3d', wing: 'espace.wing3d', cols: 'espace.chain3d', route: 'espace.track3d', span: 'espace.track3d' };
 
 /** The next term of a constant step, a constant whole ratio, or a step that grows by one; null when the numbers show no such rule. */
 export function nextOf(a: number[]): number | null {
@@ -42,7 +45,7 @@ const niceMax = (v: number) => {
   const m = 10 ** Math.floor(Math.log10(Math.max(v, 1)));
   return Math.ceil(v / (m / 2)) * (m / 2);
 };
-export const MAX_3D = 60;
+export const MAX_3D = 70;
 export const PACK = 10;
 
 /** Null when this scene shape has no 3D picture (the caller then draws the 2.5D archetype). */
@@ -51,21 +54,23 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
   const R = scene.revealed;
   const N = nums(scene);
   if (scene.spec.setting.startsWith('espace-clock-')) {
-    if (scene.spec.setting !== 'espace-clock-pad') return null; // approach and docked views draw the station: the 2.5D scene keeps them
+    const view = scene.spec.setting.endsWith('approach') ? 'approach' : scene.spec.setting.endsWith('docked') ? 'docked' : 'pad';
     const { hour, minute = 0, rockets = 1 } = scene.values;
-    return hour === undefined ? null : { kind: 'clock', hour, minute, rockets: Math.max(1, Math.min(6, rockets)) };
+    return hour === undefined ? null : { kind: 'clock', hour, minute, rockets: Math.max(1, Math.min(6, rockets)), view };
   }
   if (mode === 'grid') {
     const [gm = '', ...rest] = x.split('.');
-    if (gm !== 'path' && gm !== 'count' && gm !== 'ring') return null; // rover and panels keep their 2.5D scene
     const cols = scene.values.cols;
     const rows = scene.values.rows;
+    if (gm === 'panels') return cols && rows && cols <= 12 && rows <= 12 ? { kind: 'wing', dims: [{ rows, cols }], broken: 0, total: R ? rows * cols : null, sat: false } : null;
+    if (gm !== 'path' && gm !== 'count' && gm !== 'ring' && gm !== 'rover') return null;
     const cells = ((scene.visual?.data as { cells?: { x: number; y: number; label?: { fr?: string; en?: string } }[] } | undefined)?.cells ?? []).slice(0, 12).map((c) => ({ x: c.x, y: c.y, label: c.label?.[locale] ?? '' }));
     if (!cols || !rows || cols > 6 || rows > 6 || !cells.length || cells.some((c) => c.x < 1 || c.y < 1 || c.x > cols || c.y > rows)) return null;
     const sel = rest.map(Number).filter((k) => Number.isInteger(k) && k >= 0 && k < cells.length);
     if (!sel.length || (gm === 'path' && sel.length < 2)) return null;
+    const legs = gm === 'rover' && R ? { right: scene.values.n0 ?? 0, down: scene.values.n1 ?? 0 } : null;
     // "which square is it": the asked cell stays a "?" until the reveal
-    return { kind: 'grid', mode: gm, cols, rows, cells, sel: R ? sel : [], target: gm === 'ring' && !R ? sel[0]! : null, ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
+    return { kind: 'grid', mode: gm, legs, cols, rows, cells, sel: R ? sel : [], target: gm === 'ring' && !R ? sel[0]! : null, ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
   }
   if (mode === 'gauge' && (x === 'add' || x === 'sub' || x === 'steps' || x === 'two' || x === 'cmp')) {
     const [a, b, c = 0] = N;
@@ -75,20 +80,28 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     const cap = niceMax(x === 'cmp' ? Math.max(a, b) : Math.max(a, a + b, x === 'steps' ? a - b + c : 0, x === 'steps' ? a + c : 0));
     return { kind: 'gauge', mode: x, a, b, c, cap, end: R ? end : null, label: R ? (scene.shown?.startsWith('≈') ? scene.shown : `${end} L`) : null };
   }
-  if (mode === 'chain' && (x === 'next' || x === 'rule')) {
+  if (mode === 'chain') {
+    if (x === 'rows' || x === 'arith4') {
+      const vals = x === 'arith4' ? Array.from({ length: 4 }, (_, k) => (N[0] ?? 0) + (N[1] ?? 0) * k) : N;
+      return vals.length < 2 || vals.length > 5 || Math.max(...vals) > 40 || Math.min(...vals) < 0 ? null : { kind: 'cols', token: tokenOf(g), vals };
+    }
+    if (x === 'step') {
+      if (N.length >= 2) return { kind: 'chain', token: tokenOf(g), vals: [0, 1, 2].map((k) => N[0]! + N[1]! * k), next: R ? N[0]! + N[1]! * 3 : null, rule: true, step: null };
+      return N.length === 1 ? { kind: 'chain', token: tokenOf(g), vals: [], next: null, rule: true, step: N[0]! } : null;
+    }
     if (N.length < 3 || N.length > 6) return null;
     const next = nextOf(N);
     if (next === null) return null;
-    return { kind: 'chain', token: tokenOf(g), vals: N, next: R ? next : null, rule: x === 'rule' };
+    return { kind: 'chain', token: tokenOf(g), vals: N, next: R ? next : null, rule: x === 'rule', step: null };
   }
   if (mode === 'wing') {
     const [n0 = 0, n1 = 0, n2 = 0, n3 = 0] = N;
-    if (x.endsWith('-sat')) return null;
-    const dims = x === 'mixed' ? [{ rows: n0, cols: n1 }, { rows: n2, cols: n3 }] : x === 'wings' ? Array.from({ length: n0 }, () => ({ rows: n1, cols: n2 })) : x === 'one' || x === 'broken' ? [{ rows: n0, cols: n1 }] : null;
-    if (!dims || dims.length > 3 || dims.some((d) => d.rows < 1 || d.cols < 1 || d.rows > 11 || d.cols > 9)) return null;
+    const sat = x.endsWith('-sat');
+    const dims = x === 'mixed' ? [{ rows: n0, cols: n1 }, { rows: n2, cols: n3 }] : x === 'wings' ? Array.from({ length: n0 }, () => ({ rows: n1, cols: n2 })) : x === 'one' || x === 'broken' || sat ? [{ rows: n0, cols: n1 }] : null;
+    if (!dims || dims.length > 3 || dims.some((d) => d.rows < 1 || d.cols < 1 || d.rows > 12 || d.cols > 12)) return null;
     const broken = x === 'broken' ? n2 : 0;
     const total = dims.reduce((sum, d) => sum + d.rows * d.cols, 0) - broken;
-    return { kind: 'wing', dims, broken, total: R ? total : null };
+    return { kind: 'wing', dims, broken, total: R ? total : null, sat };
   }
   if (mode === 'gauge' && x === 'bars') {
     const bars = (scene.visual?.data as { bars?: { value: number }[] } | undefined)?.bars ?? [];
@@ -98,27 +111,66 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     return { kind: 'tanks', vals, capSmall: niceMax(Math.max(...vals)), total: R ? total : null, capBig: R ? niceMax(total) : null };
   }
   if (mode === 'tags') {
-    const p = scene.visual?.kind === 'plates' ? (scene.visual.data as { t?: string[]; rank?: number[]; win?: number; pair?: string[] }) : null;
-    if (!p?.t?.length || p.t.length > 6) return null;
+    let p = scene.visual?.kind === 'plates' ? (scene.visual.data as { t?: string[]; rank?: number[]; win?: number; pair?: string[] }) : null;
+    if (!p) {
+      // painted numbers: the plates are the bound numbers; they sort by value at the reveal
+      const painted = N.filter((_, k) => scene.spec.bind[`n${k}`] !== undefined);
+      p = { t: painted.map(String), rank: painted.map((v, i) => painted.filter((w, j) => w < v || (w === v && j < i)).length), win: -1 };
+    }
+    if (!p.t?.length || p.t.length > 6) return null;
     const win = p.win !== undefined && p.win >= 0 ? p.win : null;
     return { kind: 'tags', token: tokenOf(g), labels: p.t, win: R ? win : null, rank: R && win === null && p.rank?.length === p.t.length ? p.rank : null, pair: R && p.pair?.length === p.t.length ? p.pair : null };
   }
-  if (mode === 'share') {
+  if (mode === 'share' || mode === 'deal') {
     const [a, b] = N;
-    if (!a || !b || a > MAX_3D || Math.floor(a / b) > 8) return null;
-    const holders = Math.floor(a / b);
-    return { kind: 'share', a, b, holders: R ? holders : null, left: R ? a - holders * b : null };
+    const deal = mode === 'deal';
+    if (!a || !b || a > MAX_3D) return null;
+    const holders = deal ? b : Math.floor(a / b);
+    const per = deal ? Math.floor(a / b) : b;
+    if (holders < 1 || holders > 8 || per < 1) return null;
+    return { kind: 'share', token: tokenOf(g), deal, holder: x || 'box', a, b, holders: R ? holders : null, left: R ? a - holders * per : null };
   }
-  if (mode === 'add' || mode === 'sub' || mode === '') {
-    const [a, b = 0] = N;
-    if (!a || (mode !== '' && !b)) return null;
-    const packed = mode === 'add' ? a + b > 36 : a > 30;
+  if (mode === 'add' || mode === 'sub' || mode === '' || mode === 'pile' || mode === 'pairs' || mode === 'packs' || mode === 'steps' || mode === 'gap') {
+    const [a, b = 0, c = 0] = N;
+    const m = mode === '' ? 'pile' : mode;
+    if (!a || ((m === 'add' || m === 'sub' || m === 'packs' || m === 'steps' || m === 'gap') && !b)) return null;
+    const packed = m === 'add' && a + b > 36;
     const side = (n: number) => (packed ? Math.floor(n / PACK) + (n % PACK) : n);
-    if (side(a) > 30 || side(b) > 30) return null;
     if (packed && Math.floor(Math.max(a, b) / PACK) > 8) return null;
-    if (mode === 'sub' && (b >= a || packed)) return null;
-    const total = mode === 'add' ? a + b : mode === 'sub' ? a - b : a;
-    return { kind: 'pile', mode: mode === '' ? 'pile' : mode, token: tokenOf(g), a, b: mode === '' ? 0 : b, packed, total: R ? total : null };
+    if (m === 'add' && (side(a) > 30 || side(b) > 30)) return null;
+    if ((m === 'sub' || m === 'pile' || m === 'steps') && a > 130) return null;
+    if ((m === 'sub' || m === 'steps' || m === 'gap') && b >= a) return null;
+    if (m === 'pairs' && a * 2 > 60) return null;
+    if (m === 'packs' && (a > 8 || c > 12)) return null;
+    if (m === 'steps' && (!c || c > 70)) return null;
+    if (m === 'gap' && a > 24) return null;
+    const total = m === 'add' ? a + b : m === 'sub' ? a - b : m === 'pairs' ? a * 2 : m === 'packs' ? a * b + c : m === 'steps' ? a - b + c : a;
+    return { kind: 'pile', mode: m, token: tokenOf(g), a, b: m === 'pile' || m === 'pairs' ? 0 : b, c, packed, total: R ? total : null };
+  }
+  if (mode === 'hop' && (x === 'route' || x === 'route-remain' || x === 'two')) {
+    const [n0 = 0, n1 = 0] = N;
+    if (!n0 || !n1) return null;
+    const m = x === 'two' ? 'two' : x === 'route' ? 'route' : 'remain';
+    if ((m !== 'route' && n1 >= n0) || (m === 'two' && n1 >= n0)) return null;
+    return { kind: 'route', mode: m, token: tokenOf(g), a: n0, b: n1, ans: R ? (m === 'route' ? n0 + n1 : n0 - n1) : null };
+  }
+  if (mode === 'hop' && x.startsWith('span')) {
+    const [h0 = 0, m0 = 0, h1, m1] = N;
+    const pad = (v: number) => String(v).padStart(2, '0');
+    const dur = x === 'span-dur';
+    const clockSpan = x === 'span-clock' && h1 !== undefined;
+    const lenH = dur ? (h1 ?? 0) / 60 : clockSpan ? h1! + (m1 ?? 0) / 60 - (h0 + m0 / 60) : x === 'span-min' ? h0 / 60 : h0 + (m0 && m0 <= 59 && x === 'span-hm' ? m0 / 60 : 0);
+    const hours = Math.max(1, Math.ceil(lenH));
+    if (!(lenH > 0) || hours > 24) return null;
+    const start = dur ? `${h0} h ${pad(m0)}` : clockSpan || x === 'span-hm' ? `${h0} h ${pad(m0)}` : x === 'span-min' ? `${h0} min` : `${h0} h`;
+    const end = dur ? `${h1} min` : clockSpan ? `${h1} h ${pad(m1 ?? 0)}` : null;
+    const every = x === 'span-h' && N[1] ? N[1] : 0;
+    const spanMin = clockSpan ? Math.round(lenH * 60) : 0;
+    const hops = clockSpan ? [...Array.from({ length: Math.floor(spanMin / 60) }, () => '+1 h'), ...(spanMin % 60 ? [`+${spanMin % 60} min`] : [])] : [];
+    const msgs = every ? Math.floor((h0 * 60) / every) : 0;
+    if (msgs > 12) return null;
+    const total = clockSpan ? `${Math.floor(spanMin / 60)} h ${pad(spanMin % 60)}` : every && scene.values.ans !== undefined ? `= ${scene.values.ans}` : null;
+    return { kind: 'span', hours, lenH, start, end, hops: R ? hops : [], msgs: R ? msgs : 0, every, total: R ? total : null, token: tokenOf(g) };
   }
   if (mode === 'hop' && x === 'line') {
     const v = scene.visual?.data as { min?: number; max?: number; step?: number; labels?: number[]; arrow?: number } | undefined;

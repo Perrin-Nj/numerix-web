@@ -57,7 +57,7 @@ export function gantryGeo(): BufferGeometry {
   return merge(parts);
 }
 
-export type Token = 'comet' | 'probe' | 'mini' | 'crate' | 'canister' | 'star' | 'person' | 'ball' | 'meal';
+export type Token = 'panel' | 'flask' | 'tool' | 'card' | 'comet' | 'probe' | 'mini' | 'crate' | 'canister' | 'star' | 'person' | 'ball' | 'meal';
 /** The counted objects, each about 0.8 tall and standing on y=0, one vertex-coloured geometry (one instanced draw call). */
 export function tokenGeo(t: Token): BufferGeometry {
   switch (t) {
@@ -66,6 +66,14 @@ export function tokenGeo(t: Token): BufferGeometry {
       g.scale(0.3, 0.3, 0.3);
       return g;
     }
+    case 'panel':
+      return merge([paint(new BoxGeometry(0.8, 0.8, 0.08), 0x3d6fd1, at(0, 0.5, 0, -0.35, 0, 0)), paint(new BoxGeometry(0.06, 0.4, 0.06), 0xe8b04a, at(0, 0.2, -0.1))]);
+    case 'flask':
+      return merge([paint(new CylinderGeometry(0.1, 0.34, 0.6, 8), 0x8fe3d6, at(0, 0.3, 0)), paint(new CylinderGeometry(0.1, 0.1, 0.28, 8), 0xdff7f2, at(0, 0.72, 0))]);
+    case 'tool':
+      return merge([paint(new CylinderGeometry(0.06, 0.06, 0.8, 6), 0x9b6633, at(0, 0.4, 0)), paint(new BoxGeometry(0.46, 0.16, 0.12), 0xb8c2cc, at(0, 0.78, 0))]);
+    case 'card':
+      return paint(new BoxGeometry(0.6, 0.8, 0.06), 0xfff3d6, at(0, 0.4, 0, -0.2, 0, 0));
     case 'comet':
       return merge([paint(new OctahedronGeometry(0.34, 0), 0xcfe8ff, at(0, 0.5, 0)), paint(new ConeGeometry(0.28, 1.1, 6), 0x8fc7ff, at(-0.7, 0.5, 0, 0, 0, Math.PI / 2))]);
     case 'probe':
@@ -85,4 +93,18 @@ export function tokenGeo(t: Token): BufferGeometry {
   }
 }
 /** Glyph ids of the 2.5D kit (route rows) to the 3D token that stands for them. */
-export const tokenOf = (g: string): Token => ({ mini: 'mini', rocket: 'mini', comet: 'comet', probe: 'probe', canister: 'canister', tank: 'canister', star: 'star', crew: 'person', astronaut: 'person', suit: 'person', meal: 'meal', tomato: 'ball' })[g] as Token | undefined ?? 'crate';
+export const tokenOf = (g: string): Token => ({ mini: 'mini', rocket: 'mini', panel: 'panel', flask: 'flask', tool: 'tool', card: 'card', comet: 'comet', probe: 'probe', canister: 'canister', tank: 'canister', star: 'star', crew: 'person', astronaut: 'person', suit: 'person', meal: 'meal', tomato: 'ball' })[g] as Token | undefined ?? 'crate';
+
+/** A little space station: a horizontal hull, a dome, two solar wings and a docking arm; about 5 wide. */
+export function stationGeo(): BufferGeometry {
+  return merge([
+    paint(new CylinderGeometry(0.6, 0.6, 2.6, 10), 0xe9eef5, at(0, 0, 0, 0, 0, Math.PI / 2)),
+    paint(new SphereGeometry(0.75, 8, 6), 0xffffff, at(-0.2, 0.55, 0)),
+    paint(new SphereGeometry(0.28, 6, 4), 0x6ec6ff, at(-0.2, 0.7, 0.62)),
+    paint(new BoxGeometry(1.5, 0.05, 1.0), 0x3d6fd1, at(-1.2, 0, 1.4)),
+    paint(new BoxGeometry(1.5, 0.05, 1.0), 0x3d6fd1, at(1.2, 0, 1.4)),
+    paint(new BoxGeometry(1.5, 0.05, 1.0), 0x3d6fd1, at(-1.2, 0, -1.4)),
+    paint(new BoxGeometry(1.5, 0.05, 1.0), 0x3d6fd1, at(1.2, 0, -1.4)),
+    paint(new CylinderGeometry(0.2, 0.2, 1.0, 6), 0xe8b04a, at(1.6, -0.5, 0, 0, 0, 0.6)),
+  ]);
+}

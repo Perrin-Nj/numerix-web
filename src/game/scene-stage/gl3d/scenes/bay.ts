@@ -118,8 +118,10 @@ export function tags(c: Ctx, p: P<'tags'>) {
 }
 
 export function share(c: Ctx, p: P<'share'>) {
-  const { a: total, b: per, holders, left } = p;
-  const rock = counted(c, rocketGeo().scale(0.4, 0.4, 0.4), solid(c), total);
+  const { a: total, b, holders, left, deal } = p;
+  const per = deal ? Math.floor(total / b) : b;
+  const mini = p.token === 'mini';
+  const rock = counted(c, tokenGeo(p.token).scale(mini ? 1.33 : 1, mini ? 1.33 : 1, mini ? 1.33 : 1), solid(c), total);
   const crateG = c.own(crateGeo(2));
   const sol = solid(c);
   const H = Math.max(holders ?? 0, 1);
@@ -134,10 +136,12 @@ export function share(c: Ctx, p: P<'share'>) {
     return m;
   });
   plate(c, `${total}`, 'q', -3.6, 3.2, 0.8);
-  plate(c, `${per}`, 'q', cx(0), 2.2, cz(0), 0.8);
+  plate(c, deal ? `${total}÷${b}` : `${b}`, 'q', cx(0), 2.2, cz(0), 0.9);
   if (holders !== null) {
     plate(c, `${holders}`, 'win', cx(0) + 1.2, 3.6, 0, 1.1);
-    plate(c, `+${left}`, 'n', -3.6, 1.7, 1.6 - Math.ceil((holders * per) / 6) * 0.8 + 0.4, 0.8);
+    plate(c, `+${left}`, 'n', -3.6, 1.7, 1.6 - Math.ceil((holders * per) / 6) * 0.8 + 0.4, 0.9);
+    // holders that are not plain crates (days, crew members) carry their number on a sign
+    if (p.holder !== 'crate' && p.holder !== 'box') for (let h = 0; h < holders; h++) plate(c, `${h + 1}`, 'n', cx(h), 1.3, cz(h) + 1.1, 0.9);
   }
   c.tick((a) => {
     for (let k = 0; k < total; k++) {

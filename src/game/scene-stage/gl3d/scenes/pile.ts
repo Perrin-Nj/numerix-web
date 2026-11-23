@@ -1,7 +1,9 @@
-// Counted objects on the bay floor: add (a here, b arrive), sub (b of the a are taken away), pile (n objects). Packs of ten are one bigger crate marked x10.
+// Counted objects on the bay floor. Modes: add (a here, b arrive), sub (b of the a are taken away), pile (n objects), pairs (n pairs), packs (n crates of m plus loose),
+// steps (a, minus b, plus c), gap (a slots, b filled; the rest fill at the reveal). A crate of ten is one bigger crate with a single x10 legend.
+import { CylinderGeometry } from 'three';
 import type { Ctx } from '../engine';
 import { crateGeo, tokenGeo } from '../geo';
-import { counted, ease, plate, pop, solid, sparkles, stag } from '../kit';
+import { colour, counted, ease, plate, pop, solid, sparkles, stag } from '../kit';
 import { PACK, type BayPlan } from '../plan';
 
 type Spot = { x: number; z: number; s: number };
@@ -21,65 +23,92 @@ function spots(n: number, cx: number, cz: number, w: number, d: number, max = 1.
   });
 }
 
+type Group = { n: number; cx: number; w: number; from: boolean; crates?: boolean; out?: number; pairs?: boolean; hole?: number };
+type Item = { x: number; z: number; sc: number; from: boolean; crate: boolean; out: boolean; hole: boolean; idx: number; k: number };
+
 export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
   const sol = solid(c);
   const sp = sparkles(c);
-  const { a, b, mode, packed } = p;
-  const two = mode === 'add';
-  const wide = two ? 5.6 : 11;
-  const groups = two ? [{ n: a, cx: -3.4, from: 0 }, { n: b, cx: 3.4, from: 9 }] : [{ n: a, cx: 0, from: 0 }];
-  const total = groups.reduce((s, g) => s + (packed ? Math.floor(g.n / PACK) + (g.n % PACK) : g.n), 0);
-  const nPacks = packed ? groups.reduce((s, g) => s + Math.floor(g.n / PACK), 0) : 0;
-  const loose = counted(c, tokenGeo(p.token), sol, total - nPacks);
-  const packs = nPacks ? counted(c, crateGeo(1).scale(0.8, 0.8, 0.8), sol, nPacks) : null;
-  type Item = { x: number; z: number; from: number; pack: boolean; idx: number; out: boolean; k: number };
+  const { a, b, c: third, mode, packed } = p;
+  const groups: Group[] =
+    mode === 'add' ? [{ n: a, cx: -3.4, w: 5.6, from: false, crates: packed }, { n: b, cx: 3.4, w: 5.6, from: true, crates: packed }]
+    : mode === 'sub' ? [{ n: a, cx: 0, w: 11, from: false, out: b }]
+    : mode === 'pairs' ? [{ n: a, cx: 0, w: 10, from: false, pairs: true }]
+    : mode === 'packs' ? [{ n: a, cx: -3.6, w: 5.6, from: false, crates: true }, ...(third ? [{ n: third, cx: 4.2, w: 4, from: true }] : [])]
+    : mode === 'steps' ? [{ n: a, cx: -3.6, w: 6, from: false, out: b }, { n: third, cx: 4.6, w: 3.6, from: true }]
+    : mode === 'gap' ? [{ n: a, cx: 0, w: 11, from: false, hole: b }]
+    : [{ n: a, cx: 0, w: 11, from: false }];
   const items: Item[] = [];
-  let li = 0;
-  let pi = 0;
-  groups.forEach((g, gi) => {
-    const np = packed ? Math.floor(g.n / PACK) : 0;
-    const nl = packed ? g.n % PACK : g.n;
-    const all = spots(np + nl, g.cx, 0.6, wide, 3.4, np ? 1.6 : 1.5);
-    all.forEach((s, k) => {
-      const pack = k < np;
-      items.push({ x: s.x, z: s.z, from: g.from, pack, idx: pack ? pi++ : li++, out: mode === 'sub' && gi === 0 && k >= a - b, k: items.length });
+  let nCrate = 0;
+  let nLoose = 0;
+  groups.forEach((g) => {
+    if (g.pairs) {
+      spots(g.n, g.cx, 0.6, g.w - 1, 3.2, 1.7).forEach((s) => {
+        for (const o of [-0.32, 0.32]) items.push({ x: s.x + o, z: s.z, sc: Math.min(1.9, s.s * 1.5), from: false, crate: false, out: false, hole: false, idx: nLoose++, k: items.length });
+      });
+      return;
+    }
+    // a crate group is n crates (packs mode) or, in a packed add, the packs of ten plus the loose rest
+    const np = g.crates ? (packed ? Math.floor(g.n / PACK) : g.n) : 0;
+    const nl = g.crates ? (packed ? g.n % PACK : 0) : g.n;
+    spots(np + nl, g.cx, 0.6, g.w, 3.4, np ? 1.6 : 1.5).forEach((s, k) => {
+      const crate = k < np;
+      items.push({
+        x: s.x, z: s.z, from: g.from, crate,
+        sc: crate ? 1.7 : Math.max(0.7, Math.min(1.9, s.s * 1.7)) * (packed ? 0.8 : 1),
+        out: g.out !== undefined && k >= g.n - g.out,
+        hole: g.hole !== undefined && k >= g.hole,
+        idx: crate ? nCrate++ : nLoose++,
+        k: items.length,
+      });
     });
   });
+  const loose = counted(c, tokenGeo(p.token), sol, Math.max(nLoose, 1));
+  loose.mesh.count = nLoose;
+  const crates = nCrate ? counted(c, crateGeo(1).scale(0.8, 0.8, 0.8), sol, nCrate) : null;
+  const slots = mode === 'gap' ? counted(c, new CylinderGeometry(0.4, 0.4, 0.04, 14), colour(c, '#ffffff', { roughness: 0.9 }), items.length) : null;
   const n = items.length;
-  // tags: the given numbers only (the total shows at the reveal)
-  groups.forEach((g, gi) => plate(c, `${g.n}`, gi ? 'q' : 'n', g.cx, 3.1, 0.6));
-  if (two) plate(c, '+', 'n', 0, 2.2, 0.6, 0.7);
-  if (mode === 'sub') plate(c, `− ${b}`, 'out', 4.6, 2.6, 1.2, 0.9);
-  groups.forEach((g) => {
-    const first = items.find((i) => i.pack && Math.abs(i.x - g.cx) < wide);
-    if (packed && first && g.n >= PACK) plate(c, `×${PACK}`, 'q', g.cx, 2.2, 1.6, 0.9); // one legend per group: a crate is ten
-  });
-  if (p.total !== null && mode !== 'pile') plate(c, `${p.total}`, 'win', 0, 4.4, 0.6, 1.3);
+  // the given numbers on plates (totals only at the reveal)
+  if (mode === 'pairs') plate(c, `${a}`, 'n', 0, 3.4, 0.6);
+  else if (mode === 'packs') {
+    plate(c, `${a}`, 'n', groups[0]!.cx, 3.4, 0.6);
+    plate(c, `×${b}`, 'q', groups[0]!.cx, 2.4, 1.6, 0.9);
+    if (third) plate(c, `+ ${third}`, 'q', groups[1]!.cx, 3.1, 0.6);
+  } else if (mode === 'gap') {
+    plate(c, `${a}`, 'q', 0, 3.4, 0.6);
+    plate(c, `✓ ${b}`, 'n', 0, 2.4, 1.6, 0.9);
+  } else groups.forEach((g, gi) => plate(c, `${g.n}`, gi ? 'q' : 'n', g.cx, 3.1, 0.6));
+  if (mode === 'add') plate(c, '+', 'n', 0, 2.2, 0.6, 0.9);
+  if (mode === 'sub' || mode === 'steps') plate(c, `− ${b}`, 'out', mode === 'sub' ? 4.6 : 0.2, 2.6, 1.2, 0.9);
+  if (mode === 'add' && packed) plate(c, `×${PACK}`, 'q', -3.4, 2.2, 1.6, 0.9);
+  if (p.total !== null && mode !== 'pile') plate(c, `${p.total}`, 'win', 0, 4.6, 0.6, 1.3);
   let fired = false;
-  c.tick((a) => {
+  c.tick((an) => {
     items.forEach((it) => {
-      const slide = it.from ? 1 - ease(a.enter * 2 - 0.3) : 0; // the arriving group slides in from the right
-      const w = pop((a.enter * 2 - 0.15 - it.k * 0.03) / 0.5);
+      const slide = it.from ? 1 - ease(an.enter * 2 - 0.3) : 0; // the arriving group slides in from the right
+      const w = pop((an.enter * 2 - 0.15 - it.k * 0.02) / 0.5);
       let x = it.x + slide * 9;
       let y = 0;
       let z = it.z;
       let s = Math.max(w, 0.001);
-      if (p.total !== null) {
-        const f = stag(a.e, it.k, n, 0.1, 0.7);
-        y = Math.sin(f * Math.PI) * 0.8; // a counting wave over every object
+      if (it.hole) s = p.total !== null ? Math.max(pop((an.e * 2.2 - 0.2 - (it.k - b) * 0.05) / 0.5), 0.001) : 0.001; // the missing ones appear at the reveal
+      else if (p.total !== null) {
+        y = Math.sin(stag(an.e, it.k, n, 0.1, 0.7) * Math.PI) * 0.8; // a counting wave over every object
         if (it.out) {
-          const g = ease((a.e - 0.1) / 0.6);
+          const g = ease((an.e - 0.1) / 0.6);
           x += g * 9;
           z += g * 1.2;
           s *= 1 - g * 0.2;
         }
       }
-      (it.pack ? packs! : loose).set(it.idx, x, y, z, s * (it.pack ? 1.7 : packed ? 1.3 : 1.9));
-      if (it.out && !it.pack) loose.tint(it.idx, 1, 0.65, 0.6);
+      (it.crate ? crates! : loose).set(it.idx, x, y, z, s * it.sc);
+      slots?.set(it.k, it.x, 0.02, it.z, it.hole ? 1 : 0);
+      if (it.out && !it.crate) loose.tint(it.idx, 1, 0.65, 0.6);
     });
     loose.commit();
-    packs?.commit();
-    if (!fired && a.ok && p.total !== null && a.e > 0.7) {
+    crates?.commit();
+    slots?.commit();
+    if (!fired && an.ok && p.total !== null && an.e > 0.7) {
       fired = true;
       sp.go(0, 4, 0.6);
     }

@@ -5,7 +5,8 @@ import type { BayPlan } from './plan';
 import { share, tags, tanks } from './scenes/bay';
 import { gauge } from './scenes/gauge';
 import { wing } from './scenes/wing';
-import { chain } from './scenes/chain';
+import { chain, cols } from './scenes/chain';
+import { route, span } from './scenes/route';
 import { clock } from './scenes/clock';
 import { grid } from './scenes/grid';
 import { pile } from './scenes/pile';
@@ -23,6 +24,9 @@ function build(c: Ctx, p: BayPlan) {
     case 'gauge': return gauge(c, p);
     case 'wing': return wing(c, p);
     case 'chain': return chain(c, p);
+    case 'cols': return cols(c, p);
+    case 'route': return route(c, p);
+    case 'span': return span(c, p);
   }
 }
 

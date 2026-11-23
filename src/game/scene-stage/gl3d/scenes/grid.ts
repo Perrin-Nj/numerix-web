@@ -36,7 +36,15 @@ export function grid(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
     else if (cell.label) g.add(plate(c, cell.label, 'q', px(cell.x), py(cell.y) + t * 0.55, 0.8, 0.8));
   });
   const walker = new Mesh(c.own(tokenGeo('person').rotateX(Math.PI / 2).scale(t * 1.1, t * 1.1, t * 1.1)), solid(c));
-  walker.visible = p.mode === 'path' && p.sel.length >= 2;
+  walker.visible = (p.mode === 'path' && p.sel.length >= 2) || (p.mode === 'rover' && p.legs !== null);
+  const route = p.mode === 'rover' && p.legs && p.sel.length ? (() => {
+    const A0 = p.cells[p.sel[0]!]!;
+    const pts = [{ x: A0.x, y: A0.y }];
+    for (let k = 1; k <= Math.abs(p.legs!.right); k++) pts.push({ x: A0.x + Math.sign(p.legs!.right) * k, y: A0.y });
+    for (let k = 1; k <= Math.abs(p.legs!.down); k++) pts.push({ x: A0.x + p.legs!.right, y: A0.y + Math.sign(p.legs!.down) * k });
+    return pts;
+  })() : [];
+  route.slice(1).forEach((q, k) => g.add(plate(c, `${k + 1}`, 'win', px(q.x), py(q.y), 1.1, 0.9)));
   g.add(walker);
   const ring = new Mesh(c.own(new TorusGeometry(t * 0.5, 0.07, 6, 20)), colour(c, PAL.gold, { emissive: 0.6 }));
   ring.visible = false;
@@ -50,7 +58,14 @@ export function grid(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
     marks.commit();
     if (p.sel.length) {
       const A = lit[0]!;
-      if (p.mode === 'path') {
+      if (p.mode === 'rover') {
+        const f = ease((a.e - 0.1) / 0.7) * (route.length - 1);
+        const k = Math.min(Math.floor(f), route.length - 2);
+        const A1 = route[Math.max(k, 0)]!;
+        const B1 = route[Math.min(k + 1, route.length - 1)]!;
+        const u = f - k;
+        walker.position.set(px(A1.x + (B1.x - A1.x) * u), py(A1.y + (B1.y - A1.y) * u), 0.3);
+      } else if (p.mode === 'path') {
         const B = lit[1]!;
         const f = ease((a.e - 0.1) / 0.6);
         walker.position.set(px(A.x + (B.x - A.x) * f), py(A.y + (B.y - A.y) * f), 0.25 + Math.sin(f * Math.PI) * 0.4);

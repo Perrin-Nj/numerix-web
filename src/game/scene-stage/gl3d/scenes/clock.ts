@@ -2,7 +2,7 @@
 // The hands show the question's own time. Right: the hour hand glows, chime rings leave the clock, the rocket rises and settles.
 import { BoxGeometry, CanvasTexture, CircleGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, SRGBColorSpace, TorusGeometry } from 'three';
 import type { Ctx } from '../engine';
-import { rocketGeo } from '../geo';
+import { rocketGeo, stationGeo } from '../geo';
 import { PAL, colour, ease, mesh, pop, solid, sparkles } from '../kit';
 import type { BayPlan } from '../plan';
 
@@ -67,6 +67,9 @@ export function clock(c: Ctx, p: Extract<BayPlan, { kind: 'clock' }>) {
     c.root.add(m);
     return { m, x: p.rockets === 1 ? 4.2 : -5 + (i * 10) / Math.max(p.rockets - 1, 1) * (p.rockets > 3 ? 1 : 0.7) + (p.rockets > 3 ? 0 : 3) };
   });
+  const station = p.view === 'pad' ? null : mesh(c, stationGeo(), solid(c));
+  station?.position.set(4.2, 6.2, -2.4);
+  station?.scale.setScalar(1.1);
   const sp = sparkles(c);
   const hourA = ((p.hour % 12) + p.minute / 60) * 30;
   const minA = p.minute * 6;
@@ -80,8 +83,9 @@ export function clock(c: Ctx, p: Extract<BayPlan, { kind: 'clock' }>) {
     ring.scale.setScalar(1 + rs * 0.5);
     (ring.material as MeshBasicMaterial).opacity = rs > 0 && rs < 1 ? 1 - rs : 0;
     rockets.forEach((r, i) => {
-      r.m.position.set(r.x, Math.sin(Math.PI * ease(a.e * 1.4 - 0.2)) * 1.2, 1.5);
-      r.m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.3 - i * 0.2) / 0.8), 0.001) * 1.1);
+      if (station) r.m.position.set(p.view === 'docked' ? 2.7 : 0.8 + (1 - ease(a.enter * 1.5)) * -4, 5.6 + Math.sin(a.t * 1.2) * 0.1 + Math.sin(Math.PI * ease(a.e * 1.4 - 0.2)) * 0.3, -2.2);
+      else r.m.position.set(r.x, Math.sin(Math.PI * ease(a.e * 1.4 - 0.2)) * 1.2, 1.5);
+      r.m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.3 - i * 0.2) / 0.8), 0.001) * (station ? 0.6 : 1.1));
     });
     if (!fired && a.ok && a.e > 0.4) {
       fired = true;
