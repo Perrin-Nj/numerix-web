@@ -1,0 +1,58 @@
+// Low-poly geometry made in code: one vertex-coloured BufferGeometry per object, so each counted object is one draw call (or one InstancedMesh).
+import { BoxGeometry, BufferAttribute, type BufferGeometry, Color, ConeGeometry, CylinderGeometry, Euler, Matrix4, Quaternion, SphereGeometry, Vector3 } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+const at = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => new Matrix4().compose(new Vector3(x, y, z), new Quaternion().setFromEuler(new Euler(rx, ry, rz)), new Vector3(1, 1, 1));
+function paint(g: BufferGeometry, hex: number, m: Matrix4): BufferGeometry {
+  const p = g.toNonIndexed();
+  p.applyMatrix4(m);
+  const c = new Color(hex);
+  const n = p.attributes.position!.count;
+  const a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3);
+  p.setAttribute('color', new BufferAttribute(a, 3));
+  p.deleteAttribute('uv');
+  g.dispose();
+  return p;
+}
+const merge = (parts: BufferGeometry[]) => {
+  const g = mergeGeometries(parts, false);
+  parts.forEach((p) => p.dispose());
+  return g;
+};
+
+/** A rocket standing on y=0, about 3.7 units tall. */
+export function rocketGeo(): BufferGeometry {
+  const fin = (a: number) => paint(new BoxGeometry(0.1, 0.9, 0.7), 0xe8553d, at(Math.sin(a) * 0.6, 0.45, Math.cos(a) * 0.6, 0, a, 0));
+  return merge([
+    paint(new CylinderGeometry(0.45, 0.52, 2.2, 8), 0xfff1d6, at(0, 1.2, 0)),
+    paint(new CylinderGeometry(0.47, 0.47, 0.18, 8), 0xe8553d, at(0, 1.9, 0)),
+    paint(new ConeGeometry(0.45, 0.95, 8), 0xe8553d, at(0, 3.27, 0)),
+    paint(new SphereGeometry(0.2, 6, 4), 0x6ec6ff, at(0, 1.5, 0.42)),
+    paint(new CylinderGeometry(0.3, 0.38, 0.2, 8), 0x7a6a5a, at(0, 0.05, 0)),
+    fin(0),
+    fin((Math.PI * 2) / 3),
+    fin((Math.PI * 4) / 3),
+  ]);
+}
+/** An open wooden crate, w wide, walls 0.7 high. */
+export function crateGeo(w = 2): BufferGeometry {
+  const wall = (x: number, z: number, sx: number, sz: number) => paint(new BoxGeometry(sx, 0.7, sz), 0xc98a4b, at(x, 0.35, z));
+  const h = w / 2;
+  return merge([paint(new BoxGeometry(w, 0.12, w), 0x9b6633, at(0, 0.06, 0)), wall(0, h, w, 0.12), wall(0, -h, w, 0.12), wall(h, 0, 0.12, w), wall(-h, 0, 0.12, w), paint(new BoxGeometry(w + 0.04, 0.1, 0.2), 0xe8b04a, at(0, 0.62, h + 0.02))]);
+}
+/** Steel base, lid and a pipe of a tank, 3.3 tall; the glass and the liquid are separate meshes. */
+export function tankFrameGeo(): BufferGeometry {
+  return merge([paint(new CylinderGeometry(0.95, 1.0, 0.25, 16), 0x6b5b7a, at(0, 0.12, 0)), paint(new CylinderGeometry(0.9, 0.9, 0.2, 16), 0x6b5b7a, at(0, 3.2, 0)), paint(new CylinderGeometry(0.1, 0.1, 3.1, 6), 0xe8b04a, at(0.95, 1.6, 0))]);
+}
+/** Gantry: two towers, cross beams and braces, about 11 wide and 8 tall. */
+export function gantryGeo(): BufferGeometry {
+  const b = (x: number, y: number, z: number, sx: number, sy: number, sz: number, rz = 0) => paint(new BoxGeometry(sx, sy, sz), 0xe8b04a, at(x, y, z, 0, 0, rz));
+  const parts: BufferGeometry[] = [];
+  for (const s of [-1, 1]) {
+    parts.push(b(s * 4.6, 4, 0, 0.3, 8, 0.3), b(s * 5.4, 4, 0, 0.3, 8, 0.3));
+    for (let k = 0; k < 4; k++) parts.push(b(s * 5, 1 + k * 2, 0, 0.9, 0.12, 0.12, 0.7 * (k % 2 ? 1 : -1)));
+  }
+  parts.push(b(0, 7.9, 0, 11, 0.3, 0.3), b(0, 5.2, 0, 11, 0.12, 0.12));
+  return merge(parts);
+}

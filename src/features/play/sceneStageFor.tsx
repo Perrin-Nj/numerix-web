@@ -21,7 +21,7 @@ export function sceneStageFor(q: Question | undefined, phase: StagePhase, correc
   const answer = typeof correctAnswer === 'number' || typeof correctAnswer === 'string' ? correctAnswer : null;
   const reveal_ = phase !== 'question';
   // the tag row paints the cards or choices the child already sees; their rank, partner and winner come from the released answer
-  const plates = !q.visual && spec.archetype === 'espace.tag-row' ? runtimePlates(q.items as RunItems | undefined, q.choices as (number | string)[], correctAnswer, reveal_) : null;
+  const plates = !q.visual && (spec.archetype === 'espace.tag-row' || (spec.archetype === 'espace.bay3d' && spec.setting.startsWith('es:tags:'))) ? runtimePlates(q.items as RunItems | undefined, q.choices as (number | string)[], correctAnswer, reveal_) : null;
   const visual = q.visual ?? (plates ? { kind: 'plates', data: plates } : undefined);
   const shown = reveal_ ? answerShown(correctAnswer, q.kind === 'estimate') : undefined;
   return (
