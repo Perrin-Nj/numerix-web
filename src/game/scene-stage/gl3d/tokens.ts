@@ -56,6 +56,8 @@ const THING: Record<string, () => BufferGeometry> = {
   ferret: () => animal(0x7a5a46, 'round', { long: true }),
   giraffe: () => animal(0xf2c14e, 'point', { neck: 0.5 }),
   plush: () => animal(0xff9ec4, 'round'),
+  bird: () => merge([paint(new SphereGeometry(0.32, 10, 8), 0xffd166, at(0, 0.38, 0)), paint(new SphereGeometry(0.2, 10, 8), 0xffd166, at(0.22, 0.68, 0)), paint(new ConeGeometry(0.07, 0.2, 5), 0xff8a3d, at(0.45, 0.66, 0, 0, 0, -Math.PI / 2)), paint(new SphereGeometry(0.04, 6, 4), 0x2d2140, at(0.34, 0.74, 0.1)), paint(new SphereGeometry(0.04, 6, 4), 0x2d2140, at(0.34, 0.74, -0.1)), paint(new BoxGeometry(0.34, 0.06, 0.18), 0xffb347, at(-0.05, 0.42, 0.3)), paint(new BoxGeometry(0.34, 0.06, 0.18), 0xffb347, at(-0.05, 0.42, -0.3)), paint(new ConeGeometry(0.1, 0.3, 4), 0xffb347, at(-0.42, 0.4, 0, 0, 0, Math.PI / 2))]),
+  carrot: () => merge([paint(new ConeGeometry(0.2, 0.8, 8), 0xff8a3d, at(0, 0.4, 0, Math.PI, 0, 0)), paint(new ConeGeometry(0.08, 0.3, 5), 0x6bbf4a, at(-0.04, 0.92, 0)), paint(new ConeGeometry(0.08, 0.3, 5), 0x8fd35a, at(0.05, 0.9, 0.03))]),
   bandage: () => merge([paint(new CylinderGeometry(0.3, 0.3, 0.5, 12), 0xffffff, at(0, 0.3, 0)), paint(new CylinderGeometry(0.31, 0.31, 0.12, 12), 0xe8553d, at(0, 0.3, 0)), paint(new TorusGeometry(0.1, 0.03, 4, 8), 0xe8553d, at(0, 0.56, 0, Math.PI / 2, 0, 0))]),
   drop: () => merge([paint(new SphereGeometry(0.3, 10, 8), 0x4aa8ff, at(0, 0.3, 0)), paint(new ConeGeometry(0.22, 0.4, 10), 0x4aa8ff, at(0, 0.68, 0))]),
   box: () => merge([paint(new BoxGeometry(0.7, 0.6, 0.7), 0xc98a4b, at(0, 0.3, 0)), paint(new BoxGeometry(0.72, 0.1, 0.2), 0xe8b04a, at(0, 0.5, 0))]),

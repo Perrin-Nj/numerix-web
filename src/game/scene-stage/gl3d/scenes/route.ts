@@ -93,7 +93,7 @@ export function span(c: Ctx, p: Extract<BayPlan, { kind: 'span' }>) {
   c.tick((an) => {
     const enter = pop((an.enter * 2 - 0.2) / 0.8);
     const f = ease((an.e - 0.1) / 0.7);
-    const moving = p.hops.length > 0 || p.msgs > 0;
+    const moving = true; // the traveller always crosses the bar at the reveal, with hop chips or lamps when the question has them
     hero.position.set(X(moving ? lenH * f : 0), 0.4 + (moving ? Math.abs(Math.sin(f * Math.PI * Math.max(p.hops.length, 2))) * 0.6 : 0), Z);
     hero.scale.setScalar(Math.max(enter, 0.001) * (p.token === 'mini' ? 0.8 : 1));
     for (let k = 0; k <= hours; k++) ticks.set(k, X(k), 0.3, Z, Math.max(enter, 0.001));

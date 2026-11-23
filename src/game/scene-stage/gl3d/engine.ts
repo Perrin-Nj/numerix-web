@@ -14,7 +14,7 @@ export type Ctx = {
   /** Per-frame callback of this content. */
   tick(fn: (a: Anim) => void): void;
 };
-export type Opts = { reduced: boolean; theme: EnvTheme; light: string; camera: { preset: string; drift: string }; onWeak: () => void };
+export type Opts = { reduced: boolean; variant?: number; theme: EnvTheme; light: string; camera: { preset: string; drift: string }; onWeak: () => void };
 export type Engine = {
   /** Replace the drawn content (question to reveal swaps it; the entrance is not replayed). */
   setContent(build: (c: Ctx) => void, revealed: boolean, ok: boolean): void;
@@ -32,7 +32,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
   const scene = new Scene();
   const camera = new PerspectiveCamera(38, 1.7, 0.5, 70);
   const envOwned: Disposable[] = [];
-  buildEnv(scene, o.theme, o.light, (x) => (envOwned.push(x), x));
+  buildEnv(scene, o.theme, o.light, (x) => (envOwned.push(x), x), o.variant ?? 0);
   const root = new Group();
   scene.add(root);
   let owned: Disposable[] = [];

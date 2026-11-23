@@ -15,7 +15,7 @@ export type BayPlan =
   | { kind: 'gauge'; mode: 'add' | 'sub' | 'steps' | 'two' | 'cmp'; a: number; b: number; c: number; cap: number; end: number | null; label: string | null }
   | { kind: 'wing'; dims: { rows: number; cols: number }[]; broken: number; total: number | null; sat: boolean }
   | { kind: 'chain'; token: Token; vals: number[]; next: number | null; rule: boolean; step: number | null }
-  | { kind: 'bars'; style: 'stack' | 'stairs' | 'thermo' | 'scale'; token: Token; pict: boolean; items: { label: string; v: number }[]; max: number; ans: number | null }
+  | { kind: 'bars'; style: 'stack' | 'stairs' | 'thermo' | 'scale'; token: Token; pict: boolean; ghost?: boolean; next?: number | null; items: { label: string; v: number; token?: Token }[]; max: number; ans: number | null }
   | { kind: 'values'; mode: 'sum' | 'more' | 'take'; pieces: { token: Token; coins: number }[]; x: number; ans: number | null }
   | { kind: 'rect'; mode: 'area' | 'perim' | 'frame'; w: number; h: number; unit: string; cols: number; rows: number; total: number | null; k?: number; claim?: number }
   | { kind: 'array'; token: Token; holder: string; n: number; m: number; total: number | null; empty?: number }

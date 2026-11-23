@@ -31,7 +31,7 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
   const sp = sparkles(c);
   const { a, b, c: third, mode, packed } = p;
   const groups: Group[] =
-    mode === 'add' ? [{ n: a, cx: -3.4, w: 5.6, from: false, crates: packed }, { n: b, cx: 3.4, w: 5.6, from: true, crates: packed }]
+    mode === 'add' ? [{ n: a, cx: -3.2, w: 5.0, from: false, crates: packed }, { n: b, cx: 3.2, w: 5.0, from: true, crates: packed }]
     : mode === 'sub' ? [{ n: a, cx: 0, w: 11, from: false, out: b }]
     : mode === 'pairs' ? [{ n: a, cx: 0, w: 10, from: false, pairs: true }]
     : mode === 'packs' ? [{ n: a, cx: -3.6, w: 5.6, from: false, crates: true }, ...(third ? [{ n: third, cx: 4.2, w: 4, from: true }] : [])]
@@ -118,14 +118,15 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
 /** n containers of m objects (rows of chairs, tables of players, boxes of pawns): every container is a low tray with exactly m objects; the total shows at the reveal. */
 export function array(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
   const { n, m } = p;
-  const perRow = Math.min(n, n > 6 ? Math.ceil(n / 2) : n);
-  const rows = Math.ceil(n / perRow);
+  const rowsN = Math.ceil(n / 6);
+  const perRow = Math.ceil(n / rowsN);
   const slotW = 11 / perRow;
-  const w = Math.min(slotW * 0.9, 3.2);
-  const k = Math.min(m, Math.max(1, Math.ceil(Math.sqrt(m * 1.6))));
-  const sz = Math.min(1.2, (w * 0.9) / k, 2.6 / Math.ceil(m / k));
+  const w = Math.min(slotW * 0.92, 3.4);
+  const depth = rowsN > 2 ? 1.7 : rowsN > 1 ? 2.1 : 2.6;
+  const k = Math.min(m, Math.max(1, Math.ceil(Math.sqrt((m * w) / depth))));
+  const sz = Math.min(1.2, (w * 0.9) / k, (depth * 0.85) / Math.ceil(m / k));
   const inst = counted(c, tokenGeo(p.token), solid(c), n * m);
-  const trays = counted(c, new BoxGeometry(w, 0.12, Math.min(2.6, 0.5 + Math.ceil(m / k) * sz)), colour(c, '#c9a27a', { roughness: 0.9 }), n);
+  const trays = counted(c, new BoxGeometry(w, 0.12, Math.min(depth, 0.5 + Math.ceil(m / k) * sz)), colour(c, '#c9a27a', { roughness: 0.9 }), n);
   const sp = sparkles(c);
   plate(c, `${n}`, 'n', -5.4, 3.6, 0.6, 1);
   plate(c, `${m}`, 'q', 5.4, 3.6, 0.6, 1);
@@ -134,7 +135,7 @@ export function array(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
   c.tick((a) => {
     for (let i = 0; i < n; i++) {
       const cx = -5.5 + slotW * ((i % perRow) + 0.5);
-      const cz = 1.4 - Math.floor(i / perRow) * 2.8;
+      const cz = 1.8 - Math.floor(i / perRow) * (depth + 0.4);
       trays.set(i, cx, 0.06, cz, pop((a.enter * 2 - i * 0.06) / 0.5));
       for (let j = 0; j < m; j++) {
         const wave = Math.sin(stag(a.e, i * m + j, n * m, 0.1, 0.8, 0.2) * Math.PI) * 0.5;

@@ -7,6 +7,12 @@ import { WORLD_TOKENS as WT } from './tokens';
 import type { BayPlan } from './plan';
 
 type L = { fr?: string; en?: string };
+/** The species or thing a label or icon names (fr or en), else null: every bar draws what its own label says. */
+const SPECIES: [RegExp, string][] = [[/oiseau|perroquet|canari|bird|parrot/i, 'bird'], [/lapin|rabbit|bunny/i, 'rabbit'], [/chat|cat|kitten/i, 'cat'], [/chien|chiot|dog|puppy/i, 'dog'], [/hamster/i, 'hamster'], [/cochon d.inde|guinea/i, 'guinea'], [/furet|ferret/i, 'ferret'], [/souris|mouse/i, 'mouse'], [/girafe|giraffe/i, 'giraffe'], [/peluche|plush|teddy/i, 'plush'], [/carotte|carrot/i, 'carrot'], [/pansement|bandage/i, 'bandage']];
+export const speciesOf = (...names: (string | undefined)[]): string | null => {
+  for (const n of names) for (const [re, g] of SPECIES) if (n && re.test(n)) return g;
+  return null;
+};
 const known = (o: string) => WT.has(o) || ['person', 'star', 'crew'].includes(o);
 
 export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | null {
@@ -55,7 +61,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
   if (orig === 'medecine.group-by' || orig === 'medecine.group-tens') {
     const { n, m } = scene.values;
     const glyph = scene.spec.props[1]?.id.replace(/-\d+$/, '') ?? '';
-    if (!n || !m || n > 12 || m > 20 || n * m > 120 || !known(glyph)) return null;
+    if (!n || !m || n > 24 || m > 24 || n * m > 240 || !known(glyph)) return null;
     return { kind: 'array', token: tokenOf(glyph), holder: setting.split('-').pop() ?? 'box', n, m, total: R ? n * m : null };
   }
   if (orig === 'medecine.tile-floor') {
@@ -100,7 +106,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     if (hm === 'array') {
       const { n, m } = v;
       const empty = v.empty ?? 0;
-      if (!n || !m || n > 12 || m > 12 || n * m > 90 || ['res', 'x', 'tok'].some((k) => v[k] !== undefined) || empty < 0 || empty >= n * m) return null;
+      if (!n || !m || n > 24 || m > 24 || n * m > 240 || ['res', 'x', 'tok'].some((k) => v[k] !== undefined) || empty < 0 || empty >= n * m) return null;
       return { kind: 'array', token: tokenOf(obj), holder, n, m, total: R ? n * m - empty : null, empty };
     }
     if (hm === 'divide' || hm === 'share') {
@@ -120,11 +126,14 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     if (!vis) return null;
     const d = vis.data as { bars?: { label?: L; value: number; icon?: string }[]; rows?: { label?: L; count: number; icon?: string }[]; max?: number };
     const pict = vis.kind === 'pictograph';
-    const items = pict ? (d.rows ?? []).map((r) => ({ label: r.label?.[locale] ?? '', v: r.count, icon: r.icon })) : (d.bars ?? []).map((b) => ({ label: b.label?.[locale] ?? '', v: b.value, icon: b.icon }));
+    const items = pict ? (d.rows ?? []).map((r) => ({ label: r.label?.[locale] ?? '', v: r.count, icon: r.icon, fr: r.label?.fr })) : (d.bars ?? []).map((b) => ({ label: b.label?.[locale] ?? '', v: b.value, icon: b.icon, fr: b.label?.fr }));
     const style = stairs ? 'stairs' : /thermometers/.test(setting) ? 'thermo' : /-scales/.test(setting) ? 'scale' : 'stack';
     const counted = style === 'stack' || style === 'stairs'; // stacks draw one object per unit; a scale or a thermometer reads any size
     if (!items.length || items.length > (pict ? 6 : 8) || items.some((i) => !Number.isFinite(i.v) || i.v < 0 || (counted && i.v > 120))) return null;
-    return { kind: 'bars', style, token: tokenOf(glyphName(items[0]!.icon, fallback)), pict, items: items.map(({ label, v }) => ({ label, v })), max: Math.max(d.max ?? 0, ...items.map((i) => i.v), 1), ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
+    const story = (scene.spec.requires ?? []).find((r) => speciesOf(r)) ?? '';
+    const tokOf = (i: { icon?: string; fr?: string; label: string }) => tokenOf(speciesOf(i.icon, i.fr, i.label) ?? (glyphName(i.icon, speciesOf(story) ?? fallback)));
+    const ansBar = stairs && R ? (scene.values.ans ?? null) : null;
+    return { kind: 'bars', style, token: tokOf(items[0]!), pict, ghost: stairs, items: items.map((i) => ({ label: i.label, v: i.v, token: tokOf(i) })), max: Math.max(d.max ?? 0, ...items.map((i) => i.v), 1), ans: R && scene.values.ans !== undefined ? scene.values.ans : null, next: ansBar };
   }
   const chess = orig.endsWith('chess-board');
   const isGrid = /-grid-/.test(setting) && scene.visual?.kind === 'grid';

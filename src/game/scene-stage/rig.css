@@ -134,3 +134,7 @@
 .nx-ans { position: absolute; left: 3%; top: 4%; z-index: 7; padding: 0.2em 0.7em; border-radius: 99px; font: 800 clamp(14px, 4.4vw, 20px) / 1.1 var(--font-display, system-ui); color: #fff; background: rgb(18 90 70 / 0.95); box-shadow: 0 0 0 2px #9bffd8, 0 4px 10px rgb(0 0 0 / 0.45), 0 0 14px rgb(120 255 200 / 0.5); pointer-events: none; animation: nx-ans-in 0.7s var(--nx-spring, ease-out) calc(var(--rv-base, 0s) + 1.4s) backwards; }
 .nx-ans[data-ans='false'] { background: rgb(120 50 40 / 0.95); box-shadow: 0 0 0 2px #ffb3a0, 0 4px 10px rgb(0 0 0 / 0.45); }
 @keyframes nx-ans-in { from { opacity: 0; transform: translateY(8px) scale(0.6); } to { opacity: 1; transform: none; } }
+
+/* a stage that draws a 3D scene gets more of the phone: 44svh, and 34svh while the answer sheet is up (question text and answer stay visible) */
+[data-stage-slot]:has([data-gl3d='on']) { --stage-pref: 44svh; }
+[data-stage-slot]:has([data-gl3d='on'])[class*='stage-max'] { --stage-max: 34svh; }

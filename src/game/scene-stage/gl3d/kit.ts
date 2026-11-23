@@ -38,8 +38,13 @@ const LIGHT: Record<string, { c: string; p: [number, number, number] }> = {
 };
 
 /** The lit room: floor, back wall with a window onto the world's horizon, a key light with soft shadows, fill, and the world's backdrop prop (gantry for space). */
-export function buildEnv(scene: Scene, theme: EnvTheme, light: string, own: <T extends { dispose(): void }>(x: T) => T) {
-  const T = THEME[theme];
+const VARIANT: Record<string, { wall: string; floor?: string; bg: string }[]> = {
+  hall: [{ wall: '#e3b98a', bg: '#7a5230' }, { wall: '#d9a9a0', bg: '#6b3f3f' }, { wall: '#c9c08a', bg: '#5d5a2e' }],
+  clinic: [{ wall: '#c8eee4', bg: '#dff5ee' }, { wall: '#f6d9e6', bg: '#fbe9f1' }, { wall: '#dcd7f5', bg: '#ece9fb' }],
+  space: [{ wall: '#6a5584', bg: '#2a2342' }, { wall: '#4f6a8a', bg: '#1f2d45' }, { wall: '#7a5a74', bg: '#35243a' }],
+};
+export function buildEnv(scene: Scene, theme: EnvTheme, light: string, own: <T extends { dispose(): void }>(x: T) => T, variant = 0) {
+  const T = { ...THEME[theme], ...VARIANT[theme]![variant % 3]! };
   const L = LIGHT[light] ?? LIGHT['cool-top']!;
   scene.background = new Color(T.bg);
   scene.fog = new Fog(T.bg, 18, 40);
@@ -103,8 +108,8 @@ export function mesh(c: Ctx, g: BufferGeometry, m: Material, shadow = true) {
 
 /** A number plate: a camera-facing sprite with canvas-drawn digits. */
 export function plate(c: Ctx, text: string, tone: 'n' | 'q' | 'win' | 'out', x: number, y: number, z: number, s = 1): Sprite {
-  const k = Math.max(s, 0.9); // below 0.9 the digits fall under 11 px on a 390 px phone
-  const W = Math.min(640, Math.max(200, 70 + 44 * text.length));
+  const k = Math.max(s, 1.25); // below 1.25 the digits fall under 11 px on a 390 px phone
+  const W = Math.min(640, Math.max(120, 56 + 46 * text.length));
   const cv = document.createElement('canvas');
   cv.width = W;
   cv.height = 128;
@@ -117,10 +122,10 @@ export function plate(c: Ctx, text: string, tone: 'n' | 'q' | 'win' | 'out', x: 
   g.fill();
   g.stroke();
   g.fillStyle = PAL.ink;
-  g.font = 'bold 72px system-ui, sans-serif';
+  g.font = 'bold 84px system-ui, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(text, W / 2, 68, W - 36);
+  g.fillText(text, W / 2, 70, W - 30);
   const tex = c.own(new CanvasTexture(cv));
   tex.colorSpace = SRGBColorSpace;
   const sp = new Sprite(c.own(new SpriteMaterial({ map: tex, transparent: true, depthTest: false })));

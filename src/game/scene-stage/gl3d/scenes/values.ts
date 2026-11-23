@@ -83,14 +83,15 @@ export function values(c: Ctx, p: Extract<BayPlan, { kind: 'values' }>) {
 
 export function rect(c: Ctx, p: Extract<BayPlan, { kind: 'rect' }>) {
   const { cols, rows, mode } = p;
-  const t = Math.min(9.5 / cols, 5.2 / rows, 1.1);
+  const kk = p.k && p.k > 1 && p.k <= 4 ? p.k : 1; // k boards: one drawn for each
+  const t = Math.min(9.5 / (cols * kk + (kk - 1) * 0.6), 5.2 / rows, 1.1);
   const g = new Group();
   g.position.set(0, 2.5, 0.3);
   g.rotation.x = -0.55;
   c.root.add(g);
-  const px = (x: number) => (x - (cols + 1) / 2) * t;
+  const px = (x: number, b = 0) => (x - (cols + 1) / 2) * t + (b - (kk - 1) / 2) * (cols * t + 0.6 * t);
   const py = (y: number) => -(y - (rows + 1) / 2) * t;
-  const tiles = counted(c, new BoxGeometry(t * 0.96, t * 0.96, 0.14).translate(0, 0, -0.07), colour(c, '#ffffff', { roughness: 0.7 }), cols * rows);
+  const tiles = counted(c, new BoxGeometry(t * 0.96, t * 0.96, 0.14).translate(0, 0, -0.07), colour(c, '#ffffff', { roughness: 0.7 }), cols * rows * kk);
   tiles.mesh.removeFromParent();
   g.add(tiles.mesh);
   const edge = (q: number, r: number) => q === 1 || r === 1 || q === cols || r === rows;
@@ -114,12 +115,13 @@ export function rect(c: Ctx, p: Extract<BayPlan, { kind: 'rect' }>) {
   const sp = sparkles(c);
   let fired = false;
   c.tick((a) => {
-    for (let r = 1; r <= rows; r++) {
+    for (let b = 0; b < kk; b++) for (let r = 1; r <= rows; r++) {
       for (let q = 1; q <= cols; q++) {
-        const k = (r - 1) * cols + q - 1;
+        const k = b * cols * rows + (r - 1) * cols + q - 1;
+        const hollow = mode === 'frame' && !edge(q, r); // the middle of a frame is empty
         const lit = p.total !== null && (mode === 'area' ? stag(a.e, k, cols * rows, 0.1, 0.85, 0.2) > 0.5 : mode === 'frame' ? edge(q, r) && a.e > 0.3 : false);
-        tiles.set(k, px(q), py(r), lit ? 0.1 : 0, pop((a.enter * 2 - 0.1 - k * 0.01) / 0.5));
-        tiles.tint(k, lit ? 1 : (q + r) % 2 ? 1 : 0.62, lit ? 0.8 : (q + r) % 2 ? 0.9 : 0.4, lit ? 0.25 : (q + r) % 2 ? 0.7 : 0.22);
+        tiles.set(k, px(q, b), py(r), lit ? 0.1 : hollow ? -0.12 : 0, pop((a.enter * 2 - 0.1 - k * 0.01) / 0.5));
+        tiles.tint(k, hollow ? 0.28 : lit ? 1 : (q + r) % 2 ? 1 : 0.62, hollow ? 0.24 : lit ? 0.8 : (q + r) % 2 ? 0.9 : 0.4, hollow ? 0.22 : lit ? 0.25 : (q + r) % 2 ? 0.7 : 0.22);
       }
     }
     tiles.commit();

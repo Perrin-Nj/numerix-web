@@ -8,11 +8,11 @@ import type { BayPlan } from '../plan';
 export function wing(c: Ctx, p: Extract<BayPlan, { kind: 'wing' }>) {
   const nW = p.dims.length;
   const slot = 10.4 / nW;
-  const s = Math.min((slot - 1.2) / Math.max(...p.dims.map((d) => d.cols)), 5.4 / Math.max(...p.dims.map((d) => d.rows)), 1.1);
+  const s = Math.min((slot - 1.2) / Math.max(...p.dims.map((d) => d.cols)), 4.4 / Math.max(...p.dims.map((d) => d.rows)), 1.1);
   const sp = sparkles(c);
   const panels = p.dims.map((d, w) => {
     const g = new Group();
-    g.position.set(-5.2 + slot * (w + 0.5), 1.6 + (d.rows * s) / 2 + 0.6, 0.4);
+    g.position.set(-5.2 + slot * (w + 0.5), 1.1 + (d.rows * s) / 2 + 0.4, 0.4);
     g.rotation.x = -0.18;
     c.root.add(g);
     const cx = -5.2 + slot * (w + 0.5);
