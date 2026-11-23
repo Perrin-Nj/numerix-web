@@ -59,3 +59,27 @@ export function gauge(c: Ctx, p: Extract<BayPlan, { kind: 'gauge' }>) {
     }
   });
 }
+
+/** A dose vial: the given drops are in, the rest of the vial is empty until the reveal fills it up and shows what was missing. */
+export function vial(c: Ctx, p: Extract<BayPlan, { kind: 'vial' }>) {
+  const mk = tankKit(c);
+  const t = mk('#4aa8ff');
+  t.g.position.x = 0;
+  const sp = sparkles(c);
+  plate(c, `${p.given}`, 'q', -2.6, 2.2, 0.9, 1);
+  plate(c, `${p.total}`, 'n', 2.6, 5.0, 0.9, 1);
+  const tag = p.left !== null ? plate(c, `${p.left}`, 'win', 2.6, 3.2, 0.9, 1.3) : null;
+  let fired = false;
+  c.tick((a) => {
+    t.g.scale.setScalar(Math.max(pop((a.enter * 2 - 0.2) / 0.7), 0.001) * 1.4);
+    const fill = ease(a.enter * 2 - 0.5);
+    const f = ease(a.e * 1.4 - 0.25);
+    const lvl = (p.given / p.total + (p.left !== null ? (1 - p.given / p.total) * f : 0)) * 0.92;
+    t.l.scale.y = Math.max(0.02, lvl * fill);
+    if (tag) fit(tag, ease(a.e * 2 - 0.9));
+    if (!fired && a.ok && p.left !== null && a.e > 0.8) {
+      fired = true;
+      sp.go(0, 5, 0.9);
+    }
+  });
+}

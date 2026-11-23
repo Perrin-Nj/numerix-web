@@ -52,6 +52,38 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     void obj;
     return { kind: 'rect', mode, w, h, unit: unit === 'u' ? '' : unit, cols: mode === 'frame' ? Math.min(w, 10) : cols, rows: mode === 'frame' ? Math.min(w, 10) : rows, total: R ? total : null };
   }
+  if (orig === 'medecine.group-by' || orig === 'medecine.group-tens') {
+    const { n, m } = scene.values;
+    const glyph = scene.spec.props[1]?.id.replace(/-\d+$/, '') ?? '';
+    if (!n || !m || n > 12 || m > 20 || n * m > 120 || !known(glyph)) return null;
+    return { kind: 'array', token: tokenOf(glyph), holder: setting.split('-').pop() ?? 'box', n, m, total: R ? n * m : null };
+  }
+  if (orig === 'medecine.tile-floor') {
+    const { cols, rows } = scene.values;
+    const cells = ((scene.visual?.data ?? {}) as { cells?: unknown[] }).cells ?? [];
+    if (!cols || !rows || cols > 12 || rows > 10 || cells.length !== cols * rows) return null; // an L-shaped or holed floor keeps its own picture
+    return { kind: 'rect', mode: 'area', w: cols, h: rows, unit: '', cols, rows, total: R ? (scene.values.ans ?? cols * rows) : null };
+  }
+  if (orig === 'medecine.ruler') {
+    const d = scene.visual?.data as { min?: number; max?: number; step?: number; labels?: number[]; pins?: { value: number; label?: L }[] } | undefined;
+    if (d?.min === undefined || d.max === undefined || d.max <= d.min) return null;
+    const steps = d.step ? Math.round((d.max - d.min) / d.step) : 10;
+    if (steps < 1 || steps > 40) return null;
+    return { kind: 'track', lo: d.min, hi: d.max, steps, labels: (d.labels ?? [d.min, d.max]).slice(0, 12), at: d.min, mark: null, gap: null, ans: R && scene.values.ans !== undefined ? scene.values.ans : null, token: 'dog', pins: (d.pins ?? []).slice(0, 4).map((q) => ({ v: q.value, label: q.label?.[locale] ?? '' })) };
+  }
+  if (orig === 'medecine.dose-vial') {
+    const { total, given, left } = scene.values;
+    if (!total || !given || given >= total || total > 120) return null;
+    if (setting.endsWith('treat-box')) return { kind: 'pile', mode: 'gap', token: 'treat', a: total, b: given, c: 0, packed: false, total: R ? total : null };
+    return { kind: 'vial', total, given, left: R ? (left ?? total - given) : null };
+  }
+  if (orig === 'medecine.waiting-room') {
+    const { hour, minute = 0 } = scene.values;
+    const m = /queue-(\d+)-(\d+)-([a-z.]+)/.exec(setting);
+    if (hour === undefined || !m) return null;
+    const pets = m[3]!.split('.').filter((x) => known(x)).slice(0, 6).map((x) => tokenOf(x));
+    return { kind: 'clock', hour, minute, rockets: 1, view: 'clinic', pets: pets.length ? pets : ['dog'] };
+  }
   const stairs0 = orig === 'echecs.stairs';
   const fallback = stairs0 ? glyphName(setting.split('.')[1], 'pawn') : glyphName(setting.split('-').pop(), world === 'echecs' ? 'pawn' : 'cell');
   const stairs = orig === 'echecs.stairs' && (scene.visual?.kind === 'bars' || scene.visual?.kind === 'pictograph');

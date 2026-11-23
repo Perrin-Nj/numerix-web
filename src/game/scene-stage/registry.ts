@@ -84,7 +84,7 @@ ARCHETYPE_META['espace.sky-count'] = gridBurst(spaceFx, '#0c1633', 'espace', SPA
 Object.assign(ARCHETYPE_META, ECHECS_META);
 Object.assign(ARCHETYPE_META, ESPACE_META);
 // 3D archetypes of echecs and medecine: they share the 3D host and the facts of the 2.5D archetype they replace (objects they can draw, sky, fx)
-const G3D: Record<string, string> = { 'echecs.board3d': 'echecs.hall-groups', 'echecs.bars3d': 'echecs.hall-groups', 'medecine.board3d': 'medecine.mat-grid', 'medecine.bars3d': 'medecine.shelf-chart', 'echecs.array3d': 'echecs.hall-groups', 'echecs.bay3d': 'echecs.hall-groups', 'echecs.rect3d': 'echecs.hall-groups', 'medecine.bay3d': 'medecine.group-by' };
+const G3D: Record<string, string> = { 'echecs.board3d': 'echecs.hall-groups', 'echecs.bars3d': 'echecs.hall-groups', 'medecine.board3d': 'medecine.mat-grid', 'medecine.bars3d': 'medecine.shelf-chart', 'echecs.array3d': 'echecs.hall-groups', 'echecs.bay3d': 'echecs.hall-groups', 'echecs.rect3d': 'echecs.hall-groups', 'medecine.bay3d': 'medecine.group-by', 'medecine.rect3d': 'medecine.mat-grid', 'medecine.array3d': 'medecine.group-by' };
 for (const [id, like] of Object.entries(G3D)) {
   LOADERS[id] = () => import('./gl3d/Host');
   ARCHETYPE_META[id] = ARCHETYPE_META[like]!;

@@ -1,7 +1,7 @@
 // Number line as a lit launch track: ticks and labels along a slab, a rocket parked at the marked number hops along it to the answer at the reveal.
 import { ConeGeometry, BoxGeometry, Group, Mesh } from 'three';
 import type { Ctx } from '../engine';
-import { rocketGeo } from '../geo';
+import { rocketGeo, tokenGeo } from '../geo';
 import { PAL, arc, colour, counted, ease, mesh, plate, pop, solid, sparkles } from '../kit';
 import type { BayPlan } from '../plan';
 
@@ -17,6 +17,11 @@ export function track(c: Ctx, p: Extract<BayPlan, { kind: 'track' }>) {
   const sp = sparkles(c);
   // the labelled numbers the question shows (never the answer)
   p.labels.forEach((l) => plate(c, `${l}`, 'q', X(l), 0.95, Z + 1.3, 0.7));
+  (p.pins ?? []).forEach((q) => {
+    const f = mesh(c, new ConeGeometry(0.22, 0.6, 5), colour(c, PAL.pink, { emissive: 0.3 }));
+    f.position.set(X(q.v), 0.75, Z);
+    plate(c, q.label || `${q.v}`, 'n', X(q.v), 1.9, Z, 0.9);
+  });
   if (p.gap) {
     p.gap.forEach((v) => {
       const f = mesh(c, new ConeGeometry(0.22, 0.6, 5), colour(c, PAL.pink, { emissive: 0.3 }));
@@ -32,7 +37,8 @@ export function track(c: Ctx, p: Extract<BayPlan, { kind: 'track' }>) {
     plate(c, `${p.mark}`, 'n', X(p.mark), 5.9, Z, 0.9);
   }
   const rocket = new Group();
-  const rm = new Mesh(c.own(rocketGeo()), solid(c));
+  const small = p.token !== undefined && p.token !== 'mini';
+  const rm = new Mesh(c.own(small ? tokenGeo(p.token!).scale(2.2, 2.2, 2.2) : rocketGeo()), solid(c));
   rm.castShadow = true;
   rocket.add(rm);
   c.root.add(rocket);
@@ -44,7 +50,7 @@ export function track(c: Ctx, p: Extract<BayPlan, { kind: 'track' }>) {
     const f = ease((a.e - 0.15) / 0.55);
     const { v, y } = arc(from, to, f, 2.4);
     rocket.position.set(v, y + 0.25, Z);
-    rocket.scale.setScalar(Math.max(enter, 0.001) * 1.1);
+    rocket.scale.setScalar(Math.max(enter, 0.001) * (small ? 0.9 : 1.1));
     rocket.rotation.z = Math.sin(f * Math.PI) * -0.25 * Math.sign(to - from);
     if (arrow) {
       arrow.position.set(X(p.mark!), 5.2 + Math.sin(a.t * 3) * 0.12, Z);

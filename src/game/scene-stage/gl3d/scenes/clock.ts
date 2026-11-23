@@ -2,7 +2,7 @@
 // The hands show the question's own time. Right: the hour hand glows, chime rings leave the clock, the rocket rises and settles.
 import { BoxGeometry, CanvasTexture, CircleGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, SRGBColorSpace, TorusGeometry } from 'three';
 import type { Ctx } from '../engine';
-import { rocketGeo, stationGeo } from '../geo';
+import { rocketGeo, stationGeo, tokenGeo } from '../geo';
 import { PAL, colour, ease, mesh, pop, solid, sparkles } from '../kit';
 import type { BayPlan } from '../plan';
 
@@ -61,13 +61,14 @@ export function clock(c: Ctx, p: Extract<BayPlan, { kind: 'clock' }>) {
   ring.position.set(0, cy, cz + 0.1);
   const geo = c.own(rocketGeo());
   const sol = solid(c);
-  const rockets = Array.from({ length: p.rockets }, (_, i) => {
-    const m = new Mesh(geo, sol);
+  const rockets = (p.pets ?? Array.from({ length: p.rockets }, () => 'mini')).map((tk, i, all) => {
+    const m = new Mesh(tk === 'mini' ? geo : c.own(tokenGeo(tk).scale(2.4, 2.4, 2.4)), sol);
     m.castShadow = true;
     c.root.add(m);
-    return { m, x: p.rockets === 1 ? 4.2 : -5 + (i * 10) / Math.max(p.rockets - 1, 1) * (p.rockets > 3 ? 1 : 0.7) + (p.rockets > 3 ? 0 : 3) };
+    const n2 = all.length;
+    return { m, x: n2 === 1 ? 4.2 : -5 + (i * 10) / Math.max(n2 - 1, 1) * (n2 > 3 ? 1 : 0.7) + (n2 > 3 ? 0 : 3) };
   });
-  const station = p.view === 'pad' ? null : mesh(c, stationGeo(), solid(c));
+  const station = p.view === 'pad' || p.view === 'clinic' ? null : mesh(c, stationGeo(), solid(c));
   station?.position.set(4.2, 6.2, -2.4);
   station?.scale.setScalar(1.1);
   const sp = sparkles(c);
@@ -85,7 +86,7 @@ export function clock(c: Ctx, p: Extract<BayPlan, { kind: 'clock' }>) {
     rockets.forEach((r, i) => {
       if (station) r.m.position.set(p.view === 'docked' ? 2.7 : 0.8 + (1 - ease(a.enter * 1.5)) * -4, 5.6 + Math.sin(a.t * 1.2) * 0.1 + Math.sin(Math.PI * ease(a.e * 1.4 - 0.2)) * 0.3, -2.2);
       else r.m.position.set(r.x, Math.sin(Math.PI * ease(a.e * 1.4 - 0.2)) * 1.2, 1.5);
-      r.m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.3 - i * 0.2) / 0.8), 0.001) * (station ? 0.6 : 1.1));
+      r.m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.3 - i * 0.2) / 0.8), 0.001) * (station ? 0.6 : p.pets ? 1 : 1.1));
     });
     if (!fired && a.ok && a.e > 0.4) {
       fired = true;

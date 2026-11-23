@@ -21,8 +21,9 @@ export type BayPlan =
   | { kind: 'array'; token: Token; holder: string; n: number; m: number; total: number | null }
   | { kind: 'board'; world: string; cols: number; rows: number; yUp: boolean; checker: 'chess' | 'mat'; dark: boolean; cells: { x: number; y: number; token: Token }[]; arrows: { from: { x: number; y: number }; to: { x: number; y: number }; via?: { x: number; y: number } }[] | null; marks: { x: number; y: number; good: boolean }[] | null; ans: number | null }
   | { kind: 'grid'; mode: 'path' | 'count' | 'ring' | 'rover'; legs: { right: number; down: number } | null; cols: number; rows: number; cells: { x: number; y: number; label: string }[]; sel: number[]; target: number | null; ans: number | null }
-  | { kind: 'clock'; hour: number; minute: number; rockets: number; view: 'pad' | 'approach' | 'docked' }
-  | { kind: 'track'; lo: number; hi: number; steps: number; labels: number[]; at: number; mark: number | null; gap: [number, number] | null; ans: number | null };
+  | { kind: 'clock'; hour: number; minute: number; rockets: number; view: 'pad' | 'approach' | 'docked' | 'clinic'; pets?: Token[] }
+  | { kind: 'vial'; total: number; given: number; left: number | null }
+  | { kind: 'track'; lo: number; hi: number; steps: number; labels: number[]; at: number; mark: number | null; gap: [number, number] | null; ans: number | null; token?: Token; pins?: { v: number; label: string }[] };
 
 /** The 2.5D archetype that draws the same setting; the 3D scene falls back to it. */
 export function fallbackOf(scene: ResolvedScene): string {
@@ -34,7 +35,7 @@ export function fallbackOf(scene: ResolvedScene): string {
 /** Bound numbers n0..n7 in order, the ones that exist. */
 const nums = (s: ResolvedScene): number[] => Array.from({ length: 8 }, (_, k) => s.values[`n${k}`]).filter((v): v is number => v !== undefined);
 /** The registered 3D archetype id of a plan: they share one host module, the id names the family for the gate and the API list. */
-export const ARCHETYPE_OF: Record<BayPlan['kind'], string> = { tanks: 'espace.bay3d', tags: 'espace.bay3d', share: 'espace.bay3d', pile: 'espace.pile3d', track: 'espace.track3d', clock: 'espace.clock3d', grid: 'espace.grid3d', bars: 'espace.chain3d', board: 'espace.grid3d', array: 'espace.pile3d', values: 'espace.pile3d', rect: 'espace.grid3d', chain: 'espace.chain3d', gauge: 'espace.bay3d', wing: 'espace.wing3d', cols: 'espace.chain3d', route: 'espace.track3d', span: 'espace.track3d' };
+export const ARCHETYPE_OF: Record<BayPlan['kind'], string> = { tanks: 'espace.bay3d', tags: 'espace.bay3d', share: 'espace.bay3d', pile: 'espace.pile3d', track: 'espace.track3d', clock: 'espace.clock3d', grid: 'espace.grid3d', bars: 'espace.chain3d', board: 'espace.grid3d', array: 'espace.pile3d', vial: 'espace.bay3d', values: 'espace.pile3d', rect: 'espace.grid3d', chain: 'espace.chain3d', gauge: 'espace.bay3d', wing: 'espace.wing3d', cols: 'espace.chain3d', route: 'espace.track3d', span: 'espace.track3d' };
 /** The registered 3D archetype id of a plan in a world (espace keeps its family ids; the other worlds have one id per family). */
 export const archetypeFor = (kind: BayPlan['kind'], world: string): string => (world === 'espace' ? ARCHETYPE_OF[kind] : `${world}.${kind === 'bars' ? 'bars3d' : kind === 'board' ? 'board3d' : kind === 'array' ? 'array3d' : kind === 'rect' ? 'rect3d' : 'bay3d'}`);
 
