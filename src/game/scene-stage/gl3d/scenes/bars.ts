@@ -41,14 +41,14 @@ export function bars(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
     });
   } else {
     const maxC = Math.max(...p.items.map((i) => i.v), 1);
-    const sz = Math.min(0.62, 8 / maxC, 4.4 / n);
+    const sz = Math.min(0.62, 8 / (maxC * 1.6), 4.4 / n);
     p.items.forEach((it, row) => {
       const y = (n - 1 - row) * Math.min(sz * 1.6, 1.4);
-      for (let j = 0; j < it.v; j++) pos.push({ x: -4.2 + j * sz * 1.05, y, z: 0.6, k: pos.length, col: row });
+      for (let j = 0; j < it.v; j++) pos.push({ x: -4.2 + j * sz * 1.6, y, z: 0.6, k: pos.length, col: row });
       if (it.label) plate(c, it.label, 'q', -5.6, y + 0.5, 0.8, 0.9);
     });
   }
-  const sc = p.pict ? Math.min(0.62, 8 / Math.max(...p.items.map((i) => i.v), 1), 4.4 / n) * 2.0 : Math.min(2.0, (11 / n / (p.items.some((i) => i.v > 12) ? 3 : 1)) * 0.8 + 0.6);
+  const sc = p.pict ? Math.min(0.62, 8 / (Math.max(...p.items.map((i) => i.v), 1) * 1.6), 4.4 / n) * 1.6 : Math.min(2.0, (11 / n / (p.items.some((i) => i.v > 12) ? 3 : 1)) * 0.8 + 0.6);
   const sp = sparkles(c);
   let fired = false;
   c.tick((a) => {
