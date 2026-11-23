@@ -3,7 +3,7 @@
 // A question that no rule fits is REFUSED with a reason, never given a wrong scene or a substitute glyph (a star is not a person, a pawn is not a chair);
 // the play screen then falls back to the neutral stage plus the question's own visual.
 import { numbersIn, numbersWithPos, resolveScene } from './bind';
-import { ARCHETYPE_OF, bayPlan } from './gl3d/plan';
+import { archetypeFor, bayPlan, fallbackOf } from './gl3d/plan';
 import { CONTAINERS, glyphOf, namedObjects, nounAlt, type World } from './objects';
 import { GLYPHS } from './kit/glyphs';
 import { roomFor } from './kit/worlds';
@@ -99,7 +99,11 @@ function to3d(r: Routed): Routed {
   if ('skip' in r) return r;
   try {
     const plan = bayPlan(resolveScene(r.spec, r.fr, { reveal: true }));
-    if (plan && bayPlan(resolveScene(r.spec, r.fr))) r.spec.archetype = ARCHETYPE_OF[plan.kind];
+    if (plan && bayPlan(resolveScene(r.spec, r.fr))) {
+      const world = r.spec.archetype.split('.')[0]!;
+      r.spec.fb = world === 'espace' ? fallbackOf(resolveScene(r.spec, r.fr)) : r.spec.archetype;
+      r.spec.archetype = archetypeFor(plan.kind, world);
+    }
   } catch {
     /* an unbindable scene is refused by the gate, not here */
   }
@@ -108,7 +112,7 @@ function to3d(r: Routed): Routed {
 
 export function routeQuestion(world: World, q: RawQuestion): Routed {
   const r = routeInner(world, q);
-  return world === 'espace' ? to3d(r) : r;
+  return to3d(r);
 }
 
 function routeInner(world: World, q: RawQuestion): Routed {

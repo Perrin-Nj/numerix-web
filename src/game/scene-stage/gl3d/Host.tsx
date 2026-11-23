@@ -6,7 +6,7 @@ import { useReducedMotion } from '@/platform/motion';
 import { detectTier } from '../clock';
 import { loadArchetype, type ArchetypeProps } from '../registry';
 import { SceneErrorBoundary } from '../SceneErrorBoundary';
-import type { Handle } from './mount';
+import type { Handle } from './mount-core';
 import { bayPlan, fallbackOf } from './plan';
 
 const fallbacks = new Map<string, ComponentType<ArchetypeProps>>();
@@ -40,10 +40,11 @@ function Canvas3D({ scene, plan, phase, onWeak }: ArchetypeProps & { plan: NonNu
     let dead = false;
     let h: Handle | null = null;
     let io: IntersectionObserver | null = null;
-    import('./mount')
+    const world = scene.spec.archetype.split('.')[0];
+    (world === 'echecs' ? import('./mount-echecs') : world === 'medecine' ? import('./mount-medecine') : import('./mount-espace'))
       .then((m) => {
         if (dead) return;
-        h = m.mountScene(el, { reduced, theme: 'space', light: scene.spec.light.key, camera: scene.spec.camera, onWeak });
+        h = m.mountScene(el, { reduced, theme: world === 'echecs' ? 'hall' : world === 'medecine' ? 'clinic' : 'space', light: scene.spec.light.key, camera: scene.spec.camera, onWeak });
         handle.current = h;
         h.show(latest.current.scene, latest.current.plan, latest.current.phase);
         io = new IntersectionObserver(([e]) => h?.setVisible(Boolean(e?.isIntersecting)), { threshold: 0.05 });
@@ -70,7 +71,7 @@ export default function Gl3dHost(props: ArchetypeProps) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setOk(plan !== null && detectTier() === 'full' && hasWebGL());
   }, [plan === null]); // eslint-disable-line react-hooks/exhaustive-deps
-  const Fallback = fallbackFor(fallbackOf(scene));
+  const Fallback = fallbackFor(scene.spec.fb ?? fallbackOf(scene));
   // eslint-disable-next-line react-hooks/static-components
   const flat = <Fallback {...props} />;
   if (ok === null) return null;

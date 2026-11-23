@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ResolvedScene } from '../spec';
 import { bayPlan, fallbackOf } from './plan';
 
-const mk = (setting: string, values: Record<string, number>, revealed: boolean, visual?: ResolvedScene['visual']) => ({ spec: { setting }, values, props: {}, revealed, visual }) as unknown as ResolvedScene;
+const mk = (setting: string, values: Record<string, number>, revealed: boolean, visual?: ResolvedScene['visual']) => ({ spec: { setting, archetype: setting.startsWith('echecs-') || setting.startsWith('board.') ? 'echecs.chess-board' : setting.startsWith('medecine-') ? 'medecine.shelf-chart' : 'espace.room-count' }, values, props: {}, revealed, visual }) as unknown as ResolvedScene;
 const bars = { kind: 'bars', data: { bars: [{ value: 25 }, { value: 40 }, { value: 35 }] } };
 const plates = { kind: 'plates', data: { t: ['7', '13', '9'], rank: [0, 2, 1], win: 1 } };
 
@@ -75,6 +75,13 @@ describe('bay3d plan', () => {
     expect(bayPlan(mk('es:chain:star:control:step', { n0: 5 }, false))).toMatchObject({ kind: 'chain', vals: [], step: 5 });
     expect(bayPlan(mk('es:chain:star:control:step', { n0: 5, n1: 5 }, true))).toMatchObject({ vals: [5, 10, 15], next: 20 });
     expect(bayPlan(mk('es:chain:star:exterior:arith4', { n0: 3, n1: 2 }, false))).toMatchObject({ kind: 'cols', vals: [3, 5, 7, 9] });
+  });
+  it('bars and boards of the other worlds: the reveal marks and the answer only at the reveal', () => {
+    const bars = { kind: 'bars', data: { bars: [{ label: { fr: 'Lun' }, value: 3, icon: 'dog' }, { label: { fr: 'Mar' }, value: 5, icon: 'dog' }], max: 6 } };
+    expect(bayPlan(mk('medecine-chart-dog', {}, false, bars))).toMatchObject({ kind: 'bars', token: 'dog', pict: false, max: 6 });
+    const board = { kind: 'grid', data: { cols: 8, rows: 8, board: true, cells: [{ x: 1, y: 1, label: { fr: 'img:chess-rook' } }], after: { arrows: [{ from: { x: 1, y: 1 }, to: { x: 1, y: 4 } }], marks: [{ x: 1, y: 4, tone: 'good' }] } } };
+    expect(bayPlan(mk('board.dark..t1', { cols: 8, rows: 8 }, false, board))).toMatchObject({ kind: 'board', yUp: true, arrows: null, marks: null });
+    expect(bayPlan(mk('board..t1', { cols: 8, rows: 8 }, true, board))).toMatchObject({ arrows: [{ to: { x: 1, y: 4 } }], marks: [{ good: true }], cells: [{ token: 'rook' }] });
   });
   it('unsupported shapes return null and fall back to the matching 2.5D archetype', () => {
     expect(bayPlan(mk('es:steps:canister:surface', { n0: 45, n1: 20 }, false))).toBeNull();
