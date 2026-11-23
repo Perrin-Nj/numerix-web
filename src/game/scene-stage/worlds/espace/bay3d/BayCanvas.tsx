@@ -109,7 +109,7 @@ function Rocket({ x, a, i, lit, rank }: { x: number; a: Ref<Anim>; i: number; li
     const p = back((A.enter * 2 - 0.3 - i * 0.25) / 0.8);
     const up = lit ? ease(A.e * 2) : 0;
     g.current!.position.set(rank ? MathUtils.lerp(rank.from, rank.to, ease(A.e * 1.6)) : x, up * 0.9 + Math.sin(A.t * 1.3 + i) * 0.03, 0);
-    g.current!.scale.setScalar(Math.max(p, 0.001));
+    g.current!.scale.setScalar(Math.max(p, 0.001) * 1.35);
     g.current!.rotation.y = Math.sin(A.t * 0.4 + i) * 0.1;
     fl.current!.visible = lit && up > 0.05;
     fl.current!.scale.set(1, Math.max(up * (0.85 + 0.15 * Math.sin(A.t * 30)), 0.001), 1);
@@ -208,8 +208,8 @@ function Share({ plan, a }: { plan: Extract<BayPlan, { kind: 'share' }>; a: Ref<
   const crates = useRef<Object3D[]>([]);
   const { a: total, b: per, holders, left } = plan;
   const H = Math.max(holders ?? 0, 1);
-  const cx = (h: number) => 2.2 + (h % 4) * 2.5 + (h >= 4 ? 0.6 : 0);
-  const cz = (h: number) => (h >= 4 ? -1.8 : 0.2);
+  const cx = (h: number) => 0.4 + (h % 4) * 2.1;
+  const cz = (h: number) => 1.0 - Math.floor(h / 4) * 2.2;
   const o = useMemo(() => new Object3D(), []);
   useFrame(() => {
     const A = a.current;
@@ -229,7 +229,7 @@ function Share({ plan, a }: { plan: Extract<BayPlan, { kind: 'share' }>; a: Ref<
         py = Math.sin(f * Math.PI) * 2.5 + f * 0.25;
       }
       o.position.set(px, py, pz);
-      o.scale.setScalar(0.28 * Math.max(ease((A.enter * 2 - 0.2 - k * 0.04) / 0.5), 0.001));
+      o.scale.setScalar(0.4 * Math.max(ease((A.enter * 2 - 0.2 - k * 0.04) / 0.5), 0.001));
       o.updateMatrix();
       m.setMatrixAt(k, o.matrix);
     }
@@ -237,7 +237,7 @@ function Share({ plan, a }: { plan: Extract<BayPlan, { kind: 'share' }>; a: Ref<
     crates.current.forEach((c, h) => {
       const shown = h === 0 ? ease(A.enter * 2 - 0.4) : holders !== null ? ease(A.e * 3 - 0.2 - h * 0.12) : 0;
       c.visible = shown > 0.01;
-      c.scale.setScalar(Math.max(shown, 0.001));
+      c.scale.setScalar(Math.max(shown, 0.001) * 0.92);
     });
   });
   return (
@@ -253,7 +253,7 @@ function Share({ plan, a }: { plan: Extract<BayPlan, { kind: 'share' }>; a: Ref<
         </group>
       ))}
       <Plate text={`${total}`} pos={[-3.6, 3.2, 0.8]} tone="q" />
-      <Plate text={`${per}`} pos={[cx(0), 1.9, cz(0)]} tone="q" s={0.8} />
+      <Plate text={`${per}`} pos={[cx(0), 2.0, cz(0)]} tone="q" s={0.8} />
       {left !== null && holders !== null && <Plate text={`+${left}`} pos={[-3.6, 1.7, 1.6 - Math.ceil((holders * per) / 6) * 0.8 + 0.4]} tone="n" s={0.8} />}
       {holders !== null && <Plate text={`${holders}`} pos={[cx(0) + 1.2, 3.4, 0]} tone="win" s={1.1} />}
     </group>
@@ -311,16 +311,16 @@ function Rig({ scene, plan, reduced, onWeak }: { scene: ResolvedScene; plan: Bay
     const k = reduced ? 1 : ease(A.t / 3);
     const sw = reduced || scene.spec.camera.drift === 'none' ? 0 : Math.sin(A.t * 0.25);
     let x = 0;
-    let y = 2.7;
-    let z = 10.5;
-    if (preset === 'dolly-in') z = 13.5 - 3 * k;
-    else if (preset === 'rise') y = 1.0 + 1.7 * k;
+    let y = 3.1;
+    let z = 14.5;
+    if (preset === 'dolly-in') z = 18 - 3.5 * k;
+    else if (preset === 'rise') y = 1.2 + 1.9 * k;
     else if (preset === 'orbit') x = reduced ? 0 : Math.sin(A.t * 0.2) * 2.2;
     else x = -3.5 * (1 - k);
     cam.current.x += (A.px * 0.8 - cam.current.x) * Math.min(1, dt * 4);
     cam.current.y += (A.py * 0.4 - cam.current.y) * Math.min(1, dt * 4);
     camera.position.set(x + sw * 0.9 + cam.current.x, y - cam.current.y, z);
-    camera.lookAt(0, 1.9, 0);
+    camera.lookAt(0, 2.5, 0);
   }, -1);
   const { gl: g2 } = useThree();
   const n = useRef(0);

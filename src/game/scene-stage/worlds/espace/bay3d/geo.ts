@@ -27,7 +27,7 @@ export function rocketGeo(): BufferGeometry {
   return merge([
     paint(new CylinderGeometry(0.45, 0.52, 2.2, 8), 0xfff1d6, at(0, 1.2, 0)),
     paint(new CylinderGeometry(0.47, 0.47, 0.18, 8), 0xe8553d, at(0, 1.9, 0)),
-    paint(new ConeGeometry(0.45, 0.95, 8), 0xe8553d, at(0, 3.27, 0)),
+    paint(new ConeGeometry(0.45, 0.95, 8), 0xe8553d, at(0, 2.775, 0)),
     paint(new SphereGeometry(0.2, 6, 4), 0x6ec6ff, at(0, 1.5, 0.42)),
     paint(new CylinderGeometry(0.3, 0.38, 0.2, 8), 0x7a6a5a, at(0, 0.05, 0)),
     fin(0),
