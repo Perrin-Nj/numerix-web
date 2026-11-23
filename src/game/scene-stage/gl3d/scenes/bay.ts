@@ -1,5 +1,5 @@
 // The rocket bay scenes: glass tanks (gauge bars), numbered rockets (tag rows) and a counted share into crates.
-import { AdditiveBlending, ConeGeometry, CylinderGeometry, DoubleSide, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight } from 'three';
+import { AdditiveBlending, BoxGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight } from 'three';
 import type { Ctx } from '../engine';
 import { crateGeo, rocketGeo, tankFrameGeo, tokenGeo } from '../geo';
 import { PAL, colour, counted, ease, plate, pop, solid, sparkles } from '../kit';
@@ -70,7 +70,13 @@ export function tags(c: Ctx, p: P<'tags'>) {
     if (rockety) g.add(f);
     c.root.add(g);
     const to = p.rank ? x(p.rank[i]!) : x(i);
-    return { g, f, to, tag: plate(c, t, p.win === i ? 'win' : 'q', x(i), 4.8, 0.6), lit: p.win === i };
+    const extra = p.pair?.[i] ? plate(c, `= ${p.pair[i]}`, 'win', x(i), 1.2, 2.4, 0.9) : p.rank ? plate(c, `${p.rank[i]! + 1}`, 'win', x(i), 1.2, 2.4, 0.7) : null;
+    const line = p.pair?.[i] ? new Mesh(c.own(new BoxGeometry(0.06, 0.06, 1)), colour(c, PAL.gold, { emissive: 0.6 })) : null;
+    if (line) {
+      line.position.set(x(i), 0.6, 1.5);
+      c.root.add(line);
+    }
+    return { g, f, to, extra, line, tag: plate(c, t, p.win === i ? 'win' : 'q', x(i), 4.8, 0.6), lit: p.win === i };
   });
   if (p.win !== null) {
     const l = new PointLight('#ffe29a', 30, 9);
@@ -89,6 +95,15 @@ export function tags(c: Ctx, p: P<'tags'>) {
       it.f.visible = it.lit && up > 0.05;
       it.f.scale.set(1, Math.max(up * (0.85 + 0.15 * Math.sin(a.t * 30)), 0.001), 1);
       it.tag.position.set(px, it.lit ? 5.5 : 4.8, 0.6);
+      const f2 = ease(a.e * 2 - 0.5 - i * 0.12);
+      if (it.extra) {
+        it.extra.position.x = px;
+        it.extra.scale.set(1.6 * 0.9 * f2, 0.8 * 0.9 * f2, 1);
+      }
+      if (it.line) {
+        it.line.position.set(px, 0.5, 0.6 + 0.9 * f2);
+        it.line.scale.z = Math.max(1.8 * f2, 0.001);
+      }
     });
     if (!fired && a.ok && p.win !== null && a.e > 0.6) {
       fired = true;

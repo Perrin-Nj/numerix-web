@@ -5,7 +5,7 @@ import { tokenOf, type Token } from './geo';
 
 export type BayPlan =
   | { kind: 'tanks'; vals: number[]; capSmall: number; total: number | null; capBig: number | null }
-  | { kind: 'tags'; token: Token; labels: string[]; win: number | null; rank: number[] | null }
+  | { kind: 'tags'; token: Token; labels: string[]; win: number | null; rank: number[] | null; pair: string[] | null }
   | { kind: 'share'; a: number; b: number; holders: number | null; left: number | null }
   | { kind: 'pile'; mode: 'add' | 'sub' | 'pile'; token: Token; a: number; b: number; packed: boolean; total: number | null }
   | { kind: 'grid'; mode: 'path' | 'count' | 'ring'; cols: number; rows: number; cells: { x: number; y: number; label: string }[]; sel: number[]; target: number | null; ans: number | null }
@@ -62,9 +62,9 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
   }
   if (mode === 'tags') {
     const p = scene.visual?.kind === 'plates' ? (scene.visual.data as { t?: string[]; rank?: number[]; win?: number; pair?: string[] }) : null;
-    if (!p?.t?.length || p.t.length > 6 || p.pair?.length) return null; // a match (pairs) has its own picture
+    if (!p?.t?.length || p.t.length > 6) return null;
     const win = p.win !== undefined && p.win >= 0 ? p.win : null;
-    return { kind: 'tags', token: tokenOf(g), labels: p.t, win: R ? win : null, rank: R && win === null && p.rank?.length === p.t.length ? p.rank : null };
+    return { kind: 'tags', token: tokenOf(g), labels: p.t, win: R ? win : null, rank: R && win === null && p.rank?.length === p.t.length ? p.rank : null, pair: R && p.pair?.length === p.t.length ? p.pair : null };
   }
   if (mode === 'share') {
     const [a, b] = N;
