@@ -1,5 +1,5 @@
 // The rocket bay scenes: glass tanks (gauge bars), numbered rockets (tag rows) and a counted share into crates.
-import { AdditiveBlending, SphereGeometry, BoxGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight } from 'three';
+import { AdditiveBlending, SphereGeometry, type Sprite, BoxGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight } from 'three';
 import type { Ctx } from '../engine';
 import { crateGeo, rocketGeo, tankFrameGeo, tokenGeo } from '../geo';
 import { PAL, colour, counted, ease, fit, plate, pop, solid, sparkles } from '../kit';
@@ -54,51 +54,79 @@ export function tanks(c: Ctx, p: P<'tanks'>) {
   });
 }
 
-/** Cards with long texts (times, sums, rooms, descriptions): one row per card, the object at the left, its text on a wide plate right of it, the partner text further right; the reveal slides the rows into rank order. */
+/** Cards with long texts (times, sums, rooms, descriptions): one row per card on a board that leans toward the camera (equal depth, one x per column): the object at the left, its text on a plate, the partner text further right; the reveal slides the rows into rank order. */
 function tagsList(c: Ctx, p: P<'tags'>) {
   const n = p.labels.length;
   const rockety = p.token === 'mini';
   const geo = c.own(rockety ? rocketGeo().scale(0.5, 0.5, 0.5) : tokenGeo(p.token).scale(1.7, 1.7, 1.7));
   const sol = solid(c);
-  const xf = (c.aspect ?? 1.7) < 1.15 ? 0.6 : 1; // narrow stage: the columns of the list come closer
-  const wrapN = xf < 1 ? 16 : 26;
+  const narrow = (c.aspect ?? 1.7) < 1.15;
+  const xf = narrow ? 0.6 : 1; // narrow stage: the columns of the list come closer
+  const wrapN = narrow ? 16 : 26;
   const gap = 3.0 + 0.9 * (Math.max(...[...p.labels, ...(p.pair ?? [])].map((t) => Math.ceil(t.length / wrapN)), 1) - 1);
-  const yOf = (i: number) => 1.4 + (n - 1 - i) * gap; // rows stack upwards: a list on a standing board reads the same on every screen
+  let rk = 1; // the engine stretches the rows when its plates are taller than the row pitch at this zoom, the columns when they are wider
+  let sk = 1;
+  const yOf = (i: number) => (((n - 1 - i) - (n - 1) / 2) * gap) * rk;
+  const g = new Group();
+  g.rotation.x = -0.555;
+  g.position.set(0, (n * gap) / 2 + 0.6, 0);
+  c.root.add(g);
   const board = new Mesh(c.own(new BoxGeometry(17 * xf, n * gap + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: 0.55, roughness: 0.9 }));
-  board.position.set(0, (n * gap + 0.8) / 2 - 0.2, -0.6);
-  c.root.add(board);
+  board.position.set(0, 0, -0.6);
+  g.add(board);
   const sp = sparkles(c);
   const rows = p.labels.map((t, i) => {
     const m = new Mesh(geo, sol);
     m.castShadow = true;
-    m.position.set(-7.0 * xf, yOf(i) - 0.5, 0.2);
-    c.root.add(m);
-    const lab = plate(c, t, p.win === i ? 'win' : 'q', -1.6 * xf, yOf(i), 0.6, 1.25, wrapN);
-    const par = p.pair?.[i] ? plate(c, `= ${p.pair[i]}`, 'win', 5.0 * xf, yOf(i), 0.6, 1.25, wrapN) : null;
-    const rk = p.rank && !p.pair?.[i] ? plate(c, `${p.rank[i]! + 1}`, 'win', -8.4 * xf, yOf(i), 0.6, 1.25) : null;
-    return { m, lab, par, rk, to: p.rank ? yOf(p.rank[i]!) : yOf(i) };
+    g.add(m);
+    const lab = plate(c, t, p.win === i ? 'win' : 'q', 0, 0, 0.6, 1.25, wrapN);
+    const par = p.pair?.[i] ? plate(c, `= ${p.pair[i]}`, 'win', 0, 0, 0.6, 1.25, wrapN) : null;
+    const rk2 = p.rank && !p.pair?.[i] ? plate(c, `${p.rank[i]! + 1}`, 'win', 0, 0, 0.6, 1.25) : null;
+    g.add(lab);
+    if (par) g.add(par);
+    if (rk2) g.add(rk2);
+    return { m, lab, par, rk: rk2, to: p.rank ? p.rank[i]! : i };
   });
-  const ansTag = p.ans !== null && p.ans !== undefined ? plate(c, `${p.ans}`, 'win', 0, yOf(0) + gap, 0.6, 1.5) : null;
+  const fixedPlates = rows.flatMap((r) => [r.lab, ...(r.par ? [r.par] : []), ...(r.rk ? [r.rk] : [])]);
+  fixedPlates.forEach((pl) => (pl.userData.fixed = true));
+  const pairs = rows.flatMap((r) => [...(r.par ? [[r.lab, r.par] as [Sprite, Sprite]] : []), ...(r.rk ? [[r.rk, r.lab] as [Sprite, Sprite]] : [])]);
+  c.cols = {
+    left: rows.map((r) => r.lab),
+    right: rows.flatMap((r) => (r.par ? [r.par] : [])),
+    pairs,
+    setPitch: (k) => {
+      rk *= k;
+      board.scale.y = rk;
+    },
+    setSpread: (k) => {
+      sk *= k;
+      board.scale.x = sk;
+    },
+  };
+  const ansTag = p.ans !== null && p.ans !== undefined ? plate(c, `${p.ans}`, 'win', 0, 0, 0.6, 1.5) : null;
   let fired = false;
   c.tick((a) => {
     rows.forEach((r, i) => {
-      const y = yOf(i) + (r.to - yOf(i)) * ease(a.e * 1.6);
-      r.m.position.set(-7.0 * xf, y - 0.5, 0.2);
+      const y = yOf(i) + (yOf(r.to) - yOf(i)) * ease(a.e * 1.6);
+      r.m.position.set(-7.0 * xf * sk, y - 0.5, 0.2);
       r.m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.1 - i * 0.15) / 0.5), 0.001));
-      r.lab.position.set(-1.6 * xf, y, 0.6);
+      r.lab.position.set(-1.6 * xf * sk, y, 0.6);
       if (r.par) {
-        r.par.position.set(5.0 * xf, y, 0.6);
+        r.par.position.set(5.0 * xf * sk, y, 0.6);
         fit(r.par, ease(a.e * 2 - 0.5 - i * 0.12));
       }
       if (r.rk) {
-        r.rk.position.set(-8.4 * xf, y, 0.6);
+        r.rk.position.set(-8.4 * xf * sk, y, 0.6);
         fit(r.rk, ease(a.e * 2 - 0.4 - i * 0.12));
       }
     });
-    if (ansTag) fit(ansTag, ease(a.e * 2 - 0.9));
+    if (ansTag) {
+      ansTag.position.set(0, yOf(0) + gap * rk, 0.6);
+      fit(ansTag, ease(a.e * 2 - 0.9));
+    }
     if (!fired && a.ok && a.e > 0.7 && (p.rank || p.pair)) {
       fired = true;
-      sp.go(0, yOf(0), 0.6);
+      sp.go(0, 2, 0.6);
     }
   });
 }
@@ -109,10 +137,12 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
   const right = p.right!;
   const lines = Math.max(...[...p.labels, ...right].map((t) => Math.ceil(t.length / ((c.aspect ?? 1.7) < 1.15 ? 11 : 14))), 1);
   const rowH = 3.2 + 1.1 * (lines - 1); // taller rows for longer cards: the plates keep their legible size, so the rows must grow
-  const yOf = (i: number) => (n - 1 - i) * rowH - ((n - 1) * rowH) / 2; // local to the board, which leans back so its plane is square to the camera: equal depth, one x per column
+  let rk = 1; // the engine stretches the rows when its plates are taller than the row pitch at this zoom
+  const yOf = (i: number) => ((n - 1 - i) * rowH - ((n - 1) * rowH) / 2) * rk; // local to the board, which leans back so its plane is square to the camera: equal depth, one x per column
   const narrow = (c.aspect ?? 1.7) < 1.15; // a tall narrow stage: closer columns, no icons
-  const LX = narrow ? -3.3 : -5.2;
-  const RX = narrow ? 3.3 : 5.2;
+  let sk = 1; // column spread, widened by the engine when the plates are wider than the gap between the columns
+  const LX = () => (narrow ? -3.3 : -5.2) * sk;
+  const RX = () => (narrow ? 3.3 : 5.2) * sk;
   const g = new Group();
   g.rotation.x = -0.555;
   g.position.set(0, (n * rowH) / 2 + 0.6, 0);
@@ -124,21 +154,42 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
   const geo = c.own(tokenGeo(p.token).scale(1.6, 1.6, 1.6));
   const sol = solid(c);
   const sp = sparkles(c);
+  const toks: Mesh[] = [];
   const left = p.labels.map((t, i) => {
     const m = new Mesh(geo, sol);
-    m.position.set(LX - 3.6, yOf(i) - 0.5, 0.2);
+    m.position.set(LX() - 3.6, yOf(i) - 0.5, 0.2);
     m.visible = !narrow;
+    toks.push(m);
     g.add(m);
-    const pl = plate(c, t, 'q', LX, yOf(i), 0.6, 1.25, narrow ? 11 : 14);
+    const pl = plate(c, t, 'q', LX(), yOf(i), 0.6, 1.25, narrow ? 11 : 14);
     g.add(pl);
     return pl;
   });
   const rightP = right.map((t, j) => {
-    const pl = plate(c, t, 'q', RX, yOf(j), 0.6, 1.25, narrow ? 11 : 14);
+    const pl = plate(c, t, 'q', RX(), yOf(j), 0.6, 1.25, narrow ? 11 : 14);
     g.add(pl);
     return pl;
   });
-  c.cols = { left, right: rightP };
+  left.concat(rightP).forEach((pl) => (pl.userData.fixed = true)); // the rows of a board are laid out, never nudged
+  c.cols = {
+    left,
+    right: rightP,
+    pairs: left.map((l, i) => [l, rightP[i]!] as [Sprite, Sprite]),
+    setPitch: (k) => {
+      rk *= k;
+      left.forEach((pl, i) => (pl.position.y = yOf(i)));
+      rightP.forEach((pl, j) => (pl.position.y = yOf(j)));
+      toks.forEach((m, i) => (m.position.y = yOf(i) - 0.5));
+      board.scale.y = rk;
+    },
+    setSpread: (k) => {
+      sk *= k;
+      left.forEach((pl) => (pl.position.x = LX()));
+      rightP.forEach((pl) => (pl.position.x = RX()));
+      toks.forEach((m) => (m.position.x = LX() - 3.6));
+      board.scale.x = sk;
+    },
+  };
   const links = (p.pairTo ?? []).map((j, i) => {
     const col = COL[i % COL.length]!;
     const bar = new Mesh(c.own(new BoxGeometry(1, 0.22, 0.22)), colour(c, col, { emissive: 0.6 }));
@@ -149,7 +200,7 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
       return d;
     };
     g.add(bar);
-    return { bar, i, j, d1: dot(LX + (narrow ? 1.5 : 2.2), yOf(i)), d2: dot(RX - (narrow ? 1.5 : 2.2), yOf(j)) };
+    return { bar, i, j, d1: dot(LX() + (narrow ? 1.5 : 2.2), yOf(i)), d2: dot(RX() - (narrow ? 1.5 : 2.2), yOf(j)) };
   });
   let fired = false;
   c.tick((a) => {
@@ -157,8 +208,8 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
     rightP.forEach((r, j) => fit(r, ease(a.enter * 2 - 0.2 - j * 0.12)));
     links.forEach((k) => {
       const f = ease(a.e * 2.2 - 0.2 - k.i * 0.25);
-      const x0 = LX + (narrow ? 1.5 : 2.2);
-      const x1 = RX - (narrow ? 1.5 : 2.2);
+      const x0 = LX() + (narrow ? 1.5 : 2.2);
+      const x1 = RX() - (narrow ? 1.5 : 2.2);
       const y0 = yOf(k.i);
       const y1 = yOf(k.j);
       const len = Math.hypot(x1 - x0, y1 - y0) * f;
@@ -167,6 +218,8 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
       k.bar.rotation.z = Math.atan2(y1 - y0, x1 - x0);
       k.bar.position.set(x0 + ((x1 - x0) * f) / 2, y0 + ((y1 - y0) * f) / 2, 0.7);
       k.d1.visible = k.d2.visible = f > 0.01;
+      k.d1.position.y = y0;
+      k.d2.position.y = y1;
     });
     if (!fired && a.ok && links.length && a.e > 0.85) {
       fired = true;

@@ -13,7 +13,7 @@ export type Ctx = {
   /** Set by a scene that counts objects: how many the story says (the alignment gate compares it with what is drawn). */
   expect?: number;
   /** Match boards declare their two columns: the alignment gate checks that each column shares one x and that the rows are equally spaced. */
-  cols?: { left: Sprite[]; right: Sprite[] };
+  cols?: { left: Sprite[]; right: Sprite[]; /** multiply the row pitch by k (the engine asks when the plates are taller than the rows) */ setPitch?: (k: number) => void; /** pairs of plates that share a row (label and partner): widened apart by setSpread when they overlap */ pairs?: [Sprite, Sprite][]; setSpread?: (k: number) => void };
   /** Canvas width / height when the content was built (a narrow stage gets a narrower layout; the engine rebuilds when the class changes). */
   aspect?: number;
   /** A focused scene hides the gantry and the window: nothing behind the objects competes with them. */
@@ -80,6 +80,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
         sp.userData.nudgeX = 0;
       });
       fitCur = fitCamera();
+      adjustPitch();
       resolvePlates();
       fitFrom = null;
       canvas.dataset.align = JSON.stringify(align());
@@ -233,7 +234,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
     canvas.dataset.box = JSON.stringify({ lo: lo.toArray().map((v) => +v.toFixed(1)), hi: hi.toArray().map((v) => +v.toFixed(1)), n: all.objs.length, pl: all.plates.length, oy: Math.max(...all.objs.map((v) => v.y)), py: all.plates.map((q) => [+q.p.y.toFixed(1), +q.hh.toFixed(1)]) });
     let dist = 14;
     const H = canvas.clientHeight || 230;
-    const top = Math.min(0.5, Math.max(0.12, (2 * 46) / H)); // room for the replay button and the check badge
+    const top = Math.min(0.55, Math.max(0.12, (2 * 58) / H)); // room for the replay button and the check badge
     const yMax = 1 - top;
     const yMin = -0.9;
     const fillX = 0.84;
@@ -273,7 +274,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
         camera.position.set(fitCur.tx, fitCur.ty, fitCur.tz).addScaledVector(DIR, fitCur.dist);
         camera.lookAt(fitCur.tx, fitCur.ty, fitCur.tz);
         camera.updateMatrixWorld(true);
-        const live = plates.filter((sp) => sp.visible && sp.scale.x >= sp.userData.sx * 0.12).map((sp) => {
+        const live = plates.filter((sp) => sp.visible && !sp.userData.fixed && sp.scale.x >= sp.userData.sx * 0.12).map((sp) => {
           sp.getWorldPosition(v3);
           const depth = Math.max(0.5, -v3.clone().applyMatrix4(camera.matrixWorldInverse).z);
           v3.project(camera);
@@ -315,6 +316,61 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       A.ok = keep.ok;
       A.dt = keep.dt;
       if (!moved) break;
+      fitCur = fitCamera();
+    }
+  }
+
+  /** Rows of a board never overlap: when the plates (a constant screen size) are taller than the rows at this zoom, the rows are pulled apart and the frame is fitted again. */
+  function adjustPitch() {
+    const mc = content?.ctx.cols;
+    if (!mc?.setPitch) return;
+    for (let pass = 0; pass < 5; pass++) {
+      camera.position.set(fitCur.tx, fitCur.ty, fitCur.tz).addScaledVector(DIR, fitCur.dist);
+      camera.lookAt(fitCur.tx, fitCur.ty, fitCur.tz);
+      camera.updateMatrixWorld(true);
+      const keep = { enter: A.enter, e: A.e, ok: A.ok, dt: A.dt };
+      A.enter = 1;
+      A.ok = false;
+      A.dt = 0;
+      if (content) content.ctx.dry = true;
+      let worst = 1;
+      for (const e of revealed ? [0, 1] : [0]) {
+        A.e = e;
+        runTicks();
+        for (const col of [mc.left, mc.right]) {
+          const rows = col.filter((sp) => sp.scale.x >= sp.userData.sx * 0.12).map((sp) => {
+            sp.getWorldPosition(v3);
+            v3.project(camera);
+            return { y: v3.y, hh: sp.scale.y / tanH };
+          }).sort((m, n) => n.y - m.y);
+          for (let i = 1; i < rows.length; i++) {
+            const pitch = rows[i - 1]!.y - rows[i]!.y;
+            const need = (rows[i - 1]!.hh + rows[i]!.hh) / 2 * 1.1 + 0.02; // half heights of the two plates plus a margin, in NDC
+            worst = Math.max(worst, need / Math.max(pitch, 0.01));
+          }
+        }
+      }
+      if (content) content.ctx.dry = false;
+      A.enter = keep.enter;
+      A.e = keep.e;
+      A.ok = keep.ok;
+      A.dt = keep.dt;
+      let worstX = 1;
+      if (mc.pairs && mc.setSpread) {
+        for (const [L, Rr] of mc.pairs) {
+          if (L.scale.x < L.userData.sx * 0.12 || Rr.scale.x < Rr.userData.sx * 0.12) continue;
+          L.getWorldPosition(v3);
+          v3.project(camera);
+          const lx = v3.x;
+          Rr.getWorldPosition(v3);
+          v3.project(camera);
+          const need = (L.scale.x + Rr.scale.x) / 2 / (tanH * camera.aspect) * 1.05 + 0.03;
+          worstX = Math.max(worstX, need / Math.max(Math.abs(v3.x - lx), 0.01));
+        }
+      }
+      if (worst <= 1 && worstX <= 1) break;
+      if (worst > 1) mc.setPitch(Math.min(worst * 1.03, 2));
+      if (worstX > 1) mc.setSpread?.(Math.min(worstX * 1.03, 1.8));
       fitCur = fitCamera();
     }
   }
@@ -468,6 +524,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       scene.children.forEach((b) => b.userData.backdrop && (b.visible = !ctx.focus));
       fitFrom = fitCur;
       fitCur = fitCamera();
+      adjustPitch();
       resolvePlates();
       fitK = o.reduced || !first ? 1 : 0; // the first content snaps to its frame; later ones glide
       first = true;
