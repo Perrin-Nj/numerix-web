@@ -44,6 +44,18 @@ if (ai > 0) {
       }
     }
   }
+  // SEMANTIC GATE: numbers drawn at the reveal vs the answer key, reveal differs from question, question does not leak (scripts/qa/semantic-check.mjs)
+  const { semantic } = await import('./semantic-check.mjs');
+  const seed = JSON.parse(fs.readFileSync(process.env.QA_SEED ?? 'C:/nx/ct-espace/seed/questions/espace.json', 'utf8')).questions;
+  const sem = semantic(matrix, seed);
+  let semBad = 0;
+  for (const [id, v] of Object.entries(sem)) if (!v.pass) {
+    semBad++;
+    (res[id] ??= { pass: true, reasons: [] }).pass = false;
+    res[id].reasons.push(...v.fails.map((f) => `semantic: ${f}`));
+  }
+  console.log(`semantic gate: ${Object.keys(sem).length - semBad} pass / ${semBad} fail`);
+  bad += semBad;
   console.log('alignment gate per viewport', JSON.stringify(perVp), bad ? `FAIL (${bad})` : 'PASS');
   fs.writeFileSync(out, JSON.stringify(res));
   if (bad) process.exitCode = 1;
