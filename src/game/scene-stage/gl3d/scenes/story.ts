@@ -1,6 +1,6 @@
 // Redesigned space scenes (comprehension brief): one focus, big objects, big digits on or above the object, the operation shown by motion at the reveal,
 // the question frame shows the situation and a big glowing "?" where the answer goes. Every scene hides the gantry (c.focus) and is auto-framed by the engine.
-import { BoxGeometry, CylinderGeometry, Group, Mesh, RingGeometry, SphereGeometry, TorusGeometry } from 'three';
+import { BoxGeometry, ConeGeometry, CylinderGeometry, Group, Mesh, RingGeometry, SphereGeometry, TorusGeometry } from 'three';
 import type { Ctx } from '../engine';
 import { crateGeo, rocketGeo, tankFrameGeo, tokenGeo } from '../geo';
 import { PAL, arc, colour, counted, ease, fit, plate, pop, solid, sparkles } from '../kit';
@@ -117,8 +117,31 @@ export function rooms(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
   ring.visible = false;
   c.root.add(ring);
   const ask = p.sel.length === 0 ? plate(c, '?', 'q', 0, 4.2, 0.6, 2.4) : null;
+  // the walk is drawn as a jump arc with an arrow head, and the direction written on it
+  const dirX = from && to ? Math.sign(to.x - from.x) : 0;
+  let arcM: Mesh | null = null;
+  let head: Mesh | null = null;
+  let dirTag: ReturnType<typeof plate> | null = null;
+  if (from && to && dirX !== 0 && p.mode !== 'count') {
+    arcM = new Mesh(c.own(new TorusGeometry(1, 0.1, 6, 28, Math.PI)), colour(c, PAL.gold, { emissive: 0.7 }));
+    arcM.position.set((X(from.x) + X(to.x)) / 2, 0.9, 1.2);
+    arcM.scale.set(Math.abs(X(to.x) - X(from.x)) / 2, 0.001, 1);
+    c.root.add(arcM);
+    head = new Mesh(c.own(new ConeGeometry(0.4, 0.9, 6)), colour(c, PAL.gold, { emissive: 0.7 }));
+    head.rotation.z = -dirX * (Math.PI / 2);
+    head.position.set(X(to.x) - dirX * 0.5, 0.9, 1.2);
+    c.root.add(head);
+    dirTag = plate(c, dirX > 0 ? '→' : '←', 'win', (X(from.x) + X(to.x)) / 2, 3.9, 1.2, 1.8);
+  }
   c.tick((a) => {
     tiles.forEach((t, i) => (t.scale.y = Math.max(pop((a.enter * 2 - i * 0.12) / 0.6), 0.001)));
+    if (arcM && head && dirTag) {
+      const g = win(a.e, 0.3, 0.7);
+      arcM.scale.y = Math.max(2.0 * g, 0.001);
+      head.scale.setScalar(Math.max(g, 0.001));
+      head.position.y = 0.9 + 0.0;
+      fit(dirTag, win(a.e, 0.5, 0.75));
+    }
     icons.forEach((m, i) => m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.2 - i * 0.12) / 0.6), 0.001)));
     if (ask) ask.scale.set(ask.userData.sx * (1 + 0.08 * Math.sin(a.t * 4)), ask.userData.sy * (1 + 0.08 * Math.sin(a.t * 4)), 1);
     if (from && to) {
@@ -466,8 +489,8 @@ export function map2d(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
       }
     }
   }
-  for (let x = 1; x <= cols; x++) g.add(plate(c, `${x}`, 'n', X(x), Y(rows) - sy * 0.62, 0.5, 1.25));
-  for (let y = 1; y <= rows; y++) g.add(plate(c, `${y}`, 'n', X(1) - sx * 0.62, Y(y), 0.5, 1.25));
+  for (let x = 1; x <= cols; x++) g.add(plate(c, `${x}`, 'out', X(x), Y(rows) - sy * 0.62, 0.5, 1.25)); // the axes are pink, the counted steps gold
+  for (let y = 1; y <= rows; y++) g.add(plate(c, `${y}`, 'out', X(1) - sx * 0.62, Y(y), 0.5, 1.25));
   const sel = p.sel.map((k) => p.cells[k]!);
   const from = sel[0];
   const to = sel[1] ?? sel[sel.length - 1];
@@ -495,6 +518,16 @@ export function map2d(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
     g.add(pl);
     return { q, pl };
   });
+  // the walked path as a gold line along the cells
+  const segs = route.slice(1).map((q, i) => {
+    const a0 = route[i]!;
+    const horiz = q.y === a0.y;
+    const m = new Mesh(c.own(new BoxGeometry(horiz ? Math.abs(X(q.x) - X(a0.x)) + 0.3 : 0.3, horiz ? 0.3 : Math.abs(Y(q.y) - Y(a0.y)) + 0.3, 0.14)), colour(c, PAL.gold, { emissive: 0.6 }));
+    m.position.set((X(q.x) + X(a0.x)) / 2, (Y(q.y) + Y(a0.y)) / 2, 0.3);
+    m.visible = false;
+    g.add(m);
+    return m;
+  });
   const ring = new Mesh(c.own(new TorusGeometry(1.4, 0.1, 6, 24)), colour(c, PAL.gold, { emissive: 0.7 }));
   ring.visible = false;
   g.add(ring);
@@ -515,6 +548,7 @@ export function map2d(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
       const B0 = route[k + 1]!;
       walker.position.set(X(A0.x + (B0.x - A0.x) * (f - k)), Y(A0.y + (B0.y - A0.y) * (f - k)), 0.5);
     }
+    segs.forEach((m, i) => (m.visible = a.e > 0.1 + (i / Math.max(segs.length, 1)) * 0.7));
     rings.forEach((r, i) => (r.visible = a.e > 0.15 + i * 0.18));
     nums.forEach((nn, i) => fit(nn.pl, win(a.e, 0.15 + i * 0.18, 0.28 + i * 0.18)));
     if (sel.length && p.mode === 'ring') {
