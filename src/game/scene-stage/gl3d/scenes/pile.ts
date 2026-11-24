@@ -30,10 +30,8 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
   const sol = solid(c);
   const sp = sparkles(c);
   const { a, b, c: third, mode, packed } = p;
-  if (mode === 'sub') {
-    c.focus = true;
-    c.pitch = 1.3;
-  }
+  c.focus = true;
+  c.pitch = mode === 'sub' ? 1.3 : 1.15;
   const groups: Group[] =
     mode === 'add' ? [{ n: a, cx: -3.6, w: 5.6, from: false, crates: packed }, { n: b, cx: 3.6, w: 5.6, from: true, crates: packed }]
     : mode === 'sub' ? [{ n: a, cx: 0, w: 11, from: false, out: b }]
@@ -55,11 +53,11 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
     // a crate group is n crates (packs mode) or, in a packed add, the packs of ten plus the loose rest
     const np = g.crates ? (packed ? Math.floor(g.n / PACK) : g.n) : 0;
     const nl = g.crates ? (packed ? g.n % PACK : 0) : g.n;
-    spots(np + nl, g.cx, 0.6, g.w, mode === 'sub' ? 7 : 5.6, np ? 2.4 : 2.2).forEach((s, k) => {
+    spots(np + nl, g.cx, 0.6, g.w, mode === 'sub' ? 7 : 5.6, np ? 2.4 : g.hole !== undefined ? 1.8 : 2.2).forEach((s, k) => {
       const crate = k < np;
       items.push({
         x: s.x, z: s.z, from: g.from, crate,
-        sc: crate ? 2.2 : Math.max(0.8, Math.min(3.4, s.s * 1.45)) * (packed ? 0.8 : 1),
+        sc: crate ? 2.2 : Math.max(0.8, Math.min(3.4, s.s * 1.45)) * (packed ? 0.8 : 1) * (g.hole !== undefined ? 0.62 : 1),
         out: g.out !== undefined && k >= g.n - g.out,
         hole: g.hole !== undefined && k >= g.hole,
         idx: crate ? nCrate++ : nLoose++,
@@ -84,10 +82,13 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
   const loose = counted(c, tokenGeo(p.token), sol, Math.max(nLoose, 1));
   loose.mesh.count = nLoose;
   const crates = nCrate ? counted(c, crateGeo(1).scale(0.8, 0.8, 0.8), sol, nCrate) : null;
+  // a crate of ten shows its ten objects inside (the crate is the holder, the objects are what is counted)
+  const dots = crates && packed ? counted(c, tokenGeo(p.token), sol, nCrate * PACK) : null;
+  if (dots) crates!.mesh.userData.counted = false;
   const slots = mode === 'gap' ? counted(c, new CylinderGeometry(0.4, 0.4, 0.04, 14), colour(c, '#ffffff', { roughness: 0.9 }), items.length) : null;
   if (slots) slots.mesh.userData.counted = false; // the slots are the floor marks, not counted objects
   const n = items.length;
-  c.expect = items.filter((i) => !i.hole || p.total !== null).length; // the missing ones of a gap appear at the reveal
+  c.expect = dots ? nCrate * PACK + nLoose : items.filter((i) => !i.hole || p.total !== null).length; // the missing ones of a gap appear at the reveal
   // the given numbers on plates (totals only at the reveal)
   if (mode === 'pairs') plate(c, `${a}`, 'n', 0, 3.4, 0.6);
   else if (mode === 'packs') {
@@ -101,7 +102,7 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
   if (mode === 'add') plate(c, '+', 'n', 0, 2.2, 0.6, 0.9);
   if (mode === 'sub' || mode === 'steps') plate(c, `− ${b}`, 'out', mode === 'sub' ? 3.1 : 0.2, 2.6, 1.2, 0.9);
   if (mode === 'add' && packed) plate(c, `×${PACK}`, 'q', -3.4, 2.2, 1.6, 0.9);
-  if (p.total !== null && mode !== 'pile') plate(c, `${p.total}`, 'win', mode === 'sub' ? -3.1 : 0, mode === 'sub' ? 3.0 : 5.8, 0.6, 1.5);
+  if (p.total !== null && mode !== 'pile') plate(c, `${mode === 'gap' ? a - b : p.total}`, 'win', mode === 'sub' ? -3.1 : 0, mode === 'sub' ? 3.0 : 5.8, 0.6, 1.5);
   let fired = false;
   c.tick((an) => {
     items.forEach((it) => {
@@ -129,12 +130,18 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
         }
       }
       (it.crate ? crates! : loose).set(it.idx, x, y, z, s * it.sc);
-      slots?.set(it.k, it.x, 0.02, it.z, it.hole ? 1 : 0);
+      if (it.crate && dots) {
+        const k2 = (s * it.sc) / 2.2;
+        for (let j = 0; j < PACK; j++) dots.set(it.idx * PACK + j, x + ((j % 5) - 2) * 0.36 * k2, y + 0.3 * k2, z + (Math.floor(j / 5) - 0.5) * 0.42 * k2, Math.max(0.62 * k2, 0.001));
+      }
+      slots?.set(it.k, it.x, 0.02, it.z, it.hole ? 1.6 : 0);
       if (it.out && !it.crate) loose.tint(it.idx, 1, mode === 'sub' && p.total !== null ? 0.3 : 0.65, mode === 'sub' && p.total !== null ? 0.3 : 0.6);
+      else if (it.hole && p.total !== null && !it.crate) loose.tint(it.idx, 1.2, 0.85, 0.3);
       else if (mode === 'sub' && p.total !== null && !it.crate) loose.tint(it.idx, 1.15, 1.15, 0.7);
     });
     loose.commit();
     crates?.commit();
+    dots?.commit();
     slots?.commit();
     if (!fired && an.ok && p.total !== null && an.e > 0.7) {
       fired = true;
