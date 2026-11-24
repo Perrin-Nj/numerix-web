@@ -13,6 +13,7 @@ const isRes = (t) => /^[=~≈]/.test(String(t).trim());
 /** answer key -> { vals: acceptable displayed numbers, rounded: true when an estimate is expected } or null when no number applies */
 export function keyOf(q) {
   const a = q.answer;
+  if (a.kind === 'numeric' && Array.isArray(a.value)) return { all: a.value };
   if (a.kind === 'numeric') return { vals: [a.value] };
   if (a.kind === 'range') return { range: [a.min, a.max], exact: a.exact_for_check };
   if (a.kind === 'choice' && a.calc_choice) {
@@ -40,13 +41,14 @@ export function checkRow(row, q) {
       const leak = qt.filter((t) => isRes(t) && key.vals.includes(num(t)));
       if (leak.length) fails.push(`${vp}: question shows the answer ${leak[0]}`);
     }
+    if (key?.all && !key.all.every((v) => nums.includes(v))) fails.push(`${vp}: answer ${key.all.join(' r ')} not drawn at reveal (${rt.slice(-4).join(',')})`);
     if (key?.range) {
       const [lo, hi] = key.range;
       const ok = nums.some((n) => n >= lo && n <= hi && n !== key.exact);
       if (nums.includes(key.exact)) fails.push(`${vp}: exact value ${key.exact} drawn where an estimate is asked`);
       if (!ok) fails.push(`${vp}: no rounded estimate in ${lo}-${hi} drawn at reveal (${rt.slice(-4).join(',')})`);
     }
-    if (JSON.stringify(rt) === JSON.stringify(qt) && ra.drawn === qa.drawn && (key || q.answer.kind === 'match' || q.answer.kind === 'order')) fails.push(`${vp}: reveal identical to question (no answer element)`);
+    if (JSON.stringify(rt) === JSON.stringify(qt) && ra.drawn === qa.drawn && (key?.vals || key?.range || key?.all || q.answer.kind === 'match' || q.answer.kind === 'order')) fails.push(`${vp}: reveal identical to question (no answer element)`);
   }
   return fails;
 }

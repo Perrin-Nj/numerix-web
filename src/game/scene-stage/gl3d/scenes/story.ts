@@ -312,77 +312,99 @@ export function bigClock(c: Ctx, p: Extract<BayPlan, { kind: 'clock' }>) {
   });
 }
 
-/** n things to share: a heap of them, boxes with slots; at the reveal the items fly into the slots, the leftovers glow and are marked. */
+/** n things to share: the heap at the question (a deal also shows its empty holders); the reveal sends every item into one of N separate, evenly spaced, labelled trays, the leftovers into a tray of their own. */
 export function heapShare(c: Ctx, p: Extract<BayPlan, { kind: 'share' }>) {
   c.focus = true;
-  const { a: total, b: per, holders, left, deal } = p;
-  const per2 = deal ? Math.floor(total / p.b) : per;
-  const H = Math.max(holders ?? 1, 1);
+  c.pitch = 1.3;
+  const { a: total, b, deal } = p;
+  const R = p.holders !== null;
+  const H = deal ? b : Math.floor(total / b); // groups
+  const per = deal ? Math.floor(total / b) : b;
+  const rest = total - H * per;
+  const T = H + (rest ? 1 : 0);
   const sol = solid(c);
-  const mini = p.token === 'mini';
-  const items = counted(c, tokenGeo(p.token).scale(mini ? 2.8 : 2.4, mini ? 2.8 : 2.4, mini ? 2.8 : 2.4), sol, total);
+  const items = counted(c, tokenGeo(p.token), sol, total);
   c.expect = total;
-  const crateG = c.own(crateGeo(2.6));
-  const heap = (k: number) => {
-    const ang = k * 2.399;
-    const r = 0.8 * Math.sqrt(k + 1);
-    return { x: -(3.4 + ((cols - 1) * 3.5) / 2) + Math.cos(ang) * r, z: Math.sin(ang) * r };
+  // tray grid
+  const tcols = T <= 4 ? T : Math.ceil(T / 2);
+  const trows = Math.ceil(T / tcols);
+  const cw = 11.4 / tcols;
+  const cd = trows > 1 ? 3.6 : 4.2;
+  const tx = (t: number) => ((t % tcols) - (tcols - 1) / 2) * cw;
+  const tz = (t: number) => (Math.floor(t / tcols) - (trows - 1) / 2) * cd + 0.6;
+  const inW = cw - 0.5;
+  const inD = cd - 0.9;
+  const trayItems = (n: number) => {
+    const k = Math.max(1, Math.min(n, Math.ceil(Math.sqrt((n * inW) / inD))));
+    const rows = Math.ceil(n / k);
+    const s = Math.min(inW / k, inD / rows, 1.1);
+    return { k, rows, s };
   };
-  const cols = Math.min(H, 2);
-  const rowsB = Math.ceil(H / cols);
-  const bx = (h: number) => 3.4 + (h % cols) * 3.5;
-  const bz = (h: number) => (Math.floor(h / cols) - (rowsB - 1) / 2) * 3.5;
-  const boxes = Array.from({ length: H }, (_, h) => {
-    const g = new Group();
-    g.position.set(bx(h), 0, bz(h));
-    const m = new Mesh(crateG, sol);
-    m.castShadow = true;
-    g.add(m);
-    for (let s = 0; s < per2; s++) {
-      const ring = new Mesh(c.own(new TorusGeometry(0.28, 0.05, 6, 12)), colour(c, '#ffffff', { opacity: 0.7 }));
-      ring.rotation.x = Math.PI / 2;
-      ring.position.set(slotX(s, per2), 0.18, slotZ(s, per2));
-      g.add(ring);
-    }
-    c.root.add(g);
-    return g;
+  const big = Math.max(per, rest);
+  const ti = trayItems(big);
+  const slot = (j: number) => ({ x: ((j % ti.k) - (ti.k - 1) / 2) * ti.s, z: (Math.floor(j / ti.k) - (ti.rows - 1) / 2) * ti.s });
+  const itemSc = Math.max(0.8, Math.min(2.2, ti.s * 1.5));
+  // heap layout of the question
+  const hc = Math.max(1, Math.ceil(Math.sqrt(total * 1.8)));
+  const hr = Math.ceil(total / hc);
+  const hs = Math.min(11 / hc, 6 / hr, 1.0);
+  const heapPos = (k: number) => ({ x: ((k % hc) - (Math.min(hc, total - Math.floor(k / hc) * hc) - 1) / 2) * hs, z: (Math.floor(k / hc) - (hr - 1) / 2) * hs + 0.6 });
+  const heapSc = Math.max(0.8, Math.min(2.4, hs * 1.5));
+  // trays
+  const trayGeo = c.own(new BoxGeometry(cw - 0.35, 0.22, cd - 0.55));
+  const trays = Array.from({ length: T }, (_, t) => {
+    const m = new Mesh(trayGeo, colour(c, t >= H ? PAL.amber : t % 2 ? PAL.gold : PAL.teal, { emissive: t >= H ? 0.3 : 0.18, opacity: 0.85 }));
+    m.position.set(tx(t), 0.11, tz(t));
+    m.receiveShadow = true;
+    c.root.add(m);
+    return m;
   });
-  const totalTag = plate(c, `${total}`, 'q', -(3.4 + ((cols - 1) * 3.5) / 2), 3.6, 0, D);
-  plate(c, `${per2}`, 'q', bx(0), 2.6, bz(0) + 1.0, 1.6);
+  const holderFig = deal && (p.holder === 'crew' || p.holder === 'person') ? Array.from({ length: H }, (_, t) => {
+    const m = new Mesh(c.own(tokenGeo('person').scale(2.4, 2.4, 2.4)), sol);
+    m.position.set(tx(t), 0.2, tz(t) - cd / 2 + 0.2);
+    m.castShadow = true;
+    c.root.add(m);
+    return m;
+  }) : [];
+  const totalTag = plate(c, `${total}`, 'q', 0, 3.0, tz(0) - 0.6, D);
+  const perTags = Array.from({ length: H }, (_, t) => plate(c, `${per}`, t === 0 && !R ? 'q' : 'n', tx(t), 1.5, tz(t) + cd / 2 - 0.2, 1.3));
+  const restTag = R && rest ? plate(c, `+${rest}`, 'win', tx(H), 1.6, tz(H) + cd / 2 - 0.2, 1.5) : null;
+  const sumTag = R ? plate(c, deal ? `${per}` : `${H}`, 'win', 0, 4.6, tz(0) - 0.6, 1.8) : null;
   const sp = sparkles(c);
-  const reste = holders !== null && left ? plate(c, `+${left}`, 'win', -(3.4 + ((cols - 1) * 3.5) / 2), 3.6, 0, 1.8) : null;
-  const tot = holders !== null ? plate(c, `${holders}`, 'win', 3.4 + ((cols - 1) * 3.5) / 2, 4.2, 0, 2.0) : null;
   c.tick((a) => {
+    const enter = a.enter;
     for (let k = 0; k < total; k++) {
-      const hp = heap(k);
+      const hp = heapPos(k);
       let x = hp.x;
       let y = 0;
       let z = hp.z;
-      let sc = pop((a.enter * 2 - 0.1 - k * Math.min(0.012, 0.85 / Math.max(total, 1))) / 0.5);
-      if (holders !== null && k < holders * per2) {
-        const h = Math.floor(k / per2);
-        const s = k % per2;
-        const f = ease((a.e * 3.2 - 0.3 - k * Math.min(0.07, 2.0 / total)) / 0.7);
-        x += (bx(h) + slotX(s, per2) - x) * f;
-        z += (bz(h) + slotZ(s, per2) - z) * f;
-        y = Math.sin(f * Math.PI) * 3 + f * 0.25;
-      } else if (holders !== null) sc *= 1 + 0.18 * Math.sin(a.t * 6); // the leftovers glow
-      items.set(k, x, y, z, sc);
+      let sc = heapSc * pop((enter * 2 - 0.1 - k * Math.min(0.012, 0.85 / total)) / 0.5);
+      if (R) {
+        const t = k < H * per ? Math.floor(k / per) : H;
+        const j = k < H * per ? k % per : k - H * per;
+        const dest = slot(j);
+        const f = ease((a.e * 3.2 - 0.3 - k * Math.min(0.05, 2.0 / total)) / 0.7);
+        x += (tx(t) + dest.x - x) * f;
+        z += (tz(t) + dest.z - z) * f;
+        y = Math.sin(f * Math.PI) * 2.6 + f * 0.25;
+        sc *= 1 + (itemSc / heapSc - 1) * f;
+      }
+      items.set(k, x, y, z, Math.max(sc, 0.001));
     }
     items.commit();
-    boxes.forEach((g, h) => {
-      const shown = h === 0 ? 1 : holders !== null ? win(a.e, 0.05 + h * 0.08, 0.2 + h * 0.08) : 0;
-      g.visible = shown > 0.02;
-      g.scale.setScalar(Math.max(shown, 0.001));
+    trays.forEach((m, t) => {
+      const shown = R ? win(a.e, 0.05 + t * 0.04, 0.22 + t * 0.04) : deal ? (t < H ? pop(enter * 2 - 0.2) : 0) : t === 0 ? pop(enter * 2 - 0.2) : 0;
+      m.visible = shown > 0.02;
+      m.scale.setScalar(Math.max(shown, 0.001));
     });
-    if (holders !== null) fit(totalTag, Math.max(1 - win(a.e, 0.35, 0.5), 0.001));
-    if (reste) fit(reste, win(a.e, 0.7, 0.9));
-    if (tot) fit(tot, win(a.e, 0.8, 0.95));
-    if (holders !== null && a.ok && a.e > 0.95) sp.go(bx(0), 3.4, 0.9);
+    holderFig.forEach((m, t) => m.scale.setScalar(Math.max(deal ? (R ? win(a.e, 0.05 + t * 0.04, 0.22 + t * 0.04) : pop(enter * 2 - 0.2)) : 0, 0.001)));
+    perTags.forEach((q, t) => fit(q, R ? win(a.e, 0.35 + t * 0.03, 0.45 + t * 0.03) : t === 0 && !deal ? 1 : 0.001));
+    if (R) fit(totalTag, Math.max(1 - win(a.e, 0.3, 0.45), 0.001));
+    if (restTag) fit(restTag, win(a.e, 0.7, 0.9));
+    if (sumTag) fit(sumTag, win(a.e, 0.8, 0.95));
+    if (R && a.ok && a.e > 0.95) sp.go(0, 3.4, tz(0));
   });
 }
-const slotX = (s: number, n: number) => ((s % Math.min(3, n)) - (Math.min(3, n) - 1) / 2) * 0.85;
-const slotZ = (s: number, n: number) => (Math.floor(s / Math.min(3, n)) - (Math.ceil(n / 3) - 1) / 2) * 0.85;
 
 /** A map of several rows: a board that leans toward the camera, one big tile per cell with its icon and its name, the column numbers under it and the row numbers beside it (one numbering). The reveal walks, counts or rings. */
 export function map2d(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
