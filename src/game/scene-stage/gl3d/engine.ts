@@ -13,7 +13,7 @@ export type Ctx = {
   /** Set by a scene that counts objects: how many the story says (the alignment gate compares it with what is drawn). */
   expect?: number;
   /** Match boards declare their two columns: the alignment gate checks that each column shares one x and that the rows are equally spaced. */
-  cols?: { left: Sprite[]; right: Sprite[]; /** multiply the row pitch by k (the engine asks when the plates are taller than the rows) */ setPitch?: (k: number) => void; /** pairs of plates that share a row (label and partner): widened apart by setSpread when they overlap */ pairs?: [Sprite, Sprite][]; setSpread?: (k: number) => void };
+  cols?: { left: Sprite[]; right: Sprite[]; /** multiply the row pitch by k (the engine asks when the plates are taller than the rows) */ setPitch?: (k: number) => void; /** pairs of plates that share a row (label and partner): widened apart by setSpread when they overlap */ pairs?: [Sprite, Sprite][]; setSpread?: (k: number) => void; margin?: number };
   /** Canvas width / height when the content was built (a narrow stage gets a narrower layout; the engine rebuilds when the class changes). */
   aspect?: number;
   /** The framing distance now (plates are a screen size: half a plate in world units is scale.x / 2 * dist). */
@@ -384,7 +384,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
           const lx = v3.x;
           Rr.getWorldPosition(v3);
           v3.project(camera);
-          const need = (L.scale.x + Rr.scale.x) / 2 / (tanH * camera.aspect) * 1.05 + 0.24; // room between the two plates for the connector
+          const need = (L.scale.x + Rr.scale.x) / 2 / (tanH * camera.aspect) * 1.05 + (mc.margin ?? 0.03); // a match board leaves room between the two plates for the connector
           worstX = Math.max(worstX, need / Math.max(Math.abs(v3.x - lx), 0.01));
         }
       }
