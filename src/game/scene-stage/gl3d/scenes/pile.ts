@@ -24,12 +24,16 @@ function spots(n: number, cx: number, cz: number, w: number, d: number, max = 1.
 }
 
 type Group = { n: number; cx: number; w: number; from: boolean; crates?: boolean; out?: number; pairs?: boolean; hole?: number };
-type Item = { x: number; z: number; sc: number; from: boolean; crate: boolean; out: boolean; hole: boolean; idx: number; k: number };
+type Item = { x: number; z: number; sc: number; from: boolean; crate: boolean; out: boolean; hole: boolean; idx: number; k: number; x1?: number; z1?: number; sc1?: number };
 
 export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
   const sol = solid(c);
   const sp = sparkles(c);
   const { a, b, c: third, mode, packed } = p;
+  if (mode === 'sub') {
+    c.focus = true;
+    c.pitch = 1.3;
+  }
   const groups: Group[] =
     mode === 'add' ? [{ n: a, cx: -3.6, w: 5.6, from: false, crates: packed }, { n: b, cx: 3.6, w: 5.6, from: true, crates: packed }]
     : mode === 'sub' ? [{ n: a, cx: 0, w: 11, from: false, out: b }]
@@ -51,7 +55,7 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
     // a crate group is n crates (packs mode) or, in a packed add, the packs of ten plus the loose rest
     const np = g.crates ? (packed ? Math.floor(g.n / PACK) : g.n) : 0;
     const nl = g.crates ? (packed ? g.n % PACK : 0) : g.n;
-    spots(np + nl, g.cx, 0.6, g.w, 5.6, np ? 2.4 : 2.2).forEach((s, k) => {
+    spots(np + nl, g.cx, 0.6, g.w, mode === 'sub' ? 7 : 5.6, np ? 2.4 : 2.2).forEach((s, k) => {
       const crate = k < np;
       items.push({
         x: s.x, z: s.z, from: g.from, crate,
@@ -63,6 +67,20 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
       });
     });
   });
+  if (mode === 'sub') {
+    // the reveal splits the start group: what stays on the left (lit), what was taken on the right (red, crossed out)
+    const stay = items.filter((i) => !i.out);
+    const gone = items.filter((i) => i.out);
+    const put = (list: Item[], cx: number) =>
+      spots(list.length, cx, 0.6, 5.2, 7, 2.2).forEach((q, k) => {
+        const it = list[k]!;
+        it.x1 = q.x;
+        it.z1 = q.z;
+        it.sc1 = Math.max(0.8, Math.min(3.4, q.s * 1.45));
+      });
+    put(stay, -3.1);
+    put(gone, 3.1);
+  }
   const loose = counted(c, tokenGeo(p.token), sol, Math.max(nLoose, 1));
   loose.mesh.count = nLoose;
   const crates = nCrate ? counted(c, crateGeo(1).scale(0.8, 0.8, 0.8), sol, nCrate) : null;
@@ -81,9 +99,9 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
     plate(c, `✓ ${b}`, 'n', 0, 2.4, 1.6, 0.9);
   } else groups.forEach((g, gi) => plate(c, `${g.n}`, gi ? 'q' : 'n', g.cx, 2.8, 0.6));
   if (mode === 'add') plate(c, '+', 'n', 0, 2.2, 0.6, 0.9);
-  if (mode === 'sub' || mode === 'steps') plate(c, `− ${b}`, 'out', mode === 'sub' ? 4.6 : 0.2, 2.6, 1.2, 0.9);
+  if (mode === 'sub' || mode === 'steps') plate(c, `− ${b}`, 'out', mode === 'sub' ? 3.1 : 0.2, 2.6, 1.2, 0.9);
   if (mode === 'add' && packed) plate(c, `×${PACK}`, 'q', -3.4, 2.2, 1.6, 0.9);
-  if (p.total !== null && mode !== 'pile') plate(c, `${p.total}`, 'win', 0, 5.8, 0.6, 1.5);
+  if (p.total !== null && mode !== 'pile') plate(c, `${p.total}`, 'win', mode === 'sub' ? -3.1 : 0, mode === 'sub' ? 3.0 : 5.8, 0.6, 1.5);
   let fired = false;
   c.tick((an) => {
     items.forEach((it) => {
@@ -96,7 +114,14 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
       if (it.hole) s = p.total !== null ? Math.max(pop((an.e * 2.2 - 0.2 - (it.k - b) * 0.05) / 0.5), 0.001) : 0.001; // the missing ones appear at the reveal
       else if (p.total !== null) {
         y = Math.sin(stag(an.e, it.k, n, 0.1, 0.7) * Math.PI) * 0.8; // a counting wave over every object
-        if (it.out) {
+        if (mode === 'sub' && it.x1 !== undefined) {
+          const g = ease((an.e - 0.1) / 0.5);
+          x += (it.x1 - it.x) * g;
+          z += (it.z1! - it.z) * g;
+          s *= 1 + ((it.sc1! / it.sc) - 1) * g;
+          if (it.out) s *= 1 - g * 0.15;
+          else y += g * 0.25 * (1 + Math.sin(an.t * 5 + it.k * 0.5) * 0.3);
+        } else if (it.out) {
           const g = ease((an.e - 0.1) / 0.6);
           x += g * 9;
           z += g * 1.2;
@@ -105,7 +130,8 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
       }
       (it.crate ? crates! : loose).set(it.idx, x, y, z, s * it.sc);
       slots?.set(it.k, it.x, 0.02, it.z, it.hole ? 1 : 0);
-      if (it.out && !it.crate) loose.tint(it.idx, 1, 0.65, 0.6);
+      if (it.out && !it.crate) loose.tint(it.idx, 1, mode === 'sub' && p.total !== null ? 0.3 : 0.65, mode === 'sub' && p.total !== null ? 0.3 : 0.6);
+      else if (mode === 'sub' && p.total !== null && !it.crate) loose.tint(it.idx, 1.15, 1.15, 0.7);
     });
     loose.commit();
     crates?.commit();
