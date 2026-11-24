@@ -168,7 +168,7 @@ function routeInner(world: World, q: RawQuestion): Routed {
     const multi = where === 'pad' && rocketIdx >= 0 && rocketIdx === enIdx && rocketPos!.n <= 6;
     return out({
       archetype: world === 'espace' ? 'espace.control-clock' : 'medecine.clinic-clock',
-      setting: `${world}-clock-${where}`,
+      setting: `${world}-clock-${where}${world === 'espace' && where === 'pad' && typeof q.answer.value === 'number' ? (/finit|termine|fini/i.test(fr.prompt) && /heure/i.test(fr.prompt) ? ':end' : /minutes? apr[eè]s/i.test(fr.prompt) ? ':after' : /combien de minutes/i.test(fr.prompt) && /dur/i.test(fr.prompt) ? ':dur' : '') : ''}`,
       bind: { hour: { from: 'visual', pointer: '/data/hour' }, minute: { from: 'visual', pointer: '/data/minute' }, ...(multi ? { rockets: { from: 'text' as const, index: rocketIdx } } : {}) },
       props: multi ? [{ id: 'rockets', count: '$rockets', layout: 'pad', lane: 'mid' }] : [],
       hook: { kind: 'sweep-hands', at_ms: 300 },

@@ -1,6 +1,6 @@
 // Redesigned space scenes (comprehension brief): one focus, big objects, big digits on or above the object, the operation shown by motion at the reveal,
 // the question frame shows the situation and a big glowing "?" where the answer goes. Every scene hides the gantry (c.focus) and is auto-framed by the engine.
-import { BoxGeometry, CylinderGeometry, Group, Mesh, SphereGeometry, TorusGeometry } from 'three';
+import { BoxGeometry, CylinderGeometry, Group, Mesh, RingGeometry, SphereGeometry, TorusGeometry } from 'three';
 import type { Ctx } from '../engine';
 import { crateGeo, rocketGeo, tankFrameGeo, tokenGeo } from '../geo';
 import { PAL, arc, colour, counted, ease, fit, plate, pop, solid, sparkles } from '../kit';
@@ -293,17 +293,35 @@ export function bigClock(c: Ctx, p: Extract<BayPlan, { kind: 'clock' }>) {
   const hub = new Mesh(c.own(new SphereGeometry(0.26, 10, 8)), colour(c, PAL.ink));
   hub.position.set(0, cy, 0.5);
   cg.add(hub);
+  const clkMin = (p.hour % 12) * 60 + p.minute;
   const hourA = ((p.hour % 12) + p.minute / 60) * 30;
   const minA = p.minute * 6;
   const dig = p.minute === 0 ? `${p.hour}:00` : `${p.hour}:${String(p.minute).padStart(2, '0')}`;
-  const tag = p.view === 'pad' ? null : null;
-  void tag;
-  const digital = plate(c, dig, 'win', 0, cy - R - 1.0, 0.8, 2.2);
+  const d = p.dur ?? null;
+  // a duration question: the elapsed span is a lit sector of the face, the hands run along it, the length and the end clock are written
+  const fromA = d ? ((d.from % 720) / 720) * 360 : 0;
+  const toA = d ? fromA + Math.min((d.mins / 720) * 360, 350) : 0;
+  let wedge: Mesh | null = null;
+  if (d) {
+    wedge = new Mesh(c.own(new RingGeometry(R * 0.3, R * 0.78, 40, 1, ((90 - toA) * Math.PI) / 180, ((toA - fromA) * Math.PI) / 180)), colour(c, PAL.gold, { emissive: 0.5, opacity: 0.55 }));
+    wedge.position.set(0, cy, 0.2);
+    cg.add(wedge);
+  }
+  const digital = plate(c, d ? (d.asked === 'end' ? d.end : d.label) : dig, 'win', 0, cy - R - 1.0, 0.8, 2.2);
+  const lenTag = d && d.asked === 'end' ? plate(c, d.label, 'out', R * 0.55, cy + R * 0.2, 0.9, 1.5) : d ? plate(c, d.end, 'n', R * 0.55, cy + R * 0.2, 0.9, 1.5) : null;
   const sp = sparkles(c);
   c.tick((a) => {
     const sweep = ease(a.enter * 1.6 - 0.1);
-    hh.g.rotation.z = (-hourA * Math.PI * sweep) / 180;
-    mh.g.rotation.z = (-minA * Math.PI * sweep) / 180;
+    const run = d ? ease((a.e - 0.1) / 0.6) : 0;
+    const hA = d && d.from === clkMin ? hourA + (toA - hourA) * run : hourA;
+    const mA = d && d.from === clkMin ? minA + (d.mins * 6) * run : minA;
+    hh.g.rotation.z = (-hA * Math.PI * sweep) / 180;
+    mh.g.rotation.z = (-mA * Math.PI * sweep) / 180;
+    if (wedge) {
+      wedge.scale.setScalar(Math.max(run, 0.001));
+      (wedge.material as import('three').MeshStandardMaterial).opacity = 0.55 * run;
+    }
+    if (lenTag) fit(lenTag, win(a.e, 0.5, 0.7));
     const pulse = 1 + 0.12 * Math.sin(a.t * 6) * ease(a.e * 2);
     hh.b.scale.x = pulse;
     mh.b.scale.x = pulse;

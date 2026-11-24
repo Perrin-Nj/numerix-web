@@ -21,7 +21,7 @@ export type BayPlan =
   | { kind: 'array'; token: Token; holder: string; n: number; m: number; total: number | null; empty?: number; big?: boolean }
   | { kind: 'board'; world: string; cols: number; rows: number; yUp: boolean; checker: 'chess' | 'mat'; dark: boolean; cells: { x: number; y: number; token: Token }[]; arrows: { from: { x: number; y: number }; to: { x: number; y: number }; via?: { x: number; y: number } }[] | null; marks: { x: number; y: number; good: boolean }[] | null; ans: number | null }
   | { kind: 'grid'; mode: 'path' | 'count' | 'ring' | 'rover'; legs: { right: number; down: number } | null; cols: number; rows: number; cells: { x: number; y: number; label: string }[]; sel: number[]; target: number | null; ans: number | null }
-  | { kind: 'clock'; hour: number; minute: number; rockets: number; view: 'pad' | 'approach' | 'docked' | 'clinic'; pets?: Token[] }
+  | { kind: 'clock'; hour: number; minute: number; rockets: number; view: 'pad' | 'approach' | 'docked' | 'clinic'; pets?: Token[]; /** a duration question, reveal only: the sweep from `from` (minutes after 12:00) over `mins`, the label of the length and the clock the span ends at */ dur?: { from: number; mins: number; label: string; end: string; asked: 'end' | 'len' } | null }
   | { kind: 'vial'; total: number; given: number; left: number | null; pet?: Token }
   | { kind: 'track'; lo: number; hi: number; steps: number; labels: number[]; at: number; mark: number | null; gap: [number, number] | null; ans: number | null; token?: Token; pins?: { v: number; label: string }[] };
 
@@ -74,7 +74,21 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
   if (scene.spec.setting.startsWith('espace-clock-')) {
     const view = scene.spec.setting.endsWith('approach') ? 'approach' : scene.spec.setting.endsWith('docked') ? 'docked' : 'pad';
     const { hour, minute = 0, rockets = 1 } = scene.values;
-    return hour === undefined ? null : { kind: 'clock', hour, minute, rockets: Math.max(1, Math.min(6, rockets)), view };
+    if (hour === undefined) return null;
+    const kindDur = scene.spec.setting.split(':')[1];
+    const ansN = R && scene.shown ? Number(scene.shown.replace(/[^0-9]/g, '')) : NaN;
+    let dur: { from: number; mins: number; label: string; end: string; asked: 'end' | 'len' } | null = null;
+    if (kindDur && Number.isFinite(ansN) && ansN > 0) {
+      const clk = (hour % 12) * 60 + minute;
+      const fmt = (m: number) => `${Math.floor(((m % 720) + 720) % 720 / 60) || 12}:${String(((m % 720) + 720) % 60).padStart(2, '0')}`;
+      const lenText = (m: number) => (m % 60 === 0 ? `+${m / 60} h` : m < 60 ? `+${m} min` : `+${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`);
+      if (kindDur === 'end') {
+        const mins = (((ansN % 12) * 60 - clk) % 720 + 720) % 720 || 720;
+        dur = { from: clk, mins, label: lenText(mins), end: fmt(clk + mins), asked: 'end' };
+      } else if (kindDur === 'dur') dur = { from: clk, mins: ansN, label: `${ansN} min`, end: fmt(clk + ansN), asked: 'len' };
+      else dur = { from: clk - ansN, mins: ansN, label: `${ansN} min`, end: fmt(clk), asked: 'len' };
+    }
+    return { kind: 'clock', hour, minute, rockets: Math.max(1, Math.min(6, rockets)), view, dur };
   }
   if (mode === 'grid') {
     const [gm = '', ...rest] = x.split('.');
@@ -174,6 +188,12 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     const shownN = R && scene.shown ? Number(scene.shown.replace(/[^0-9]/g, '')) : NaN;
     const ans = R ? (Number.isFinite(shownN) && shownN > 0 ? shownN : exact) : null;
     let rnd: { a: number; b: number; step: number; est: boolean } | null = null;
+    if (R && scene.shown?.startsWith('@') && m === 'route') {
+      // a true/false estimate: show the trip rounded to the hundred, whatever the claim says
+      const step = n0 >= 100 && n1 >= 100 ? 100 : 10;
+      rnd = { a: Math.round(n0 / step) * step, b: Math.round(n1 / step) * step, step, est: true };
+      return { kind: 'route', mode: m, token: tokenOf(g), a: n0, b: n1, ans: rnd.a + rnd.b, rnd };
+    }
     if (R && ans !== exact) {
       for (const step of [10, 100, 1000, 10000]) {
         const ra = Math.round(n0 / step) * step;
