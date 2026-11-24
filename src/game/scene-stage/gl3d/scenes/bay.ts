@@ -62,7 +62,9 @@ function tagsList(c: Ctx, p: P<'tags'>) {
   const sol = solid(c);
   const narrow = (c.aspect ?? 1.7) < 1.5;
   const xf = narrow ? 0.6 : 1; // narrow stage: the columns of the list come closer
-  const wrapN = narrow ? 16 : 26;
+  const asp = c.aspect ?? 1.7;
+  const tiny = (c.h ?? 300) < 230 && !p.pair; // a very short stage: one-line plates
+  const wrapN = tiny ? 34 : asp < 1.3 ? 16 : narrow ? 22 : 26;
   const gap = 3.0 + 0.9 * (Math.max(...[...p.labels, ...(p.pair ?? [])].map((t) => Math.ceil(t.length / wrapN)), 1) - 1);
   let rk = 1; // the engine stretches the rows when its plates are taller than the row pitch at this zoom, the columns when they are wider
   let sk = 1;

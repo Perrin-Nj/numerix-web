@@ -429,9 +429,17 @@ export function map2d(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
     for (let k = 1; k <= Math.abs(p.legs.down); k++) route.push({ x: sel[0].x + p.legs.right, y: sel[0].y + Math.sign(p.legs.down) * k });
   }
   if (route.length) walker.visible = true;
+  const tiny = (c.h ?? 300) < 230; // a very short stage: rings instead of digits on the counted cells
   const counted = p.mode === 'count' ? sel : route.slice(1);
-  const nums = counted.map((q, i) => {
-    const pl = plate(c, `${i + 1}`, 'win', X(q.x), Y(q.y) + sy * 0.25, 0.9, D);
+  const rings = tiny ? counted.map((q) => {
+    const r = new Mesh(c.own(new TorusGeometry(1.2, 0.12, 6, 20)), colour(c, PAL.gold, { emissive: 0.7 }));
+    r.position.set(X(q.x), Y(q.y), 0.4);
+    r.visible = false;
+    g.add(r);
+    return r;
+  }) : [];
+  const nums = (tiny ? [] : counted).map((q, i) => {
+    const pl = plate(c, `${i + 1}`, 'win', X(q.x), Y(q.y) + sy * 0.28 + (i % 2) * sy * 0.5, 0.9, 1.25); // small digits, alternately high and low: neighbours never touch
     g.add(pl);
     return { q, pl };
   });
@@ -455,6 +463,7 @@ export function map2d(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
       const B0 = route[k + 1]!;
       walker.position.set(X(A0.x + (B0.x - A0.x) * (f - k)), Y(A0.y + (B0.y - A0.y) * (f - k)), 0.5);
     }
+    rings.forEach((r, i) => (r.visible = a.e > 0.15 + i * 0.18));
     nums.forEach((nn, i) => fit(nn.pl, win(a.e, 0.15 + i * 0.18, 0.28 + i * 0.18)));
     if (sel.length && p.mode === 'ring') {
       ring.visible = a.e > 0.2;

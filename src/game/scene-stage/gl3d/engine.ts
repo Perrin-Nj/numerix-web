@@ -16,6 +16,8 @@ export type Ctx = {
   cols?: { left: Sprite[]; right: Sprite[]; /** multiply the row pitch by k (the engine asks when the plates are taller than the rows) */ setPitch?: (k: number) => void; /** pairs of plates that share a row (label and partner): widened apart by setSpread when they overlap */ pairs?: [Sprite, Sprite][]; setSpread?: (k: number) => void };
   /** Canvas width / height when the content was built (a narrow stage gets a narrower layout; the engine rebuilds when the class changes). */
   aspect?: number;
+  /** Canvas height in CSS px when the content was built: scenes on a very short stage trade secondary text for shorter plates. */
+  h?: number;
   /** A focused scene hides the gantry and the window: nothing behind the objects competes with them. */
   focus?: boolean;
   /** True while the engine runs the content's ticks only to measure it: no sparkles, no side effects. */
@@ -69,7 +71,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    if (content && (content.ctx.aspect ?? 1.7) < 1.5 !== w / h < 1.5) {
+    if (content && `${(content.ctx.aspect ?? 1.7) < 1.5}${(content.ctx.h ?? 300) < 230}` !== `${w / h < 1.5}${h < 230}`) {
       engine.setContent(content.build, revealed, A.ok, true); // narrow and wide stages are laid out differently; the reveal stays where it was
       return;
     }
@@ -533,7 +535,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       } else if (rv) revealAt = instant ? A.t - 4 : A.t + (A.enter < 1 ? (1 - A.enter) * 2.2 : 0.15); // a reveal born on a fresh mount waits for the entrance
       else revealAt = -1;
       const plates: Sprite[] = [];
-      const ctx: Ctx = { root, plates, aspect: (canvas.clientWidth || 390) / (canvas.clientHeight || 230), anim: A, own: (x) => (owned.push(x), x), tick: (f) => void ticks.push(f) };
+      const ctx: Ctx = { root, plates, aspect: (canvas.clientWidth || 390) / (canvas.clientHeight || 230), h: canvas.clientHeight || 230, anim: A, own: (x) => (owned.push(x), x), tick: (f) => void ticks.push(f) };
       build(ctx);
       content = { build, ctx };
       applyPlateUnit(plates);
