@@ -1,0 +1,378 @@
+// Redesigned space scenes (comprehension brief): one focus, big objects, big digits on or above the object, the operation shown by motion at the reveal,
+// the question frame shows the situation and a big glowing "?" where the answer goes. Every scene hides the gantry (c.focus) and is auto-framed by the engine.
+import { BoxGeometry, CylinderGeometry, Group, Mesh, SphereGeometry, TorusGeometry } from 'three';
+import type { Ctx } from '../engine';
+import { crateGeo, rocketGeo, tankFrameGeo, tokenGeo } from '../geo';
+import { PAL, arc, colour, counted, ease, fit, plate, pop, solid, sparkles } from '../kit';
+import type { BayPlan } from '../plan';
+
+const D = 1.8; // plate scale of a main digit: about 28 px on a phone once the scene is framed
+const win = (e: number, from: number, to: number) => ease((e - from) / Math.max(to - from, 0.01));
+
+/** n packets of m (a box with its big object and its count on the lid) plus loose ones: the packets lift one by one and a running total counts up. */
+export function packets(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
+  c.focus = true;
+  const n = p.a;
+  const per = p.b;
+  const loose = p.c;
+  const slot = 4.1;
+  const perRow = n > 3 ? Math.ceil(n / 2) : n;
+  const rowsN = Math.ceil(n / perRow);
+  const width = perRow * slot + (loose ? 5 : 0);
+  const x0 = -width / 2 + slot / 2;
+  const bz = (i: number) => (Math.floor(i / perRow) - (rowsN - 1) / 2) * 4.3;
+  const bxs = (i: number) => x0 + (i % perRow) * slot;
+  const boxG = crateGeo(2).scale(1.9, 1.9, 1.9);
+  const sol = solid(c);
+  const star = tokenGeo(p.token).scale(3.4, 3.4, 3.4);
+  const sp = sparkles(c);
+  const boxes = Array.from({ length: n }, (_, i) => {
+    const g = new Group();
+    g.position.set(bxs(i), 0, bz(i));
+    const b = new Mesh(c.own(boxG), sol);
+    b.castShadow = true;
+    const s = new Mesh(c.own(star), sol);
+    s.position.y = 0.7;
+    g.add(b, s);
+    c.root.add(g);
+    plate(c, `${per}`, 'q', bxs(i), 1.4, bz(i) + 2.2, D);
+    return g;
+  });
+  const lx = x0 + perRow * slot + 0.4;
+  const looseMesh = Array.from({ length: loose }, (_, k) => {
+    const m = new Mesh(c.own(star), sol);
+    m.position.set(lx + (k % 3) * 1.5, 0, Math.floor(k / 3) * 1.5);
+    m.castShadow = true;
+    c.root.add(m);
+    return m;
+  });
+  if (loose) plate(c, `+${loose}`, 'q', lx + 1.5, 1.4, 2.4, D);
+  const totals = Array.from({ length: n + (loose ? 1 : 0) }, (_, i) => (i < n ? per * (i + 1) : per * n + loose));
+  const q = p.total === null ? plate(c, '?', 'q', 0, 4.2, -(rowsN - 1) * 2.1, 2.4) : null;
+  const run = p.total !== null ? totals.map((t, i) => plate(c, `${t}`, i === totals.length - 1 ? 'win' : 'n', 0, 4.2, -(rowsN - 1) * 2.1, 2.2)) : [];
+  c.tick((a) => {
+    boxes.forEach((g, i) => {
+      g.scale.setScalar(Math.max(pop((a.enter * 2 - 0.15 - i * 0.15) / 0.5), 0.001));
+      g.position.y = p.total === null ? 0 : Math.sin(win(a.e, 0.1 + i * 0.2, 0.3 + i * 0.2) * Math.PI) * 0.9;
+    });
+    looseMesh.forEach((m, k) => m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.3 - k * 0.1) / 0.5), 0.001) * (p.total === null ? 1 : 1 + 0.15 * Math.sin(a.t * 6 + k))));
+    if (q) q.scale.set(q.userData.sx * (1 + 0.08 * Math.sin(a.t * 4)), q.userData.sy * (1 + 0.08 * Math.sin(a.t * 4)), 1);
+    run.forEach((r, i) => {
+      const last = i === run.length - 1;
+      const on = win(a.e, 0.12 + i * 0.2, 0.2 + i * 0.2);
+      const off = last ? 0 : win(a.e, 0.3 + i * 0.2, 0.36 + i * 0.2);
+      fit(r, Math.max(on - off, 0.001));
+    });
+    if (p.total !== null && a.ok && a.e > 0.9) sp.go(0, 4, -(rowsN - 1) * 2.1);
+  });
+}
+
+const ROOM_TINT = [0xbfe8c8, 0xcfe3ff, 0xffe0b8, 0xf6cfe6, 0xfff0a8, 0xd9d0ff];
+const roomToken = (l: string) => (/serre|green/i.test(l) ? 'ball' : /labo|lab/i.test(l) ? 'flask' : /dock/i.test(l) ? 'crate' : /cuisine|kitchen/i.test(l) ? 'meal' : /gym/i.test(l) ? 'star' : /tour|tower/i.test(l) ? 'canister' : /robot/i.test(l) ? 'person' : 'cell');
+
+/** Rooms in a row: one big tile per room with its icon and its name under it; the reveal walks the crew along the row and counts the rooms. */
+export function rooms(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
+  c.focus = true;
+  const n = p.cols;
+  const slot = 3.1;
+  const X = (x: number) => (x - 1 - (n - 1) / 2) * slot;
+  const cell = (x: number) => p.cells.find((q) => q.x === x);
+  const sol = solid(c);
+  const sp = sparkles(c);
+  const tiles: Mesh[] = [];
+  const icons: Mesh[] = [];
+  for (let x = 1; x <= n; x++) {
+    const t = new Mesh(c.own(new BoxGeometry(2.7, 0.35, 2.7)), colour(c, '#' + ROOM_TINT[(x - 1) % 6]!.toString(16).padStart(6, '0'), { roughness: 0.8 }));
+    t.position.set(X(x), 0.17, 0);
+    t.receiveShadow = true;
+    c.root.add(t);
+    tiles.push(t);
+    const cl = cell(x);
+    if (cl) {
+      const ic = new Mesh(c.own(tokenGeo(roomToken(cl.label)).scale(2.2, 2.2, 2.2)), sol);
+      ic.position.set(X(x), 0.35, 0);
+      ic.castShadow = true;
+      c.root.add(ic);
+      icons.push(ic);
+      if (cl.label) plate(c, cl.label, 'q', X(x), 0.2, 2.2, 1.35);
+    }
+  }
+  const sel = p.sel.map((k) => p.cells[k]!);
+  const from = sel[0];
+  const to = sel[1] ?? sel[sel.length - 1];
+  const walker = new Mesh(c.own(tokenGeo('person').scale(2.4, 2.4, 2.4)), sol);
+  walker.castShadow = true;
+  walker.visible = p.mode !== 'count' && !!from;
+  c.root.add(walker);
+  const counted = p.mode === 'count' ? sel : sel.slice(1, -1);
+  const nums = counted.map((q, i) => ({ q, pl: plate(c, `${i + 1}`, 'win', X(q.x), 3.6, 0.6, D) }));
+  const ring = new Mesh(c.own(new TorusGeometry(1.5, 0.1, 6, 24)), colour(c, PAL.gold, { emissive: 0.7 }));
+  ring.rotation.x = Math.PI / 2;
+  ring.visible = false;
+  c.root.add(ring);
+  const ask = p.sel.length === 0 ? plate(c, '?', 'q', 0, 4.2, 0.6, 2.4) : null;
+  c.tick((a) => {
+    tiles.forEach((t, i) => (t.scale.y = Math.max(pop((a.enter * 2 - i * 0.12) / 0.6), 0.001)));
+    icons.forEach((m, i) => m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.2 - i * 0.12) / 0.6), 0.001)));
+    if (ask) ask.scale.set(ask.userData.sx * (1 + 0.08 * Math.sin(a.t * 4)), ask.userData.sy * (1 + 0.08 * Math.sin(a.t * 4)), 1);
+    if (from && to) {
+      const f = win(a.e, 0.1, 0.7);
+      walker.position.set(X(from.x + (to.x - from.x) * f), 0.4 + Math.abs(Math.sin(f * Math.PI * Math.max(Math.abs(to.x - from.x), 1))) * 0.6, 1.2);
+    }
+    nums.forEach((nn, i) => fit(nn.pl, win(a.e, 0.15 + i * 0.18, 0.28 + i * 0.18)));
+    if (sel.length && p.mode === 'ring') {
+      ring.visible = a.e > 0.2;
+      ring.position.set(X(sel[0]!.x), 0.5, 0);
+    }
+    if (sel.length && a.ok && a.e > 0.9) sp.go(X(to!.x), 2, 0.8);
+  });
+}
+
+/** One tank and the cans that fill it: the story's cans stand in a row with their litres on them; at the reveal each pours in and a running level counts up. */
+export function tank1(c: Ctx, p: Extract<BayPlan, { kind: 'tanks' }>) {
+  c.focus = true;
+  const n = p.vals.length;
+  const total = p.vals.reduce((s, v) => s + v, 0);
+  const COL = [PAL.amber, PAL.teal, PAL.pink, PAL.lime];
+  const frame = c.own(tankFrameGeo());
+  const glass = c.own(new CylinderGeometry(0.88, 0.88, 3, 18, 1, true).translate(0, 1.7, 0));
+  const liq = c.own(new CylinderGeometry(0.8, 0.8, 3, 18).translate(0, 1.7, 0));
+  const tg = new Group();
+  tg.scale.setScalar(1.7);
+  const fm = new Mesh(frame, solid(c));
+  fm.castShadow = true;
+  const lq = new Mesh(liq, colour(c, '#4aa8ff', { emissive: 0.25, roughness: 0.3 }));
+  const gl = new Mesh(glass, colour(c, '#d9f3ff', { opacity: 0.3, roughness: 0.05 }));
+  tg.add(fm, lq, gl);
+  const tx = n * 1.3 + 0.8;
+  tg.position.set(tx, 0, 0);
+  c.root.add(tg);
+  const canPlates: ReturnType<typeof plate>[] = [];
+  const cans = p.vals.map((v, i) => {
+    const g = new Group();
+    const body = new Mesh(c.own(new BoxGeometry(1.5, 1.8, 1.0)), colour(c, COL[i % 4]!, { roughness: 0.5 }));
+    body.position.y = 0.9;
+    body.castShadow = true;
+    const cap = new Mesh(c.own(new CylinderGeometry(0.22, 0.22, 0.3, 8)), colour(c, '#2d2140'));
+    cap.position.set(0.35, 2.0, 0);
+    const handle = new Mesh(c.own(new TorusGeometry(0.35, 0.08, 6, 10)), colour(c, '#2d2140'));
+    handle.position.set(-0.3, 2.0, 0);
+    g.add(body, cap, handle);
+    g.position.set(-tx / 2 + (i - (n - 1) / 2) * 2.2 - 1.6, 0, 0.6);
+    c.root.add(g);
+    canPlates.push(plate(c, `${v}`, 'q', g.position.x, 3.4, 0.9, D));
+    return g;
+  });
+  void total;
+  const sp = sparkles(c);
+  const levels = p.vals.map((_, i) => p.vals.slice(0, i + 1).reduce((s, v) => s + v, 0));
+  const run = p.total !== null ? levels.map((l, i) => plate(c, `${l}`, i === n - 1 ? 'win' : 'n', tx, 6.0, 0.9, 2.0)) : [];
+  const ask = p.total === null ? plate(c, '?', 'q', tx, 6.0, 0.9, 2.4) : null;
+  const cap = p.total !== null && p.capBig ? p.capBig : niceMax(total);
+  c.tick((a) => {
+    lq.scale.y = 0.02;
+    cans.forEach((g, i) => {
+      const w0 = 0.1 + i * 0.28;
+      const f = win(a.e, w0, w0 + 0.22);
+      const home = -tx / 2 + (i - (n - 1) / 2) * 2.2 - 1.6;
+      const { v, y } = arc(home, tx - 0.6, f, 3.2);
+      g.position.set(p.total === null ? home : f > 0.98 ? home : v, p.total === null ? 0 : f > 0.98 ? 0 : y, 0.6); // after pouring a can returns to its place, empty
+      g.rotation.z = p.total === null ? 0 : -Math.sin(Math.min(f * 1.5, 1) * Math.PI) * 1.1;
+      g.scale.setScalar(Math.max(pop((a.enter * 2 - 0.1 - i * 0.2) / 0.5), 0.001));
+    });
+    let lvl = 0;
+    if (p.total !== null) {
+      p.vals.forEach((v, i) => (lvl += (v / cap) * win(a.e, 0.2 + i * 0.28, 0.38 + i * 0.28)));
+    }
+    lq.scale.y = Math.max(0.02, lvl * 0.92);
+    run.forEach((r, i) => {
+      const last = i === run.length - 1;
+      fit(r, Math.max(win(a.e, 0.2 + i * 0.28, 0.3 + i * 0.28) - (last ? 0 : win(a.e, 0.42 + i * 0.28, 0.48 + i * 0.28)), 0.001));
+    });
+    if (ask) ask.scale.set(ask.userData.sx * (1 + 0.08 * Math.sin(a.t * 4)), ask.userData.sy * (1 + 0.08 * Math.sin(a.t * 4)), 1);
+    if (p.total !== null && a.ok && a.e > 0.92) sp.go(tx, 5.2, 0.9);
+  });
+}
+const niceMax = (v: number) => {
+  const m = 10 ** Math.floor(Math.log10(Math.max(v, 1)));
+  return Math.ceil(v / (m / 2)) * (m / 2);
+};
+
+/** Number line as stepping stones: the marked number on a big stone with the rocket, a glowing "?" stone each side; the rocket hops onto the answer stone. */
+export function stones(c: Ctx, p: Extract<BayPlan, { kind: 'track' }>) {
+  c.focus = true;
+  const mark = p.mark!;
+  const ans = p.ans;
+  const dir = ans === null ? 0 : Math.sign(ans - mark);
+  const stone = c.own(new CylinderGeometry(1.25, 1.35, 0.4, 20));
+  const mk = (x: number, tone: string) => {
+    const m = new Mesh(stone, colour(c, tone, { roughness: 0.7 }));
+    m.position.set(x, 0.2, 0);
+    m.receiveShadow = true;
+    c.root.add(m);
+    return m;
+  };
+  const S = 3.2;
+  const left = mk(-S, '#cfe3ff');
+  const mid = mk(0, '#ffe0b8');
+  const right = mk(S, '#cfe3ff');
+  plate(c, `${mark}`, 'n', 0, 0.9, 1.5, 2.0);
+  const qL = plate(c, '?', 'q', -S, 0.9, 1.5, 2.2);
+  const qR = plate(c, '?', 'q', S, 0.9, 1.5, 2.2);
+  const aTag = ans !== null ? plate(c, `${ans}`, 'win', dir * S, 0.9, 1.8, 2.4) : null;
+  const rocket = new Mesh(c.own(rocketGeo()), solid(c));
+  rocket.castShadow = true;
+  const g = new Group();
+  g.add(rocket);
+  c.root.add(g);
+  const sp = sparkles(c);
+  c.tick((a) => {
+    const f = ans === null ? 0 : win(a.e, 0.15, 0.6);
+    const { v, y } = arc(0, dir * S, f, 2.2);
+    g.position.set(v, 0.4 + y, 0);
+    g.scale.setScalar(Math.max(pop((a.enter * 2 - 0.2) / 0.7), 0.001) * 1.1);
+    [left, mid, right].forEach((m, i) => (m.scale.y = Math.max(pop((a.enter * 2 - i * 0.12) / 0.5), 0.001)));
+    const pulse = 1 + 0.08 * Math.sin(a.t * 4);
+    qL.scale.set(qL.userData.sx * pulse * (dir === -1 ? 0.001 : dir === 1 ? 0.6 : 1), qL.userData.sy * pulse * (dir === -1 ? 0.001 : dir === 1 ? 0.6 : 1), 1);
+    qR.scale.set(qR.userData.sx * pulse * (dir === 1 ? 0.001 : dir === -1 ? 0.6 : 1), qR.userData.sy * pulse * (dir === 1 ? 0.001 : dir === -1 ? 0.6 : 1), 1);
+    if (aTag) fit(aTag, win(a.e, 0.55, 0.75));
+    if (ans !== null && a.ok && a.e > 0.7) sp.go(dir * S, 1.4, 0);
+  });
+}
+
+/** A clock that fills the card: a short thick red hour hand, a long thin blue minute hand, the digital time written at the reveal. */
+export function bigClock(c: Ctx, p: Extract<BayPlan, { kind: 'clock' }>) {
+  c.focus = true;
+  const cg = new Group(); // the clock leans back so its face looks up at the camera
+  cg.rotation.x = -0.5;
+  c.root.add(cg);
+  const R = 3.2;
+  const cy = 3.6;
+  const face = new Mesh(c.own(new CylinderGeometry(R, R, 0.3, 40).rotateX(Math.PI / 2)), colour(c, '#fff8e6', { roughness: 0.5 }));
+  face.position.set(0, cy, 0);
+  face.castShadow = true;
+  cg.add(face);
+  const rim = new Mesh(c.own(new TorusGeometry(R, 0.2, 8, 40)), colour(c, '#e8b04a', { roughness: 0.4 }));
+  rim.position.set(0, cy, 0.05);
+  cg.add(rim);
+  const post = new Mesh(c.own(new BoxGeometry(0.7, cy, 0.6)), colour(c, '#9b6633'));
+  post.position.set(0, cy / 2 - 0.3, -0.3);
+  cg.add(post);
+  const marks = counted(c, new BoxGeometry(0.16, 0.5, 0.1), colour(c, '#2d2140'), 12);
+  marks.mesh.userData.counted = false;
+  marks.mesh.removeFromParent();
+  cg.add(marks.mesh);
+  for (let k = 0; k < 12; k++) {
+    const a = (k * Math.PI) / 6;
+    marks.set(k, Math.sin(a) * (R - 0.55), cy + Math.cos(a) * (R - 0.55), 0.25, 1, 0);
+  }
+  marks.mesh.rotation.z = 0;
+  for (const k of [0, 3, 6, 9]) {
+    const a = (k * Math.PI) / 6;
+    cg.add(plate(c, `${k === 0 ? 12 : k}`, 'n', Math.sin(a) * (R - 1.3), cy + Math.cos(a) * (R - 1.3), 0.5, 1.5));
+  }
+  marks.commit();
+  const hand = (len: number, w: number, hex: string, z: number) => {
+    const g = new Group();
+    const b = new Mesh(c.own(new BoxGeometry(w, len, 0.16)), colour(c, hex, { roughness: 0.4, emissive: 0 }));
+    b.position.y = len / 2 - 0.2;
+    g.add(b);
+    g.position.set(0, cy, z);
+    cg.add(g);
+    return { g, b };
+  };
+  const hh = hand(1.7, 0.42, PAL.red, 0.28);
+  const mh = hand(2.7, 0.2, '#3d6fd1', 0.4);
+  const hub = new Mesh(c.own(new SphereGeometry(0.26, 10, 8)), colour(c, PAL.ink));
+  hub.position.set(0, cy, 0.5);
+  cg.add(hub);
+  const hourA = ((p.hour % 12) + p.minute / 60) * 30;
+  const minA = p.minute * 6;
+  const dig = p.minute === 0 ? `${p.hour}:00` : `${p.hour}:${String(p.minute).padStart(2, '0')}`;
+  const tag = p.view === 'pad' ? null : null;
+  void tag;
+  const digital = plate(c, dig, 'win', 0, cy - R - 1.0, 0.8, 2.2);
+  const sp = sparkles(c);
+  c.tick((a) => {
+    const sweep = ease(a.enter * 1.6 - 0.1);
+    hh.g.rotation.z = (-hourA * Math.PI * sweep) / 180;
+    mh.g.rotation.z = (-minA * Math.PI * sweep) / 180;
+    const pulse = 1 + 0.12 * Math.sin(a.t * 6) * ease(a.e * 2);
+    hh.b.scale.x = pulse;
+    mh.b.scale.x = pulse;
+    fit(digital, win(a.e, 0.2, 0.45));
+    if (p.view === 'pad' && a.ok && a.e > 0.5) sp.go(0, cy + R, 0.8);
+  });
+}
+
+/** n things to share: a heap of them, boxes with slots; at the reveal the items fly into the slots, the leftovers glow and are marked. */
+export function heapShare(c: Ctx, p: Extract<BayPlan, { kind: 'share' }>) {
+  c.focus = true;
+  const { a: total, b: per, holders, left, deal } = p;
+  const per2 = deal ? Math.floor(total / p.b) : per;
+  const H = Math.max(holders ?? 1, 1);
+  const sol = solid(c);
+  const mini = p.token === 'mini';
+  const items = counted(c, tokenGeo(p.token).scale(mini ? 2.1 : 1.8, mini ? 2.1 : 1.8, mini ? 2.1 : 1.8), sol, total);
+  c.expect = total;
+  const crateG = c.own(crateGeo(2.6));
+  const heap = (k: number) => {
+    const ang = k * 2.399;
+    const r = 0.62 * Math.sqrt(k + 1);
+    return { x: -3.4 + Math.cos(ang) * r, z: Math.sin(ang) * r };
+  };
+  const cols = Math.min(H, 2);
+  const rowsB = Math.ceil(H / cols);
+  const bx = (h: number) => 3.4 + (h % cols) * 3.5;
+  const bz = (h: number) => (Math.floor(h / cols) - (rowsB - 1) / 2) * 3.5;
+  const boxes = Array.from({ length: H }, (_, h) => {
+    const g = new Group();
+    g.position.set(bx(h), 0, bz(h));
+    const m = new Mesh(crateG, sol);
+    m.castShadow = true;
+    g.add(m);
+    for (let s = 0; s < per2; s++) {
+      const ring = new Mesh(c.own(new TorusGeometry(0.28, 0.05, 6, 12)), colour(c, '#ffffff', { opacity: 0.7 }));
+      ring.rotation.x = Math.PI / 2;
+      ring.position.set(slotX(s, per2), 0.18, slotZ(s, per2));
+      g.add(ring);
+    }
+    c.root.add(g);
+    return g;
+  });
+  const totalTag = plate(c, `${total}`, 'q', -3.4, 3.6, 0, D);
+  plate(c, `${per2}`, 'q', bx(0), 2.6, bz(0) + 1.0, 1.6);
+  const sp = sparkles(c);
+  const reste = holders !== null && left ? plate(c, `+${left}`, 'win', -3.4, 3.6, 0, 1.8) : null;
+  const tot = holders !== null ? plate(c, `${holders}`, 'win', 3.4 + ((cols - 1) * 3.5) / 2, 4.2, 0, 2.0) : null;
+  c.tick((a) => {
+    for (let k = 0; k < total; k++) {
+      const hp = heap(k);
+      let x = hp.x;
+      let y = 0;
+      let z = hp.z;
+      let sc = pop((a.enter * 2 - 0.1 - k * 0.012) / 0.5);
+      if (holders !== null && k < holders * per2) {
+        const h = Math.floor(k / per2);
+        const s = k % per2;
+        const f = ease((a.e * 3.2 - 0.3 - k * 0.07) / 0.7);
+        x += (bx(h) + slotX(s, per2) - x) * f;
+        z += (bz(h) + slotZ(s, per2) - z) * f;
+        y = Math.sin(f * Math.PI) * 3 + f * 0.25;
+      } else if (holders !== null) sc *= 1 + 0.18 * Math.sin(a.t * 6); // the leftovers glow
+      items.set(k, x, y, z, sc);
+    }
+    items.commit();
+    boxes.forEach((g, h) => {
+      const shown = h === 0 ? 1 : holders !== null ? win(a.e, 0.05 + h * 0.08, 0.2 + h * 0.08) : 0;
+      g.visible = shown > 0.02;
+      g.scale.setScalar(Math.max(shown, 0.001));
+    });
+    if (holders !== null) fit(totalTag, Math.max(1 - win(a.e, 0.35, 0.5), 0.001));
+    if (reste) fit(reste, win(a.e, 0.7, 0.9));
+    if (tot) fit(tot, win(a.e, 0.8, 0.95));
+    if (holders !== null && a.ok && a.e > 0.95) sp.go(bx(0), 3.4, 0.9);
+  });
+}
+const slotX = (s: number, n: number) => ((s % Math.min(3, n)) - (Math.min(3, n) - 1) / 2) * 0.85;
+const slotZ = (s: number, n: number) => (Math.floor(s / Math.min(3, n)) - (Math.ceil(n / 3) - 1) / 2) * 0.85;

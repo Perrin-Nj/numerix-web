@@ -75,14 +75,18 @@ export function buildEnv(scene: Scene, theme: EnvTheme, light: string, own: <T e
   } else slab(34, 18, T.floor, 0, 0, 0, -Math.PI / 2);
   slab(34, 12, T.wall, 0, 4, -5);
   if (theme === 'space') slab(9.4, 4.4, T.win, 0, 4.6, -4.95, 0, true);
+  scene.children.forEach((o) => theme === 'space' && o.position.z === -4.95 && (o.userData.backdrop = true));
   if (theme === 'space') {
     const a = new Float32Array(90 * 3);
     for (let i = 0; i < 90; i++) a.set([(((i * 37) % 100) / 100) * 9 - 4.5, (((i * 61) % 100) / 100) * 3.8 + 2.8, -4.85], i * 3);
     const g = own(new BufferGeometry().setAttribute('position', new BufferAttribute(a, 3)));
-    scene.add(new Points(g, own(new PointsMaterial({ color: '#fff3c4', size: 0.07, sizeAttenuation: true }))));
+    const stars = new Points(g, own(new PointsMaterial({ color: '#fff3c4', size: 0.07, sizeAttenuation: true })));
+    stars.userData.backdrop = true;
+    scene.add(stars);
     const gm = new Mesh(own(gantryGeo()), own(new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.7 })));
     gm.position.set(0, 0, -4.4);
     gm.castShadow = true;
+    gm.userData.backdrop = true;
     scene.add(gm);
   } else {
     if (theme === 'hall') hallProps(scene, own);
@@ -160,6 +164,7 @@ export function counted(c: Ctx, geo: BufferGeometry, m: MeshStandardMaterial, n:
   im.receiveShadow = true;
   im.frustumCulled = false;
   im.count = n;
+  im.userData.counted = true;
   c.root.add(im);
   const o = new Object3D();
   return {
@@ -205,6 +210,7 @@ export function sparkles(c: Ctx, n = 28) {
   });
   return {
     go(x: number, y: number, z: number) {
+      if (c.dry) return;
       for (let i = 0; i < n; i++) {
         const th = (i / n) * Math.PI * 2;
         pos.set([x, y, z], i * 3);
@@ -226,6 +232,7 @@ export function separatePlates(plates: Sprite[]) {
         const b = live[j]!;
         const dx = Math.abs(a.position.x - b.position.x);
         const dy = Math.abs(a.position.y - b.position.y);
+        if (dx < 0.01 && dy < 0.01) continue; // plates that share a spot are a deliberate sequence (running totals): never pushed apart
         const w = (a.userData.sx + b.userData.sx) / 2;
         const h = (a.userData.sy + b.userData.sy) / 2;
         if (dx < w * 0.98 && dy < h * 0.98 && Math.abs(a.position.z - b.position.z) < 3) {

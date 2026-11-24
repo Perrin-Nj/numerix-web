@@ -2,7 +2,7 @@
 import type { Ctx } from './engine';
 import { mountWith } from './mount-core';
 import type { BayPlan } from './plan';
-import { share, tags, tanks } from './scenes/bay';
+import { tags, tanks } from './scenes/bay';
 import { gauge } from './scenes/gauge';
 import { wing } from './scenes/wing';
 import { chain, cols } from './scenes/chain';
@@ -11,16 +11,17 @@ import { clock } from './scenes/clock';
 import { grid } from './scenes/grid';
 import { pile } from './scenes/pile';
 import { track } from './scenes/track';
+import { bigClock, heapShare, packets, rooms, stones, tank1 } from './scenes/story';
 
 function build(c: Ctx, p: BayPlan) {
   switch (p.kind) {
-    case 'tanks': return tanks(c, p);
+    case 'tanks': return tank1(c, p);
     case 'tags': return tags(c, p);
-    case 'share': return share(c, p);
-    case 'pile': return pile(c, p);
-    case 'track': return track(c, p);
-    case 'clock': return clock(c, p);
-    case 'grid': return grid(c, p);
+    case 'share': return heapShare(c, p);
+    case 'pile': return p.mode === 'packs' ? packets(c, p) : pile(c, p);
+    case 'track': return p.mark !== null && p.gap === null ? stones(c, p) : track(c, p);
+    case 'clock': return p.view === 'pad' ? bigClock(c, p) : clock(c, p);
+    case 'grid': return p.rows === 1 && p.cols >= 2 && p.mode !== 'rover' ? rooms(c, p) : grid(c, p);
     case 'gauge': return gauge(c, p);
     case 'wing': return wing(c, p);
     case 'chain': return chain(c, p);

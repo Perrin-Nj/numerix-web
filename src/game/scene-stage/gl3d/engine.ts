@@ -1,7 +1,7 @@
 // Imperative three.js engine for the 3D scenes: no react-three-fiber, named imports only (small lazy chunk).
 // One engine per canvas: renderer (dpr capped at 2, soft shadows), camera rigs, one rAF loop that sleeps when off screen, pointer parallax,
 // an fps guard and context-loss hook, and disposal of every geometry, material and texture a scene made.
-import { Group, MathUtils, type Sprite, PCFSoftShadowMap, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import { type Fog, Group, type InstancedMesh, MathUtils, type Mesh, Matrix4, type Object3D, PCFSoftShadowMap, PerspectiveCamera, Scene, type Sprite, Vector3, WebGLRenderer } from 'three';
 import { buildEnv, separatePlates, type EnvTheme } from './kit';
 
 export type Anim = { t: number; dt: number; /** 0..1 entrance */ enter: number; /** 0..1 reveal */ e: number; ok: boolean; reduced: boolean };
@@ -10,6 +10,12 @@ export type Ctx = {
   root: Group;
   /** The plates of this content (collected by kit.plate, laid out by kit.separatePlates after the build). */
   plates?: Sprite[];
+  /** Set by a scene that counts objects: how many the story says (the alignment gate compares it with what is drawn). */
+  expect?: number;
+  /** A focused scene hides the gantry and the window: nothing behind the objects competes with them. */
+  focus?: boolean;
+  /** True while the engine runs the content's ticks only to measure it: no sparkles, no side effects. */
+  dry?: boolean;
   anim: Anim;
   /** Register anything with dispose() (geometry, material, texture): it is freed when the content is replaced or the engine ends. */
   own<T extends Disposable>(x: T): T;
@@ -51,6 +57,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
   const cam = { x: 0, y: 0 };
   const guard = { n: 0, sum: 0 };
   let meter = 0;
+  let first = false;
 
   const size = () => {
     const w = canvas.clientWidth || 390;
@@ -58,23 +65,195 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    if (content) {
+      fitCur = fitCamera();
+      fitFrom = null;
+    }
     if (o.reduced) render();
   };
 
+  // AUTO-FRAMING: after a content is built the camera is fitted to the projected box of every counted object, plate and the answer plate (settled
+  // state, question and reveal together), centred and filling about 80% of the canvas; the camera rigs move around that fit, never away from it.
+  type Fit = { tx: number; ty: number; tz: number; dist: number };
+  let fitCur: Fit = { tx: 0, ty: 2.5, tz: 0, dist: 14.5 };
+  let fitFrom: Fit | null = null;
+  let fitK = 1;
+  let content: { build: (c: Ctx) => void; ctx: Ctx; expect?: number } | null = null;
+  const DIR = new Vector3(0, 0.62, 1).normalize(); // seen from above: rows of objects read as a layout on the floor, not as a strip at the back
+  const tanH = Math.tan((38 * Math.PI) / 360);
+  const tmpM = new Matrix4();
+  const v3 = new Vector3();
+
+  type Pts = { objs: Vector3[]; plates: { p: Vector3; hw: number; hh: number }[]; drawn: number };
+  function collect(): Pts {
+    root.updateMatrixWorld(true);
+    const out: Pts = { objs: [], plates: [], drawn: 0 };
+    const corners = (m: Matrix4, g: Mesh['geometry']) => {
+      if (!g.boundingBox) g.computeBoundingBox();
+      const b = g.boundingBox!;
+      for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) out.objs.push(new Vector3(x, y, z).applyMatrix4(m));
+    };
+    const walk = (o: Object3D) => {
+      if (!o.visible) return;
+      if ((o as Sprite).isSprite) {
+        const sp = o as Sprite;
+        if (sp.scale.x < 0.06) return;
+        sp.getWorldPosition(v3);
+        out.plates.push({ p: v3.clone(), hw: sp.scale.x / 2, hh: sp.scale.y / 2 });
+        return;
+      }
+      if ((o as InstancedMesh).isInstancedMesh) {
+        const im = o as InstancedMesh;
+        for (let k = 0; k < im.count; k++) {
+          im.getMatrixAt(k, tmpM);
+          const e = tmpM.elements;
+          if (Math.hypot(e[0]!, e[1]!, e[2]!) < 0.03) continue; // an instance scaled to nothing is not drawn
+          tmpM.premultiply(im.matrixWorld);
+          corners(tmpM, im.geometry);
+          if (im.userData.counted) out.drawn++;
+        }
+      } else if ((o as Mesh).isMesh) corners((o as Mesh).matrixWorld, (o as Mesh).geometry);
+      o.children.forEach(walk);
+    };
+    root.children.forEach(walk);
+    return out;
+  }
+
+  /** Normalised device box of the points (plates count with their on-screen size). */
+  function ndcBox(pts: Pts) {
+    let minX = 9;
+    let maxX = -9;
+    let minY = 9;
+    let maxY = -9;
+    const add = (x: number, y: number) => {
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y);
+      maxY = Math.max(maxY, y);
+    };
+    pts.objs.forEach((p) => {
+      v3.copy(p).project(camera);
+      add(v3.x, v3.y);
+    });
+    const rects = pts.plates.map((q) => {
+      v3.copy(q.p).applyMatrix4(camera.matrixWorldInverse);
+      const d = Math.max(0.5, -v3.z);
+      const hw = q.hw / (d * tanH * camera.aspect);
+      const hh = q.hh / (d * tanH);
+      v3.copy(q.p).project(camera);
+      add(v3.x - hw, v3.y - hh);
+      add(v3.x + hw, v3.y + hh);
+      return { x: v3.x, y: v3.y, hw, hh };
+    });
+    return { minX, maxX, minY, maxY, rects };
+  }
+
+  function fitCamera(): Fit {
+    const keep = { enter: A.enter, e: A.e, ok: A.ok, dt: A.dt };
+    A.enter = 1;
+    A.ok = false;
+    A.dt = 0;
+    const all: Pts = { objs: [], plates: [], drawn: 0 };
+    if (content) content.ctx.dry = true;
+    for (const e of revealed ? [0, 1] : [0]) {
+      A.e = e;
+      ticks.forEach((f) => f(A));
+      const c = collect();
+      all.objs.push(...c.objs);
+      all.plates.push(...c.plates);
+    }
+    if (content) content.ctx.dry = false;
+    A.enter = keep.enter;
+    A.e = keep.e;
+    A.ok = keep.ok;
+    A.dt = keep.dt;
+    if (!all.objs.length && !all.plates.length) return fitCur;
+    // start from the centre of the box, then alternate re-centring and re-scaling in screen space
+    const lo = new Vector3(1e9, 1e9, 1e9);
+    const hi = new Vector3(-1e9, -1e9, -1e9);
+    [...all.objs, ...all.plates.map((q) => q.p)].forEach((p) => {
+      lo.min(p);
+      hi.max(p);
+    });
+    const target = lo.clone().add(hi).multiplyScalar(0.5);
+    canvas.dataset.box = JSON.stringify({ lo: lo.toArray().map((v) => +v.toFixed(1)), hi: hi.toArray().map((v) => +v.toFixed(1)), n: all.objs.length, pl: all.plates.length, oy: Math.max(...all.objs.map((v) => v.y)), py: all.plates.map((q) => [+q.p.y.toFixed(1), +q.hh.toFixed(1)]) });
+    let dist = 14;
+    const fillX = 0.84;
+    const fillY = 0.72;
+    for (let it = 0; it < 7; it++) {
+      camera.position.copy(target).addScaledVector(DIR, dist);
+      camera.lookAt(target);
+      camera.updateMatrixWorld(true);
+      const b = ndcBox(all);
+      const cx = (b.minX + b.maxX) / 2;
+      const cy = (b.minY + b.maxY) / 2;
+      const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+      const up = new Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+      target.addScaledVector(right, cx * dist * tanH * camera.aspect).addScaledVector(up, cy * dist * tanH);
+      const sx = (b.maxX - b.minX) / 2 / fillX;
+      const sy = (b.maxY - b.minY) / 2 / fillY;
+      dist = MathUtils.clamp(dist * Math.max(sx, sy, 0.2), 5, 42);
+    }
+    return { tx: target.x, ty: target.y, tz: target.z, dist };
+  }
+
+  /** The alignment report of the settled content (read by the render audit and the scene gate). */
+  function align() {
+    const keep = { enter: A.enter, e: A.e, ok: A.ok, dt: A.dt };
+    A.enter = 1;
+    A.e = revealed ? 1 : 0;
+    A.ok = false;
+    A.dt = 0;
+    if (content) content.ctx.dry = true;
+    ticks.forEach((f) => f(A));
+    const pts = collect();
+    if (content) content.ctx.dry = false;
+    A.enter = keep.enter;
+    A.e = keep.e;
+    A.ok = keep.ok;
+    A.dt = keep.dt;
+    camera.position.set(fitCur.tx, fitCur.ty, fitCur.tz).addScaledVector(DIR, fitCur.dist);
+    camera.lookAt(fitCur.tx, fitCur.ty, fitCur.tz);
+    camera.updateMatrixWorld(true);
+    const b = ndcBox(pts);
+    const W = canvas.clientWidth || 390;
+    const H = canvas.clientHeight || 230;
+    let overlaps = 0;
+    let clipped = 0;
+    b.rects.forEach((r, i) => {
+      for (let j = i + 1; j < b.rects.length; j++) {
+        const q = b.rects[j]!;
+        if (Math.abs(r.x - q.x) < (r.hw + q.hw) * 0.96 && Math.abs(r.y - q.y) < (r.hh + q.hh) * 0.96) overlaps++;
+      }
+      const edge = r.x - r.hw < -1 || r.x + r.hw > 1 || r.y - r.hh < -1 || r.y + r.hh > 1;
+      const underReplay = r.x + r.hw > 1 - (2 * 60) / W && r.y + r.hh > 1 - (2 * 60) / H; // the replay button, top right
+      const underBadge = r.x - r.hw < -1 + (2 * 110) / W && r.y + r.hh > 1 - (2 * 44) / H; // the check badge, top left
+      if (edge || underReplay || underBadge) clipped++;
+    });
+    return { cx: +((b.minX + b.maxX) / 4).toFixed(3), widthFrac: +((b.maxX - b.minX) / 2).toFixed(3), heightFrac: +((b.maxY - b.minY) / 2).toFixed(3), overlaps, clipped, drawn: pts.drawn, expect: content?.ctx.expect ?? null, plates: b.rects.length };
+  }
+
   function rig() {
     const k = o.reduced ? 1 : ease(A.t / 3);
-    const sw = o.reduced || o.camera.drift === 'none' ? 0 : Math.sin(A.t * 0.25);
-    let x = 0;
-    let y = 3.1;
-    let z = 14.5 * Math.max(1, 1.75 / camera.aspect); // a taller stage backs the camera off so the bay still fits the width
-    if (o.camera.preset === 'dolly-in') z += 3.5 * (1 - k);
-    else if (o.camera.preset === 'rise') y = 1.2 + 1.9 * k;
-    else if (o.camera.preset === 'orbit') x = o.reduced ? 0 : Math.sin(A.t * 0.2) * 2.2;
-    else x = -3.5 * (1 - k);
-    cam.x += (px * 0.8 - cam.x) * Math.min(1, A.dt * 4);
-    cam.y += (py * 0.4 - cam.y) * Math.min(1, A.dt * 4);
-    camera.position.set(x + sw * 0.9 + cam.x, y - cam.y, z);
-    camera.lookAt(0, 2.5, 0);
+    if (fitFrom && fitK < 1) fitK = Math.min(1, fitK + A.dt / 0.6);
+    const f = fitFrom && fitK < 1 ? { tx: MathUtils.lerp(fitFrom.tx, fitCur.tx, ease(fitK)), ty: MathUtils.lerp(fitFrom.ty, fitCur.ty, ease(fitK)), tz: MathUtils.lerp(fitFrom.tz, fitCur.tz, ease(fitK)), dist: MathUtils.lerp(fitFrom.dist, fitCur.dist, ease(fitK)) } : fitCur;
+    let dist = f.dist;
+    let yaw = 0;
+    let lift = 0;
+    if (o.camera.preset === 'dolly-in') dist *= 1 + 0.2 * (1 - k);
+    else if (o.camera.preset === 'rise') lift = -0.22 * (1 - k);
+    else if (o.camera.preset === 'orbit') yaw = o.reduced ? 0 : Math.sin(A.t * 0.2) * 0.1;
+    else yaw = -0.12 * (1 - k);
+    const sw = o.reduced || o.camera.drift === 'none' ? 0 : Math.sin(A.t * 0.25) * 0.03;
+    cam.x += (px * 0.05 - cam.x) * Math.min(1, A.dt * 4);
+    cam.y += (py * 0.03 - cam.y) * Math.min(1, A.dt * 4);
+    const dir = new Vector3(Math.sin(yaw + sw + cam.x), DIR.y + lift - cam.y, Math.cos(yaw + sw + cam.x)).normalize();
+    if (scene.fog) {
+      (scene.fog as Fog).near = dist * 1.7; // the fog follows the framing distance, so a wide scene is not greyed out
+      (scene.fog as Fog).far = dist * 5;
+    }
+    camera.position.set(f.tx, f.ty, f.tz).addScaledVector(dir, dist);
+    camera.lookAt(f.tx, f.ty, f.tz);
   }
 
   function render() {
@@ -140,9 +319,17 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       } else if (rv) revealAt = A.t + (A.enter < 1 ? (1 - A.enter) * 2.2 : 0.15); // a reveal born on a fresh mount waits for the entrance
       else revealAt = -1;
       const plates: Sprite[] = [];
-      build({ root, plates, anim: A, own: (x) => (owned.push(x), x), tick: (f) => void ticks.push(f) });
+      const ctx: Ctx = { root, plates, anim: A, own: (x) => (owned.push(x), x), tick: (f) => void ticks.push(f) };
+      build(ctx);
       separatePlates(plates);
+      content = { build, ctx };
+      scene.children.forEach((b) => b.userData.backdrop && (b.visible = !ctx.focus));
+      fitFrom = fitCur;
+      fitCur = fitCamera();
+      fitK = o.reduced || !first ? 1 : 0; // the first content snaps to its frame; later ones glide
+      first = true;
       if (o.reduced) render();
+      canvas.dataset.align = JSON.stringify(align());
     },
     setVisible(v) {
       if (o.reduced || v === visible) return;

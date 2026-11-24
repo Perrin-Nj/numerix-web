@@ -1,5 +1,5 @@
 // Low-poly geometry made in code: one vertex-coloured BufferGeometry per object, so each counted object is one draw call (or one InstancedMesh).
-import { BoxGeometry, BufferAttribute, type BufferGeometry, Color, ConeGeometry, CylinderGeometry, Euler, Matrix4, OctahedronGeometry, Quaternion, SphereGeometry, TorusGeometry, Vector3 } from 'three';
+import { BoxGeometry, BufferAttribute, ExtrudeGeometry, Shape, type BufferGeometry, Color, ConeGeometry, CylinderGeometry, Euler, Matrix4, OctahedronGeometry, Quaternion, SphereGeometry, TorusGeometry, Vector3 } from 'three';
 import { WORLD_TOKENS, worldToken } from './tokens';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -84,8 +84,18 @@ export function tokenGeo(t: Token): BufferGeometry {
       return merge([paint(new SphereGeometry(0.3, 8, 6), 0xdfe6ee, at(0, 0.5, 0)), paint(new BoxGeometry(0.9, 0.04, 0.4), 0x3d6fd1, at(0, 0.5, 0)), paint(new CylinderGeometry(0.03, 0.03, 0.5, 4), 0xe8b04a, at(0, 0.95, 0))]);
     case 'canister':
       return merge([paint(new CylinderGeometry(0.3, 0.3, 0.8, 10), 0x4fd1c5, at(0, 0.4, 0)), paint(new CylinderGeometry(0.31, 0.31, 0.12, 10), 0xe8b04a, at(0, 0.55, 0)), paint(new CylinderGeometry(0.1, 0.1, 0.14, 6), 0x6b5b7a, at(0, 0.86, 0))]);
-    case 'star':
-      return merge([paint(new OctahedronGeometry(0.42, 0), 0xffd166, at(0, 0.5, 0, 0, 0.6, 0)), paint(new TorusGeometry(0.5, 0.04, 4, 8), 0xffb347, at(0, 0.5, 0, Math.PI / 2, 0, 0))]);
+    case 'star': {
+      // a real five-point star, standing and facing the camera
+      const sh = new Shape();
+      for (let k = 0; k < 10; k++) {
+        const r = k % 2 ? 0.2 : 0.5;
+        const a = Math.PI / 2 + (k * Math.PI) / 5;
+        k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      sh.closePath();
+      const g = new ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: false }).translate(0, 0, -0.1);
+      return merge([paint(g, 0xffd166, at(0, 0.55, 0))]);
+    }
     case 'person':
       return merge([paint(new CylinderGeometry(0.22, 0.3, 0.55, 8), 0xff8a5c, at(0, 0.28, 0)), paint(new SphereGeometry(0.24, 8, 6), 0xfff1d6, at(0, 0.72, 0)), paint(new SphereGeometry(0.17, 6, 4), 0x6ec6ff, at(0, 0.72, 0.12))]);
     case 'ball':
