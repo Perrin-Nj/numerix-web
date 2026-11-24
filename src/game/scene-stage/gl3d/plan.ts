@@ -9,7 +9,7 @@ export type BayPlan =
   | { kind: 'tags'; token: Token; labels: string[]; win: number | null; rank: number[] | null; pair: string[] | null; right?: string[] | null; pairTo?: number[] | null; ans?: number | null }
   | { kind: 'share'; token: Token; deal: boolean; holder: string; a: number; b: number; holders: number | null; left: number | null }
   | { kind: 'pile'; mode: 'add' | 'sub' | 'pile' | 'pairs' | 'packs' | 'steps' | 'gap'; token: Token; a: number; b: number; c: number; packed: boolean; total: number | null; est?: string | null }
-  | { kind: 'cols'; token: Token; vals: number[]; hideLast?: boolean }
+  | { kind: 'cols'; token: Token; vals: number[]; hideLast?: boolean; /** the asked night when it comes after the columns drawn, and its value at the reveal */ ask?: number | null; askVal?: number | null }
   | { kind: 'route'; mode: 'route' | 'remain' | 'two'; token: Token; a: number; b: number; ans: number | null; /** reveal of a rounding question: the legs rounded to `step` and the rounded answer */ rnd: { a: number; b: number; step: number; est: boolean } | null }
   | { kind: 'span'; hours: number; lenH: number; start: string; end: string | null; hops: string[]; msgs: number; every: number; total: string | null; token: Token; /** conversion questions: the span in hours and in minutes (b given at the question only when bGiven) */ conv: { a: string; b: string; bGiven: boolean } | null; /** arrival clock of a start + duration question, reveal only */ arrive: string | null }
   | { kind: 'gauge'; mode: 'add' | 'sub' | 'steps' | 'two' | 'cmp'; a: number; b: number; c: number; cap: number; end: number | null; label: string | null }
@@ -115,7 +115,10 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
   if (mode === 'chain') {
     if (x === 'rows' || x === 'arith4') {
       const vals = x === 'arith4' ? Array.from({ length: 4 }, (_, k) => (N[0] ?? 0) + (N[1] ?? 0) * k) : N;
-      return vals.length < 2 || vals.length > 5 || Math.max(...vals) > 40 || Math.min(...vals) < 0 ? null : { kind: 'cols', token: tokenOf(g), vals, hideLast: x === 'arith4' && !R }; // the last term is the asked one: it stays a question mark until the reveal
+      const ord = Number(/:o(\d+)$/.exec(scene.spec.setting)?.[1] ?? 0);
+      const far = ord > vals.length ? ord : 0; // the asked night is not one of the columns: a ghost column stands for it
+      const shownN = R && scene.shown ? Number(scene.shown.replace(/[^0-9]/g, '')) : NaN;
+      return vals.length < 2 || vals.length > 5 || Math.max(...vals) > 40 || Math.min(...vals) < 0 ? null : { kind: 'cols', token: tokenOf(g), vals, hideLast: x === 'arith4' && !R && !far, ask: far || null, askVal: far && Number.isFinite(shownN) ? shownN : null }; // the last term is the asked one: it stays a question mark until the reveal
     }
     if (x === 'step') {
       if (N.length >= 2) return { kind: 'chain', token: tokenOf(g), vals: [0, 1, 2].map((k) => N[0]! + N[1]! * k), next: R ? N[0]! + N[1]! * 3 : null, rule: true, step: null };

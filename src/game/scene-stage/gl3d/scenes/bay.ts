@@ -13,6 +13,8 @@ export function tankKit(c: Ctx) {
   const glass = c.own(new CylinderGeometry(0.88, 0.88, 3, 16, 1, true).translate(0, 1.7, 0));
   const liq = c.own(new CylinderGeometry(0.8, 0.8, 3, 16).translate(0, 1.7, 0));
   const sol = solid(c);
+  const tick = c.own(new BoxGeometry(1.0, 0.05, 0.05));
+  const tickMat = colour(c, '#ffffff', { emissive: 0.6 });
   const gl = c.own(new MeshStandardMaterial({ color: '#d9f3ff', transparent: true, opacity: 0.28, roughness: 0.05, depthWrite: false, side: DoubleSide }));
   return (color: string) => {
     const g = new Group();
@@ -20,6 +22,13 @@ export function tankKit(c: Ctx) {
     f.castShadow = true;
     const l = new Mesh(liq, colour(c, color, { emissive: 0.25, roughness: 0.3 }));
     g.add(f, l, new Mesh(glass, gl));
+    // graduation: a tick at a quarter, a half, three quarters and the top of the capacity (the liquid rises to 0.92 of the glass)
+    [0.25, 0.5, 0.75, 1].forEach((q) => {
+      const t = new Mesh(tick, tickMat);
+      t.position.set(0, 2.94 * q, 0.9);
+      t.scale.x = q === 0.5 || q === 1 ? 1.5 : 1;
+      g.add(t);
+    });
     g.position.z = 0.8;
     c.root.add(g);
     return { g, l };

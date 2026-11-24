@@ -1,7 +1,7 @@
-import { Mesh, MathUtils, TorusGeometry } from 'three';
+import { BoxGeometry, Mesh, MathUtils, TorusGeometry } from 'three';
 import type { Ctx } from '../engine';
 import { tokenGeo } from '../geo';
-import { colour, counted, ease, fit, plate, pop, solid, sparkles, stag } from '../kit';
+import { PAL, colour, counted, ease, fit, plate, pop, solid, sparkles, stag } from '../kit';
 import type { BayPlan } from '../plan';
 
 const stepLabel = (a: number, b: number) => (a !== 0 && b % a === 0 && b / a > 1 && Number.isInteger(b / a) ? `×${b / a}` : b >= a ? `+${b - a}` : `−${a - b}`);
@@ -77,34 +77,60 @@ export function chain(c: Ctx, p: Extract<BayPlan, { kind: 'chain' }>) {
   });
 }
 
-/** Piles of stars in columns (nights of star counts, or an arithmetic series): one instanced draw call, one plate per column. */
+/** Nights of star counts: one separate tray per night with its stars inside (countable) and the night number under it. The asked night is a ghost tray that lights up with the answer at the reveal. */
 export function cols(c: Ctx, p: Extract<BayPlan, { kind: 'cols' }>) {
-  const n = p.vals.length;
-  const mx = Math.max(...p.vals, 1);
-  const k0 = Math.ceil(Math.sqrt(mx));
-  const sz = Math.min(0.9, 9.5 / (n * (k0 + 1)), 4 / Math.ceil(mx / k0));
-  const total = p.vals.reduce((s, v, i) => s + (p.hideLast && i === p.vals.length - 1 ? 0 : v), 0);
-  const inst = counted(c, tokenGeo(p.token), solid(c), Math.max(total, 1));
-  inst.mesh.count = total;
-  const slot = 11 / n;
-  const items: { x: number; y: number; z: number; k: number }[] = [];
-  p.vals.forEach((v, col) => {
-    if (p.hideLast && col === p.vals.length - 1) {
-      plate(c, '?', 'q', -5.5 + slot * (col + 0.5), 1.6, 0.6, 1);
-      return;
-    }
-    const cc = Math.min(k0, Math.max(v, 1));
-    for (let j = 0; j < v; j++) items.push({ x: -5.5 + slot * (col + 0.5) + ((j % cc) - (cc - 1) / 2) * sz * 1.05, y: Math.floor(j / cc) * sz * 0.95, z: 0.6, k: items.length });
-    plate(c, `${v}`, 'n', -5.5 + slot * (col + 0.5), Math.ceil(v / cc) * sz * 0.95 + 1.4, 0.6, 1);
+  c.focus = true;
+  c.pitch = 1.3;
+  const given = p.vals.length;
+  const nCol = given + (p.ask ? 1 : 0);
+  const ghostIdx = p.ask ? given : p.hideLast ? given - 1 : -1;
+  const revealVal = p.ask ? p.askVal : null;
+  const vOf = (i: number) => (i < given ? p.vals[i]! : revealVal ?? 0);
+  const mx = Math.max(...p.vals, revealVal && revealVal <= 20 ? revealVal : 0, 1);
+  const k0 = Math.min(4, Math.ceil(Math.sqrt(mx)));
+  const slot = 11.4 / nCol;
+  const trayW = slot * 0.88;
+  const rowsMax = Math.ceil(mx / k0);
+  const sz = Math.min(1.1, (trayW * 0.9) / k0, 4.2 / rowsMax);
+  const trayD = rowsMax * sz + 0.7;
+  const cx = (i: number) => -5.7 + slot * (i + 0.5);
+  const trayGeo = c.own(new BoxGeometry(trayW, 0.2, trayD));
+  const trays = Array.from({ length: nCol }, (_, i) => {
+    const m = new Mesh(trayGeo, colour(c, i === ghostIdx ? '#cfe8ff' : i % 2 ? PAL.gold : PAL.teal, { emissive: i === ghostIdx ? 0.4 : 0.18, opacity: i === ghostIdx ? 0.45 : 0.85 }));
+    m.position.set(cx(i), 0.1, 0);
+    m.receiveShadow = true;
+    c.root.add(m);
+    return m;
   });
+  const items: { x: number; z: number; k: number; col: number }[] = [];
+  const drawn = (i: number) => (i === ghostIdx ? (p.ask && revealVal && revealVal <= 20 ? revealVal : 0) : vOf(i));
+  for (let i = 0; i < nCol; i++) {
+    const v = drawn(i);
+    const cc = Math.min(k0, Math.max(v, 1));
+    const rows = Math.ceil(v / cc);
+    for (let j = 0; j < v; j++) items.push({ x: cx(i) + ((j % cc) - (cc - 1) / 2) * sz * 1.05, z: (Math.floor(j / cc) - (rows - 1) / 2) * sz * 1.05, k: items.length, col: i });
+  }
+  const inst = counted(c, tokenGeo(p.token), solid(c), Math.max(items.length, 1));
+  inst.mesh.count = items.length;
+  if (!p.ask && !p.hideLast) c.expect = items.length;
+  for (let i = 0; i < nCol; i++) {
+    plate(c, `#${i === given && p.ask ? p.ask : i + 1}`, 'n', cx(i), 0.3, trayD / 2 + 0.9, 1.0);
+    if (i === ghostIdx && !(p.ask ? revealVal !== null : !p.hideLast)) plate(c, '?', 'q', cx(i), 1.8, 0, 1.6);
+    else if (i === ghostIdx && p.ask) plate(c, `${revealVal}`, 'win', cx(i), 1.8, 0, 1.6);
+    else plate(c, `${vOf(i)}`, 'n', cx(i), 1.8, -trayD / 2 - 0.3, 1.2);
+  }
   const sp = sparkles(c);
   let fired = false;
   c.tick((a) => {
-    items.forEach((it) => inst.set(it.k, it.x, it.y + Math.sin(stag(a.e, it.k, items.length, 0.1, 0.8) * Math.PI) * 0.5, it.z, sz * 2.4 * pop((a.enter * 2 - 0.1 - it.k * Math.min(0.02, 0.85 / Math.max(items.length, 1))) / 0.5)));
+    trays.forEach((m, i) => m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.1 - i * 0.12) / 0.6), 0.001)));
+    items.forEach((it) => {
+      const late = it.col === ghostIdx ? ease((a.e - 0.3) * 2) : 1;
+      inst.set(it.k, it.x, 0.3 + Math.sin(stag(a.e, it.k, items.length, 0.1, 0.8) * Math.PI) * 0.4, it.z, sz * 1.9 * pop((a.enter * 2 - 0.1 - it.col * 0.12 - (it.k % 20) * 0.02) / 0.5) * late);
+    });
     inst.commit();
-    if (!fired && a.ok && a.e > 0.7) {
+    if (!fired && a.ok && a.e > 0.7 && (revealVal !== null || p.hideLast)) {
       fired = true;
-      sp.go(0, 3.5, 0.6);
+      sp.go(cx(Math.max(ghostIdx, 0)), 2, 0);
     }
   });
 }
