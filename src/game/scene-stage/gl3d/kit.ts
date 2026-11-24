@@ -111,19 +111,23 @@ export function mesh(c: Ctx, g: BufferGeometry, m: Material, shadow = true) {
 }
 
 /** A number plate: a camera-facing sprite with canvas-drawn digits. */
-export function plate(c: Ctx, text: string, tone: 'n' | 'q' | 'win' | 'out', x: number, y: number, z: number, s = 1): Sprite {
+export function plate(c: Ctx, text: string, tone: 'n' | 'q' | 'win' | 'out', x: number, y: number, z: number, s = 1, wrap = 9): Sprite {
   const k = Math.max(s, 1.25); // below 1.25 the digits fall under 11 px on a 390 px phone
-  // a long text takes two lines (split at the space nearest the middle) so a plate never grows past its slot
-  let lines = [text];
-  if (text.length > 9 && text.includes(' ')) {
-    const mid = text.length / 2;
-    let cut = -1;
-    for (let q = 0; q < text.length; q++) if (text[q] === ' ' && (cut < 0 || Math.abs(q - mid) < Math.abs(cut - mid))) cut = q;
-    lines = [text.slice(0, cut), text.slice(cut + 1)];
+  // a long text wraps on word boundaries (`wrap` characters a line, up to 4 lines) so a plate never grows wider than its slot
+  const words = text.split(' ');
+  const lines: string[] = [];
+  let cur = '';
+  for (const w of words) {
+    if (cur && (cur + ' ' + w).length > wrap) {
+      lines.push(cur);
+      cur = w;
+    } else cur = cur ? cur + ' ' + w : w;
   }
+  if (cur) lines.push(cur);
+  if (lines.length > 4) lines.splice(3, lines.length - 3, lines.slice(3 - 0).join(' ').slice(0, 12));
   const longest = Math.max(...lines.map((l) => l.length));
-  const W = Math.min(560, Math.max(120, 56 + 46 * longest));
-  const H = lines.length > 1 ? 200 : 128;
+  const W = Math.min(1100, Math.max(120, 56 + 46 * longest));
+  const H = 128 + (lines.length - 1) * 92;
   const cv = document.createElement('canvas');
   cv.width = W;
   cv.height = H;
@@ -142,10 +146,17 @@ export function plate(c: Ctx, text: string, tone: 'n' | 'q' | 'win' | 'out', x: 
   lines.forEach((l, q) => g.fillText(l, W / 2, (H / (lines.length * 2)) * (2 * q + 1) + 4, W - 30));
   const tex = c.own(new CanvasTexture(cv));
   tex.colorSpace = SRGBColorSpace;
-  const sp = new Sprite(c.own(new SpriteMaterial({ map: tex, transparent: true, depthTest: false })));
+  const sp = new Sprite(c.own(new SpriteMaterial({ map: tex, transparent: true, depthTest: false, sizeAttenuation: false })));
   sp.position.set(x, y, z);
-  sp.userData.sx = 0.8 * k * (W / 128);
-  sp.userData.sy = 0.8 * k * (H / 128);
+  // a plate is a screen-constant sprite: the engine sets sx and sy (a fraction of the canvas) from its own size, so a digit reads the same on a 320 px phone and on a TV
+  sp.userData.krel = k / 1.25;
+  sp.userData.ar = W / H;
+  sp.userData.hm = H / 128;
+  sp.userData.sx = 0.05 * (k / 1.25) * (H / 128) * (W / H);
+  sp.userData.sy = 0.05 * (k / 1.25) * (H / 128);
+  sp.userData.text = text;
+  sp.userData.lines = lines.length;
+  sp.userData.texH = H; // the font is 84 px of a 128 px (one line) or 200 px (two lines) texture: the legibility floor reads it back
   sp.scale.set(sp.userData.sx, sp.userData.sy, 1);
   sp.renderOrder = 10;
   c.root.add(sp);

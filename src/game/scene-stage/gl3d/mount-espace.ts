@@ -14,6 +14,7 @@ import { track } from './scenes/track';
 import { bigClock, heapShare, packets, rooms, stones, tank1 } from './scenes/story';
 
 function build(c: Ctx, p: BayPlan) {
+  c.focus = true; // every space scene is a focused picture: the gantry and the window never compete with the objects
   switch (p.kind) {
     case 'tanks': return tank1(c, p);
     case 'tags': return tags(c, p);

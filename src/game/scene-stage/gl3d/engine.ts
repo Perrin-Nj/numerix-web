@@ -2,7 +2,7 @@
 // One engine per canvas: renderer (dpr capped at 2, soft shadows), camera rigs, one rAF loop that sleeps when off screen, pointer parallax,
 // an fps guard and context-loss hook, and disposal of every geometry, material and texture a scene made.
 import { type Fog, Group, type InstancedMesh, MathUtils, type Mesh, Matrix4, type Object3D, PCFSoftShadowMap, PerspectiveCamera, Scene, type Sprite, Vector3, WebGLRenderer } from 'three';
-import { buildEnv, separatePlates, type EnvTheme } from './kit';
+import { buildEnv, type EnvTheme } from './kit';
 
 export type Anim = { t: number; dt: number; /** 0..1 entrance */ enter: number; /** 0..1 reveal */ e: number; ok: boolean; reduced: boolean };
 type Disposable = { dispose(): void };
@@ -66,8 +66,15 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     if (content) {
+      applyPlateUnit(content.ctx.plates ?? []);
+      (content.ctx.plates ?? []).forEach((sp) => {
+        sp.userData.nudge = 0;
+        sp.userData.nudgeX = 0;
+      });
       fitCur = fitCamera();
+      resolvePlates();
       fitFrom = null;
+      canvas.dataset.align = JSON.stringify(align());
     }
     if (o.reduced) render();
   };
@@ -84,7 +91,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
   const tmpM = new Matrix4();
   const v3 = new Vector3();
 
-  type Pts = { objs: Vector3[]; plates: { p: Vector3; hw: number; hh: number }[]; drawn: number };
+  type Pts = { objs: Vector3[]; plates: { p: Vector3; hw: number; hh: number; lines: number; texH?: number; t?: string; sp?: Sprite }[]; drawn: number };
   function collect(): Pts {
     root.updateMatrixWorld(true);
     const out: Pts = { objs: [], plates: [], drawn: 0 };
@@ -97,9 +104,9 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       if (!o.visible) return;
       if ((o as Sprite).isSprite) {
         const sp = o as Sprite;
-        if (sp.scale.x < 0.06) return;
+        if (sp.scale.x < sp.userData.sx * 0.12) return; // a faded plate is not on screen
         sp.getWorldPosition(v3);
-        out.plates.push({ p: v3.clone(), hw: sp.scale.x / 2, hh: sp.scale.y / 2 });
+        out.plates.push({ p: v3.clone(), hw: sp.scale.x / 2, hh: sp.scale.y / 2, lines: sp.userData.lines ?? 1, texH: sp.userData.texH ?? 128, t: sp.userData.text, sp });
         return;
       }
       if ((o as InstancedMesh).isInstancedMesh) {
@@ -136,16 +143,55 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       add(v3.x, v3.y);
     });
     const rects = pts.plates.map((q) => {
-      v3.copy(q.p).applyMatrix4(camera.matrixWorldInverse);
-      const d = Math.max(0.5, -v3.z);
-      const hw = q.hw / (d * tanH * camera.aspect);
-      const hh = q.hh / (d * tanH);
+      const hw = q.hw / (tanH * camera.aspect); // a plate is a fraction of the canvas whatever its depth
+      const hh = q.hh / tanH;
       v3.copy(q.p).project(camera);
       add(v3.x - hw, v3.y - hh);
       add(v3.x + hw, v3.y + hh);
-      return { x: v3.x, y: v3.y, hw, hh };
+      return { x: v3.x, y: v3.y, hw, hh, t: q.t, sp: q.sp };
     });
     return { minX, maxX, minY, maxY, rects };
+  }
+
+  /** Smallest plate font in CSS px at this canvas size (84 px of the plate texture is the digit). */
+  function minFont(all: Pts): number {
+    const H = canvas.clientHeight || 230;
+    let m = 999;
+    all.plates.forEach((q) => {
+      const texH = q.texH ?? 128;
+      m = Math.min(m, (q.hh / tanH) * H * (84 / texH));
+    });
+    return m;
+  }
+
+  /** Plates are sized from the canvas: one digit is at least 19 px tall at the smallest stage, up to 40 px on a big one. */
+  function applyPlateUnit(plates: Sprite[]) {
+    const H = canvas.clientHeight || 230;
+    const px = MathUtils.clamp(0.09 * H, 18, 44);
+    const unit = (2 * px * tanH) / H;
+    plates.forEach((sp) => {
+      sp.userData.sy = unit * sp.userData.krel * sp.userData.hm;
+      sp.userData.sx = sp.userData.sy * sp.userData.ar;
+      sp.scale.set(sp.userData.sx, sp.userData.sy, 1);
+    });
+  }
+
+  /** Every pass of the content's ticks keeps the screen-space nudges (set by resolvePlates) on top of what the scenes author. */
+  function runTicks() {
+    const pl = content?.ctx.plates ?? [];
+    const k = (fitCur.dist * tanH) / 0.85; // nudges are stored in screen units, so they stay right when the framing changes
+    const kx = k * camera.aspect * 0.85;
+    pl.forEach((sp) => {
+      sp.position.y -= sp.userData.applied ?? 0;
+      sp.position.x -= sp.userData.appliedX ?? 0;
+    });
+    ticks.forEach((f) => f(A));
+    pl.forEach((sp) => {
+      sp.userData.applied = (sp.userData.nudge ?? 0) * k;
+      sp.userData.appliedX = (sp.userData.nudgeX ?? 0) * kx;
+      sp.position.y += sp.userData.applied;
+      sp.position.x += sp.userData.appliedX;
+    });
   }
 
   function fitCamera(): Fit {
@@ -157,7 +203,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
     if (content) content.ctx.dry = true;
     for (const e of revealed ? [0, 1] : [0]) {
       A.e = e;
-      ticks.forEach((f) => f(A));
+      runTicks();
       const c = collect();
       all.objs.push(...c.objs);
       all.plates.push(...c.plates);
@@ -178,8 +224,13 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
     const target = lo.clone().add(hi).multiplyScalar(0.5);
     canvas.dataset.box = JSON.stringify({ lo: lo.toArray().map((v) => +v.toFixed(1)), hi: hi.toArray().map((v) => +v.toFixed(1)), n: all.objs.length, pl: all.plates.length, oy: Math.max(...all.objs.map((v) => v.y)), py: all.plates.map((q) => [+q.p.y.toFixed(1), +q.hh.toFixed(1)]) });
     let dist = 14;
+    const H = canvas.clientHeight || 230;
+    const top = Math.min(0.5, Math.max(0.12, (2 * 46) / H)); // room for the replay button and the check badge
+    const yMax = 1 - top;
+    const yMin = -0.9;
     const fillX = 0.84;
-    const fillY = 0.72;
+    const fillY = (yMax - yMin) / 2;
+    const yMid = (yMax + yMin) / 2;
     for (let it = 0; it < 7; it++) {
       camera.position.copy(target).addScaledVector(DIR, dist);
       camera.lookAt(target);
@@ -189,12 +240,75 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       const cy = (b.minY + b.maxY) / 2;
       const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
       const up = new Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
-      target.addScaledVector(right, cx * dist * tanH * camera.aspect).addScaledVector(up, cy * dist * tanH);
+      target.addScaledVector(right, cx * dist * tanH * camera.aspect).addScaledVector(up, (cy - yMid) * dist * tanH);
       const sx = (b.maxX - b.minX) / 2 / fillX;
       const sy = (b.maxY - b.minY) / 2 / fillY;
       dist = MathUtils.clamp(dist * Math.max(sx, sy, 0.2), 5, 42);
     }
     return { tx: target.x, ty: target.y, tz: target.z, dist };
+  }
+
+  /** Screen-space plate layout: plates that overlap on screen (in the question or in the reveal state) are nudged up by the missing height, then the frame is fitted again. */
+  function resolvePlates() {
+    const plates = content?.ctx.plates ?? [];
+    if (plates.length < 2) return;
+    for (let pass = 0; pass < 8; pass++) {
+      let moved = false;
+      const keep = { enter: A.enter, e: A.e, ok: A.ok, dt: A.dt };
+      A.enter = 1;
+      A.ok = false;
+      A.dt = 0;
+      if (content) content.ctx.dry = true;
+      for (const e of revealed ? [0, 1] : [0]) {
+        A.e = e;
+        runTicks();
+        camera.position.set(fitCur.tx, fitCur.ty, fitCur.tz).addScaledVector(DIR, fitCur.dist);
+        camera.lookAt(fitCur.tx, fitCur.ty, fitCur.tz);
+        camera.updateMatrixWorld(true);
+        const live = plates.filter((sp) => sp.visible && sp.scale.x >= sp.userData.sx * 0.12).map((sp) => {
+          sp.getWorldPosition(v3);
+          const depth = Math.max(0.5, -v3.clone().applyMatrix4(camera.matrixWorldInverse).z);
+          v3.project(camera);
+          return { sp, x: v3.x, y: v3.y, hw: sp.scale.x / 2 / (tanH * camera.aspect), hh: sp.scale.y / 2 / tanH, depth };
+        });
+        const W = canvas.clientWidth || 390;
+        const H = canvas.clientHeight || 230;
+        for (const q of live) {
+          // keep every plate inside the canvas and out of the replay button and badge corners
+          const u = q.sp.userData;
+          if (q.x - q.hw < -0.97) (u.nudgeX = (u.nudgeX ?? 0) + (-0.97 - (q.x - q.hw))), (q.x += -0.97 - (q.x - q.hw)), (moved = true);
+          else if (q.x + q.hw > 0.97) (u.nudgeX = (u.nudgeX ?? 0) - (q.x + q.hw - 0.97)), (q.x -= q.x + q.hw - 0.97), (moved = true);
+          if (q.y + q.hh > 0.97) (u.nudge = (u.nudge ?? 0) - (q.y + q.hh - 0.97)), (q.y -= q.y + q.hh - 0.97), (moved = true);
+          else if (q.y - q.hh < -0.97) (u.nudge = (u.nudge ?? 0) + (-0.97 - (q.y - q.hh))), (q.y += -0.97 - (q.y - q.hh)), (moved = true);
+          const rz = { x: 1 - (2 * 56) / W, y: 1 - (2 * 56) / H };
+          const bz = { x: revealed ? -1 + (2 * 100) / W : -2, y: 1 - (2 * 40) / H };
+          if (q.x + q.hw > rz.x && q.y + q.hh > rz.y) (u.nudge = (u.nudge ?? 0) - (q.y + q.hh - rz.y + 0.01)), (q.y -= q.y + q.hh - rz.y + 0.01), (moved = true);
+          if (q.x - q.hw < bz.x && q.y + q.hh > bz.y) (u.nudge = (u.nudge ?? 0) - (q.y + q.hh - bz.y + 0.01)), (q.y -= q.y + q.hh - bz.y + 0.01), (moved = true);
+        }
+        for (let i = 0; i < live.length; i++) {
+          for (let j = i + 1; j < live.length; j++) {
+            const a = live[i]!;
+            const b = live[j]!;
+            const dx = Math.abs(a.x - b.x);
+            const dy = Math.abs(a.y - b.y);
+            if (dx < 0.004 && dy < 0.004) continue; // a deliberate sequence on one spot (running totals, ? then answer)
+            if (dx < (a.hw + b.hw) * 0.98 && dy < (a.hh + b.hh) * 0.98) {
+              const need = a.hh + b.hh - dy + 0.02; // NDC height to gain
+              b.sp.userData.nudge = (b.sp.userData.nudge ?? 0) + need;
+              b.y += need;
+              moved = true;
+            }
+          }
+        }
+      }
+      if (content) content.ctx.dry = false;
+      A.enter = keep.enter;
+      A.e = keep.e;
+      A.ok = keep.ok;
+      A.dt = keep.dt;
+      if (!moved) break;
+      fitCur = fitCamera();
+    }
   }
 
   /** The alignment report of the settled content (read by the render audit and the scene gate). */
@@ -205,7 +319,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
     A.ok = false;
     A.dt = 0;
     if (content) content.ctx.dry = true;
-    ticks.forEach((f) => f(A));
+    runTicks();
     const pts = collect();
     if (content) content.ctx.dry = false;
     A.enter = keep.enter;
@@ -220,17 +334,19 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
     const H = canvas.clientHeight || 230;
     let overlaps = 0;
     let clipped = 0;
+    const pairs: string[] = [];
     b.rects.forEach((r, i) => {
       for (let j = i + 1; j < b.rects.length; j++) {
         const q = b.rects[j]!;
-        if (Math.abs(r.x - q.x) < (r.hw + q.hw) * 0.96 && Math.abs(r.y - q.y) < (r.hh + q.hh) * 0.96) overlaps++;
+        if (Math.abs(r.x - q.x) < (r.hw + q.hw) * 0.96 && Math.abs(r.y - q.y) < (r.hh + q.hh) * 0.96) overlaps++, pairs.push(`${q.t}|${r.t}`);
       }
       const edge = r.x - r.hw < -1 || r.x + r.hw > 1 || r.y - r.hh < -1 || r.y + r.hh > 1;
-      const underReplay = r.x + r.hw > 1 - (2 * 60) / W && r.y + r.hh > 1 - (2 * 60) / H; // the replay button, top right
-      const underBadge = r.x - r.hw < -1 + (2 * 110) / W && r.y + r.hh > 1 - (2 * 44) / H; // the check badge, top left
+      const underReplay = r.x + r.hw > 1 - (2 * 56) / W && r.y + r.hh > 1 - (2 * 56) / H; // the replay button, top right
+      const underBadge = revealed && r.x - r.hw < -1 + (2 * 100) / W && r.y + r.hh > 1 - (2 * 40) / H; // the check badge, top left (only after the answer)
       if (edge || underReplay || underBadge) clipped++;
     });
-    return { cx: +((b.minX + b.maxX) / 4).toFixed(3), widthFrac: +((b.maxX - b.minX) / 2).toFixed(3), heightFrac: +((b.maxY - b.minY) / 2).toFixed(3), overlaps, clipped, drawn: pts.drawn, expect: content?.ctx.expect ?? null, plates: b.rects.length };
+    const mf = minFont(pts);
+    return { pairs: pairs.slice(0, 3), minFont: mf === 999 ? null : +mf.toFixed(1), vw: W, vh: H, cx: +((b.minX + b.maxX) / 4).toFixed(3), widthFrac: +((b.maxX - b.minX) / 2).toFixed(3), heightFrac: +((b.maxY - b.minY) / 2).toFixed(3), overlaps, clipped, drawn: pts.drawn, expect: content?.ctx.expect ?? null, plates: b.rects.length };
   }
 
   function rig() {
@@ -259,7 +375,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
   function render() {
     A.dt = 0;
     rig();
-    ticks.forEach((f) => f(A));
+    runTicks();
     renderer.render(scene, camera);
   }
 
@@ -276,7 +392,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
     if (guard.n > 20 && guard.n <= 100) guard.sum += rawDt;
     if (guard.n === 100 && guard.sum / 80 > 0.05) o.onWeak(); // under 20 fps once warm: the caller draws the 2.5D scene instead
     rig();
-    ticks.forEach((f) => f(A));
+    runTicks();
     renderer.render(scene, camera);
     if (meter++ % 30 === 1) {
       canvas.dataset.calls = String(renderer.info.render.calls); // read by the visual check
@@ -321,11 +437,12 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       const plates: Sprite[] = [];
       const ctx: Ctx = { root, plates, anim: A, own: (x) => (owned.push(x), x), tick: (f) => void ticks.push(f) };
       build(ctx);
-      separatePlates(plates);
       content = { build, ctx };
+      applyPlateUnit(plates);
       scene.children.forEach((b) => b.userData.backdrop && (b.visible = !ctx.focus));
       fitFrom = fitCur;
       fitCur = fitCamera();
+      resolvePlates();
       fitK = o.reduced || !first ? 1 : 0; // the first content snaps to its frame; later ones glide
       first = true;
       if (o.reduced) render();

@@ -89,7 +89,7 @@ export function rooms(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
     tiles.push(t);
     const cl = cell(x);
     if (cl) {
-      const ic = new Mesh(c.own(tokenGeo(roomToken(cl.label)).scale(2.2, 2.2, 2.2)), sol);
+      const ic = new Mesh(c.own(tokenGeo(roomToken(cl.label)).scale(3.4, 3.4, 3.4)), sol);
       ic.position.set(X(x), 0.35, 0);
       ic.castShadow = true;
       c.root.add(ic);
@@ -144,37 +144,37 @@ export function tank1(c: Ctx, p: Extract<BayPlan, { kind: 'tanks' }>) {
   const lq = new Mesh(liq, colour(c, '#4aa8ff', { emissive: 0.25, roughness: 0.3 }));
   const gl = new Mesh(glass, colour(c, '#d9f3ff', { opacity: 0.3, roughness: 0.05 }));
   tg.add(fm, lq, gl);
-  const tx = n * 1.3 + 0.8;
+  const tx = n * 1.6 + 1.2;
   tg.position.set(tx, 0, 0);
   c.root.add(tg);
   const canPlates: ReturnType<typeof plate>[] = [];
   const cans = p.vals.map((v, i) => {
     const g = new Group();
-    const body = new Mesh(c.own(new BoxGeometry(1.5, 1.8, 1.0)), colour(c, COL[i % 4]!, { roughness: 0.5 }));
-    body.position.y = 0.9;
+    const body = new Mesh(c.own(new BoxGeometry(2.1, 2.6, 1.4)), colour(c, COL[i % 4]!, { roughness: 0.5 }));
+    body.position.y = 1.3;
     body.castShadow = true;
     const cap = new Mesh(c.own(new CylinderGeometry(0.22, 0.22, 0.3, 8)), colour(c, '#2d2140'));
-    cap.position.set(0.35, 2.0, 0);
+    cap.position.set(0.5, 2.9, 0);
     const handle = new Mesh(c.own(new TorusGeometry(0.35, 0.08, 6, 10)), colour(c, '#2d2140'));
-    handle.position.set(-0.3, 2.0, 0);
+    handle.position.set(-0.45, 2.9, 0);
     g.add(body, cap, handle);
-    g.position.set(-tx / 2 + (i - (n - 1) / 2) * 2.2 - 1.6, 0, 0.6);
+    g.position.set(-tx / 2 + (i - (n - 1) / 2) * 3.0 - 1.6, 0, 0.6);
     c.root.add(g);
-    canPlates.push(plate(c, `${v}`, 'q', g.position.x, 3.4, 0.9, D));
+    canPlates.push(plate(c, `${v}`, 'q', g.position.x, 4.0, 0.9, D));
     return g;
   });
   void total;
   const sp = sparkles(c);
   const levels = p.vals.map((_, i) => p.vals.slice(0, i + 1).reduce((s, v) => s + v, 0));
-  const run = p.total !== null ? levels.map((l, i) => plate(c, `${l}`, i === n - 1 ? 'win' : 'n', tx, 6.0, 0.9, 2.0)) : [];
-  const ask = p.total === null ? plate(c, '?', 'q', tx, 6.0, 0.9, 2.4) : null;
+  const run = p.total !== null ? levels.map((l, i) => plate(c, `${l}`, i === n - 1 ? 'win' : 'n', 0, 6.0, 0.9, 2.0)) : [];
+  const ask = p.total === null ? plate(c, '?', 'q', 0, 6.0, 0.9, 2.4) : null;
   const cap = p.total !== null && p.capBig ? p.capBig : niceMax(total);
   c.tick((a) => {
     lq.scale.y = 0.02;
     cans.forEach((g, i) => {
       const w0 = 0.1 + i * 0.28;
       const f = win(a.e, w0, w0 + 0.22);
-      const home = -tx / 2 + (i - (n - 1) / 2) * 2.2 - 1.6;
+      const home = -tx / 2 + (i - (n - 1) / 2) * 3.0 - 1.6;
       const { v, y } = arc(home, tx - 0.6, f, 3.2);
       g.position.set(p.total === null ? home : f > 0.98 ? home : v, p.total === null ? 0 : f > 0.98 ? 0 : y, 0.6); // after pouring a can returns to its place, empty
       g.rotation.z = p.total === null ? 0 : -Math.sin(Math.min(f * 1.5, 1) * Math.PI) * 1.1;
@@ -190,7 +190,7 @@ export function tank1(c: Ctx, p: Extract<BayPlan, { kind: 'tanks' }>) {
       fit(r, Math.max(win(a.e, 0.2 + i * 0.28, 0.3 + i * 0.28) - (last ? 0 : win(a.e, 0.42 + i * 0.28, 0.48 + i * 0.28)), 0.001));
     });
     if (ask) ask.scale.set(ask.userData.sx * (1 + 0.08 * Math.sin(a.t * 4)), ask.userData.sy * (1 + 0.08 * Math.sin(a.t * 4)), 1);
-    if (p.total !== null && a.ok && a.e > 0.92) sp.go(tx, 5.2, 0.9);
+    if (p.total !== null && a.ok && a.e > 0.92) sp.go(0, 5.2, 0.9);
   });
 }
 const niceMax = (v: number) => {
@@ -313,12 +313,12 @@ export function heapShare(c: Ctx, p: Extract<BayPlan, { kind: 'share' }>) {
   const H = Math.max(holders ?? 1, 1);
   const sol = solid(c);
   const mini = p.token === 'mini';
-  const items = counted(c, tokenGeo(p.token).scale(mini ? 2.1 : 1.8, mini ? 2.1 : 1.8, mini ? 2.1 : 1.8), sol, total);
+  const items = counted(c, tokenGeo(p.token).scale(mini ? 2.8 : 2.4, mini ? 2.8 : 2.4, mini ? 2.8 : 2.4), sol, total);
   c.expect = total;
   const crateG = c.own(crateGeo(2.6));
   const heap = (k: number) => {
     const ang = k * 2.399;
-    const r = 0.62 * Math.sqrt(k + 1);
+    const r = 0.8 * Math.sqrt(k + 1);
     return { x: -3.4 + Math.cos(ang) * r, z: Math.sin(ang) * r };
   };
   const cols = Math.min(H, 2);
@@ -351,11 +351,11 @@ export function heapShare(c: Ctx, p: Extract<BayPlan, { kind: 'share' }>) {
       let x = hp.x;
       let y = 0;
       let z = hp.z;
-      let sc = pop((a.enter * 2 - 0.1 - k * 0.012) / 0.5);
+      let sc = pop((a.enter * 2 - 0.1 - k * Math.min(0.012, 0.85 / Math.max(total, 1))) / 0.5);
       if (holders !== null && k < holders * per2) {
         const h = Math.floor(k / per2);
         const s = k % per2;
-        const f = ease((a.e * 3.2 - 0.3 - k * 0.07) / 0.7);
+        const f = ease((a.e * 3.2 - 0.3 - k * Math.min(0.07, 2.0 / total)) / 0.7);
         x += (bx(h) + slotX(s, per2) - x) * f;
         z += (bz(h) + slotZ(s, per2) - z) * f;
         y = Math.sin(f * Math.PI) * 3 + f * 0.25;

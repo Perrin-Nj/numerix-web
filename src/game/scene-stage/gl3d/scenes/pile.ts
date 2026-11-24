@@ -31,7 +31,7 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
   const sp = sparkles(c);
   const { a, b, c: third, mode, packed } = p;
   const groups: Group[] =
-    mode === 'add' ? [{ n: a, cx: -3.2, w: 5.0, from: false, crates: packed }, { n: b, cx: 3.2, w: 5.0, from: true, crates: packed }]
+    mode === 'add' ? [{ n: a, cx: -3.6, w: 5.6, from: false, crates: packed }, { n: b, cx: 3.6, w: 5.6, from: true, crates: packed }]
     : mode === 'sub' ? [{ n: a, cx: 0, w: 11, from: false, out: b }]
     : mode === 'pairs' ? [{ n: a, cx: 0, w: 10, from: false, pairs: true }]
     : mode === 'packs' ? [{ n: a, cx: -3.6, w: 5.6, from: false, crates: true }, ...(third ? [{ n: third, cx: 4.2, w: 4, from: true }] : [])]
@@ -51,11 +51,11 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
     // a crate group is n crates (packs mode) or, in a packed add, the packs of ten plus the loose rest
     const np = g.crates ? (packed ? Math.floor(g.n / PACK) : g.n) : 0;
     const nl = g.crates ? (packed ? g.n % PACK : 0) : g.n;
-    spots(np + nl, g.cx, 0.6, g.w, 3.4, np ? 1.6 : 1.5).forEach((s, k) => {
+    spots(np + nl, g.cx, 0.6, g.w, 5.6, np ? 2.4 : 2.2).forEach((s, k) => {
       const crate = k < np;
       items.push({
         x: s.x, z: s.z, from: g.from, crate,
-        sc: crate ? 1.7 : Math.max(0.7, Math.min(1.9, s.s * 1.7)) * (packed ? 0.8 : 1),
+        sc: crate ? 2.2 : Math.max(0.8, Math.min(3.4, s.s * 1.45)) * (packed ? 0.8 : 1),
         out: g.out !== undefined && k >= g.n - g.out,
         hole: g.hole !== undefined && k >= g.hole,
         idx: crate ? nCrate++ : nLoose++,
@@ -67,7 +67,9 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
   loose.mesh.count = nLoose;
   const crates = nCrate ? counted(c, crateGeo(1).scale(0.8, 0.8, 0.8), sol, nCrate) : null;
   const slots = mode === 'gap' ? counted(c, new CylinderGeometry(0.4, 0.4, 0.04, 14), colour(c, '#ffffff', { roughness: 0.9 }), items.length) : null;
+  if (slots) slots.mesh.userData.counted = false; // the slots are the floor marks, not counted objects
   const n = items.length;
+  c.expect = items.filter((i) => !i.hole || p.total !== null).length; // the missing ones of a gap appear at the reveal
   // the given numbers on plates (totals only at the reveal)
   if (mode === 'pairs') plate(c, `${a}`, 'n', 0, 3.4, 0.6);
   else if (mode === 'packs') {
@@ -77,16 +79,16 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
   } else if (mode === 'gap') {
     plate(c, `${a}`, 'q', 0, 3.4, 0.6);
     plate(c, `✓ ${b}`, 'n', 0, 2.4, 1.6, 0.9);
-  } else groups.forEach((g, gi) => plate(c, `${g.n}`, gi ? 'q' : 'n', g.cx, 3.1, 0.6));
+  } else groups.forEach((g, gi) => plate(c, `${g.n}`, gi ? 'q' : 'n', g.cx, 2.8, 0.6));
   if (mode === 'add') plate(c, '+', 'n', 0, 2.2, 0.6, 0.9);
   if (mode === 'sub' || mode === 'steps') plate(c, `− ${b}`, 'out', mode === 'sub' ? 4.6 : 0.2, 2.6, 1.2, 0.9);
   if (mode === 'add' && packed) plate(c, `×${PACK}`, 'q', -3.4, 2.2, 1.6, 0.9);
-  if (p.total !== null && mode !== 'pile') plate(c, `${p.total}`, 'win', 0, 4.6, 0.6, 1.3);
+  if (p.total !== null && mode !== 'pile') plate(c, `${p.total}`, 'win', 0, 5.8, 0.6, 1.5);
   let fired = false;
   c.tick((an) => {
     items.forEach((it) => {
       const slide = it.from ? 1 - ease(an.enter * 2 - 0.3) : 0; // the arriving group slides in from the right
-      const w = pop((an.enter * 2 - 0.15 - it.k * 0.02) / 0.5);
+      const w = pop((an.enter * 2 - 0.15 - it.k * Math.min(0.02, 0.85 / Math.max(n, 1))) / 0.5);
       let x = it.x + slide * 9;
       let y = 0;
       let z = it.z;
@@ -142,7 +144,7 @@ export function array(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
         const wave = Math.sin(stag(a.e, i * m + j, n * m, 0.1, 0.8, 0.2) * Math.PI) * 0.5;
         const dim = p.empty !== undefined && i * m + j >= n * m - p.empty;
         if (dim) inst.tint(i * m + j, 0.35, 0.35, 0.4);
-        inst.set(i * m + j, cx + ((j % k) - (k - 1) / 2) * sz * 1.05, 0.12 + wave, cz + (Math.floor(j / k) - (Math.ceil(m / k) - 1) / 2) * sz * 1.05, sz * 1.9 * pop((a.enter * 2 - 0.1 - i * 0.06 - j * 0.01) / 0.5));
+        inst.set(i * m + j, cx + ((j % k) - (k - 1) / 2) * sz * 1.05, 0.12 + wave, cz + (Math.floor(j / k) - (Math.ceil(m / k) - 1) / 2) * sz * 1.05, sz * 1.9 * pop((a.enter * 2 - 0.1 - i * Math.min(0.06, 0.8 / n) - j * 0.01) / 0.5));
       }
     }
     inst.commit();

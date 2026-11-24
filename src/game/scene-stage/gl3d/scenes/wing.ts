@@ -34,7 +34,7 @@ export function wing(c: Ctx, p: Extract<BayPlan, { kind: 'wing' }>) {
   }
   const base = mesh(c, new BoxGeometry(11, 0.2, 1.2), colour(c, '#5b4f78'), false);
   base.position.set(0, 0.1, 0.6);
-  const totalTag = p.total !== null ? plate(c, `= ${p.total}`, 'win', 0, 6.4, 0.8, 1.3) : null;
+  const totalTag = p.total !== null ? plate(c, `= ${p.total}`, 'win', 0, 0.3, 2.4, 1.6) : null; // in front of the array, under the columns' own numbers
   let fired = false;
   c.tick((a) => {
     panels.forEach(({ g, inst, d }, w) => {

@@ -34,17 +34,17 @@ export function chain(c: Ctx, p: Extract<BayPlan, { kind: 'chain' }>) {
   });
   p.vals.forEach((v, k) => plate(c, `${v}`, 'n', pos[k]!.x, pos[k]!.y + 1.2, 0.4, 0.9));
   if (stepOnly) for (let k = 0; k < n - 1; k++) plate(c, '?', 'q', pos[k]!.x, pos[k]!.y + 1.2, 0.4, 0.9);
-  plate(c, '?', 'q', pos[n - 1]!.x, pos[n - 1]!.y + 1.2, 0.4, 0.9);
+  if (p.next === null) plate(c, '?', 'q', pos[n - 1]!.x, pos[n - 1]!.y + 1.2, 0.4, 0.9); // the blank is replaced by the answer at the reveal
   if (stepOnly) for (let k = 0; k < n - 1; k++) plate(c, `+${p.step}`, 'out', (pos[k]!.x + pos[k + 1]!.x) / 2, (pos[k]!.y + pos[k + 1]!.y) / 2 - 0.5, 0.6, 0.9);
   const tags = p.next !== null ? plate(c, `${p.next}`, 'win', pos[n - 1]!.x, pos[n - 1]!.y + 1.2, 0.5, 1.2) : null;
   const steps = p.rule && p.next !== null ? p.vals.concat(p.next).slice(1).map((v, k) => plate(c, `${v >= p.vals.concat(p.next!)[k]! ? '+' : '−'}${Math.abs(v - p.vals.concat(p.next!)[k]!)}`, 'q', (pos[k]!.x + pos[k + 1]!.x) / 2, (pos[k]!.y + pos[k + 1]!.y) / 2 - 0.5, 0.6, 0.7)) : [];
   const sp = sparkles(c);
   let fired = false;
   c.tick((a) => {
-    for (let k = 0; k < n - 1; k++) stars.set(k, pos[k]!.x, pos[k]!.y - 0.5 + Math.sin(a.t * 1.6 + k) * 0.1, 0.4, pop((a.enter * 2 - 0.15 - k * 0.15) / 0.5) * 1.5, a.t * 0.5 + k);
+    for (let k = 0; k < n - 1; k++) stars.set(k, pos[k]!.x, pos[k]!.y - 0.5 + Math.sin(a.t * 1.6 + k) * 0.1, 0.4, pop((a.enter * 2 - 0.15 - k * 0.15) / 0.5) * 2.4, a.t * 0.5 + k);
     stars.commit();
     const f = ease(a.e * 1.6 - 0.3);
-    ghost.scale.setScalar(Math.max(pop(a.enter * 2 - 0.2 - 0.15 * (n - 1)), 0.001) * 1.5 * (1 + f * 0.1));
+    ghost.scale.setScalar(Math.max(pop(a.enter * 2 - 0.2 - 0.15 * (n - 1)), 0.001) * 2.4 * (1 + f * 0.1));
     ghost.position.y = pos[n - 1]!.y - 0.5 + Math.sin(a.t * 1.6) * 0.1;
     (ghost.material as import('three').MeshStandardMaterial).opacity = MathUtils.lerp(0.3, 1, f);
     beams.forEach((b, k) => (b.scale.x = b.scale.y = 1 + 0.5 * Math.sin(a.t * 4 - k)));
@@ -80,7 +80,7 @@ export function cols(c: Ctx, p: Extract<BayPlan, { kind: 'cols' }>) {
   const sp = sparkles(c);
   let fired = false;
   c.tick((a) => {
-    items.forEach((it) => inst.set(it.k, it.x, it.y + Math.sin(stag(a.e, it.k, items.length, 0.1, 0.8) * Math.PI) * 0.5, it.z, sz * 1.6 * pop((a.enter * 2 - 0.1 - it.k * 0.02) / 0.5)));
+    items.forEach((it) => inst.set(it.k, it.x, it.y + Math.sin(stag(a.e, it.k, items.length, 0.1, 0.8) * Math.PI) * 0.5, it.z, sz * 2.4 * pop((a.enter * 2 - 0.1 - it.k * Math.min(0.02, 0.85 / Math.max(items.length, 1))) / 0.5)));
     inst.commit();
     if (!fired && a.ok && a.e > 0.7) {
       fired = true;

@@ -54,15 +54,64 @@ export function tanks(c: Ctx, p: P<'tanks'>) {
   });
 }
 
-export function tags(c: Ctx, p: P<'tags'>) {
+/** Cards with long texts (times, sums, rooms, descriptions): one row per card, the object at the left, its text on a wide plate right of it, the partner text further right; the reveal slides the rows into rank order. */
+function tagsList(c: Ctx, p: P<'tags'>) {
+  const n = p.labels.length;
   const rockety = p.token === 'mini';
-  const geo = c.own(rockety ? rocketGeo() : tokenGeo(p.token).scale(2.4, 2.4, 2.4));
+  const geo = c.own(rockety ? rocketGeo().scale(0.5, 0.5, 0.5) : tokenGeo(p.token).scale(1.7, 1.7, 1.7));
+  const sol = solid(c);
+  const gap = 2.5;
+  const yOf = (i: number) => 1.4 + (n - 1 - i) * gap; // rows stack upwards: a list on a standing board reads the same on every screen
+  const board = new Mesh(c.own(new BoxGeometry(17, n * gap + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: 0.55, roughness: 0.9 }));
+  board.position.set(0, (n * gap + 0.8) / 2 - 0.2, -0.6);
+  c.root.add(board);
+  const sp = sparkles(c);
+  const rows = p.labels.map((t, i) => {
+    const m = new Mesh(geo, sol);
+    m.castShadow = true;
+    m.position.set(-7.0, yOf(i) - 0.5, 0.2);
+    c.root.add(m);
+    const lab = plate(c, t, p.win === i ? 'win' : 'q', -1.6, yOf(i), 0.6, 1.25, 26);
+    const par = p.pair?.[i] ? plate(c, `= ${p.pair[i]}`, 'win', 5.0, yOf(i), 0.6, 1.25, 26) : null;
+    const rk = p.rank && !p.pair?.[i] ? plate(c, `${p.rank[i]! + 1}`, 'win', -8.4, yOf(i), 0.6, 1.25) : null;
+    return { m, lab, par, rk, to: p.rank ? yOf(p.rank[i]!) : yOf(i) };
+  });
+  const ansTag = p.ans !== null && p.ans !== undefined ? plate(c, `${p.ans}`, 'win', 0, yOf(0) + gap, 0.6, 1.5) : null;
+  let fired = false;
+  c.tick((a) => {
+    rows.forEach((r, i) => {
+      const y = yOf(i) + (r.to - yOf(i)) * ease(a.e * 1.6);
+      r.m.position.set(-7.0, y - 0.5, 0.2);
+      r.m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.1 - i * 0.15) / 0.5), 0.001));
+      r.lab.position.set(-1.6, y, 0.6);
+      if (r.par) {
+        r.par.position.set(5.0, y, 0.6);
+        fit(r.par, ease(a.e * 2 - 0.5 - i * 0.12));
+      }
+      if (r.rk) {
+        r.rk.position.set(-8.4, y, 0.6);
+        fit(r.rk, ease(a.e * 2 - 0.4 - i * 0.12));
+      }
+    });
+    if (ansTag) fit(ansTag, ease(a.e * 2 - 0.9));
+    if (!fired && a.ok && a.e > 0.7 && (p.rank || p.pair)) {
+      fired = true;
+      sp.go(0, yOf(0), 0.6);
+    }
+  });
+}
+
+export function tags(c: Ctx, p: P<'tags'>) {
+  if (p.labels.some((l) => l.length > 11) || (p.pair ?? []).some((l) => l.length > 11)) return tagsList(c, p);
+  const rockety = p.token === 'mini';
+  const geo = c.own(rockety ? rocketGeo() : tokenGeo(p.token).scale(3.2, 3.2, 3.2));
   const sol = solid(c);
   const flameMat = c.own(new MeshBasicMaterial({ color: PAL.amber, blending: AdditiveBlending, transparent: true }));
   const flameGeo = c.own(new ConeGeometry(0.3, 1.2, 8));
   const n = p.labels.length;
-  const gap = Math.min(3.4, 9 / n);
+  const gap = Math.min(4.6, 12 / n);
   const x = (i: number) => (i - (n - 1) / 2) * gap;
+  const top = rockety ? (n > 3 ? 5.8 : 7.6) : 3.4; // the digit sits just above its own object
   const sp = sparkles(c);
   const items = p.labels.map((t, i) => {
     const g = new Group();
@@ -81,7 +130,7 @@ export function tags(c: Ctx, p: P<'tags'>) {
       line.position.set(x(i), 0.6, 1.5);
       c.root.add(line);
     }
-    return { g, f, to, extra, line, tag: plate(c, t, p.win === i ? 'win' : 'q', x(i), 4.8, 0.6), lit: p.win === i };
+    return { g, f, to, extra, line, tag: plate(c, t, p.win === i ? 'win' : 'q', x(i), top + (n > 3 && p.labels.some((l) => l.length > 8) ? (Math.min(i, n - 1 - i) % 2) * 1.8 : 0), 0.6, 1.7), lit: p.win === i };
   });
   if (p.win !== null) {
     const l = new PointLight('#ffe29a', 30, 9);
@@ -97,11 +146,11 @@ export function tags(c: Ctx, p: P<'tags'>) {
       const px = MathUtils.lerp(x(i), it.to, ease(a.e * 1.6));
       const up = it.lit ? ease(a.e * 2) : 0;
       it.g.position.set(px, up * 0.9 + Math.sin(a.t * 1.3 + i) * 0.03, 0.6);
-      it.g.scale.setScalar(grow * (rockety ? (n > 3 ? 0.95 : 1.35) : 1));
+      it.g.scale.setScalar(grow * (rockety ? (n > 3 ? 1.5 : 2.0) : 1.5));
       it.g.rotation.y = Math.sin(a.t * 0.4 + i) * 0.1;
       it.f.visible = it.lit && up > 0.05;
       it.f.scale.set(1, Math.max(up * (0.85 + 0.15 * Math.sin(a.t * 30)), 0.001), 1);
-      it.tag.position.set(px, it.lit ? 5.5 : 4.8, 0.6);
+      it.tag.position.set(px, (it.lit ? top + 0.7 : top) + (n > 3 && p.labels.some((l) => l.length > 8) ? (Math.min(i, n - 1 - i) % 2) * 1.8 : 0), 0.6);
       const f2 = ease(a.e * 2 - 0.5 - i * 0.12);
       if (it.extra) {
         it.extra.position.x = px;
