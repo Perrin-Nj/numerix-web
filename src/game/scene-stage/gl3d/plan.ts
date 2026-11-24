@@ -8,12 +8,12 @@ export type BayPlan =
   | { kind: 'tanks'; vals: number[]; capSmall: number; total: number | null; capBig: number | null }
   | { kind: 'tags'; token: Token; labels: string[]; win: number | null; rank: number[] | null; pair: string[] | null; right?: string[] | null; pairTo?: number[] | null; ans?: number | null }
   | { kind: 'share'; token: Token; deal: boolean; holder: string; a: number; b: number; holders: number | null; left: number | null }
-  | { kind: 'pile'; mode: 'add' | 'sub' | 'pile' | 'pairs' | 'packs' | 'steps' | 'gap'; token: Token; a: number; b: number; c: number; packed: boolean; total: number | null }
+  | { kind: 'pile'; mode: 'add' | 'sub' | 'pile' | 'pairs' | 'packs' | 'steps' | 'gap'; token: Token; a: number; b: number; c: number; packed: boolean; total: number | null; est?: string | null }
   | { kind: 'cols'; token: Token; vals: number[]; hideLast?: boolean }
   | { kind: 'route'; mode: 'route' | 'remain' | 'two'; token: Token; a: number; b: number; ans: number | null; /** reveal of a rounding question: the legs rounded to `step` and the rounded answer */ rnd: { a: number; b: number; step: number; est: boolean } | null }
   | { kind: 'span'; hours: number; lenH: number; start: string; end: string | null; hops: string[]; msgs: number; every: number; total: string | null; token: Token; /** conversion questions: the span in hours and in minutes (b given at the question only when bGiven) */ conv: { a: string; b: string; bGiven: boolean } | null; /** arrival clock of a start + duration question, reveal only */ arrive: string | null }
   | { kind: 'gauge'; mode: 'add' | 'sub' | 'steps' | 'two' | 'cmp'; a: number; b: number; c: number; cap: number; end: number | null; label: string | null }
-  | { kind: 'wing'; dims: { rows: number; cols: number }[]; broken: number; total: number | null; sat: boolean }
+  | { kind: 'wing'; dims: { rows: number; cols: number }[]; broken: number; total: number | null; sat: boolean; /** the estimate ("≈ 100") the question asks for, reveal only */ est?: string | null }
   | { kind: 'chain'; token: Token; vals: number[]; next: number | null; rule: boolean; step: number | null }
   | { kind: 'bars'; style: 'stack' | 'stairs' | 'thermo' | 'scale'; token: Token; pict: boolean; ghost?: boolean; next?: number | null; items: { label: string; v: number; token?: Token }[]; max: number; ans: number | null }
   | { kind: 'values'; mode: 'sum' | 'more' | 'take'; pieces: { token: Token; coins: number }[]; x: number; ans: number | null }
@@ -80,7 +80,7 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     const [gm = '', ...rest] = x.split('.');
     const cols = scene.values.cols;
     const rows = scene.values.rows;
-    if (gm === 'panels') return cols && rows && cols <= 12 && rows <= 12 ? { kind: 'wing', dims: [{ rows, cols }], broken: 0, total: R ? rows * cols : null, sat: false } : null;
+    if (gm === 'panels') return cols && rows && cols <= 12 && rows <= 12 ? { kind: 'wing', dims: [{ rows, cols }], broken: 0, total: R ? rows * cols : null, sat: false, est: R && scene.shown?.startsWith('≈') ? scene.shown : null } : null;
     if (gm !== 'path' && gm !== 'count' && gm !== 'ring' && gm !== 'rover') return null;
     const cells = ((scene.visual?.data as { cells?: { x: number; y: number; label?: { fr?: string; en?: string } }[] } | undefined)?.cells ?? []).slice(0, 12).map((c) => ({ x: c.x, y: c.y, label: c.label?.[locale] ?? '' }));
     if (!cols || !rows || cols > 6 || rows > 6 || !cells.length || cells.some((c) => c.x < 1 || c.y < 1 || c.x > cols || c.y > rows)) return null;
@@ -119,7 +119,7 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     if (!dims || dims.length > 3 || dims.some((d) => d.rows < 1 || d.cols < 1 || d.rows > 12 || d.cols > 12)) return null;
     const broken = x === 'broken' ? n2 : 0;
     const total = dims.reduce((sum, d) => sum + d.rows * d.cols, 0) - broken;
-    return { kind: 'wing', dims, broken, total: R ? total : null, sat };
+    return { kind: 'wing', dims, broken, total: R ? total : null, sat, est: R && scene.shown?.startsWith('≈') ? scene.shown : null };
   }
   if (mode === 'gauge' && x === 'bars') {
     const bars = (scene.visual?.data as { bars?: { value: number }[] } | undefined)?.bars ?? [];
@@ -163,7 +163,7 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     if (m === 'steps' && (!c || c > 70)) return null;
     if (m === 'gap' && a > 24) return null;
     const total = m === 'add' ? a + b : m === 'sub' ? a - b : m === 'pairs' ? a * 2 : m === 'packs' ? a * b + c : m === 'steps' ? a - b + c : a;
-    return { kind: 'pile', mode: m, token: tokenOf(g), a, b: m === 'pile' || m === 'pairs' ? 0 : b, c, packed, total: R ? total : null };
+    return { kind: 'pile', mode: m, token: tokenOf(g), a, b: m === 'pile' || m === 'pairs' ? 0 : b, c, packed, total: R ? total : null, est: R && scene.shown?.startsWith('≈') ? scene.shown : null };
   }
   if (mode === 'hop' && (x === 'route' || x === 'route-remain' || x === 'two')) {
     const [n0 = 0, n1 = 0] = N;

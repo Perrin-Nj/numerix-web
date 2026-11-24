@@ -102,7 +102,7 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
   if (mode === 'add') plate(c, '+', 'n', 0, 2.2, 0.6, 0.9);
   if (mode === 'sub' || mode === 'steps') plate(c, `− ${b}`, 'out', mode === 'sub' ? 3.1 : 0.2, 2.6, 1.2, 0.9);
   if (mode === 'add' && packed) plate(c, `×${PACK}`, 'q', -3.4, 2.2, 1.6, 0.9);
-  if (p.total !== null && mode !== 'pile') plate(c, `${mode === 'gap' ? a - b : p.total}`, 'win', mode === 'sub' ? -3.1 : 0, mode === 'sub' ? 3.0 : 5.8, 0.6, 1.5);
+  if (p.total !== null && mode !== 'pile') plate(c, p.est ?? `${mode === 'gap' ? a - b : p.total}`, 'win', mode === 'sub' ? -3.1 : 0, mode === 'sub' ? 3.0 : 5.8, 0.6, 1.5);
   let fired = false;
   c.tick((an) => {
     items.forEach((it) => {
