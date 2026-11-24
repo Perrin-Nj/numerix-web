@@ -150,6 +150,13 @@ export function tank1(c: Ctx, p: Extract<BayPlan, { kind: 'tanks' }>) {
   const lq = new Mesh(liq, colour(c, '#4aa8ff', { emissive: 0.25, roughness: 0.3 }));
   const gl = new Mesh(glass, colour(c, '#d9f3ff', { opacity: 0.3, roughness: 0.05 }));
   tg.add(fm, lq, gl);
+  [0.25, 0.5, 0.75, 1].forEach((q) => {
+    const t = new Mesh(c.own(new BoxGeometry(1.0, 0.05, 0.05)), colour(c, '#ffffff', { emissive: 0.6 }));
+    t.position.set(0, 2.94 * q, 0.9);
+    t.scale.x = q === 0.5 || q === 1 ? 1.5 : 1;
+    tg.add(t);
+  });
+  const SP = 3.9; // can spacing: a two digit plate over a can is about this wide at the largest stage
   const tx = n * 1.6 + 1.2;
   tg.position.set(tx, 0, 0);
   c.root.add(tg);
@@ -159,29 +166,29 @@ export function tank1(c: Ctx, p: Extract<BayPlan, { kind: 'tanks' }>) {
     const body = new Mesh(c.own(new BoxGeometry(2.1, 2.6, 1.4)), colour(c, COL[i % 4]!, { roughness: 0.5 }));
     body.position.y = 1.3;
     body.castShadow = true;
-    const cap = new Mesh(c.own(new CylinderGeometry(0.22, 0.22, 0.3, 8)), colour(c, '#2d2140'));
-    cap.position.set(0.5, 2.9, 0);
-    const handle = new Mesh(c.own(new TorusGeometry(0.35, 0.08, 6, 10)), colour(c, '#2d2140'));
-    handle.position.set(-0.45, 2.9, 0);
-    g.add(body, cap, handle);
-    g.position.set(-tx / 2 + (i - (n - 1) / 2) * 3.0 - 1.6, 0, 0.6);
+    const lid = new Mesh(c.own(new BoxGeometry(2.3, 0.22, 1.6)), colour(c, '#2d2140'));
+    lid.position.y = 2.7;
+    g.add(body, lid);
+    g.position.set(-tx / 2 + (i - (n - 1) / 2) * SP - 1.6, 0, 0.6);
     c.root.add(g);
-    canPlates.push(plate(c, `${v}`, 'q', g.position.x, 4.0, 0.9, D));
+    const cp = plate(c, `${v}`, 'q', g.position.x, 4.0, 0.9, D * 0.62);
+    cp.userData.fixed = true; // a number stays over its own can
+    canPlates.push(cp);
     return g;
   });
   void total;
   const sp = sparkles(c);
   const levels = p.vals.map((_, i) => p.vals.slice(0, i + 1).reduce((s, v) => s + v, 0));
-  const run = p.total !== null ? levels.map((l, i) => plate(c, `${l}`, i === n - 1 ? 'win' : 'n', 0, 6.0, 0.9, 2.0)) : [];
+  const run = p.total !== null ? levels.map((l, i) => plate(c, `${l}`, i === n - 1 ? 'win' : 'n', 0, 7.4, 0.9, 2.0)) : [];
   run.forEach((r) => (r.userData.seq = true));
-  const ask = p.total === null ? plate(c, '?', 'q', 0, 6.0, 0.9, 2.4) : null;
+  const ask = p.total === null ? plate(c, '?', 'q', 0, 7.4, 0.9, 2.4) : null;
   const cap = p.total !== null && p.capBig ? p.capBig : niceMax(total);
   c.tick((a) => {
     lq.scale.y = 0.02;
     cans.forEach((g, i) => {
       const w0 = 0.1 + i * 0.28;
       const f = win(a.e, w0, w0 + 0.22);
-      const home = -tx / 2 + (i - (n - 1) / 2) * 3.0 - 1.6;
+      const home = -tx / 2 + (i - (n - 1) / 2) * SP - 1.6;
       const { v, y } = arc(home, tx - 0.6, f, 3.2);
       g.position.set(p.total === null ? home : f > 0.98 ? home : v, p.total === null ? 0 : f > 0.98 ? 0 : y, 0.6); // after pouring a can returns to its place, empty
       g.rotation.z = p.total === null ? 0 : -Math.sin(Math.min(f * 1.5, 1) * Math.PI) * 1.1;
