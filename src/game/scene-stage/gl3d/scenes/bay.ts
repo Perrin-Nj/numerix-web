@@ -1,5 +1,5 @@
 // The rocket bay scenes: glass tanks (gauge bars), numbered rockets (tag rows) and a counted share into crates.
-import { AdditiveBlending, BoxGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight } from 'three';
+import { AdditiveBlending, SphereGeometry, BoxGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight } from 'three';
 import type { Ctx } from '../engine';
 import { crateGeo, rocketGeo, tankFrameGeo, tokenGeo } from '../geo';
 import { PAL, colour, counted, ease, fit, plate, pop, solid, sparkles } from '../kit';
@@ -60,20 +60,22 @@ function tagsList(c: Ctx, p: P<'tags'>) {
   const rockety = p.token === 'mini';
   const geo = c.own(rockety ? rocketGeo().scale(0.5, 0.5, 0.5) : tokenGeo(p.token).scale(1.7, 1.7, 1.7));
   const sol = solid(c);
-  const gap = 2.5;
+  const xf = (c.aspect ?? 1.7) < 1.15 ? 0.6 : 1; // narrow stage: the columns of the list come closer
+  const wrapN = xf < 1 ? 16 : 26;
+  const gap = 3.0 + 0.9 * (Math.max(...[...p.labels, ...(p.pair ?? [])].map((t) => Math.ceil(t.length / wrapN)), 1) - 1);
   const yOf = (i: number) => 1.4 + (n - 1 - i) * gap; // rows stack upwards: a list on a standing board reads the same on every screen
-  const board = new Mesh(c.own(new BoxGeometry(17, n * gap + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: 0.55, roughness: 0.9 }));
+  const board = new Mesh(c.own(new BoxGeometry(17 * xf, n * gap + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: 0.55, roughness: 0.9 }));
   board.position.set(0, (n * gap + 0.8) / 2 - 0.2, -0.6);
   c.root.add(board);
   const sp = sparkles(c);
   const rows = p.labels.map((t, i) => {
     const m = new Mesh(geo, sol);
     m.castShadow = true;
-    m.position.set(-7.0, yOf(i) - 0.5, 0.2);
+    m.position.set(-7.0 * xf, yOf(i) - 0.5, 0.2);
     c.root.add(m);
-    const lab = plate(c, t, p.win === i ? 'win' : 'q', -1.6, yOf(i), 0.6, 1.25, 26);
-    const par = p.pair?.[i] ? plate(c, `= ${p.pair[i]}`, 'win', 5.0, yOf(i), 0.6, 1.25, 26) : null;
-    const rk = p.rank && !p.pair?.[i] ? plate(c, `${p.rank[i]! + 1}`, 'win', -8.4, yOf(i), 0.6, 1.25) : null;
+    const lab = plate(c, t, p.win === i ? 'win' : 'q', -1.6 * xf, yOf(i), 0.6, 1.25, wrapN);
+    const par = p.pair?.[i] ? plate(c, `= ${p.pair[i]}`, 'win', 5.0 * xf, yOf(i), 0.6, 1.25, wrapN) : null;
+    const rk = p.rank && !p.pair?.[i] ? plate(c, `${p.rank[i]! + 1}`, 'win', -8.4 * xf, yOf(i), 0.6, 1.25) : null;
     return { m, lab, par, rk, to: p.rank ? yOf(p.rank[i]!) : yOf(i) };
   });
   const ansTag = p.ans !== null && p.ans !== undefined ? plate(c, `${p.ans}`, 'win', 0, yOf(0) + gap, 0.6, 1.5) : null;
@@ -81,15 +83,15 @@ function tagsList(c: Ctx, p: P<'tags'>) {
   c.tick((a) => {
     rows.forEach((r, i) => {
       const y = yOf(i) + (r.to - yOf(i)) * ease(a.e * 1.6);
-      r.m.position.set(-7.0, y - 0.5, 0.2);
+      r.m.position.set(-7.0 * xf, y - 0.5, 0.2);
       r.m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.1 - i * 0.15) / 0.5), 0.001));
-      r.lab.position.set(-1.6, y, 0.6);
+      r.lab.position.set(-1.6 * xf, y, 0.6);
       if (r.par) {
-        r.par.position.set(5.0, y, 0.6);
+        r.par.position.set(5.0 * xf, y, 0.6);
         fit(r.par, ease(a.e * 2 - 0.5 - i * 0.12));
       }
       if (r.rk) {
-        r.rk.position.set(-8.4, y, 0.6);
+        r.rk.position.set(-8.4 * xf, y, 0.6);
         fit(r.rk, ease(a.e * 2 - 0.4 - i * 0.12));
       }
     });
@@ -101,7 +103,80 @@ function tagsList(c: Ctx, p: P<'tags'>) {
   });
 }
 
+/** A match (relie): the source cards in a left column, the partner cards in a right column, equal rows; at the reveal a connector grows from each source to its partner and each pair takes its own colour. */
+function matchBoard(c: Ctx, p: P<'tags'>) {
+  const n = p.labels.length;
+  const right = p.right!;
+  const lines = Math.max(...[...p.labels, ...right].map((t) => Math.ceil(t.length / ((c.aspect ?? 1.7) < 1.15 ? 11 : 14))), 1);
+  const rowH = 3.2 + 1.1 * (lines - 1); // taller rows for longer cards: the plates keep their legible size, so the rows must grow
+  const yOf = (i: number) => (n - 1 - i) * rowH - ((n - 1) * rowH) / 2; // local to the board, which leans back so its plane is square to the camera: equal depth, one x per column
+  const narrow = (c.aspect ?? 1.7) < 1.15; // a tall narrow stage: closer columns, no icons
+  const LX = narrow ? -3.3 : -5.2;
+  const RX = narrow ? 3.3 : 5.2;
+  const g = new Group();
+  g.rotation.x = -0.555;
+  g.position.set(0, (n * rowH) / 2 + 0.6, 0);
+  c.root.add(g);
+  const COL = ['#ff8a5c', '#4fd1c5', '#a58bff', '#ffd166', '#6bbf4a', '#ff8fb1'];
+  const board = new Mesh(c.own(new BoxGeometry(narrow ? 11.5 : 17.5, n * rowH + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: 0.55, roughness: 0.9 }));
+  board.position.set(0, 0, -0.6);
+  g.add(board);
+  const geo = c.own(tokenGeo(p.token).scale(1.6, 1.6, 1.6));
+  const sol = solid(c);
+  const sp = sparkles(c);
+  const left = p.labels.map((t, i) => {
+    const m = new Mesh(geo, sol);
+    m.position.set(LX - 3.6, yOf(i) - 0.5, 0.2);
+    m.visible = !narrow;
+    g.add(m);
+    const pl = plate(c, t, 'q', LX, yOf(i), 0.6, 1.25, narrow ? 11 : 14);
+    g.add(pl);
+    return pl;
+  });
+  const rightP = right.map((t, j) => {
+    const pl = plate(c, t, 'q', RX, yOf(j), 0.6, 1.25, narrow ? 11 : 14);
+    g.add(pl);
+    return pl;
+  });
+  c.cols = { left, right: rightP };
+  const links = (p.pairTo ?? []).map((j, i) => {
+    const col = COL[i % COL.length]!;
+    const bar = new Mesh(c.own(new BoxGeometry(1, 0.22, 0.22)), colour(c, col, { emissive: 0.6 }));
+    const dot = (x: number, y: number) => {
+      const d = new Mesh(c.own(new SphereGeometry(0.34, 10, 8)), colour(c, col, { emissive: 0.5 }));
+      d.position.set(x, y, 0.7);
+      g.add(d);
+      return d;
+    };
+    g.add(bar);
+    return { bar, i, j, d1: dot(LX + (narrow ? 1.5 : 2.2), yOf(i)), d2: dot(RX - (narrow ? 1.5 : 2.2), yOf(j)) };
+  });
+  let fired = false;
+  c.tick((a) => {
+    left.forEach((l, i) => fit(l, ease(a.enter * 2 - 0.1 - i * 0.12)));
+    rightP.forEach((r, j) => fit(r, ease(a.enter * 2 - 0.2 - j * 0.12)));
+    links.forEach((k) => {
+      const f = ease(a.e * 2.2 - 0.2 - k.i * 0.25);
+      const x0 = LX + (narrow ? 1.5 : 2.2);
+      const x1 = RX - (narrow ? 1.5 : 2.2);
+      const y0 = yOf(k.i);
+      const y1 = yOf(k.j);
+      const len = Math.hypot(x1 - x0, y1 - y0) * f;
+      k.bar.visible = f > 0.01;
+      k.bar.scale.x = Math.max(len, 0.001);
+      k.bar.rotation.z = Math.atan2(y1 - y0, x1 - x0);
+      k.bar.position.set(x0 + ((x1 - x0) * f) / 2, y0 + ((y1 - y0) * f) / 2, 0.7);
+      k.d1.visible = k.d2.visible = f > 0.01;
+    });
+    if (!fired && a.ok && links.length && a.e > 0.85) {
+      fired = true;
+      sp.go(0, yOf(0), 0.7);
+    }
+  });
+}
+
 export function tags(c: Ctx, p: P<'tags'>) {
+  if (p.right) return matchBoard(c, p);
   if (p.labels.some((l) => l.length > 11) || (p.pair ?? []).some((l) => l.length > 11)) return tagsList(c, p);
   const rockety = p.token === 'mini';
   const geo = c.own(rockety ? rocketGeo() : tokenGeo(p.token).scale(3.2, 3.2, 3.2));

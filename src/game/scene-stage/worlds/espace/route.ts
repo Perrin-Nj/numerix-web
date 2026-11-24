@@ -277,7 +277,7 @@ export function plates(q: RawQuestion, lang: 'fr' | 'en') {
   if (it) {
     const pair = it.left.map((l) => it.right.find((r) => q.answer.pairs?.some(([a, b]) => a === l.id && b === r.id))?.text[lang] ?? '');
     const v = pair.map(first);
-    return { t: it.left.map((x) => x.text[lang]), rank: v.some(Number.isNaN) ? v.map((_, i) => i) : rankBy(v), pair, win: -1 };
+    return { t: it.left.map((x) => x.text[lang]), rank: v.some(Number.isNaN) ? v.map((_, i) => i) : rankBy(v), pair, win: -1, right: it.right.map((x) => x.text[lang]) };
   }
   const ch = q.choices ?? [];
   if (!ch.length || ch.some((c) => Number.isNaN(first(c.text[lang])))) return null;

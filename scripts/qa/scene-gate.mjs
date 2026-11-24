@@ -39,7 +39,7 @@ if (ai > 0) {
           bad++;
           const a = v.align ?? {};
           (res[id] ??= { pass: true, reasons: [] }).pass = false;
-          res[id].reasons.push(`align: ${ph === 'q' ? 'question' : 'reveal'} ${vp} cx=${a.cx} fill=${a.widthFrac}/${a.heightFrac} overlap=${a.overlaps} clip=${a.clipped} drawn=${a.drawn}/${a.expect} font=${a.minFont}${v.scrollX ? ' hscroll' : ''}`);
+          res[id].reasons.push(`align: ${ph === 'q' ? 'question' : 'reveal'} ${vp} cx=${a.cx} fill=${a.widthFrac}/${a.heightFrac} overlap=${a.overlaps} clip=${a.clipped} drawn=${a.drawn}/${a.expect} font=${a.minFont}${a.cols && !a.cols.ok ? ' columns-misaligned' : ''}${v.scrollX ? ' hscroll' : ''}`);
         }
       }
     }

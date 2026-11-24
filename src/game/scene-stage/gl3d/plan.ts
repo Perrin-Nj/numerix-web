@@ -6,7 +6,7 @@ import { worldPlan } from './plan-world';
 
 export type BayPlan =
   | { kind: 'tanks'; vals: number[]; capSmall: number; total: number | null; capBig: number | null }
-  | { kind: 'tags'; token: Token; labels: string[]; win: number | null; rank: number[] | null; pair: string[] | null; ans?: number | null }
+  | { kind: 'tags'; token: Token; labels: string[]; win: number | null; rank: number[] | null; pair: string[] | null; right?: string[] | null; pairTo?: number[] | null; ans?: number | null }
   | { kind: 'share'; token: Token; deal: boolean; holder: string; a: number; b: number; holders: number | null; left: number | null }
   | { kind: 'pile'; mode: 'add' | 'sub' | 'pile' | 'pairs' | 'packs' | 'steps' | 'gap'; token: Token; a: number; b: number; c: number; packed: boolean; total: number | null }
   | { kind: 'cols'; token: Token; vals: number[]; hideLast?: boolean }
@@ -49,6 +49,14 @@ export function nextOf(a: number[]): number | null {
   const dd = d.slice(1).map((x, k) => x - d[k]!);
   if (dd.every((x) => x === dd[0])) return a[a.length - 1]! + d[d.length - 1]! + dd[0]!;
   return null;
+}
+/** A match question: the right column as the child sees it, and (at the reveal) which right card is each left card's partner. */
+export function matchCols(p: { t?: string[]; pair?: string[]; right?: string[] }, R: boolean): { right: string[] | null; pairTo: number[] | null } {
+  const right = p.right && p.right.length === p.t?.length && p.right.length >= 2 ? p.right : null;
+  if (!right) return { right: null, pairTo: null };
+  const used = new Set<number>();
+  const pairTo = R && p.pair?.length === right.length ? p.pair.map((x) => { const j = right.findIndex((r, k) => r === x && !used.has(k)); if (j >= 0) used.add(j); return j; }) : null;
+  return { right, pairTo: pairTo && pairTo.every((j) => j >= 0) ? pairTo : null };
 }
 const niceMax = (v: number) => {
   const m = 10 ** Math.floor(Math.log10(Math.max(v, 1)));
@@ -121,7 +129,7 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     return { kind: 'tanks', vals, capSmall: niceMax(Math.max(...vals)), total: R ? total : null, capBig: R ? niceMax(total) : null };
   }
   if (mode === 'tags') {
-    let p = scene.visual?.kind === 'plates' ? (scene.visual.data as { t?: string[]; rank?: number[]; win?: number; pair?: string[] }) : null;
+    let p = scene.visual?.kind === 'plates' ? (scene.visual.data as { t?: string[]; rank?: number[]; win?: number; pair?: string[]; right?: string[] }) : null;
     if (!p) {
       // painted numbers: the plates are the bound numbers; they sort by value at the reveal
       const painted = N.filter((_, k) => scene.spec.bind[`n${k}`] !== undefined);
@@ -129,7 +137,7 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     }
     if (!p.t?.length || p.t.length > 6) return null;
     const win = p.win !== undefined && p.win >= 0 ? p.win : null;
-    return { kind: 'tags', token: tokenOf(g), labels: p.t, win: R ? win : null, rank: R && win === null && p.rank?.length === p.t.length ? p.rank : null, pair: R && p.pair?.length === p.t.length ? p.pair : null };
+    return { kind: 'tags', token: tokenOf(g), labels: p.t, win: R ? win : null, rank: R && win === null && p.rank?.length === p.t.length ? p.rank : null, pair: R && p.pair?.length === p.t.length ? p.pair : null, ...matchCols(p, R) };
   }
   if (mode === 'share' || mode === 'deal') {
     const [a, b] = N;

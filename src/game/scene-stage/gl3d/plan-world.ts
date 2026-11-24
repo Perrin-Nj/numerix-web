@@ -4,7 +4,7 @@ import type { ResolvedScene } from '../spec';
 import { pieceOfLabel, type BoardData } from '../worlds/echecs/legal';
 import { tokenOf } from './geo';
 import { WORLD_TOKENS as WT } from './tokens';
-import type { BayPlan } from './plan';
+import { matchCols, type BayPlan } from './plan';
 
 type L = { fr?: string; en?: string };
 /** The species or thing a label or icon names (fr or en), else null: every bar draws what its own label says. */
@@ -20,11 +20,11 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
   const orig = scene.spec.fb ?? scene.spec.archetype; // the 2.5D archetype this scene replaces (the router records it as `fb` once it draws in 3D)
   const R = scene.revealed;
   const setting = scene.spec.setting;
-  const pl = (scene.visual?.data as { plates?: { t?: string[]; rank?: number[]; pair?: string[] } } | undefined)?.plates;
+  const pl = (scene.visual?.data as { plates?: { t?: string[]; rank?: number[]; pair?: string[]; right?: string[] } } | undefined)?.plates;
   if (pl?.t && pl.t.length >= 2 && pl.t.length <= 6 && pl.t.every((x) => x)) {
     const noun = (scene.spec.requires ?? []).find((r) => known(r) && !['clock', 'scale'].includes(r));
     const hasPair = pl.pair?.some((x) => x) ?? false;
-    return { kind: 'tags', token: noun && !['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'].includes(noun) ? tokenOf(noun) : 'card', labels: pl.t, win: null, rank: R && pl.rank?.length === pl.t.length ? pl.rank : null, pair: R && hasPair && pl.pair?.length === pl.t.length ? pl.pair : null, ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
+    return { kind: 'tags', token: noun && !['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'].includes(noun) ? tokenOf(noun) : 'card', labels: pl.t, win: null, rank: R && pl.rank?.length === pl.t.length ? pl.rank : null, pair: R && hasPair && pl.pair?.length === pl.t.length ? pl.pair : null, ...matchCols(pl, R), ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
   }
   if (orig === 'medecine.card-row') {
     const cells = ((scene.visual?.data ?? {}) as { cells?: { label?: L }[] }).cells ?? [];

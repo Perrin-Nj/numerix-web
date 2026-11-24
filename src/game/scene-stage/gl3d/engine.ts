@@ -12,6 +12,10 @@ export type Ctx = {
   plates?: Sprite[];
   /** Set by a scene that counts objects: how many the story says (the alignment gate compares it with what is drawn). */
   expect?: number;
+  /** Match boards declare their two columns: the alignment gate checks that each column shares one x and that the rows are equally spaced. */
+  cols?: { left: Sprite[]; right: Sprite[] };
+  /** Canvas width / height when the content was built (a narrow stage gets a narrower layout; the engine rebuilds when the class changes). */
+  aspect?: number;
   /** A focused scene hides the gantry and the window: nothing behind the objects competes with them. */
   focus?: boolean;
   /** True while the engine runs the content's ticks only to measure it: no sparkles, no side effects. */
@@ -65,6 +69,10 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    if (content && (content.ctx.aspect ?? 1.7) < 1.15 !== w / h < 1.15) {
+      engine.setContent(content.build, revealed, A.ok); // narrow and wide stages are laid out differently
+      return;
+    }
     if (content) {
       applyPlateUnit(content.ctx.plates ?? []);
       (content.ctx.plates ?? []).forEach((sp) => {
@@ -345,8 +353,26 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       const underBadge = revealed && r.x - r.hw < -1 + (2 * 100) / W && r.y + r.hh > 1 - (2 * 40) / H; // the check badge, top left (only after the answer)
       if (edge || underReplay || underBadge) clipped++;
     });
+    let colsReport: { ok: boolean; lx: number; rx: number } | null = null;
+    const mc = content?.ctx.cols;
+    if (mc) {
+      const proj = (sp: Sprite) => {
+        sp.getWorldPosition(v3);
+        v3.project(camera);
+        return { x: v3.x, y: v3.y };
+      };
+      const L = mc.left.map(proj);
+      const Rr = mc.right.map(proj);
+      const spread = (a: { x: number; y: number }[], k: 'x' | 'y') => Math.max(...a.map((q) => q[k])) - Math.min(...a.map((q) => q[k]));
+      const equal = (a: { x: number; y: number }[]) => {
+        const ys = a.map((q) => q.y).sort((m, n) => m - n);
+        const d = ys.slice(1).map((y, i) => y - ys[i]!);
+        return !d.length || Math.max(...d) - Math.min(...d) < 0.03;
+      };
+      colsReport = { ok: spread(L, 'x') < 0.02 && spread(Rr, 'x') < 0.02 && equal(L) && equal(Rr), lx: +spread(L, 'x').toFixed(3), rx: +spread(Rr, 'x').toFixed(3) };
+    }
     const mf = minFont(pts);
-    return { pairs: pairs.slice(0, 3), minFont: mf === 999 ? null : +mf.toFixed(1), vw: W, vh: H, cx: +((b.minX + b.maxX) / 4).toFixed(3), widthFrac: +((b.maxX - b.minX) / 2).toFixed(3), heightFrac: +((b.maxY - b.minY) / 2).toFixed(3), overlaps, clipped, drawn: pts.drawn, expect: content?.ctx.expect ?? null, plates: b.rects.length };
+    return { cols: colsReport, pairs: pairs.slice(0, 3), minFont: mf === 999 ? null : +mf.toFixed(1), vw: W, vh: H, cx: +((b.minX + b.maxX) / 4).toFixed(3), widthFrac: +((b.maxX - b.minX) / 2).toFixed(3), heightFrac: +((b.maxY - b.minY) / 2).toFixed(3), overlaps, clipped, drawn: pts.drawn, expect: content?.ctx.expect ?? null, plates: b.rects.length };
   }
 
   function rig() {
@@ -424,7 +450,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
     root.clear();
   };
 
-  return {
+  const engine: Engine = {
     setContent(build, rv, ok) {
       clear();
       revealed = rv;
@@ -435,7 +461,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       } else if (rv) revealAt = A.t + (A.enter < 1 ? (1 - A.enter) * 2.2 : 0.15); // a reveal born on a fresh mount waits for the entrance
       else revealAt = -1;
       const plates: Sprite[] = [];
-      const ctx: Ctx = { root, plates, anim: A, own: (x) => (owned.push(x), x), tick: (f) => void ticks.push(f) };
+      const ctx: Ctx = { root, plates, aspect: (canvas.clientWidth || 390) / (canvas.clientHeight || 230), anim: A, own: (x) => (owned.push(x), x), tick: (f) => void ticks.push(f) };
       build(ctx);
       content = { build, ctx };
       applyPlateUnit(plates);
@@ -467,4 +493,5 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       renderer.forceContextLoss();
     },
   };
+  return engine;
 }
