@@ -16,6 +16,8 @@ export type Ctx = {
   cols?: { left: Sprite[]; right: Sprite[]; /** multiply the row pitch by k (the engine asks when the plates are taller than the rows) */ setPitch?: (k: number) => void; /** pairs of plates that share a row (label and partner): widened apart by setSpread when they overlap */ pairs?: [Sprite, Sprite][]; setSpread?: (k: number) => void };
   /** Canvas width / height when the content was built (a narrow stage gets a narrower layout; the engine rebuilds when the class changes). */
   aspect?: number;
+  /** The framing distance now (plates are a screen size: half a plate in world units is scale.x / 2 * dist). */
+  dist?: () => number;
   /** Canvas height in CSS px when the content was built: scenes on a very short stage trade secondary text for shorter plates. */
   h?: number;
   /** A focused scene hides the gantry and the window: nothing behind the objects competes with them. */
@@ -382,7 +384,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
           const lx = v3.x;
           Rr.getWorldPosition(v3);
           v3.project(camera);
-          const need = (L.scale.x + Rr.scale.x) / 2 / (tanH * camera.aspect) * 1.05 + 0.03;
+          const need = (L.scale.x + Rr.scale.x) / 2 / (tanH * camera.aspect) * 1.05 + 0.24; // room between the two plates for the connector
           worstX = Math.max(worstX, need / Math.max(Math.abs(v3.x - lx), 0.01));
         }
       }
@@ -446,7 +448,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       colsReport = { ok: spread(L, 'x') < 0.02 && spread(Rr, 'x') < 0.02 && equal(L) && equal(Rr), lx: +spread(L, 'x').toFixed(3), rx: +spread(Rr, 'x').toFixed(3) };
     }
     const mf = minFont(pts);
-    return { cols: colsReport, pairs: pairs.slice(0, 3), minFont: mf === 999 ? null : +mf.toFixed(1), vw: W, vh: H, cx: +((b.minX + b.maxX) / 4).toFixed(3), widthFrac: +((b.maxX - b.minX) / 2).toFixed(3), heightFrac: +((b.maxY - b.minY) / 2).toFixed(3), overlaps, clipped, drawn: pts.drawn, expect: content?.ctx.expect ?? null, plates: b.rects.length };
+    return { links: content?.ctx.root.userData.links ?? null, cols: colsReport, pairs: pairs.slice(0, 3), minFont: mf === 999 ? null : +mf.toFixed(1), vw: W, vh: H, cx: +((b.minX + b.maxX) / 4).toFixed(3), widthFrac: +((b.maxX - b.minX) / 2).toFixed(3), heightFrac: +((b.maxY - b.minY) / 2).toFixed(3), overlaps, clipped, drawn: pts.drawn, expect: content?.ctx.expect ?? null, plates: b.rects.length };
   }
 
   function rig() {
@@ -535,7 +537,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       } else if (rv) revealAt = instant ? A.t - 4 : A.t + (A.enter < 1 ? (1 - A.enter) * 2.2 : 0.15); // a reveal born on a fresh mount waits for the entrance
       else revealAt = -1;
       const plates: Sprite[] = [];
-      const ctx: Ctx = { root, plates, aspect: (canvas.clientWidth || 390) / (canvas.clientHeight || 230), h: canvas.clientHeight || 230, anim: A, own: (x) => (owned.push(x), x), tick: (f) => void ticks.push(f) };
+      const ctx: Ctx = { root, plates, aspect: (canvas.clientWidth || 390) / (canvas.clientHeight || 230), h: canvas.clientHeight || 230, dist: () => fitCur.dist, anim: A, own: (x) => (owned.push(x), x), tick: (f) => void ticks.push(f) };
       build(ctx);
       content = { build, ctx };
       applyPlateUnit(plates);

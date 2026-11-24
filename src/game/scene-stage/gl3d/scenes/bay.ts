@@ -204,14 +204,16 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
     g.add(bar);
     return { bar, i, j, d1: dot(LX() + (narrow ? 1.5 : 2.2), yOf(i)), d2: dot(RX() - (narrow ? 1.5 : 2.2), yOf(j)) };
   });
+  c.root.userData.links = links.length; // read by the alignment report: a revealed match must draw one connector per card
   let fired = false;
   c.tick((a) => {
     left.forEach((l, i) => fit(l, ease(a.enter * 2 - 0.1 - i * 0.12)));
     rightP.forEach((r, j) => fit(r, ease(a.enter * 2 - 0.2 - j * 0.12)));
     links.forEach((k) => {
       const f = ease(a.e * 2.2 - 0.2 - k.i * 0.25);
-      const x0 = LX() + (narrow ? 1.5 : 2.2);
-      const x1 = RX() - (narrow ? 1.5 : 2.2);
+      const d = c.dist?.() ?? 14;
+      const x0 = LX() + (left[0]!.scale.x / 2) * d + 0.2; // from the inner edge of the left plate to the inner edge of the right one
+      const x1 = RX() - (rightP[0]!.scale.x / 2) * d - 0.2;
       const y0 = yOf(k.i);
       const y1 = yOf(k.j);
       const len = Math.hypot(x1 - x0, y1 - y0) * f;
@@ -220,8 +222,8 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
       k.bar.rotation.z = Math.atan2(y1 - y0, x1 - x0);
       k.bar.position.set(x0 + ((x1 - x0) * f) / 2, y0 + ((y1 - y0) * f) / 2, 0.7);
       k.d1.visible = k.d2.visible = f > 0.01;
-      k.d1.position.y = y0;
-      k.d2.position.y = y1;
+      k.d1.position.set(x0, y0, 0.7);
+      k.d2.position.set(x1, y1, 0.7);
     });
     if (!fired && a.ok && links.length && a.e > 0.85) {
       fired = true;
