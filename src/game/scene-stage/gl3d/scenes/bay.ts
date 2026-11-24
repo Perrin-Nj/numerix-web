@@ -60,7 +60,7 @@ function tagsList(c: Ctx, p: P<'tags'>) {
   const rockety = p.token === 'mini';
   const geo = c.own(rockety ? rocketGeo().scale(0.5, 0.5, 0.5) : tokenGeo(p.token).scale(1.7, 1.7, 1.7));
   const sol = solid(c);
-  const narrow = (c.aspect ?? 1.7) < 1.15;
+  const narrow = (c.aspect ?? 1.7) < 1.5;
   const xf = narrow ? 0.6 : 1; // narrow stage: the columns of the list come closer
   const wrapN = narrow ? 16 : 26;
   const gap = 3.0 + 0.9 * (Math.max(...[...p.labels, ...(p.pair ?? [])].map((t) => Math.ceil(t.length / wrapN)), 1) - 1);
@@ -135,11 +135,11 @@ function tagsList(c: Ctx, p: P<'tags'>) {
 function matchBoard(c: Ctx, p: P<'tags'>) {
   const n = p.labels.length;
   const right = p.right!;
-  const lines = Math.max(...[...p.labels, ...right].map((t) => Math.ceil(t.length / ((c.aspect ?? 1.7) < 1.15 ? 11 : 14))), 1);
+  const lines = Math.max(...[...p.labels, ...right].map((t) => Math.ceil(t.length / ((c.aspect ?? 1.7) < 1.5 ? 11 : 14))), 1);
   const rowH = 3.2 + 1.1 * (lines - 1); // taller rows for longer cards: the plates keep their legible size, so the rows must grow
   let rk = 1; // the engine stretches the rows when its plates are taller than the row pitch at this zoom
   const yOf = (i: number) => ((n - 1 - i) * rowH - ((n - 1) * rowH) / 2) * rk; // local to the board, which leans back so its plane is square to the camera: equal depth, one x per column
-  const narrow = (c.aspect ?? 1.7) < 1.15; // a tall narrow stage: closer columns, no icons
+  const narrow = (c.aspect ?? 1.7) < 1.5; // a tall or squarish stage: closer columns, no icons
   let sk = 1; // column spread, widened by the engine when the plates are wider than the gap between the columns
   const LX = () => (narrow ? -3.3 : -5.2) * sk;
   const RX = () => (narrow ? 3.3 : 5.2) * sk;

@@ -50,6 +50,7 @@ export function packets(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
   const totals = Array.from({ length: n + (loose ? 1 : 0) }, (_, i) => (i < n ? per * (i + 1) : per * n + loose));
   const q = p.total === null ? plate(c, '?', 'q', 0, 4.2, -(rowsN - 1) * 2.1, 2.4) : null;
   const run = p.total !== null ? totals.map((t, i) => plate(c, `${t}`, i === totals.length - 1 ? 'win' : 'n', 0, 4.2, -(rowsN - 1) * 2.1, 2.2)) : [];
+  run.forEach((r) => (r.userData.seq = true));
   c.tick((a) => {
     boxes.forEach((g, i) => {
       g.scale.setScalar(Math.max(pop((a.enter * 2 - 0.15 - i * 0.15) / 0.5), 0.001));
@@ -167,6 +168,7 @@ export function tank1(c: Ctx, p: Extract<BayPlan, { kind: 'tanks' }>) {
   const sp = sparkles(c);
   const levels = p.vals.map((_, i) => p.vals.slice(0, i + 1).reduce((s, v) => s + v, 0));
   const run = p.total !== null ? levels.map((l, i) => plate(c, `${l}`, i === n - 1 ? 'win' : 'n', 0, 6.0, 0.9, 2.0)) : [];
+  run.forEach((r) => (r.userData.seq = true));
   const ask = p.total === null ? plate(c, '?', 'q', 0, 6.0, 0.9, 2.4) : null;
   const cap = p.total !== null && p.capBig ? p.capBig : niceMax(total);
   c.tick((a) => {
@@ -319,7 +321,7 @@ export function heapShare(c: Ctx, p: Extract<BayPlan, { kind: 'share' }>) {
   const heap = (k: number) => {
     const ang = k * 2.399;
     const r = 0.8 * Math.sqrt(k + 1);
-    return { x: -3.4 + Math.cos(ang) * r, z: Math.sin(ang) * r };
+    return { x: -(3.4 + ((cols - 1) * 3.5) / 2) + Math.cos(ang) * r, z: Math.sin(ang) * r };
   };
   const cols = Math.min(H, 2);
   const rowsB = Math.ceil(H / cols);
@@ -340,10 +342,10 @@ export function heapShare(c: Ctx, p: Extract<BayPlan, { kind: 'share' }>) {
     c.root.add(g);
     return g;
   });
-  const totalTag = plate(c, `${total}`, 'q', -3.4, 3.6, 0, D);
+  const totalTag = plate(c, `${total}`, 'q', -(3.4 + ((cols - 1) * 3.5) / 2), 3.6, 0, D);
   plate(c, `${per2}`, 'q', bx(0), 2.6, bz(0) + 1.0, 1.6);
   const sp = sparkles(c);
-  const reste = holders !== null && left ? plate(c, `+${left}`, 'win', -3.4, 3.6, 0, 1.8) : null;
+  const reste = holders !== null && left ? plate(c, `+${left}`, 'win', -(3.4 + ((cols - 1) * 3.5) / 2), 3.6, 0, 1.8) : null;
   const tot = holders !== null ? plate(c, `${holders}`, 'win', 3.4 + ((cols - 1) * 3.5) / 2, 4.2, 0, 2.0) : null;
   c.tick((a) => {
     for (let k = 0; k < total; k++) {
@@ -376,3 +378,88 @@ export function heapShare(c: Ctx, p: Extract<BayPlan, { kind: 'share' }>) {
 }
 const slotX = (s: number, n: number) => ((s % Math.min(3, n)) - (Math.min(3, n) - 1) / 2) * 0.85;
 const slotZ = (s: number, n: number) => (Math.floor(s / Math.min(3, n)) - (Math.ceil(n / 3) - 1) / 2) * 0.85;
+
+/** A map of several rows: a board that leans toward the camera, one big tile per cell with its icon and its name, the column numbers under it and the row numbers beside it (one numbering). The reveal walks, counts or rings. */
+export function map2d(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
+  c.focus = true;
+  const { cols, rows } = p;
+  const sx = 3.4;
+  const sy = 3.6;
+  const X = (x: number) => (x - 1 - (cols - 1) / 2) * sx;
+  const Y = (y: number) => ((rows - 1) / 2 - (y - 1)) * sy;
+  const g = new Group();
+  g.rotation.x = -0.555;
+  g.position.set(0, (rows * sy) / 2 + 0.8, 0);
+  c.root.add(g);
+  const sol = solid(c);
+  const sp = sparkles(c);
+  const board = new Mesh(c.own(new BoxGeometry(cols * sx + 1, rows * sy + 0.6, 0.3)), colour(c, '#fff8e6', { opacity: 0.6, roughness: 0.9 }));
+  board.position.set(0, 0, -0.4);
+  g.add(board);
+  const tiles: Mesh[] = [];
+  const icons: Mesh[] = [];
+  for (let y = 1; y <= rows; y++) {
+    for (let x = 1; x <= cols; x++) {
+      const t = new Mesh(c.own(new BoxGeometry(sx - 0.35, sy - 0.5, 0.2)), colour(c, '#' + ROOM_TINT[(x + y) % 6]!.toString(16).padStart(6, '0'), { roughness: 0.8 }));
+      t.position.set(X(x), Y(y), 0);
+      g.add(t);
+      tiles.push(t);
+      const cl = p.cells.find((q) => q.x === x && q.y === y);
+      if (cl) {
+        const ic = new Mesh(c.own(tokenGeo(roomToken(cl.label)).rotateX(Math.PI / 2).scale(2.2, 2.2, 2.2)), sol);
+        ic.position.set(X(x), Y(y) + 0.1, 0.2);
+        g.add(ic);
+        icons.push(ic);
+        if (cl.label) g.add(plate(c, cl.label, 'q', X(x), Y(y) - sy * 0.3, 0.7, 1.25, 9));
+      }
+    }
+  }
+  for (let x = 1; x <= cols; x++) g.add(plate(c, `${x}`, 'n', X(x), Y(rows) - sy * 0.62, 0.5, 1.25));
+  for (let y = 1; y <= rows; y++) g.add(plate(c, `${y}`, 'n', X(1) - sx * 0.62, Y(y), 0.5, 1.25));
+  const sel = p.sel.map((k) => p.cells[k]!);
+  const from = sel[0];
+  const to = sel[1] ?? sel[sel.length - 1];
+  const walker = new Mesh(c.own(tokenGeo('person').rotateX(Math.PI / 2).scale(2.4, 2.4, 2.4)), sol);
+  walker.visible = p.mode === 'path' && !!from;
+  g.add(walker);
+  const route: { x: number; y: number }[] = [];
+  if (p.mode === 'rover' && p.legs && sel[0]) {
+    route.push({ x: sel[0].x, y: sel[0].y });
+    for (let k = 1; k <= Math.abs(p.legs.right); k++) route.push({ x: sel[0].x + Math.sign(p.legs.right) * k, y: sel[0].y });
+    for (let k = 1; k <= Math.abs(p.legs.down); k++) route.push({ x: sel[0].x + p.legs.right, y: sel[0].y + Math.sign(p.legs.down) * k });
+  }
+  if (route.length) walker.visible = true;
+  const counted = p.mode === 'count' ? sel : route.slice(1);
+  const nums = counted.map((q, i) => {
+    const pl = plate(c, `${i + 1}`, 'win', X(q.x), Y(q.y) + sy * 0.25, 0.9, D);
+    g.add(pl);
+    return { q, pl };
+  });
+  const ring = new Mesh(c.own(new TorusGeometry(1.4, 0.1, 6, 24)), colour(c, PAL.gold, { emissive: 0.7 }));
+  ring.visible = false;
+  g.add(ring);
+  const ask = p.target !== null ? p.cells[p.target]! : null;
+  const askP = ask ? plate(c, '?', 'q', X(ask.x), Y(ask.y), 0.9, 2.2) : null;
+  if (askP) g.add(askP);
+  c.tick((a) => {
+    tiles.forEach((t, i) => t.scale.setScalar(Math.max(pop((a.enter * 2 - i * 0.05) / 0.6), 0.001)));
+    icons.forEach((m, i) => m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.2 - i * 0.08) / 0.6), 0.001)));
+    if (from && to && p.mode === 'path') {
+      const f = win(a.e, 0.1, 0.7);
+      walker.position.set(X(from.x + (to.x - from.x) * f), Y(from.y + (to.y - from.y) * f), 0.5 + Math.abs(Math.sin(f * Math.PI * 3)) * 0.4);
+    }
+    if (route.length > 1) {
+      const f = win(a.e, 0.1, 0.8) * (route.length - 1);
+      const k = Math.min(Math.floor(f), route.length - 2);
+      const A0 = route[k]!;
+      const B0 = route[k + 1]!;
+      walker.position.set(X(A0.x + (B0.x - A0.x) * (f - k)), Y(A0.y + (B0.y - A0.y) * (f - k)), 0.5);
+    }
+    nums.forEach((nn, i) => fit(nn.pl, win(a.e, 0.15 + i * 0.18, 0.28 + i * 0.18)));
+    if (sel.length && p.mode === 'ring') {
+      ring.visible = a.e > 0.2;
+      ring.position.set(X(sel[0]!.x), Y(sel[0]!.y), 0.4);
+    }
+    if (sel.length && a.ok && a.e > 0.9) sp.go(0, (rows * sy) / 2 + 1, 1);
+  });
+}

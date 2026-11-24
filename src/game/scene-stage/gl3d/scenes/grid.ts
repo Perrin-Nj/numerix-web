@@ -50,7 +50,7 @@ export function grid(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
   ring.visible = false;
   g.add(ring);
   const lit = p.sel.map((k) => p.cells[k]!);
-  if (p.mode === 'count' && p.ans !== null) lit.forEach((cell, j) => g.add(plate(c, `${j + 1}`, 'win', px(cell.x), py(cell.y), 1.1, 0.6)));
+  if (p.mode === 'count' && p.ans !== null) lit.forEach((cell, j) => g.add(plate(c, `${j + 1}`, 'win', px(cell.x), py(cell.y) - t * 0.75, 1.1, 0.6)));
   if (p.mode === 'ring' && p.sel.length) g.add(plate(c, `${lit[0]!.x} · ${lit[0]!.y}`, 'win', px(lit[0]!.x), py(lit[0]!.y) + t * 0.6, 1.1, 0.9));
   let fired = false;
   c.tick((a) => {

@@ -29,7 +29,7 @@ export type Ctx = {
 export type Opts = { reduced: boolean; variant?: number; theme: EnvTheme; light: string; camera: { preset: string; drift: string }; onWeak: () => void };
 export type Engine = {
   /** Replace the drawn content (question to reveal swaps it; the entrance is not replayed). */
-  setContent(build: (c: Ctx) => void, revealed: boolean, ok: boolean): void;
+  setContent(build: (c: Ctx) => void, revealed: boolean, ok: boolean, instant?: boolean): void;
   setVisible(v: boolean): void;
   dispose(): void;
 };
@@ -69,8 +69,8 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    if (content && (content.ctx.aspect ?? 1.7) < 1.15 !== w / h < 1.15) {
-      engine.setContent(content.build, revealed, A.ok); // narrow and wide stages are laid out differently
+    if (content && (content.ctx.aspect ?? 1.7) < 1.5 !== w / h < 1.5) {
+      engine.setContent(content.build, revealed, A.ok, true); // narrow and wide stages are laid out differently; the reveal stays where it was
       return;
     }
     if (content) {
@@ -82,6 +82,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       fitCur = fitCamera();
       adjustPitch();
       resolvePlates();
+      fitCur = fitCamera();
       fitFrom = null;
       canvas.dataset.align = JSON.stringify(align());
     }
@@ -203,7 +204,9 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
     });
   }
 
-  function fitCamera(): Fit {
+  let extraTop = 0;
+  function fitCamera(depth = 0): Fit {
+    if (depth === 0) extraTop = 0;
     const keep = { enter: A.enter, e: A.e, ok: A.ok, dt: A.dt };
     A.enter = 1;
     A.ok = false;
@@ -234,13 +237,13 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
     canvas.dataset.box = JSON.stringify({ lo: lo.toArray().map((v) => +v.toFixed(1)), hi: hi.toArray().map((v) => +v.toFixed(1)), n: all.objs.length, pl: all.plates.length, oy: Math.max(...all.objs.map((v) => v.y)), py: all.plates.map((q) => [+q.p.y.toFixed(1), +q.hh.toFixed(1)]) });
     let dist = 14;
     const H = canvas.clientHeight || 230;
-    const top = Math.min(0.55, Math.max(0.12, (2 * 58) / H)); // room for the replay button and the check badge
+    const top = Math.min(0.55, Math.max(0.12, (2 * 58) / H)) + extraTop; // room for the replay button and the check badge
     const yMax = 1 - top;
     const yMin = -0.9;
     const fillX = 0.84;
     const fillY = (yMax - yMin) / 2;
     const yMid = (yMax + yMin) / 2;
-    for (let it = 0; it < 7; it++) {
+    for (let it = 0; it < 10; it++) {
       camera.position.copy(target).addScaledVector(DIR, dist);
       camera.lookAt(target);
       camera.updateMatrixWorld(true);
@@ -253,6 +256,19 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       const sx = (b.maxX - b.minX) / 2 / fillX;
       const sy = (b.maxY - b.minY) / 2 / fillY;
       dist = MathUtils.clamp(dist * Math.max(sx, sy, 0.2), 5, 42);
+    }
+    // plates still under the replay button or the check badge: give the top more room and fit once more
+    const b2 = ndcBox(all);
+    const W2 = canvas.clientWidth || 390;
+    const zy = 1 - (2 * 56) / H;
+    let clash = 0;
+    b2.rects.forEach((r) => {
+      if (r.x + r.hw > 1 - (2 * 56) / W2 && r.y + r.hh > zy) clash = Math.max(clash, r.y + r.hh - zy);
+      if (revealed && r.x - r.hw < -1 + (2 * 100) / W2 && r.y + r.hh > 1 - (2 * 40) / H) clash = Math.max(clash, r.y + r.hh - (1 - (2 * 40) / H));
+    });
+    if (clash > 0.005 && extraTop < 0.5 && depth < 3) {
+      extraTop += clash + 0.02;
+      return fitCamera(depth + 1);
     }
     return { tx: target.x, ty: target.y, tz: target.z, dist };
   }
@@ -300,7 +316,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
             const b = live[j]!;
             const dx = Math.abs(a.x - b.x);
             const dy = Math.abs(a.y - b.y);
-            if (dx < 0.004 && dy < 0.004) continue; // a deliberate sequence on one spot (running totals, ? then answer)
+            if (dx < 0.004 && dy < 0.004 && a.sp.userData.seq && b.sp.userData.seq) continue; // a deliberate sequence on one spot (running totals)
             if (dx < (a.hw + b.hw) * 0.98 && dy < (a.hh + b.hh) * 0.98) {
               const need = a.hh + b.hh - dy + 0.02; // NDC height to gain
               b.sp.userData.nudge = (b.sp.userData.nudge ?? 0) + need;
@@ -507,14 +523,14 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
   };
 
   const engine: Engine = {
-    setContent(build, rv, ok) {
+    setContent(build, rv, ok, instant) {
       clear();
       revealed = rv;
       A.ok = ok;
       if (o.reduced) {
         A.enter = 1;
         A.e = rv ? 1 : 0;
-      } else if (rv) revealAt = A.t + (A.enter < 1 ? (1 - A.enter) * 2.2 : 0.15); // a reveal born on a fresh mount waits for the entrance
+      } else if (rv) revealAt = instant ? A.t - 4 : A.t + (A.enter < 1 ? (1 - A.enter) * 2.2 : 0.15); // a reveal born on a fresh mount waits for the entrance
       else revealAt = -1;
       const plates: Sprite[] = [];
       const ctx: Ctx = { root, plates, aspect: (canvas.clientWidth || 390) / (canvas.clientHeight || 230), anim: A, own: (x) => (owned.push(x), x), tick: (f) => void ticks.push(f) };
@@ -526,6 +542,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       fitCur = fitCamera();
       adjustPitch();
       resolvePlates();
+      fitCur = fitCamera(); // the nudges moved the box: centre it again
       fitK = o.reduced || !first ? 1 : 0; // the first content snaps to its frame; later ones glide
       first = true;
       if (o.reduced) render();

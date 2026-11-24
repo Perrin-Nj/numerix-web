@@ -8,10 +8,9 @@ import { wing } from './scenes/wing';
 import { chain, cols } from './scenes/chain';
 import { route, span } from './scenes/route';
 import { clock } from './scenes/clock';
-import { grid } from './scenes/grid';
 import { pile } from './scenes/pile';
 import { track } from './scenes/track';
-import { bigClock, heapShare, packets, rooms, stones, tank1 } from './scenes/story';
+import { bigClock, heapShare, map2d, packets, rooms, stones, tank1 } from './scenes/story';
 
 function build(c: Ctx, p: BayPlan) {
   c.focus = true; // every space scene is a focused picture: the gantry and the window never compete with the objects
@@ -22,7 +21,7 @@ function build(c: Ctx, p: BayPlan) {
     case 'pile': return p.mode === 'packs' ? packets(c, p) : pile(c, p);
     case 'track': return p.mark !== null && p.gap === null ? stones(c, p) : track(c, p);
     case 'clock': return p.view === 'pad' ? bigClock(c, p) : clock(c, p);
-    case 'grid': return p.rows === 1 && p.cols >= 2 && p.mode !== 'rover' ? rooms(c, p) : grid(c, p);
+    case 'grid': return p.rows === 1 && p.cols >= 2 && p.mode !== 'rover' ? rooms(c, p) : map2d(c, p);
     case 'gauge': return gauge(c, p);
     case 'wing': return wing(c, p);
     case 'chain': return chain(c, p);
