@@ -7,11 +7,11 @@ import { worldPlan } from './plan-world';
 export type BayPlan =
   | { kind: 'tanks'; vals: number[]; capSmall: number; total: number | null; capBig: number | null }
   | { kind: 'tags'; token: Token; labels: string[]; win: number | null; rank: number[] | null; pair: string[] | null; right?: string[] | null; pairTo?: number[] | null; ans?: number | null }
-  | { kind: 'share'; token: Token; deal: boolean; holder: string; a: number; b: number; holders: number | null; left: number | null }
+  | { kind: 'share'; token: Token; deal: boolean; holder: string; a: number; b: number; holders: number | null; left: number | null; /** a plain number the question asks for ("how many shuttles"), reveal only */ asked?: number | null }
   | { kind: 'pile'; mode: 'add' | 'sub' | 'pile' | 'pairs' | 'packs' | 'steps' | 'gap'; token: Token; a: number; b: number; c: number; packed: boolean; total: number | null; est?: string | null }
   | { kind: 'cols'; token: Token; vals: number[]; hideLast?: boolean; /** the asked night when it comes after the columns drawn, and its value at the reveal */ ask?: number | null; askVal?: number | null }
   | { kind: 'route'; mode: 'route' | 'remain' | 'two'; token: Token; a: number; b: number; ans: number | null; /** reveal of a rounding question: the legs rounded to `step` and the rounded answer */ rnd: { a: number; b: number; step: number; est: boolean } | null }
-  | { kind: 'span'; hours: number; lenH: number; start: string; end: string | null; hops: string[]; msgs: number; every: number; total: string | null; token: Token; /** conversion questions: the span in hours and in minutes (b given at the question only when bGiven) */ conv: { a: string; b: string; bGiven: boolean } | null; /** arrival clock of a start + duration question, reveal only */ arrive: string | null }
+  | { kind: 'span'; hours: number; lenH: number; start: string; end: string | null; hops: string[]; msgs: number; every: number; total: string | null; token: Token; /** conversion questions: the span in hours and in minutes (b given at the question only when bGiven) */ conv: { a: string; b: string; bGiven: boolean; per?: string } | null; /** arrival clock of a start + duration question, reveal only */ arrive: string | null }
   | { kind: 'gauge'; mode: 'add' | 'sub' | 'steps' | 'two' | 'cmp'; a: number; b: number; c: number; cap: number; end: number | null; label: string | null }
   | { kind: 'wing'; dims: { rows: number; cols: number }[]; broken: number; total: number | null; sat: boolean; /** the estimate ("≈ 100") the question asks for, reveal only */ est?: string | null }
   | { kind: 'chain'; token: Token; vals: number[]; next: number | null; rule: boolean; step: number | null }
@@ -72,7 +72,8 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
   const R = scene.revealed;
   const N = nums(scene);
   if (scene.spec.setting.startsWith('espace-clock-')) {
-    const view = scene.spec.setting.endsWith('approach') ? 'approach' : scene.spec.setting.endsWith('docked') ? 'docked' : 'pad';
+    const head = scene.spec.setting.split(':')[0]!;
+    const view = head.endsWith('approach') ? 'approach' : head.endsWith('docked') ? 'docked' : 'pad';
     const { hour, minute = 0, rockets = 1 } = scene.values;
     if (hour === undefined) return null;
     const kindDur = scene.spec.setting.split(':')[1];
@@ -156,6 +157,11 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     const win = p.win !== undefined && p.win >= 0 ? p.win : null;
     return { kind: 'tags', token: tokenOf(g), labels: p.t, win: R ? win : null, rank: R && win === null && p.rank?.length === p.t.length ? p.rank : null, pair: R && p.pair?.length === p.t.length ? p.pair : null, ...matchCols(p, R) };
   }
+  if (mode === 'pile' && g === 'day' && N[0] && N[0] <= 7) {
+    // days to hours: the same blocks counted in days and in hours (24 h each)
+    const d = N[0];
+    return { kind: 'span', hours: d, lenH: d, start: `${d} j`, end: null, hops: [], msgs: 0, every: 0, total: R ? `${d * 24} h` : null, token: 'crate', conv: { a: `${d} jours`, b: `${d * 24} h`, bGiven: false, per: '24 h' }, arrive: null };
+  }
   if (mode === 'share' || mode === 'deal') {
     const [a, b] = N;
     const deal = mode === 'deal';
@@ -163,7 +169,7 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     const holders = deal ? b : Math.floor(a / b);
     const per = deal ? Math.floor(a / b) : b;
     if (holders < 1 || holders > 8 || per < 1) return null;
-    return { kind: 'share', token: tokenOf(g), deal, holder: x || 'box', a, b, holders: R ? holders : null, left: R ? a - holders * per : null };
+    return { kind: 'share', token: tokenOf(g), deal, holder: x || 'box', a, b, holders: R ? holders : null, left: R ? a - holders * per : null, asked: R && scene.shown && /^[0-9]+$/.test(scene.shown) ? Number(scene.shown) : null };
   }
   if (mode === 'add' || mode === 'sub' || mode === '' || mode === 'pile' || mode === 'pairs' || mode === 'packs' || mode === 'steps' || mode === 'gap') {
     const [a, b = 0, c = 0] = N;

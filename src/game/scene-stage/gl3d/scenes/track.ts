@@ -34,7 +34,8 @@ export function track(c: Ctx, p: Extract<BayPlan, { kind: 'track' }>) {
       f.position.set(X(v), 0.75, Z);
       plate(c, `${v}`, 'n', X(v), 1.9, Z, 0.9);
     });
-    plate(c, '?', 'q', X(p.at), 2.2, Z, 1.0);
+    if (p.ans === null) plate(c, '?', 'q', X(p.at), 2.2, Z, 1.0);
+    else plate(c, `${p.ans}`, 'win', X(p.at), 2.2, Z, 1.4);
   }
   let arrow: Mesh | null = null;
   let jump: Mesh | null = null;

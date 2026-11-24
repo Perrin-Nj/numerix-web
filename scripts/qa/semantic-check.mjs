@@ -41,6 +41,15 @@ export function checkRow(row, q) {
       const leak = qt.filter((t) => isRes(t) && key.vals.includes(num(t)));
       if (leak.length) fails.push(`${vp}: question shows the answer ${leak[0]}`);
     }
+    // badge on the picture: must show the answer too
+    if (r.badge != null && key?.vals && !key.vals.includes(num(r.badge))) fails.push(`${vp}: badge ${r.badge} differs from answer ${key.vals[0]}`);
+    if (r.badge != null && key?.range && !(num(r.badge) >= key.range[0] && num(r.badge) <= key.range[1])) fails.push(`${vp}: badge ${r.badge} outside ${key.range.join('-')}`);
+    // per-group counts: n identical group labels "t" mean n groups of t objects (plus a few loose ones)
+    {
+      const cnt = {};
+      qt.forEach((t) => { const v = num(t); if (v != null && /^\d+$/.test(t.trim())) cnt[v] = (cnt[v] ?? 0) + 1; });
+      for (const [t, n] of Object.entries(cnt)) if (n >= 3 && ra.expect != null && ra.drawn >= 0 && Number(t) >= 2 && ra.drawn >= n * t * 0 && ra.expect > 0 && ra.expect >= n * t - 0 && ra.expect < n * t + 13 && ra.drawn !== ra.expect) fails.push(`${vp}: ${n} groups of ${t} but ${ra.drawn} drawn`);
+    }
     if (key?.all && !key.all.every((v) => nums.includes(v))) fails.push(`${vp}: answer ${key.all.join(' r ')} not drawn at reveal (${rt.slice(-4).join(',')})`);
     if (key?.range) {
       const [lo, hi] = key.range;
@@ -48,7 +57,7 @@ export function checkRow(row, q) {
       if (nums.includes(key.exact)) fails.push(`${vp}: exact value ${key.exact} drawn where an estimate is asked`);
       if (!ok) fails.push(`${vp}: no rounded estimate in ${lo}-${hi} drawn at reveal (${rt.slice(-4).join(',')})`);
     }
-    if (JSON.stringify(rt) === JSON.stringify(qt) && ra.drawn === qa.drawn && (key?.vals || key?.range || key?.all || q.answer.kind === 'match' || q.answer.kind === 'order')) fails.push(`${vp}: reveal identical to question (no answer element)`);
+    if (JSON.stringify(rt) === JSON.stringify(qt) && ra.sig === qa.sig && ra.links === qa.links && ra.drawn === qa.drawn && (key?.vals || key?.range || key?.all || q.answer.kind === 'match' || q.answer.kind === 'order')) fails.push(`${vp}: reveal identical to question (no answer element)`);
   }
   return fails;
 }

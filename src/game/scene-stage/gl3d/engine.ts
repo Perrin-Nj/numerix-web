@@ -451,7 +451,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       colsReport = { ok: spread(L, 'x') < 0.02 && spread(Rr, 'x') < 0.02 && equal(L) && equal(Rr), lx: +spread(L, 'x').toFixed(3), rx: +spread(Rr, 'x').toFixed(3) };
     }
     const mf = minFont(pts);
-    return { links: content?.ctx.root.userData.links ?? null, cols: colsReport, pairs: pairs.slice(0, 3), minFont: mf === 999 ? null : +mf.toFixed(1), vw: W, vh: H, cx: +((b.minX + b.maxX) / 4).toFixed(3), widthFrac: +((b.maxX - b.minX) / 2).toFixed(3), heightFrac: +((b.maxY - b.minY) / 2).toFixed(3), overlaps, clipped, drawn: pts.drawn, expect: content?.ctx.expect ?? null, pitch: +DIR.y.toFixed(2), plates: b.rects.length, texts: b.rects.map((r) => r.t).filter(Boolean) };
+    return { links: content?.ctx.root.userData.links ?? null, cols: colsReport, pairs: pairs.slice(0, 3), minFont: mf === 999 ? null : +mf.toFixed(1), vw: W, vh: H, cx: +((b.minX + b.maxX) / 4).toFixed(3), widthFrac: +((b.maxX - b.minX) / 2).toFixed(3), heightFrac: +((b.maxY - b.minY) / 2).toFixed(3), overlaps, clipped, drawn: pts.drawn, expect: content?.ctx.expect ?? null, pitch: +DIR.y.toFixed(2), plates: b.rects.length, texts: b.rects.map((r) => r.t).filter(Boolean), sig: b.rects.map((r) => `${r.t}@${r.x.toFixed(2)},${r.y.toFixed(2)}`).join('|') };
   }
 
   function rig() {

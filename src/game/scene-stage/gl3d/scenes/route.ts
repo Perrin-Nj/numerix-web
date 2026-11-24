@@ -84,7 +84,7 @@ export function route(c: Ctx, p: Extract<BayPlan, { kind: 'route' }>) {
       bar(rnd.b, rnd.a, PAL.amber, zB);
       tops.push({ sp: plate(c, nf(rnd.b), 'n', X(rnd.b / 2), 1.6, zB, 1), at: 0.45 });
     }
-    if (mode === 'route') tops.push({ sp: plate(c, `${rnd.est ? '2248 ' : ''}${nf(p.ans!)} km`, 'win', X(rWhole), 2.8, zB, 1.2), at: 0.75 });
+    if (mode === 'route') tops.push({ sp: plate(c, `${rnd.est ? '≈ ' : ''}${nf(p.ans!)} km`, 'win', X(rWhole), 2.8, zB, 1.2), at: 0.75 });
     // the exact marks drop onto the rounded ones
     for (const [ex, ro] of mode === 'route' ? [[a, rnd.a], [a + b, rnd.a + rnd.b]] : [[done, rnd.b], [whole, rnd.a]]) {
       const l = mesh(c, new BoxGeometry(0.08, 0.05, zB - zA), colour(c, '#ffffff', { opacity: 0.55 }), false);
@@ -147,11 +147,11 @@ export function span(c: Ctx, p: Extract<BayPlan, { kind: 'span' }>) {
   if (conv) {
     plate(c, conv.bGiven ? conv.b : conv.a, 'n', X(lenH / 2), 1.9, laneZ - 0.2, 1.5);
     if (conv.bGiven) {
-      if (blocks.length <= 4) blocks.forEach((b) => plate(c, b.to - b.from < 1 ? `${Math.round((b.to - b.from) * 60)} min` : '60 min', 'n', mid(b), 1.2, 2.9, 0.9));
+      if (blocks.length <= 4) blocks.forEach((b) => plate(c, b.to - b.from < 1 ? `${Math.round((b.to - b.from) * 60)} min` : conv.per ?? '60 min', 'n', mid(b), 1.2, 2.9, 0.9));
       tops.push({ sp: plate(c, conv.a, 'win', X(lenH / 2), 2.4, 2.0, 1.4), at: 0.7 });
     } else {
       if (p.total === null) plate(c, '?', 'q', X(lenH / 2), 1.9, 2.0, 1.6);
-      if (blocks.length <= 4) blocks.forEach((b, i) => tops.push({ sp: plate(c, b.to - b.from < 1 ? `${Math.round((b.to - b.from) * 60)} min` : '60 min', 'n', mid(b), 1.2, 2.9, 0.9), at: 0.3 + i * 0.1 }));
+      if (blocks.length <= 4) blocks.forEach((b, i) => tops.push({ sp: plate(c, b.to - b.from < 1 ? `${Math.round((b.to - b.from) * 60)} min` : conv.per ?? '60 min', 'n', mid(b), 1.2, 2.9, 0.9), at: 0.3 + i * 0.1 }));
       tops.push({ sp: plate(c, conv.b, 'win', X(lenH / 2), 2.9, 2.0, 1.5), at: 0.75 });
     }
   } else if (p.arrive !== null || p.end) {

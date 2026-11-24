@@ -417,7 +417,7 @@ export function heapShare(c: Ctx, p: Extract<BayPlan, { kind: 'share' }>) {
   const totalTag = plate(c, `${total}`, 'q', 0, 3.0, tz(0) - 0.6, D);
   const perTags = Array.from({ length: H }, (_, t) => plate(c, `${per}`, t === 0 && !R ? 'q' : 'n', tx(t), 1.5, tz(t) + cd / 2 - 0.2, 1.3));
   const restTag = R && rest ? plate(c, `+${rest}`, 'win', tx(H), 1.6, tz(H) + cd / 2 - 0.2, 1.5) : null;
-  const sumTag = R ? plate(c, deal ? `${per}` : `${H}`, 'win', 0, 4.6, tz(0) - 0.6, 1.8) : null;
+  const sumTag = R ? plate(c, p.asked != null ? `${p.asked}` : deal ? `${per}` : `${H}`, 'win', 0, 4.6, tz(0) - 0.6, 1.8) : null;
   const sp = sparkles(c);
   c.tick((a) => {
     const enter = a.enter;
@@ -531,6 +531,8 @@ export function map2d(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
   const ring = new Mesh(c.own(new TorusGeometry(1.4, 0.1, 6, 24)), colour(c, PAL.gold, { emissive: 0.7 }));
   ring.visible = false;
   g.add(ring);
+  const roverTot = p.mode === 'rover' && p.ans !== null ? plate(c, `${p.ans}`, 'win', X(cols), Y(0.4), 1.2, 1.8) : null;
+  if (roverTot) g.add(roverTot);
   const ask = p.target !== null ? p.cells[p.target]! : null;
   const askP = ask ? plate(c, '?', 'q', X(ask.x), Y(ask.y), 0.9, 2.2) : null;
   if (askP) g.add(askP);
@@ -548,6 +550,7 @@ export function map2d(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
       const B0 = route[k + 1]!;
       walker.position.set(X(A0.x + (B0.x - A0.x) * (f - k)), Y(A0.y + (B0.y - A0.y) * (f - k)), 0.5);
     }
+    if (roverTot) fit(roverTot, win(a.e, 0.7, 0.9));
     segs.forEach((m, i) => (m.visible = a.e > 0.1 + (i / Math.max(segs.length, 1)) * 0.7));
     rings.forEach((r, i) => (r.visible = a.e > 0.15 + i * 0.18));
     nums.forEach((nn, i) => fit(nn.pl, win(a.e, 0.15 + i * 0.18, 0.28 + i * 0.18)));
