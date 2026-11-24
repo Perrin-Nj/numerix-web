@@ -11,7 +11,7 @@ export type BayPlan =
   | { kind: 'pile'; mode: 'add' | 'sub' | 'pile' | 'pairs' | 'packs' | 'steps' | 'gap'; token: Token; a: number; b: number; c: number; packed: boolean; total: number | null }
   | { kind: 'cols'; token: Token; vals: number[]; hideLast?: boolean }
   | { kind: 'route'; mode: 'route' | 'remain' | 'two'; token: Token; a: number; b: number; ans: number | null; /** reveal of a rounding question: the legs rounded to `step` and the rounded answer */ rnd: { a: number; b: number; step: number; est: boolean } | null }
-  | { kind: 'span'; hours: number; lenH: number; start: string; end: string | null; hops: string[]; msgs: number; every: number; total: string | null; token: Token }
+  | { kind: 'span'; hours: number; lenH: number; start: string; end: string | null; hops: string[]; msgs: number; every: number; total: string | null; token: Token; /** conversion questions: the span in hours and in minutes (b given at the question only when bGiven) */ conv: { a: string; b: string; bGiven: boolean } | null; /** arrival clock of a start + duration question, reveal only */ arrive: string | null }
   | { kind: 'gauge'; mode: 'add' | 'sub' | 'steps' | 'two' | 'cmp'; a: number; b: number; c: number; cap: number; end: number | null; label: string | null }
   | { kind: 'wing'; dims: { rows: number; cols: number }[]; broken: number; total: number | null; sat: boolean }
   | { kind: 'chain'; token: Token; vals: number[]; next: number | null; rule: boolean; step: number | null }
@@ -199,7 +199,12 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     const msgs = every ? Math.floor((h0 * 60) / every) : 0;
     if (msgs > 12) return null;
     const total = clockSpan ? `${Math.floor(spanMin / 60)} h ${pad(spanMin % 60)}` : every && scene.values.ans !== undefined ? `= ${scene.values.ans}` : null;
-    return { kind: 'span', hours, lenH, start, end, hops: R ? hops : [], msgs: R ? msgs : 0, every, total: R ? total : null, token: tokenOf(g) };
+    const tm = Math.round(lenH * 60);
+    const hm = `${Math.floor(tm / 60)} h${tm % 60 ? ` ${pad(tm % 60)}` : ''}`;
+    const conv = !dur && !clockSpan && !every ? { a: x === 'span-min' ? hm : hm, b: `${tm} min`, bGiven: x === 'span-min' } : null;
+    const arrMin = dur ? h0 * 60 + m0 + (h1 ?? 0) : 0;
+    const arrive = dur ? `${Math.floor(arrMin / 60)} h ${pad(arrMin % 60)}` : null;
+    return { kind: 'span', hours, lenH, start, end, hops: R ? hops : [], msgs: R ? msgs : 0, every, total: R ? (conv ? (conv.bGiven ? conv.a : conv.b) : total) : null, token: tokenOf(g), conv, arrive: R ? arrive : null };
   }
   if (mode === 'hop' && x === 'line') {
     const v = scene.visual?.data as { min?: number; max?: number; step?: number; labels?: number[]; arrow?: number } | undefined;

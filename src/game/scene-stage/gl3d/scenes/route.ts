@@ -116,36 +116,75 @@ export function route(c: Ctx, p: Extract<BayPlan, { kind: 'route' }>) {
   });
 }
 
+/** Time as two lanes of blocks. A conversion shows the span in hours (lane A, one block a full hour) and in minutes (lane B, the same blocks, 60 min each) side by side; a clock span shows the start and end marks with the elapsed arc; a start plus a duration lands on the arrival mark; messages light one lamp each. */
 export function span(c: Ctx, p: Extract<BayPlan, { kind: 'span' }>) {
-  const { hours, lenH } = p;
-  const X = (h: number) => X0 + (W * h) / hours;
-  const slab = mesh(c, new BoxGeometry(W + 1, 0.2, 1.2), colour(c, '#5b4f78', { roughness: 0.7 }));
-  slab.position.set(0, 0.1, Z);
-  const bar = mesh(c, new BoxGeometry(Math.max(X(lenH) - X(0), 0.05), 0.3, 0.9), colour(c, PAL.gold, { emissive: 0.4, opacity: 0.6 }), false);
-  bar.position.set((X(0) + X(lenH)) / 2, 0.3, Z);
-  const ticks = counted(c, new BoxGeometry(0.1, 0.14, 0.9), colour(c, '#ffffff', { roughness: 0.5 }), hours + 1);
-  plate(c, p.start, 'q', X(0), 1.6, Z + 0.8, 1);
-  if (p.end) plate(c, p.end, 'q', X(lenH), 1.6, Z + 0.8, 1);
-  if (p.every > 0) plate(c, `${p.every} min`, 'q', 0, 2.8, Z, 1);
+  c.focus = true;
+  c.pitch = 1.2;
+  const { lenH, conv } = p;
+  const X = (h: number) => X0 + (W * h) / lenH;
+  const blocks: { from: number; to: number }[] = [];
+  for (let i = 0; i < lenH - 1e-6; i++) blocks.push({ from: i, to: Math.min(i + 1, lenH) });
+  const laneZ = conv ? -2.0 : -0.2;
+  const slab = (z: number) => {
+    const s = mesh(c, new BoxGeometry(W + 1.6, 0.2, 2.1), colour(c, '#4a3f66', { roughness: 0.7 }));
+    s.position.set(0, 0.1, z);
+  };
+  slab(laneZ);
+  if (conv) slab(2.0);
+  const lane = (z: number, ghost: boolean) =>
+    blocks.map((b, i) => {
+      const m = mesh(c, new BoxGeometry(Math.max(X(b.to) - X(b.from) - 0.14, 0.05), 0.4, 1.5), colour(c, b.to - b.from < 1 ? PAL.amber : i % 2 ? PAL.gold : PAL.teal, { emissive: ghost ? 0.1 : 0.35, opacity: ghost ? 0.3 : undefined }), false);
+      m.position.set((X(b.from) + X(b.to)) / 2, 0.35, z);
+      return m;
+    });
+  const laneA = lane(laneZ, false);
+  const laneB = conv ? lane(2.0, !conv.bGiven && p.total === null) : [];
   const hero = walker(c, p.token);
-  const chips = p.hops.map((t, k) => ({ sp: plate(c, t, 'n', X(Math.min(k + 0.5, lenH)), 2.0, Z + 0.4, 0.9), at: Math.min(k + 0.5, lenH) }));
-  const lamps = Array.from({ length: p.msgs }, (_, k) => ({ sp: plate(c, `${k + 1}`, 'n', X((((k + 1) * p.every) / 60)), 2.0, Z + 0.4, 0.9), at: ((k + 1) * p.every) / 60 }));
-  const totalTag = p.total ? plate(c, p.total, 'win', X(lenH / 2), 3.4, Z, 1.2) : null;
+  const lamps = Array.from({ length: p.msgs }, (_, k) => ({ sp: plate(c, `${k + 1}`, 'n', X(((k + 1) * p.every) / 60), 1.6, laneZ + 0.6, 0.9), at: ((k + 1) * p.every) / 60 }));
+  const tops: { sp: Sprite; at: number }[] = [];
+  const mid = (b: { from: number; to: number }) => (X(b.from) + X(b.to)) / 2;
+  let arcM: Mesh | null = null;
+  if (conv) {
+    plate(c, conv.bGiven ? conv.b : conv.a, 'n', X(lenH / 2), 1.9, laneZ - 0.2, 1.5);
+    if (conv.bGiven) {
+      if (blocks.length <= 4) blocks.forEach((b) => plate(c, b.to - b.from < 1 ? `${Math.round((b.to - b.from) * 60)} min` : '60 min', 'n', mid(b), 1.2, 2.9, 0.9));
+      tops.push({ sp: plate(c, conv.a, 'win', X(lenH / 2), 2.4, 2.0, 1.4), at: 0.7 });
+    } else {
+      if (p.total === null) plate(c, '?', 'q', X(lenH / 2), 1.9, 2.0, 1.6);
+      if (blocks.length <= 4) blocks.forEach((b, i) => tops.push({ sp: plate(c, b.to - b.from < 1 ? `${Math.round((b.to - b.from) * 60)} min` : '60 min', 'n', mid(b), 1.2, 2.9, 0.9), at: 0.3 + i * 0.1 }));
+      tops.push({ sp: plate(c, conv.b, 'win', X(lenH / 2), 2.9, 2.0, 1.5), at: 0.75 });
+    }
+  } else if (p.arrive !== null || p.end) {
+    plate(c, p.start, 'n', X(0), 1.9, laneZ + 0.2, 1.1);
+    if (p.end && !p.hops.length && p.every === 0) plate(c, `+ ${p.end}`, 'n', X(lenH / 2), 0.3, laneZ + 1.4, 1.1);
+    if (p.end && p.hops.length) plate(c, p.end, 'q', X(lenH), 1.9, laneZ + 0.2, 1.1);
+    if (p.arrive !== null) tops.push({ sp: plate(c, p.arrive, 'win', X(lenH), 2.9, laneZ, 1.4), at: 0.75 });
+    else if (p.end && !p.hops.length && p.every === 0 && p.total === null) plate(c, '?', 'q', X(lenH), 2.9, laneZ, 1.6);
+    arcM = mesh(c, new TorusGeometry(1, 0.08, 6, 28, Math.PI), colour(c, PAL.gold, { emissive: 0.6 }), false);
+    arcM.position.set(X(lenH / 2), 0.6, laneZ);
+    arcM.scale.set(X(lenH / 2) - X(0), 0.001, 1);
+    if (p.total) tops.push({ sp: plate(c, p.total, 'win', X(lenH / 2), 3.6, laneZ, 1.4), at: 0.7 });
+    p.hops.forEach((t, k) => tops.push({ sp: plate(c, t, 'n', mid(blocks[Math.min(k, blocks.length - 1)]!), 0.3, laneZ + 1.4, 0.9), at: 0.15 + k * 0.15 }));
+  } else {
+    plate(c, p.start, 'n', X(0), 1.9, laneZ + 0.2, 1.1);
+    if (p.every > 0) plate(c, `${p.every} min`, 'q', X(lenH / 2), 2.9, laneZ, 1.2);
+    if (p.total) tops.push({ sp: plate(c, p.total, 'win', X(lenH), 2.9, laneZ + 0.2, 1.4), at: 0.8 });
+  }
   const sp = sparkles(c);
   let fired = false;
   c.tick((an) => {
     const enter = pop((an.enter * 2 - 0.2) / 0.8);
     const f = ease((an.e - 0.1) / 0.7);
-    const moving = true; // the traveller always crosses the bar at the reveal, with hop chips or lamps when the question has them
-    hero.position.set(X(moving ? lenH * f : 0), 0.4 + (moving ? Math.abs(Math.sin(f * Math.PI * Math.max(p.hops.length, 2))) * 0.6 : 0), Z);
-    hero.scale.setScalar(Math.max(enter, 0.001) * (p.token === 'mini' ? 0.8 : 1));
-    for (let k = 0; k <= hours; k++) ticks.set(k, X(k), 0.3, Z, Math.max(enter, 0.001));
-    ticks.commit();
-    [...chips, ...lamps].forEach((q) => fit(q.sp, f >= q.at / Math.max(lenH, 0.001) - 0.02 ? 1 : 0.001));
-    if (totalTag) fit(totalTag, ease(an.e * 2 - 0.9));
-    if (!fired && an.ok && p.total && f >= 1) {
+    hero.position.set(X(lenH * f), 0.5 + Math.abs(Math.sin(f * Math.PI * Math.max(blocks.length, 2))) * 0.6, laneZ);
+    hero.scale.setScalar(Math.max(enter, 0.001) * (p.token === 'mini' ? 0.9 : 1.1));
+    [...laneA, ...laneB].forEach((m, i) => (m.scale.y = Math.max(pop((an.enter * 2 - 0.1 * (i % blocks.length)) / 0.5), 0.001)));
+    laneB.forEach((m, i) => (m.scale.y = Math.max(conv?.bGiven ? 1 : p.total === null && an.e < 0.01 ? 0.3 : pop((an.e * 2 - 0.05 * i) / 0.5), 0.3)));
+    if (arcM) arcM.scale.y = Math.max(2.4 * f, 0.001);
+    lamps.forEach((q) => fit(q.sp, f >= q.at / Math.max(lenH, 0.001) - 0.02 ? 1 : 0.001));
+    tops.forEach((q) => fit(q.sp, ease((an.e - q.at) * 5)));
+    if (!fired && an.ok && (p.total !== null || p.arrive !== null || conv !== null) && an.e > 0.6 && f >= 1) {
       fired = true;
-      sp.go(X(lenH), 1.2, Z);
+      sp.go(X(lenH), 1.2, laneZ);
     }
   });
 }
