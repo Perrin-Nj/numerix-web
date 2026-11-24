@@ -2,7 +2,7 @@
 import { AdditiveBlending, SphereGeometry, type Sprite, BoxGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight } from 'three';
 import type { Ctx } from '../engine';
 import { crateGeo, rocketGeo, tankFrameGeo, tokenGeo } from '../geo';
-import { PAL, colour, counted, ease, fit, plate, pop, solid, sparkles } from '../kit';
+import { PAL, colour, counted, ease, fit, mesh, plate, pop, solid, sparkles } from '../kit';
 import type { BayPlan } from '../plan';
 
 type P<K extends BayPlan['kind']> = Extract<BayPlan, { kind: K }>;
@@ -233,8 +233,56 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
   });
 }
 
+/** Stations told by a number each ("Labo, 4 cases", "Dock, colonne 4"): they stand in the order of the cards at the question; the reveal slides each one to its place on a ruler, at its number, so distance and order are seen, not only written. */
+function tagsAxis(c: Ctx, p: P<'tags'>, vals: number[]) {
+  c.focus = true;
+  c.pitch = 1.15;
+  const n = p.labels.length;
+  const geo = c.own(tokenGeo(p.token).scale(2.4, 2.4, 2.4));
+  const sol = solid(c);
+  const mx = Math.max(...vals);
+  const X = (v: number) => -5.4 + (10.8 * v) / Math.max(mx, 1);
+  const eq = (i: number) => -5.4 + (10.8 * (i + 0.5)) / n;
+  const slab = mesh(c, new BoxGeometry(12.4, 0.2, 1.8), colour(c, '#4a3f66', { roughness: 0.7 }));
+  slab.position.set(0, 0.1, 0.4);
+  const ticks = counted(c, new BoxGeometry(0.1, 0.12, 1.1), colour(c, '#ffffff', { roughness: 0.5 }), mx + 1);
+  ticks.mesh.userData.counted = false;
+  for (let v = 0; v <= mx; v++) ticks.set(v, X(v), 0.22, 0.4, 1);
+  ticks.commit();
+  plate(c, '0', 'n', X(0), 0.3, 1.7, 1);
+  const wrap = (c.aspect ?? 1.7) < 1.5 ? 11 : 16;
+  const items = p.labels.map((t, i) => {
+    const m = new Mesh(geo, sol);
+    m.castShadow = true;
+    c.root.add(m);
+    const tag = plate(c, t, 'q', eq(i), 3.4, 0.6, 1.2, wrap);
+    const num = p.rank ? plate(c, `${vals[i]}`, 'win', X(vals[i]!), 0.3, 1.7, 1.1) : null;
+    return { m, tag, num, v: vals[i]! };
+  });
+  const order = p.rank ? [...items].sort((a, b) => a.v - b.v) : items;
+  void order;
+  const sp = sparkles(c);
+  let fired = false;
+  c.tick((a) => {
+    const f = p.rank ? ease(a.e * 1.6) : 0;
+    items.forEach((it, i) => {
+      const px = eq(i) + (X(it.v) - eq(i)) * f;
+      it.m.position.set(px, 0.3 + Math.sin(f * Math.PI) * 0.6, 0.4);
+      it.m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.1 - i * 0.15) / 0.5), 0.001));
+      it.tag.position.set(px, 3.0 + (i % 2) * 1.5 + f * 0.5, 0.6);
+      if (it.num) fit(it.num, ease(a.e * 2 - 0.5 - i * 0.05));
+    });
+    if (!fired && a.ok && p.rank && a.e > 0.7) {
+      fired = true;
+      sp.go(0, 2, 0.6);
+    }
+  });
+}
+
 export function tags(c: Ctx, p: P<'tags'>) {
   if (p.right) return matchBoard(c, p);
+  const nums = p.labels.map((l) => /,\s*(?:colonne\s*)?(\d+)\s*\p{L}*\s*$/u.exec(l)?.[1]);
+  if (!p.pair && p.labels.length >= 3 && nums.every((v) => v !== undefined)) return tagsAxis(c, p, nums.map(Number));
   if (p.labels.some((l) => l.length > 11) || (p.pair ?? []).some((l) => l.length > 11)) return tagsList(c, p);
   const rockety = p.token === 'mini';
   const geo = c.own(rockety ? rocketGeo() : tokenGeo(p.token).scale(3.2, 3.2, 3.2));
