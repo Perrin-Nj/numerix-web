@@ -10,7 +10,7 @@ export type BayPlan =
   | { kind: 'share'; token: Token; deal: boolean; holder: string; a: number; b: number; holders: number | null; left: number | null }
   | { kind: 'pile'; mode: 'add' | 'sub' | 'pile' | 'pairs' | 'packs' | 'steps' | 'gap'; token: Token; a: number; b: number; c: number; packed: boolean; total: number | null }
   | { kind: 'cols'; token: Token; vals: number[]; hideLast?: boolean }
-  | { kind: 'route'; mode: 'route' | 'remain' | 'two'; token: Token; a: number; b: number; ans: number | null }
+  | { kind: 'route'; mode: 'route' | 'remain' | 'two'; token: Token; a: number; b: number; ans: number | null; /** reveal of a rounding question: the legs rounded to `step` and the rounded answer */ rnd: { a: number; b: number; step: number; est: boolean } | null }
   | { kind: 'span'; hours: number; lenH: number; start: string; end: string | null; hops: string[]; msgs: number; every: number; total: string | null; token: Token }
   | { kind: 'gauge'; mode: 'add' | 'sub' | 'steps' | 'two' | 'cmp'; a: number; b: number; c: number; cap: number; end: number | null; label: string | null }
   | { kind: 'wing'; dims: { rows: number; cols: number }[]; broken: number; total: number | null; sat: boolean }
@@ -170,7 +170,18 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     if (!n0 || !n1) return null;
     const m = x === 'two' ? 'two' : x === 'route' ? 'route' : 'remain';
     if ((m !== 'route' && n1 >= n0) || (m === 'two' && n1 >= n0)) return null;
-    return { kind: 'route', mode: m, token: tokenOf(g), a: n0, b: n1, ans: R ? (m === 'route' ? n0 + n1 : n0 - n1) : null };
+    const exact = m === 'route' ? n0 + n1 : n0 - n1;
+    const shownN = R && scene.shown ? Number(scene.shown.replace(/[^0-9]/g, '')) : NaN;
+    const ans = R ? (Number.isFinite(shownN) && shownN > 0 ? shownN : exact) : null;
+    let rnd: { a: number; b: number; step: number; est: boolean } | null = null;
+    if (R && ans !== exact) {
+      for (const step of [10, 100, 1000, 10000]) {
+        const ra = Math.round(n0 / step) * step;
+        const rb = Math.round(n1 / step) * step;
+        if ((m === 'route' ? ra + rb : ra - rb) === ans) { rnd = { a: ra, b: rb, step, est: Boolean(scene.shown?.startsWith('≈')) }; break; }
+      }
+    }
+    return { kind: 'route', mode: m, token: tokenOf(g), a: n0, b: n1, ans, rnd };
   }
   if (mode === 'hop' && x.startsWith('span')) {
     const [h0 = 0, m0 = 0, h1, m1] = N;

@@ -1,6 +1,6 @@
 // Trips and time spans as lit tracks. route: two legs of a trip (or a trip with a done part and a part still to go, or a far and a near mark): the probe hops to the end and
 // the total or the missing distance appears. span: hour ticks with a bar for the length of time; the reveal hops hour by hour or lights one lamp per message.
-import { BoxGeometry, CylinderGeometry, Group, Mesh } from 'three';
+import { BoxGeometry, CylinderGeometry, Group, Mesh, type Sprite, TorusGeometry } from 'three';
 import type { Ctx } from '../engine';
 import { rocketGeo, tokenGeo } from '../geo';
 import { PAL, arc, colour, counted, ease, fit, mesh, plate, pop, solid, sparkles } from '../kit';
@@ -19,56 +19,99 @@ function walker(c: Ctx, token: string) {
   return g;
 }
 
+const nf = (n: number) => n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ');
+
+/** A big ruler per trip. Lane A is the trip as told (legs with jump arcs and their km); on a rounding question the reveal adds lane B: the same trip with every number rounded, the rounded legs side by side and the rounded landing mark with its number. */
 export function route(c: Ctx, p: Extract<BayPlan, { kind: 'route' }>) {
-  const { mode, a, b } = p;
-  const total = mode === 'route' ? a + b : a; // remain and two: a is the whole trip
-  const X = (v: number) => X0 + (W * v) / total;
-  const done = mode === 'route' ? a : b; // leg 1 end (route: first leg; remain: done part; two: the near mark)
-  const slab = mesh(c, new BoxGeometry(W + 1.4, 0.2, 1.4), colour(c, '#5b4f78', { roughness: 0.7 }));
-  slab.position.set(0, 0.1, Z);
-  const earth = mesh(c, new CylinderGeometry(0.7, 0.7, 0.3, 14), colour(c, PAL.teal, { emissive: 0.3 }));
-  earth.position.set(X0 - 0.6, 0.35, Z);
-  const leg = (from: number, to: number, hex: string, ghost: boolean) => {
-    const m = mesh(c, new BoxGeometry(Math.max(X(to) - X(from), 0.05), 0.25, 1.0), colour(c, hex, { emissive: ghost ? 0.1 : 0.35, opacity: ghost ? 0.35 : undefined }), false);
-    m.position.set((X(from) + X(to)) / 2, 0.3, Z);
+  c.focus = true;
+  c.pitch = 1.25;
+  const { mode, a, b, rnd } = p;
+  const whole = mode === 'route' ? a + b : a;
+  const rWhole = rnd ? (mode === 'route' ? rnd.a + rnd.b : rnd.a) : whole;
+  const span = Math.max(whole, rWhole);
+  const X = (v: number) => X0 + (W * v) / span;
+  const zA = rnd ? -2.2 : -0.4;
+  const zB = 1.9;
+  const done = mode === 'route' ? a : b; // end of the first leg (remain/two: the part already done)
+  const bar = (from: number, to: number, hex: string, z: number, ghost = false, thick = 1.5) => {
+    const m = mesh(c, new BoxGeometry(Math.max(X(to) - X(from), 0.05), 0.35, thick), colour(c, hex, { emissive: ghost ? 0.1 : 0.35, opacity: ghost ? 0.4 : undefined }), false);
+    m.position.set((X(from) + X(to)) / 2, 0.3, z);
     return m;
   };
-  const end = mode === 'route' ? a + b : a;
-  leg(0, done, PAL.teal, false);
-  const leg2 = leg(done, end, PAL.amber, mode !== 'route');
-  const flag = mesh(c, new CylinderGeometry(0.06, 0.06, 1.6, 5), colour(c, PAL.pink, { emissive: 0.4 }), false);
-  flag.position.set(X(end), 1.1, Z);
-  plate(c, `${mode === 'route' ? a : mode === 'remain' ? b : b} km`, 'n', X(done / 2), 1.5, Z + 0.8, 1);
-  if (mode === 'route') plate(c, `${b} km`, 'q', X(a + b / 2), 1.5, Z + 0.8, 1);
-  else if (mode === 'remain') {
-    plate(c, p.ans === null ? '?' : `${p.ans} km`, p.ans === null ? 'q' : 'win', X(done + (end - done) / 2), 1.5, Z + 0.8, 1);
-    plate(c, `${a} km`, 'q', 0, 3.3, Z, 1);
+  const jump = (from: number, to: number, z: number, h: number, hex: string) => {
+    const m = mesh(c, new TorusGeometry(1, 0.07, 6, 28, Math.PI), colour(c, hex, { emissive: 0.5 }), false);
+    m.scale.set(Math.max((X(to) - X(from)) / 2, 0.05), 0.001, 1);
+    m.position.set((X(from) + X(to)) / 2, 0.55, z);
+    return { m, h };
+  };
+  const slab = (z: number) => {
+    const s = mesh(c, new BoxGeometry(W + 1.6, 0.2, 2.1), colour(c, '#4a3f66', { roughness: 0.7 }));
+    s.position.set(0, 0.1, z);
+  };
+  slab(zA);
+  if (rnd) slab(zB);
+  const flag = (v: number, z: number) => {
+    const f = mesh(c, new CylinderGeometry(0.06, 0.06, 1.4, 5), colour(c, PAL.pink, { emissive: 0.4 }), false);
+    f.position.set(X(v), 0.9, z);
+  };
+  flag(0, zA);
+  flag(whole, zA);
+  const arcs: { m: Mesh; h: number }[] = [];
+  // lane A
+  if (mode === 'route') {
+    bar(0, a, PAL.teal, zA);
+    bar(a, a + b, PAL.amber, zA);
+    arcs.push(jump(0, a, zA, 3.2, PAL.teal), jump(a, a + b, zA, 3.2, PAL.amber));
+    plate(c, `${nf(a)} km`, 'n', X(a / 2), 3.6, zA, 1);
+    plate(c, `${nf(b)} km`, 'q', X(a + b / 2), 3.6, zA, 1);
   } else {
-    plate(c, `${a} km`, 'q', X(end), 1.5, Z + 0.8, 1);
-    plate(c, p.ans === null ? '?' : `${p.ans} km`, p.ans === null ? 'q' : 'win', X(done + (end - done) / 2), 2.6, Z, 1);
+    bar(0, done, PAL.teal, zA);
+    bar(done, whole, PAL.amber, zA, p.ans === null);
+    arcs.push(jump(done, whole, zA, 3.2, PAL.amber));
+    plate(c, `${nf(done)} km`, 'n', X(done / 2), 1.6, zA + 1.2, 1);
+    plate(c, `${nf(whole)} km`, 'q', X(whole / 2), 0.2, zA - 1.4, 1);
+    plate(c, p.ans === null ? '?' : `${rnd ? '\u2248 ' : ''}${nf(p.ans)} km`, p.ans === null ? 'q' : 'win', X(done + (whole - done) / 2), 3.6, zA, 1.2);
   }
+  // lane B: the rounded trip
+  const tops: { sp: Sprite; at: number }[] = [];
+  if (rnd) {
+    if (mode === 'route') {
+      bar(0, rnd.a, PAL.teal, zB);
+      bar(rnd.a, rnd.a + rnd.b, PAL.amber, zB);
+      tops.push({ sp: plate(c, nf(rnd.a), 'n', X(rnd.a / 2), 1.6, zB, 1), at: 0.45 }, { sp: plate(c, nf(rnd.b), 'n', X(rnd.a + rnd.b / 2), 1.6, zB, 1), at: 0.55 });
+    } else {
+      bar(0, rnd.b, PAL.teal, zB);
+      bar(rnd.b, rnd.a, PAL.amber, zB);
+      tops.push({ sp: plate(c, nf(rnd.b), 'n', X(rnd.b / 2), 1.6, zB, 1), at: 0.45 });
+    }
+    if (mode === 'route') tops.push({ sp: plate(c, `${rnd.est ? '2248 ' : ''}${nf(p.ans!)} km`, 'win', X(rWhole), 2.8, zB, 1.2), at: 0.75 });
+    // the exact marks drop onto the rounded ones
+    for (const [ex, ro] of mode === 'route' ? [[a, rnd.a], [a + b, rnd.a + rnd.b]] : [[done, rnd.b], [whole, rnd.a]]) {
+      const l = mesh(c, new BoxGeometry(0.08, 0.05, zB - zA), colour(c, '#ffffff', { opacity: 0.55 }), false);
+      l.position.set(X((ex! + ro!) / 2), 0.55, (zA + zB) / 2);
+      l.rotation.y = Math.atan2(X(ro!) - X(ex!), zB - zA) ;
+      l.scale.z = 1 / Math.max(Math.cos(l.rotation.y), 0.2);
+    }
+  } else if (mode === 'route' && p.ans !== null) tops.push({ sp: plate(c, `${nf(p.ans)} km`, 'win', X(whole), 2.4, zA + 1.3, 1.2), at: 0.7 });
+  else if (mode === 'route') plate(c, '?', 'q', X(whole), 2.4, zA + 1.3, 1.4);
   const hero = walker(c, p.token);
-  const mod = mode === 'two' ? walker(c, 'crate') : null;
-  const total1 = mode === 'route' && p.ans !== null ? plate(c, `${p.ans} km`, 'win', X(end), 3.2, Z, 1.2) : null;
   const sp = sparkles(c);
   let fired = false;
   c.tick((an) => {
     const enter = pop((an.enter * 2 - 0.2) / 0.8);
-    const f = ease((an.e - 0.15) / 0.6);
-    const toX = mode === 'two' ? X(end) : X(done);
-    const endX = X(end);
-    const hx = mode === 'two' ? endX : arc(toX, endX, f, 2.4).v;
-    hero.position.set(hx, 0.4 + (mode === 'two' ? 0 : arc(toX, endX, f, 2.4).y), Z);
-    hero.scale.setScalar(Math.max(enter, 0.001) * (p.token === 'mini' ? 0.8 : 1));
-    if (mod) {
-      mod.position.set(X(done), 0.4, Z);
-      mod.scale.setScalar(Math.max(enter, 0.001) * 1.4);
-    }
-    leg2.scale.y = 1 + (p.ans !== null ? 0.4 * f : 0);
-    if (total1) fit(total1, ease(an.e * 2 - 0.9));
+    const f = ease((an.e - 0.1) / 0.6);
+    const from = mode === 'route' ? 0 : done;
+    const mid = mode === 'route' ? a : done;
+    const f1 = p.ans === null ? 0 : mode === 'route' ? Math.min(f * 2, 1) : f;
+    const f2 = Math.max(f * 2 - 1, 0);
+    const k = mode === 'route' ? (f2 > 0 ? arc(mid, whole, f2, 2.4) : arc(from, mid, f1, 2.4)) : arc(from, whole, f, 2.4);
+    hero.position.set(X(k.v), 0.55 + k.y, zA);
+    hero.scale.setScalar(Math.max(enter, 0.001) * (p.token === 'mini' ? 0.9 : 1.1));
+    arcs.forEach((q, i) => (q.m.scale.y = Math.max(q.h * ease(an.enter * 1.5 - 0.2 - i * 0.2), 0.001)));
+    tops.forEach((q) => fit(q.sp, ease((an.e - q.at) * 5)));
     if (!fired && an.ok && p.ans !== null && f >= 1) {
       fired = true;
-      sp.go(endX, 1.2, Z);
+      sp.go(X(whole), 1.2, zA);
     }
   });
 }
