@@ -9,59 +9,64 @@ import type { BayPlan } from '../plan';
 const D = 1.8; // plate scale of a main digit: about 28 px on a phone once the scene is framed
 const win = (e: number, from: number, to: number) => ease((e - from) / Math.max(to - from, 0.01));
 
-/** n packets of m (a box with its big object and its count on the lid) plus loose ones: the packets lift one by one and a running total counts up. */
+/** n packets of m (a tray holding exactly m of the object, its count under it) plus loose ones: the packets lift one by one and a running total counts up. */
 export function packets(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
   c.focus = true;
+  c.pitch = 1.5;
   const n = p.a;
   const per = p.b;
   const loose = p.c;
   const slot = 4.1;
-  const perRow = n > 3 ? Math.ceil(n / 2) : n;
-  const rowsN = Math.ceil(n / perRow);
-  const width = perRow * slot + (loose ? 5 : 0);
+  const narrow = (c.aspect ?? 1.7) < 1.2; // portrait: three trays a row, the loose ones on a row of their own, so the scene uses the height
+  const perRow = narrow ? Math.min(n, 3) : n > 3 ? Math.ceil(n / 2) : n;
+  const rowsN = Math.ceil(n / perRow) + (narrow && loose ? 1 : 0);
+  const width = perRow * slot + (loose && !narrow ? 5 : 0);
   const x0 = -width / 2 + slot / 2;
   const bz = (i: number) => (Math.floor(i / perRow) - (rowsN - 1) / 2) * 4.3;
   const bxs = (i: number) => x0 + (i % perRow) * slot;
-  const boxG = crateGeo(2).scale(1.9, 1.9, 1.9);
   const sol = solid(c);
-  const star = tokenGeo(p.token).scale(3.4, 3.4, 3.4);
   const sp = sparkles(c);
-  const boxes = Array.from({ length: n }, (_, i) => {
-    const g = new Group();
-    g.position.set(bxs(i), 0, bz(i));
-    const b = new Mesh(c.own(boxG), sol);
-    b.castShadow = true;
-    const s = new Mesh(c.own(star), sol);
-    s.position.y = 0.7;
-    g.add(b, s);
-    c.root.add(g);
-    plate(c, `${per}`, 'q', bxs(i), 1.4, bz(i) + 2.2, D);
-    return g;
-  });
-  const lx = x0 + perRow * slot + 0.4;
-  const looseMesh = Array.from({ length: loose }, (_, k) => {
-    const m = new Mesh(c.own(star), sol);
-    m.position.set(lx + (k % 3) * 1.5, 0, Math.floor(k / 3) * 1.5);
-    m.castShadow = true;
-    c.root.add(m);
-    return m;
-  });
-  if (loose) plate(c, `+${loose}`, 'q', lx + 1.5, 1.4, 2.4, D);
-  const totals = Array.from({ length: n + (loose ? 1 : 0) }, (_, i) => (i < n ? per * (i + 1) : per * n + loose));
-  const q = p.total === null ? plate(c, '?', 'q', 0, 4.2, -(rowsN - 1) * 2.1, 2.4) : null;
-  const run = p.total !== null ? totals.map((t, i) => plate(c, `${t}`, i === totals.length - 1 ? 'win' : 'n', 0, 4.2, -(rowsN - 1) * 2.1, 2.2)) : [];
+  const each = per <= 12; // up to 12 objects are drawn one by one in the tray; more: one big object and the count
+  const k = each ? Math.ceil(Math.sqrt(per)) : 1;
+  const rows = each ? Math.ceil(per / k) : 1;
+  const sc = each ? Math.min(2.2, 3.1 / Math.max(k, rows) / 1.05) : 3.4;
+  const trays = counted(c, new BoxGeometry(3.5, 0.3, 3.5), colour(c, '#b9824d', { roughness: 0.9 }), n);
+  trays.mesh.userData.counted = false;
+  const inTray = each ? per : 1;
+  const stars = counted(c, tokenGeo(p.token), sol, n * inTray + loose);
+  if (each) c.expect = n * per + loose;
+  const lx = narrow ? -1.5 : x0 + perRow * slot + 0.4;
+  const lz = narrow ? (rowsN - 1) * 2.15 - 0.7 : 0;
+  const spot = (j: number) => ({ x: ((j % k) - (k - 1) / 2) * sc * 1.05, z: (Math.floor(j / k) - (rows - 1) / 2) * sc * 1.05 });
+  for (let i = 0; i < n; i++) plate(c, `${per}`, 'q', bxs(i), 0.5, bz(i) + 2.3, D);
+  if (loose) plate(c, `+${loose}`, 'q', lx + 1.5, 1.4, lz + 2.4, D);
+  const nTot = n + (loose ? 1 : 0);
+  const totals = Array.from({ length: nTot }, (_, i) => (i < n ? per * (i + 1) : per * n + loose));
+  const q = p.total === null ? plate(c, '?', 'q', 0, 4.2, -(rowsN - 1) * 2.1 - 2.4, 2.4) : null;
+  const run = p.total !== null ? totals.map((t, i) => plate(c, `${t}`, i === totals.length - 1 ? 'win' : 'n', 0, 4.2, -(rowsN - 1) * 2.1 - 2.4, 2.2)) : [];
   run.forEach((r) => (r.userData.seq = true));
+  const step = Math.min(0.2, 0.7 / Math.max(nTot, 1));
   c.tick((a) => {
-    boxes.forEach((g, i) => {
-      g.scale.setScalar(Math.max(pop((a.enter * 2 - 0.15 - i * 0.15) / 0.5), 0.001));
-      g.position.y = p.total === null ? 0 : Math.sin(win(a.e, 0.1 + i * 0.2, 0.3 + i * 0.2) * Math.PI) * 0.9;
-    });
-    looseMesh.forEach((m, k) => m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.3 - k * 0.1) / 0.5), 0.001) * (p.total === null ? 1 : 1 + 0.15 * Math.sin(a.t * 6 + k))));
+    for (let i = 0; i < n; i++) {
+      const pp = Math.max(pop((a.enter * 2 - 0.15 - i * 0.15) / 0.5), 0.001);
+      const lift = p.total === null ? 0 : Math.sin(win(a.e, 0.1 + i * step, 0.1 + (i + 1.5) * step) * Math.PI) * 0.9;
+      trays.set(i, bxs(i), lift, bz(i), pp);
+      for (let j = 0; j < inTray; j++) {
+        const o = each ? spot(j) : { x: 0, z: 0 };
+        stars.set(i * inTray + j, bxs(i) + o.x * pp, 0.25 + lift + (each ? 0.35 * sc : 0.7), bz(i) + o.z * pp, (each ? sc : sc) * pp);
+      }
+    }
+    for (let m = 0; m < loose; m++) {
+      const pp = Math.max(pop((a.enter * 2 - 0.3 - m * 0.1) / 0.5), 0.001);
+      stars.set(n * inTray + m, lx + (m % 3) * 1.5, 0.5, lz + Math.floor(m / 3) * 1.5, Math.min(sc, 1.5) * pp * (p.total === null ? 1 : 1 + 0.15 * Math.sin(a.t * 6 + m)));
+    }
+    trays.commit();
+    stars.commit();
     if (q) q.scale.set(q.userData.sx * (1 + 0.08 * Math.sin(a.t * 4)), q.userData.sy * (1 + 0.08 * Math.sin(a.t * 4)), 1);
     run.forEach((r, i) => {
       const last = i === run.length - 1;
-      const on = win(a.e, 0.12 + i * 0.2, 0.2 + i * 0.2);
-      const off = last ? 0 : win(a.e, 0.3 + i * 0.2, 0.36 + i * 0.2);
+      const on = win(a.e, 0.12 + i * step, 0.2 + i * step);
+      const off = last ? 0 : win(a.e, 0.1 + (i + 1) * step, 0.16 + (i + 1) * step);
       fit(r, Math.max(on - off, 0.001));
     });
     if (p.total !== null && a.ok && a.e > 0.9) sp.go(0, 4, -(rowsN - 1) * 2.1);

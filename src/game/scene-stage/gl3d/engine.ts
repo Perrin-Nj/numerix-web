@@ -22,6 +22,8 @@ export type Ctx = {
   h?: number;
   /** A focused scene hides the gantry and the window: nothing behind the objects competes with them. */
   focus?: boolean;
+  /** Camera height over the floor as a ratio of the distance (0.62 default, ~32 degrees): layouts on the floor ask for a steeper view. */
+  pitch?: number;
   /** True while the engine runs the content's ticks only to measure it: no sparkles, no side effects. */
   dry?: boolean;
   anim: Anim;
@@ -100,7 +102,8 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
   let fitFrom: Fit | null = null;
   let fitK = 1;
   let content: { build: (c: Ctx) => void; ctx: Ctx; expect?: number } | null = null;
-  const DIR = new Vector3(0, 0.62, 1).normalize(); // seen from above: rows of objects read as a layout on the floor, not as a strip at the back
+  const DIR = new Vector3(0, 0.62, 1).normalize();
+  const setPitch = (y: number) => DIR.set(0, y, 1).normalize(); // seen from above: rows of objects read as a layout on the floor, not as a strip at the back
   const tanH = Math.tan((38 * Math.PI) / 360);
   const tmpM = new Matrix4();
   const v3 = new Vector3();
@@ -448,7 +451,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       colsReport = { ok: spread(L, 'x') < 0.02 && spread(Rr, 'x') < 0.02 && equal(L) && equal(Rr), lx: +spread(L, 'x').toFixed(3), rx: +spread(Rr, 'x').toFixed(3) };
     }
     const mf = minFont(pts);
-    return { links: content?.ctx.root.userData.links ?? null, cols: colsReport, pairs: pairs.slice(0, 3), minFont: mf === 999 ? null : +mf.toFixed(1), vw: W, vh: H, cx: +((b.minX + b.maxX) / 4).toFixed(3), widthFrac: +((b.maxX - b.minX) / 2).toFixed(3), heightFrac: +((b.maxY - b.minY) / 2).toFixed(3), overlaps, clipped, drawn: pts.drawn, expect: content?.ctx.expect ?? null, plates: b.rects.length, texts: b.rects.map((r) => r.t).filter(Boolean) };
+    return { links: content?.ctx.root.userData.links ?? null, cols: colsReport, pairs: pairs.slice(0, 3), minFont: mf === 999 ? null : +mf.toFixed(1), vw: W, vh: H, cx: +((b.minX + b.maxX) / 4).toFixed(3), widthFrac: +((b.maxX - b.minX) / 2).toFixed(3), heightFrac: +((b.maxY - b.minY) / 2).toFixed(3), overlaps, clipped, drawn: pts.drawn, expect: content?.ctx.expect ?? null, pitch: +DIR.y.toFixed(2), plates: b.rects.length, texts: b.rects.map((r) => r.t).filter(Boolean) };
   }
 
   function rig() {
@@ -538,7 +541,9 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
       else revealAt = -1;
       const plates: Sprite[] = [];
       const ctx: Ctx = { root, plates, aspect: (canvas.clientWidth || 390) / (canvas.clientHeight || 230), h: canvas.clientHeight || 230, dist: () => fitCur.dist, anim: A, own: (x) => (owned.push(x), x), tick: (f) => void ticks.push(f) };
+      setPitch(0.62);
       build(ctx);
+      if (ctx.pitch) setPitch(ctx.pitch);
       content = { build, ctx };
       applyPlateUnit(plates);
       scene.children.forEach((b) => b.userData.backdrop && (b.visible = !ctx.focus));
