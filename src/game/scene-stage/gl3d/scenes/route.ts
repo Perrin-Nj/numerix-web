@@ -1,6 +1,6 @@
 // Trips and time spans as lit tracks. route: two legs of a trip (or a trip with a done part and a part still to go, or a far and a near mark): the probe hops to the end and
 // the total or the missing distance appears. span: hour ticks with a bar for the length of time; the reveal hops hour by hour or lights one lamp per message.
-import { BoxGeometry, CylinderGeometry, Group, Mesh, type Sprite, TorusGeometry } from 'three';
+import { BoxGeometry, CylinderGeometry, Group, Mesh, SphereGeometry, type Sprite, TorusGeometry } from 'three';
 import type { Ctx } from '../engine';
 import { rocketGeo, tokenGeo } from '../geo';
 import { PAL, arc, colour, counted, ease, fit, mesh, plate, pop, solid, sparkles } from '../kit';
@@ -140,10 +140,16 @@ export function span(c: Ctx, p: Extract<BayPlan, { kind: 'span' }>) {
   const laneA = lane(laneZ, false);
   const laneB = conv ? lane(2.0, !conv.bGiven && p.total === null) : [];
   const hero = walker(c, p.token);
+  // one lamp per message along the track (spheres), the number written only at each fourth lamp and at the last, over its own lamp
+  const lampMesh = counted(c, new SphereGeometry(0.34, 10, 8), colour(c, PAL.amber, { emissive: 0.8 }), Math.max(p.msgs, 1));
+  lampMesh.mesh.userData.counted = false;
+  lampMesh.mesh.count = p.msgs;
   const lamps = Array.from({ length: p.msgs }, (_, k) => {
-    const sp2 = plate(c, `${k + 1}`, 'n', X(((k + 1) * p.every) / 60), 1.6, laneZ + 0.6, 0.9);
-    sp2.userData.fixed = true; // one lamp number over its own place on the track, never staggered
-    return { sp: sp2, at: ((k + 1) * p.every) / 60 };
+    const at = ((k + 1) * p.every) / 60;
+    const label = false; // the lamps are countable and the total is written at the end
+    const sp2 = label ? plate(c, `${k + 1}`, 'n', X(at), 1.7, laneZ + 0.4, 1.0) : null;
+    if (sp2) sp2.userData.fixed = true;
+    return { sp: sp2, at };
   });
   const tops: { sp: Sprite; at: number }[] = [];
   const mid = (b: { from: number; to: number }) => (X(b.from) + X(b.to)) / 2;
@@ -184,7 +190,12 @@ export function span(c: Ctx, p: Extract<BayPlan, { kind: 'span' }>) {
     [...laneA, ...laneB].forEach((m, i) => (m.scale.y = Math.max(pop((an.enter * 2 - 0.1 * (i % blocks.length)) / 0.5), 0.001)));
     laneB.forEach((m, i) => (m.scale.y = Math.max(conv?.bGiven ? 1 : p.total === null && an.e < 0.01 ? 0.3 : pop((an.e * 2 - 0.05 * i) / 0.5), 0.3)));
     if (arcM) arcM.scale.y = Math.max(2.4 * f, 0.001);
-    lamps.forEach((q) => fit(q.sp, f >= q.at / Math.max(lenH, 0.001) - 0.02 ? 1 : 0.001));
+    lamps.forEach((q, k) => {
+      const on = f >= q.at / Math.max(lenH, 0.001) - 0.02;
+      lampMesh.set(k, X(q.at), 0.95 + (on ? 0.25 * Math.sin(an.t * 5 + k) : 0), laneZ, on ? 1 : 0.35);
+      if (q.sp) fit(q.sp, on ? 1 : 0.001);
+    });
+    lampMesh.commit();
     tops.forEach((q) => fit(q.sp, ease((an.e - q.at) * 5)));
     if (!fired && an.ok && (p.total !== null || p.arrive !== null || conv !== null) && an.e > 0.6 && f >= 1) {
       fired = true;
