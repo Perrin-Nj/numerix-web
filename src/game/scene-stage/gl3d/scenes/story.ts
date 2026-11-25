@@ -18,12 +18,12 @@ export function packets(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
   const loose = p.c;
   const slot = 4.1;
   const narrow = (c.aspect ?? 1.7) < 1.2; // portrait: three trays a row, the loose ones on a row of their own, so the scene uses the height
-  const perRow = narrow ? Math.min(n, 3) : n > 3 ? Math.ceil(n / 2) : n;
+  const perRow = narrow ? (n <= 4 ? Math.min(n, 2) : Math.min(n, 3)) : n > 3 ? Math.ceil(n / 2) : n;
   const rowsN = Math.ceil(n / perRow) + (narrow && loose ? 1 : 0);
   const width = perRow * slot + (loose && !narrow ? 5 : 0);
   const x0 = -width / 2 + slot / 2;
   const bz = (i: number) => (Math.floor(i / perRow) - (rowsN - 1) / 2) * 4.3;
-  const bxs = (i: number) => x0 + (i % perRow) * slot;
+  const bxs = (i: number) => x0 + ((i % perRow) + (perRow - Math.min(perRow, n - Math.floor(i / perRow) * perRow)) / 2) * slot; // the last row is centred
   const sol = solid(c);
   const sp = sparkles(c);
   const each = per <= 12; // up to 12 objects are drawn one by one in the tray; more: one big object and the count
@@ -38,7 +38,7 @@ export function packets(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
   const lx = narrow ? -1.5 : x0 + perRow * slot + 0.4;
   const lz = narrow ? (rowsN - 1) * 2.15 - 0.7 : 0;
   const spot = (j: number) => ({ x: ((j % k) - (k - 1) / 2) * sc * 1.05, z: (Math.floor(j / k) - (rows - 1) / 2) * sc * 1.05 });
-  for (let i = 0; i < n; i++) plate(c, `${per}`, 'q', bxs(i), 0.5, bz(i) + 2.3, D);
+  for (let i = 0; i < n; i++) plate(c, `${per}`, 'q', bxs(i), 0.2, bz(i) + 2.5, D * 0.7);
   if (loose) plate(c, `+${loose}`, 'q', lx + 1.5, 1.4, lz + 2.4, D);
   const nTot = n + (loose ? 1 : 0);
   const totals = Array.from({ length: nTot }, (_, i) => (i < n ? per * (i + 1) : per * n + loose));
@@ -409,8 +409,8 @@ export function heapShare(c: Ctx, p: Extract<BayPlan, { kind: 'share' }>) {
     return m;
   });
   const holderFig = deal && (p.holder === 'crew' || p.holder === 'person') ? Array.from({ length: H }, (_, t) => {
-    const m = new Mesh(c.own(tokenGeo('person').scale(2.4, 2.4, 2.4)), sol);
-    m.position.set(tx(t), 0.2, tz(t) - cd / 2 + 0.2);
+    const m = new Mesh(c.own(tokenGeo('person').scale(1.7, 1.7, 1.7)), sol);
+    m.position.set(tx(t) - cw / 2 + 0.6, 0.2, tz(t));
     m.castShadow = true;
     c.root.add(m);
     return m;

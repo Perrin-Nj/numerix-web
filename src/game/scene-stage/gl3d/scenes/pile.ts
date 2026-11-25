@@ -57,7 +57,7 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
       const crate = k < np;
       items.push({
         x: s.x, z: s.z, from: g.from, crate,
-        sc: crate ? 2.2 : Math.max(0.8, Math.min(3.4, s.s * 1.45)) * (packed ? 0.8 : 1) * (g.hole !== undefined ? 0.62 : 1),
+        sc: crate ? 2.2 : Math.max(0.8, Math.min(3.4, s.s * 1.45)) * (packed ? 0.8 : 1) * (g.hole !== undefined ? 0.62 : 1) * (p.token === 'person' ? 0.7 : 1),
         out: g.out !== undefined && k >= g.n - g.out,
         hole: g.hole !== undefined && k >= g.hole,
         idx: crate ? nCrate++ : nLoose++,

@@ -18,9 +18,9 @@ function build(c: Ctx, p: BayPlan) {
     case 'tanks': return tank1(c, p);
     case 'tags': return tags(c, p);
     case 'share': return heapShare(c, p);
-    case 'pile': return p.mode === 'packs' ? packets(c, p) : pile(c, p);
+    case 'pile': return p.mode === 'packs' ? packets(c, p) : p.mode === 'pairs' ? packets(c, { ...p, mode: 'packs', b: 2, c: 0 }) : pile(c, p);
     case 'track': return p.mark !== null && p.gap === null && (p.hi - p.lo) / p.steps <= 1.5 ? stones(c, p) : track(c, p);
-    case 'clock': return p.view === 'pad' ? bigClock(c, p) : clock(c, p);
+    case 'clock': return p.view === 'pad' || p.dur ? bigClock(c, p) : clock(c, p);
     case 'grid': return p.rows === 1 && p.cols >= 2 && p.mode !== 'rover' ? rooms(c, p) : map2d(c, p);
     case 'gauge': return gauge(c, p);
     case 'wing': return wing(c, p);

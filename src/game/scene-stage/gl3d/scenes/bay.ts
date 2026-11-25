@@ -1,5 +1,5 @@
 // The rocket bay scenes: glass tanks (gauge bars), numbered rockets (tag rows) and a counted share into crates.
-import { AdditiveBlending, SphereGeometry, type Sprite, BoxGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight } from 'three';
+import { AdditiveBlending, SphereGeometry, type Sprite, BoxGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group, MathUtils, Mesh, MeshBasicMaterial, type Object3D, MeshStandardMaterial, PointLight } from 'three';
 import type { Ctx } from '../engine';
 import { crateGeo, rocketGeo, tankFrameGeo, tokenGeo } from '../geo';
 import { PAL, colour, counted, ease, fit, mesh, plate, pop, solid, sparkles } from '../kit';
@@ -72,6 +72,7 @@ function tagsList(c: Ctx, p: P<'tags'>) {
   const narrow = (c.aspect ?? 1.7) < 1.5;
   const xf = narrow ? 0.6 : 1; // narrow stage: the columns of the list come closer
   const asp = c.aspect ?? 1.7;
+  const ps = (c.h ?? 300) > 400 ? 0.95 : 1.25; // a tall stage makes every plate big: the list plates stay smaller
   const tiny = (c.h ?? 300) < 230 && !p.pair; // a very short stage: one-line plates
   const wrapN = tiny ? 34 : asp < 1.3 ? 16 : narrow ? 22 : 26;
   const gap = 3.0 + 0.9 * (Math.max(...[...p.labels, ...(p.pair ?? [])].map((t) => Math.ceil(t.length / wrapN)), 1) - 1);
@@ -87,12 +88,22 @@ function tagsList(c: Ctx, p: P<'tags'>) {
   g.add(board);
   const sp = sparkles(c);
   const rows = p.labels.map((t, i) => {
-    const m = new Mesh(geo, sol);
+    // "4 groupes de 5": the row's object is its groups, drawn as that many small stacks
+    const gm = /^(\d+) groupes? de (\d+)/i.exec(t);
+    const m: Object3D = gm ? new Group() : new Mesh(geo, sol);
+    if (gm) {
+      const ng = Math.min(Number(gm[1]), 5);
+      for (let k = 0; k < ng; k++) {
+        const b = new Mesh(c.own(new BoxGeometry(0.65, 0.45, 0.65)), colour(c, k % 2 ? PAL.gold : PAL.teal, { emissive: 0.2 }));
+        b.position.set((k - (ng - 1) / 2) * 0.78, 0, 0);
+        m.add(b);
+      }
+    }
     m.castShadow = true;
     g.add(m);
-    const lab = plate(c, t, p.win === i ? 'win' : 'q', 0, 0, 0.6, 1.25, wrapN);
-    const par = p.pair?.[i] ? plate(c, `= ${p.pair[i]}`, 'win', 0, 0, 0.6, 1.25, wrapN) : null;
-    const rk2 = p.rank && !p.pair?.[i] ? plate(c, `${p.rank[i]! + 1}`, 'win', 0, 0, 0.6, 1.25) : null;
+    const lab = plate(c, t, p.win === i ? 'win' : 'q', 0, 0, 0.6, ps, wrapN);
+    const par = p.pair?.[i] ? plate(c, `= ${p.pair[i]}`, 'win', 0, 0, 0.6, ps, wrapN) : null;
+    const rk2 = p.rank && !p.pair?.[i] ? plate(c, `${p.rank[i]! + 1}`, 'win', 0, 0, 0.6, ps) : null;
     g.add(lab);
     if (par) g.add(par);
     if (rk2) g.add(rk2);
