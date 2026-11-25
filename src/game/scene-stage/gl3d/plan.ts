@@ -210,7 +210,8 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     const m = x === 'two' ? 'two' : x === 'route' ? 'route' : 'remain';
     if ((m !== 'route' && n1 >= n0) || (m === 'two' && n1 >= n0)) return null;
     const exact = m === 'route' ? n0 + n1 : n0 - n1;
-    const shownN = R && scene.shown ? Number(scene.shown.replace(/[^0-9]/g, '')) : NaN;
+    const lastNum = (t: string) => { const w = t.replace(/(\d)[\s  ](\d{3})/g, '$1$2').match(/\d+/g); return w ? Number(w[w.length - 1]) : NaN; };
+    const shownN = R && scene.shown ? lastNum(scene.shown) : NaN;
     const ans = R ? (Number.isFinite(shownN) && shownN > 0 ? shownN : exact) : null;
     let rnd: { a: number; b: number; step: number; est: boolean } | null = null;
     if (R && scene.shown?.startsWith('@') && m === 'route') {
@@ -219,7 +220,7 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
       rnd = { a: Math.round(n0 / step) * step, b: Math.round(n1 / step) * step, step, est: true };
       return { kind: 'route', mode: m, token: tokenOf(g), a: n0, b: n1, ans: rnd.a + rnd.b, rnd };
     }
-    if (R && ans !== exact) {
+    if (R && (ans !== exact || n0 % 10 || n1 % 10)) {
       for (const step of [10, 100, 1000, 10000]) {
         const ra = Math.round(n0 / step) * step;
         const rb = Math.round(n1 / step) * step;

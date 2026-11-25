@@ -520,6 +520,27 @@ export function map2d(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
     g.add(pl);
     return { q, pl };
   });
+  // a "path" question: a gold arrow from the first cell to the last, and its direction written on it
+  const pathArrow = p.mode === 'path' && from && to && (from.x !== to.x || from.y !== to.y)
+    ? (() => {
+        const dx = to.x - from.x;
+        const dy = to.y - from.y;
+        const horiz = Math.abs(dx) >= Math.abs(dy);
+        const len = Math.hypot(X(to.x) - X(from.x), Y(to.y) - Y(from.y));
+        const bar = new Mesh(c.own(new BoxGeometry(horiz ? len : 0.35, horiz ? 0.35 : len, 0.14)), colour(c, PAL.gold, { emissive: 0.6 }));
+        bar.position.set((X(from.x) + X(to.x)) / 2, (Y(from.y) + Y(to.y)) / 2, 0.35);
+        const hd = new Mesh(c.own(new ConeGeometry(0.6, 1.1, 6)), colour(c, PAL.gold, { emissive: 0.6 }));
+        hd.position.set(X(to.x), Y(to.y), 0.35);
+        hd.rotation.z = horiz ? (dx > 0 ? -Math.PI / 2 : Math.PI / 2) : dy > 0 ? Math.PI : 0;
+        bar.visible = false;
+        hd.visible = false;
+        g.add(bar, hd);
+        const glyph = horiz ? (dx > 0 ? '→' : '←') : dy > 0 ? '↓' : '↑';
+        const tag = plate(c, glyph, 'win', (X(from.x) + X(to.x)) / 2 + (horiz ? 0 : sx * 0.8), (Y(from.y) + Y(to.y)) / 2 + (horiz ? sy * 0.8 : 0), 0.9, 1.8);
+        g.add(tag);
+        return { bar, hd, tag };
+      })()
+    : null;
   // the walked path as a gold line along the cells
   const segs = route.slice(1).map((q, i) => {
     const a0 = route[i]!;
@@ -553,6 +574,12 @@ export function map2d(c: Ctx, p: Extract<BayPlan, { kind: 'grid' }>) {
       walker.position.set(X(A0.x + (B0.x - A0.x) * (f - k)), Y(A0.y + (B0.y - A0.y) * (f - k)), 0.5);
     }
     if (roverTot) fit(roverTot, win(a.e, 0.7, 0.9));
+    if (pathArrow) {
+      const g2 = win(a.e, 0.2, 0.6);
+      pathArrow.bar.visible = g2 > 0.05;
+      pathArrow.hd.visible = g2 > 0.8;
+      fit(pathArrow.tag, win(a.e, 0.5, 0.75));
+    }
     segs.forEach((m, i) => (m.visible = a.e > 0.1 + (i / Math.max(segs.length, 1)) * 0.7));
     rings.forEach((r, i) => (r.visible = a.e > 0.15 + i * 0.18));
     nums.forEach((nn, i) => fit(nn.pl, win(a.e, 0.15 + i * 0.18, 0.28 + i * 0.18)));
