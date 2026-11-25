@@ -4,20 +4,28 @@ import { tokenGeo } from '../geo';
 import { PAL, colour, counted, ease, fit, plate, pop, solid, sparkles, stag } from '../kit';
 import type { BayPlan } from '../plan';
 
-const stepLabel = (a: number, b: number) => (a !== 0 && b % a === 0 && b / a > 1 && Number.isInteger(b / a) ? `×${b / a}` : b >= a ? `+${b - a}` : `−${a - b}`);
+/** Chip of one jump: a ratio only when the whole sequence multiplies, otherwise the real difference. */
+const jumpLabel = (all: number[], k: number) => {
+  const a = all[k]!;
+  const b = all[k + 1]!;
+  const geo = all.length >= 3 && all.every((v, i) => i === 0 || (all[i - 1]! !== 0 && v % all[i - 1]! === 0 && v / all[i - 1]! === all[1]! / all[0]!)) && all[1]! / all[0]! > 1;
+  return geo ? `×${all[1]! / all[0]!}` : b >= a ? `+${b - a}` : `−${a - b}`;
+};
 
-// A constellation as stepping stones: big numbered stars in a row on the floor, a labelled jump arc between each two, and an empty ghost star at the end. The reveal fills the
-// ghost with the next term and labels the last jump. The next value comes from the bound numbers and shows only at the reveal.
+// A constellation as stepping stones: big numbered stars (facing the camera) on a row, or on rising steps on a narrow stage so the picture uses its height, a labelled jump arc
+// between each two, and an empty ghost star at the end. The reveal fills the ghost with the next term and labels the last jump. The next value shows only at the reveal.
 export function chain(c: Ctx, p: Extract<BayPlan, { kind: 'chain' }>) {
   c.focus = true;
-  c.pitch = 0.95;
+  const stairs = (c.aspect ?? 1.7) < 1.3;
+  c.pitch = stairs ? 0.45 : 0.95;
   const stepOnly = p.step !== null; // the text gives only the step: four empty stars joined by arcs marked with it
   const n = stepOnly ? 4 : p.vals.length + 1;
   const token = (p.token as string) === 'comet' ? 'star' : p.token;
   const all = p.next !== null ? [...p.vals, p.next] : p.vals;
-  const sx = 10.8 / Math.max(n - 1, 1);
-  const sc = Math.min(3.2, sx * 0.95);
-  const pos = Array.from({ length: n }, (_, k) => ({ x: -5.4 + sx * k, y: 0.9 }));
+  const sx = (stairs ? 9.4 : 10.8) / Math.max(n - 1, 1);
+  const sc = Math.min(stairs ? 2.8 : 3.2, sx * 0.95);
+  const rise = stairs ? Math.min(1.7, 7.5 / Math.max(n - 1, 1)) : 0;
+  const pos = Array.from({ length: n }, (_, k) => ({ x: (stairs ? -4.7 : -5.4) + sx * k, y: 0.9 + rise * k }));
   const stars = counted(c, tokenGeo(token as never), solid(c), Math.max(n - 1, 1));
   stars.mesh.count = stepOnly ? 0 : n - 1;
   const ghost = new Mesh(c.own(tokenGeo(token as never)), colour(c, '#cfe8ff', { opacity: 0.35, emissive: 0.4 }));
@@ -32,32 +40,43 @@ export function chain(c: Ctx, p: Extract<BayPlan, { kind: 'chain' }>) {
       gh.push(m);
     }
   }
+  if (stairs) {
+    pos.forEach((q, k) => {
+      const h = q.y - 0.5;
+      const pil = new Mesh(c.own(new BoxGeometry(sx * 0.8, Math.max(h, 0.2), 1.6)), colour(c, k % 2 ? PAL.gold : PAL.teal, { opacity: 0.8, emissive: 0.15 }));
+      pil.position.set(q.x, Math.max(h, 0.2) / 2, 0);
+      pil.receiveShadow = true;
+      c.root.add(pil);
+    });
+  }
   const arcs = pos.slice(1).map((b, k) => {
     const a = pos[k]!;
-    const m = new Mesh(c.own(new TorusGeometry(1, 0.07, 6, 24, Math.PI)), colour(c, '#bfe6ff', { emissive: 0.9 }));
-    m.position.set((a.x + b.x) / 2, 1.6, 0);
-    m.scale.set((b.x - a.x) / 2, 0.001, 1);
+    const m = new Mesh(c.own(new TorusGeometry(1, 0.08, 6, 24, Math.PI)), colour(c, '#bfe6ff', { emissive: 0.9 }));
+    m.position.set((a.x + b.x) / 2, (a.y + b.y) / 2 + 0.8, 0);
+    m.rotation.z = Math.atan2(b.y - a.y, b.x - a.x);
+    m.scale.set(Math.hypot(b.x - a.x, b.y - a.y) / 2, 0.001, 1);
     c.root.add(m);
     return m;
   });
-  const lab = (k: number) => (stepOnly ? `+${p.step}` : k + 1 < all.length ? stepLabel(all[k]!, all[k + 1]!) : '?');
-  p.vals.forEach((v, k) => plate(c, `${v}`, 'n', pos[k]!.x, 0.3, 1.5, 1.2));
-  if (stepOnly) for (let k = 0; k < n - 1; k++) plate(c, '?', 'q', pos[k]!.x, 0.3, 1.5, 1.2);
-  if (p.next === null) plate(c, '?', 'q', pos[n - 1]!.x, 0.3, 1.5, 1.2); // the blank is replaced by the answer at the reveal
-  // the jumps between the known stars are told; the last one (to the blank) shows its step at the reveal
+  const lab = (k: number) => (stepOnly ? `+${p.step}` : k + 1 < all.length ? jumpLabel(all, k) : '?');
+  const numY = (k: number) => (stairs ? pos[k]!.y - 1.0 : 0.3);
+  const numZ = stairs ? 1.1 : 1.5;
+  p.vals.forEach((v, k) => plate(c, `${v}`, 'n', pos[k]!.x, numY(k), numZ, 1.3));
+  if (stepOnly) for (let k = 0; k < n - 1; k++) plate(c, '?', 'q', pos[k]!.x, numY(k), numZ, 1.3);
+  if (p.next === null) plate(c, '?', 'q', pos[n - 1]!.x, numY(n - 1), numZ, 1.3); // the blank is replaced by the answer at the reveal
   const known = stepOnly ? n - 1 : p.vals.length - 1;
   const told = (k: number) => stepOnly || (k < known ? !p.rule || p.next !== null : p.next !== null); // a rule question hides its rule until the reveal
-  const jumps = arcs.map((_, k) => (told(k) ? plate(c, lab(k), 'out', (pos[k]!.x + pos[k + 1]!.x) / 2, 2.9, 0, 1.1) : null));
-  const tags = p.next !== null ? plate(c, `${p.next}`, 'win', pos[n - 1]!.x, 0.3, 1.5, 1.4) : null;
+  const jumps = arcs.map((_, k) => (told(k) ? plate(c, lab(k), 'out', (pos[k]!.x + pos[k + 1]!.x) / 2, (pos[k]!.y + pos[k + 1]!.y) / 2 + 2.6, 0, 1.2) : null));
+  const tags = p.next !== null ? plate(c, `${p.next}`, 'win', pos[n - 1]!.x, numY(n - 1), numZ, 1.5) : null;
   const sp = sparkles(c);
   let fired = false;
   c.tick((a) => {
-    for (let k = 0; k < n - 1; k++) stars.set(k, pos[k]!.x, pos[k]!.y + Math.sin(a.t * 1.6 + k) * 0.08, 0, pop((a.enter * 2 - 0.15 - k * 0.15) / 0.5) * sc, a.t * 0.5 + k);
+    for (let k = 0; k < n - 1; k++) stars.set(k, pos[k]!.x, pos[k]!.y + Math.sin(a.t * 1.6 + k) * 0.08, 0, pop((a.enter * 2 - 0.15 - k * 0.15) / 0.5) * sc, 0); // always facing the camera
     stars.commit();
     const f = ease(a.e * 1.6 - 0.3);
     gh.forEach((m, i) => {
       m.scale.setScalar(Math.max(pop(a.enter * 2 - 0.2 - 0.15 * (n - 1)), 0.001) * sc * (i === 0 ? 1 + f * 0.1 : 1));
-      m.position.y = pos[0]!.y + Math.sin(a.t * 1.6) * 0.08;
+      m.position.y = (i === 0 ? pos[n - 1]!.y : pos[i - 1]!.y) + Math.sin(a.t * 1.6) * 0.08;
     });
     (ghost.material as import('three').MeshStandardMaterial).opacity = MathUtils.lerp(0.35, 1, f);
     arcs.forEach((m, k) => {

@@ -270,8 +270,9 @@ export function stones(c: Ctx, p: Extract<BayPlan, { kind: 'track' }>) {
     g.scale.setScalar(Math.max(pop((a.enter * 2 - 0.2) / 0.7), 0.001) * 1.1);
     [left, mid, right].forEach((m, i) => (m.scale.y = Math.max(pop((a.enter * 2 - i * 0.12) / 0.5), 0.001)));
     const pulse = 1 + 0.08 * Math.sin(a.t * 4);
-    qL.scale.set(qL.userData.sx * pulse * (dir === -1 ? 0.001 : dir === 1 ? 0.6 : 1), qL.userData.sy * pulse * (dir === -1 ? 0.001 : dir === 1 ? 0.6 : 1), 1);
-    qR.scale.set(qR.userData.sx * pulse * (dir === 1 ? 0.001 : dir === -1 ? 0.6 : 1), qR.userData.sy * pulse * (dir === 1 ? 0.001 : dir === -1 ? 0.6 : 1), 1);
+    const hide = ans !== null ? 0.001 : 1; // the asked stone shows the answer at the reveal, the other "?" goes
+    qL.scale.set(qL.userData.sx * pulse * hide, qL.userData.sy * pulse * hide, 1);
+    qR.scale.set(qR.userData.sx * pulse * hide, qR.userData.sy * pulse * hide, 1);
     if (aTag) fit(aTag, win(a.e, 0.55, 0.75));
     if (ans !== null && a.ok && a.e > 0.7) sp.go(dir * S, 1.4, 0);
   });

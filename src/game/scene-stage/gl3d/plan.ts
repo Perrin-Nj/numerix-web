@@ -123,6 +123,10 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     }
     if (x === 'step') {
       if (N.length >= 2) return { kind: 'chain', token: tokenOf(g), vals: [0, 1, 2].map((k) => N[0]! + N[1]! * k), next: R ? N[0]! + N[1]! * 3 : null, rule: true, step: null };
+      {
+        const sn = R && scene.shown ? (scene.shown.match(/\d+/g) ?? []).map(Number) : [];
+        if (N.length === 1 && sn.length >= 3) return { kind: 'chain', token: tokenOf(g), vals: sn.slice(0, -1), next: sn[sn.length - 1]!, rule: true, step: null };
+      }
       return N.length === 1 ? { kind: 'chain', token: tokenOf(g), vals: [], next: null, rule: true, step: N[0]! } : null;
     }
     if (N.length < 3 || N.length > 6) return null;

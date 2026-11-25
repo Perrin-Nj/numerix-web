@@ -140,7 +140,11 @@ export function span(c: Ctx, p: Extract<BayPlan, { kind: 'span' }>) {
   const laneA = lane(laneZ, false);
   const laneB = conv ? lane(2.0, !conv.bGiven && p.total === null) : [];
   const hero = walker(c, p.token);
-  const lamps = Array.from({ length: p.msgs }, (_, k) => ({ sp: plate(c, `${k + 1}`, 'n', X(((k + 1) * p.every) / 60), 1.6, laneZ + 0.6, 0.9), at: ((k + 1) * p.every) / 60 }));
+  const lamps = Array.from({ length: p.msgs }, (_, k) => {
+    const sp2 = plate(c, `${k + 1}`, 'n', X(((k + 1) * p.every) / 60), 1.6, laneZ + 0.6, 0.9);
+    sp2.userData.fixed = true; // one lamp number over its own place on the track, never staggered
+    return { sp: sp2, at: ((k + 1) * p.every) / 60 };
+  });
   const tops: { sp: Sprite; at: number }[] = [];
   const mid = (b: { from: number; to: number }) => (X(b.from) + X(b.to)) / 2;
   let arcM: Mesh | null = null;
