@@ -180,10 +180,10 @@ export function counted(c: Ctx, geo: BufferGeometry, m: MeshStandardMaterial, n:
   const o = new Object3D();
   return {
     mesh: im,
-    set(k: number, x: number, y: number, z: number, s = 1, ry = 0) {
+    set(k: number, x: number, y: number, z: number, s = 1, ry = 0, rx = 0) {
       o.position.set(x, y, z);
       o.scale.setScalar(Math.max(s, 0.001));
-      o.rotation.set(0, ry, 0);
+      o.rotation.set(rx, ry, 0);
       o.updateMatrix();
       im.setMatrixAt(k, o.matrix);
     },

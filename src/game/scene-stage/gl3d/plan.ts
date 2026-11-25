@@ -66,6 +66,18 @@ export const MAX_3D = 70;
 export const PACK = 10;
 
 /** Null when this scene shape has no 3D picture (the caller then draws the 2.5D archetype). */
+/** "9 + 8" -> "17" for every label of a sort-by-result question (null when a label is not a plain sum or difference). */
+const sums = (labels: string[]): string[] | null => {
+  const out = labels.map((t) => {
+    const m = /^\s*(\d+)\s*([+\-−×x*])\s*(\d+)\s*$/.exec(t);
+    if (!m) return null;
+    const a = Number(m[1]);
+    const b = Number(m[3]);
+    return String(m[2] === '+' ? a + b : m[2] === '-' || m[2] === '−' ? a - b : a * b);
+  });
+  return out.every((v) => v !== null) ? (out as string[]) : null;
+};
+
 export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPlan | null {
   if (scene.spec.archetype.split('.')[0] !== 'espace') return worldPlan(scene, locale);
   const [, mode = '', g = '', , x = ''] = scene.spec.setting.split(':');
@@ -159,7 +171,7 @@ export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPl
     }
     if (!p.t?.length || p.t.length > 6) return null;
     const win = p.win !== undefined && p.win >= 0 ? p.win : null;
-    return { kind: 'tags', token: tokenOf(g), labels: p.t, win: R ? win : null, rank: R && win === null && p.rank?.length === p.t.length ? p.rank : null, pair: R && p.pair?.length === p.t.length ? p.pair : null, ...matchCols(p, R) };
+    return { kind: 'tags', token: tokenOf(g), labels: p.t, win: R ? win : null, rank: R && win === null && p.rank?.length === p.t.length ? p.rank : null, pair: R && p.pair?.length === p.t.length ? p.pair : R && p.rank?.length === p.t.length ? sums(p.t) : null, ...matchCols(p, R) };
   }
   if (mode === 'pile' && g === 'day' && N[0] && N[0] <= 7) {
     // days to hours: the same blocks counted in days and in hours (24 h each)

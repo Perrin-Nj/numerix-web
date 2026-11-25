@@ -8,9 +8,9 @@ import { PACK, type BayPlan } from '../plan';
 
 type Spot = { x: number; z: number; s: number };
 /** n spots in a w x d floor area centred on (cx, cz): as large as fits, at most max units apart. */
-function spots(n: number, cx: number, cz: number, w: number, d: number, max = 1.0): Spot[] {
+function spots(n: number, cx: number, cz: number, w: number, d: number, max = 1.0, fixedCols = 0): Spot[] {
   let best = { s: 0, cols: 1 };
-  for (let cols = 1; cols <= n; cols++) {
+  for (let cols = fixedCols || 1; cols <= (fixedCols || n); cols++) {
     const s = Math.min(w / cols, d / Math.ceil(n / cols), max);
     if (s > best.s) best = { s, cols };
   }
@@ -53,7 +53,7 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
     // a crate group is n crates (packs mode) or, in a packed add, the packs of ten plus the loose rest
     const np = g.crates ? (packed ? Math.floor(g.n / PACK) : g.n) : 0;
     const nl = g.crates ? (packed ? g.n % PACK : 0) : g.n;
-    spots(np + nl, g.cx, 0.6, g.w, mode === 'sub' ? 7 : 5.6, np ? 2.4 : g.hole !== undefined ? 1.8 : 2.2).forEach((s, k) => {
+    spots(np + nl, g.cx, 0.6, g.w, mode === 'sub' ? 7 : 5.6, np ? 2.4 : g.hole !== undefined ? 1.8 : 2.2, !np && np + nl > 20 && mode !== 'add' ? 10 : 0).forEach((s, k) => {
       const crate = k < np;
       items.push({
         x: s.x, z: s.z, from: g.from, crate,
@@ -130,6 +130,7 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
         }
       }
       (it.crate ? crates! : loose).set(it.idx, x, y, z, s * it.sc);
+      if (!it.crate && n > 20) loose.tint(it.idx, Math.floor(it.k / 10) % 2 ? 0.8 : 1, Math.floor(it.k / 10) % 2 ? 0.92 : 1, Math.floor(it.k / 10) % 2 ? 1.2 : 1); // rows of ten alternate in colour: countable by tens
       if (it.crate && dots) {
         const k2 = (s * it.sc) / 2.2;
         for (let j = 0; j < PACK; j++) dots.set(it.idx * PACK + j, x + ((j % 5) - 2) * 0.36 * k2, y + 0.3 * k2, z + (Math.floor(j / 5) - 0.5) * 0.42 * k2, Math.max(0.62 * k2, 0.001));

@@ -51,14 +51,15 @@ export function packets(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
       const pp = Math.max(pop((a.enter * 2 - 0.15 - i * 0.15) / 0.5), 0.001);
       const lift = p.total === null ? 0 : Math.sin(win(a.e, 0.1 + i * step, 0.1 + (i + 1.5) * step) * Math.PI) * 0.9;
       trays.set(i, bxs(i), lift, bz(i), pp);
+      trays.tint(i, i % 2 ? 0.8 : 1.05, i % 2 ? 1.0 : 1.0, i % 2 ? 1.25 : 0.9);
       for (let j = 0; j < inTray; j++) {
         const o = each ? spot(j) : { x: 0, z: 0 };
-        stars.set(i * inTray + j, bxs(i) + o.x * pp, 0.25 + lift + (each ? 0.35 * sc : 0.7), bz(i) + o.z * pp, (each ? sc : sc) * pp);
+        stars.set(i * inTray + j, bxs(i) + o.x * pp, 0.25 + lift + (each ? 0.35 * sc : 0.7), bz(i) + o.z * pp, (each ? sc : sc) * pp, 0, -Math.atan(c.pitch ?? 0.62));
       }
     }
     for (let m = 0; m < loose; m++) {
       const pp = Math.max(pop((a.enter * 2 - 0.3 - m * 0.1) / 0.5), 0.001);
-      stars.set(n * inTray + m, lx + (m % 3) * 1.5, 0.5, lz + Math.floor(m / 3) * 1.5, Math.min(sc, 1.5) * pp * (p.total === null ? 1 : 1 + 0.15 * Math.sin(a.t * 6 + m)));
+      stars.set(n * inTray + m, lx + (m % 3) * 1.5, 0.5, lz + Math.floor(m / 3) * 1.5, Math.min(sc, 1.5) * pp * (p.total === null ? 1 : 1 + 0.15 * Math.sin(a.t * 6 + m)), 0, -Math.atan(c.pitch ?? 0.62));
     }
     trays.commit();
     stars.commit();

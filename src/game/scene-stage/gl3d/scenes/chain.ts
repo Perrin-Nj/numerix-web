@@ -144,7 +144,7 @@ export function cols(c: Ctx, p: Extract<BayPlan, { kind: 'cols' }>) {
     trays.forEach((m, i) => m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.1 - i * 0.12) / 0.6), 0.001)));
     items.forEach((it) => {
       const late = it.col === ghostIdx ? ease((a.e - 0.3) * 2) : 1;
-      inst.set(it.k, it.x, 0.3 + Math.sin(stag(a.e, it.k, items.length, 0.1, 0.8) * Math.PI) * 0.4, it.z, sz * 1.9 * pop((a.enter * 2 - 0.1 - it.col * 0.12 - (it.k % 20) * 0.02) / 0.5) * late);
+      inst.set(it.k, it.x, 0.3 + Math.sin(stag(a.e, it.k, items.length, 0.1, 0.8) * Math.PI) * 0.4, it.z, sz * 1.9 * pop((a.enter * 2 - 0.1 - it.col * 0.12 - (it.k % 20) * 0.02) / 0.5) * late, 0, -Math.atan(c.pitch ?? 0.62));
     });
     inst.commit();
     if (!fired && a.ok && a.e > 0.7 && (revealVal !== null || p.hideLast)) {
