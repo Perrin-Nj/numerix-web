@@ -90,7 +90,7 @@ function tagsList(c: Ctx, p: P<'tags'>) {
   const rows = p.labels.map((t, i) => {
     // "4 groupes de 5": the row's object is its groups, drawn as that many small stacks
     const gm = /^(\d+) groupes? de (\d+)/i.exec(t);
-    const m: Object3D = gm ? new Group() : new Mesh(geo, sol);
+    const m: Object3D = gm ? new Group() : new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(1.7, 1.7, 1.7)) : geo, sol);
     if (gm) {
       const ng = Math.min(Number(gm[1]), 5);
       for (let k = 0; k < ng; k++) {
@@ -178,7 +178,7 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
   const sp = sparkles(c);
   const toks: Mesh[] = [];
   const left = p.labels.map((t, i) => {
-    const m = new Mesh(geo, sol);
+    const m = new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(1.6, 1.6, 1.6)) : geo, sol);
     m.position.set(LX() - 3.6, yOf(i) - 0.5, 0.2);
     m.visible = !narrow;
     toks.push(m);
@@ -316,7 +316,7 @@ export function tags(c: Ctx, p: P<'tags'>) {
   const sp = sparkles(c);
   const items = p.labels.map((t, i) => {
     const g = new Group();
-    const r = new Mesh(geo, sol);
+    const r = new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(3.2, 3.2, 3.2)) : geo, sol);
     r.castShadow = true;
     const f = new Mesh(flameGeo, flameMat);
     f.position.y = -0.5;

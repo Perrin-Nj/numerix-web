@@ -1,6 +1,6 @@
 // Echecs scenes that were still drawn as 2.5D layers: trays of equal groups with kept rows, coins and loose ones; the die with its six faces; the friends who each play each;
 // three choices multiplied. Every number is a plate sitting on its own object, the question shows no answer, the reveal adds the operation and the total.
-import { BoxGeometry, CanvasTexture, Group, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, SphereGeometry, TorusGeometry } from 'three';
+import { BoxGeometry, CanvasTexture, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, SphereGeometry, TorusGeometry } from 'three';
 import type { Ctx } from '../engine';
 import { at, merge, paint, tokenGeo } from '../geo';
 import { PAL, colour, counted, ease, fit, plate, pop, solid, sparkles, stag } from '../kit';
@@ -211,72 +211,91 @@ export function mult(c: Ctx, p: Extract<BayPlan, { kind: 'mult' }>) {
   });
 }
 
-/** Two figures side by side (two mats, two boards): each one's tiles or ribbon, its size on top, its total under it at the reveal and a sign between them (=, > or <). */
-export function rect2(c: Ctx, p: Extract<BayPlan, { kind: 'rect' }>) {
+/** Flat figures on a table seen from the front (boards, mats, a ribboned square, one or two figures, k copies): the size of each side is a plate ON its own edge, the total sits ON the figure at
+ * the reveal (a sign between two figures), the perimeter ribbon runs round the edge, the border of a frame lights, a removed corner is sunk and red. */
+export function figures(c: Ctx, p: Extract<BayPlan, { kind: 'rect' }>) {
   c.focus = true;
-  const B = p.second!;
+  c.pitch = 1.0;
   const per = p.mode === 'perim';
-  const t = Math.min(9.6 / (p.w + B.w + 1.2), 5.2 / Math.max(p.h, B.h), 1.1);
-  const g = new Group();
-  g.position.set(0, 2.5, 0.3);
-  g.rotation.x = -0.55;
-  c.root.add(g);
-  const totalW = (p.w + B.w + 1.2) * t;
-  const figs = [
-    { w: p.w, h: p.h, cx: -totalW / 2 + (p.w * t) / 2, total: p.total, hue: [1, 0.82, 0.38] as const },
-    { w: B.w, h: B.h, cx: totalW / 2 - (B.w * t) / 2, total: B.total, hue: [0.5, 0.88, 0.84] as const },
-  ];
-  const cells = figs.flatMap((f, fi) => Array.from({ length: f.w * f.h }, (_, k) => ({ fi, x: (k % f.w) + 1, y: Math.floor(k / f.w) + 1 })));
-  const tiles = counted(c, new BoxGeometry(t * 0.96, t * 0.96, 0.14).translate(0, 0, -0.07), colour(c, '#ffffff', { roughness: 0.7 }), cells.length);
-  tiles.mesh.removeFromParent();
-  g.add(tiles.mesh);
-  c.expect = cells.length;
-  const px = (f: (typeof figs)[number], x: number) => f.cx + (x - (f.w + 1) / 2) * t;
-  const py = (f: (typeof figs)[number], y: number) => -(y - (f.h + 1) / 2) * t;
+  const frame = p.mode === 'frame';
   const unit = p.unit ? ` ${p.unit}` : '';
+  const dims = (w: number, h: number) => {
+    const f = frame ? 1 : Math.min(1, 12 / w, 10 / h);
+    return frame ? { cols: Math.min(w, 10), rows: Math.min(w, 10) } : { cols: Math.max(1, Math.round(w * f)), rows: Math.max(1, Math.round(h * f)) };
+  };
+  const kk = p.k && p.k > 1 && p.k <= 4 ? p.k : 1;
+  const specs = p.second ? [{ w: p.w, h: p.h, total: p.total }, p.second] : Array.from({ length: kk }, () => ({ w: p.w, h: p.h, total: kk > 1 ? null : p.total }));
+  const figs = specs.map((s) => ({ ...s, ...dims(s.w, s.h), cx: 0 }));
+  const gap = 1.1;
+  const span = figs.reduce((n, f) => n + f.cols, 0) + (figs.length - 1) * gap;
+  const t = Math.min(11 / span, 7.5 / Math.max(...figs.map((f) => f.rows)), 1.5);
+  let at0 = -(span * t) / 2;
   figs.forEach((f) => {
-    g.add(plate(c, `${f.w} × ${f.h}`, 'q', f.cx, py(f, 0.1) + 0.3, 0.4, 1.3));
+    f.cx = at0 + (f.cols * t) / 2;
+    at0 += (f.cols + gap) * t;
   });
-  const tags = figs.map((f) => {
-    if (f.total === null) return null;
-    const s = plate(c, `${f.total}${per ? unit : ''}`, 'win', f.cx, py(f, f.h + 0.9), 0.5, 1.4);
-    g.add(s);
-    return s;
+  const Y = 0.2;
+  const slab = new Mesh(c.own(new BoxGeometry(span * t + 2.6, 0.3, Math.max(...figs.map((f) => f.rows)) * t + 2.6)), colour(c, '#d9b48a', { roughness: 0.85 }));
+  slab.position.y = Y - 0.3;
+  slab.receiveShadow = true;
+  c.root.add(slab);
+  const all = figs.flatMap((f, fi) => Array.from({ length: f.cols * f.rows }, (_, k) => ({ fi, x: (k % f.cols) + 1, y: Math.floor(k / f.cols) + 1 })));
+  const tiles = counted(c, new BoxGeometry(t * 0.96, 0.14, t * 0.96).translate(0, -0.07, 0), colour(c, '#ffffff', { roughness: 0.7 }), all.length);
+  tiles.mesh.userData.counted = false;
+  const px = (f: (typeof figs)[number], x: number) => f.cx + (x - (f.cols + 1) / 2) * t;
+  const pz = (f: (typeof figs)[number], y: number) => (y - (f.rows + 1) / 2) * t;
+  const hue = (fi: number) => (fi % 2 ? ([0.5, 0.88, 0.84] as const) : ([1, 0.82, 0.38] as const));
+  const edge = (f: (typeof figs)[number], q: number, r: number) => q === 1 || r === 1 || q === f.cols || r === f.rows;
+  const cutOut = (f: (typeof figs)[number], q: number, r: number) => !!p.cut && q > f.cols - p.cut.w && r <= p.cut.h;
+  figs.forEach((f, fi) => {
+    plate(c, `${f.w}${unit}`, 'q', f.cx, Y + 0.2, (f.rows * t) / 2 + 0.7, 1.3);
+    if (!frame && (f.h !== f.w || !per)) plate(c, `${f.h}${unit}`, 'q', f.cx - (f.cols * t) / 2 - 0.8, Y + 0.2, 0, 1.3);
+    if (fi === 0 && p.claim !== undefined) plate(c, `${p.claim}${unit}`, 'out', f.cx + (f.cols * t) / 2 + 1.0, Y + 0.2, 0, 1.3);
+    if (fi === 0 && p.cut) plate(c, `${p.cut.w} × ${p.cut.h}`, 'out', f.cx + (f.cols * t) / 2 + 1.1, Y + 0.2, -(f.rows * t) / 2 + (p.cut.h * t) / 2, 1.3);
   });
-  const sign = p.total !== null && p.second!.total !== null ? plate(c, p.total === p.second!.total ? '=' : p.total > p.second!.total ? '>' : '<', 'win', 0, py(figs[0]!, (p.h + 1) / 2), 0.6, 1.6) : null;
-  if (sign) g.add(sign);
+  const totals = figs.map((f) => (f.total !== null ? plate(c, `${f.total}${per ? unit : ''}`, 'win', f.cx, Y + 0.6, 0, 1.6) : null));
+  const grand = kk > 1 && p.total !== null ? plate(c, `${p.total}${per ? unit : ''}`, 'win', 0, Y + 1.8, -(Math.max(...figs.map((f) => f.rows)) * t) / 2 - 0.6, 1.8) : null;
+  const sign = p.second && p.total !== null && p.second.total !== null ? plate(c, p.total === p.second.total ? '=' : p.total > p.second.total ? '>' : '<', 'win', 0, Y + 0.6, 0, 1.8) : null;
   const ribbons = per
     ? figs.flatMap((f) =>
         [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]].map(([x0, y0, x1, y1], k) => {
-          const m = new Mesh(c.own(new BoxGeometry(1, 0.12, 0.12)), colour(c, PAL.gold, { emissive: 0.9 }));
-          const w2 = (f.w * t) / 2 + 0.08;
-          const h2 = (f.h * t) / 2 + 0.08;
-          m.position.set(f.cx + ((x0! + x1!) / 2) * w2, ((y0! + y1!) / 2) * h2, 0.15);
+          const m = new Mesh(c.own(new BoxGeometry(1, 0.12, 0.14)), colour(c, PAL.gold, { emissive: 0.9 }));
+          const w2 = (f.cols * t) / 2 + 0.08;
+          const h2 = (f.rows * t) / 2 + 0.08;
+          m.position.set(f.cx + ((x0! + x1!) / 2) * w2, Y + 0.1, ((y0! + y1!) / 2) * h2);
           m.scale.x = x0 === x1 ? 2 * h2 : 2 * w2;
-          if (x0 === x1) m.rotation.z = Math.PI / 2;
-          g.add(m);
+          if (x0 === x1) m.rotation.y = Math.PI / 2;
+          c.root.add(m);
           return { m, k };
         }),
       )
     : [];
   const sp = sparkles(c);
   let fired = false;
+  const R = p.total !== null;
   c.tick((a) => {
-    cells.forEach((cell, k) => {
+    all.forEach((cell, k) => {
       const f = figs[cell.fi]!;
-      const ci = k - (cell.fi ? figs[0]!.w * figs[0]!.h : 0);
-      const lit = p.total !== null && !per && stag(a.e, ci, f.w * f.h, 0.1, 0.8, 0.2) > 0.5;
-      tiles.set(k, px(f, cell.x), py(f, cell.y), lit ? 0.1 : 0, pop((a.enter * 2 - 0.1 - k * 0.01) / 0.5));
-      const dark = (cell.x + cell.y) % 2 === 0;
-      tiles.tint(k, f.hue[0] * (dark ? 0.78 : 1), f.hue[1] * (dark ? 0.78 : 1), f.hue[2] * (dark ? 0.78 : 1));
+      const first = all.findIndex((z) => z.fi === cell.fi);
+      const cut = cutOut(f, cell.x, cell.y);
+      const hollow = (frame && !edge(f, cell.x, cell.y)) || cut;
+      const lit = R && !cut && !per && (frame ? edge(f, cell.x, cell.y) && a.e > 0.3 : stag(a.e, k - first, f.cols * f.rows, 0.1, 0.8, 0.2) > 0.5);
+      tiles.set(k, px(f, cell.x), Y + (lit ? 0.08 : hollow ? -0.12 : 0), pz(f, cell.y), pop((a.enter * 2 - 0.1 - k * 0.008) / 0.5));
+      const h = hue(cell.fi);
+      const sh = (cell.x + cell.y) % 2 ? 1 : 0.8;
+      if (cut) tiles.tint(k, 0.9, 0.3, 0.26);
+      else if (hollow) tiles.tint(k, 0.3, 0.26, 0.24);
+      else if (lit) tiles.tint(k, 1, 0.8, 0.25);
+      else tiles.tint(k, h[0] * sh, h[1] * sh, h[2] * sh);
     });
     tiles.commit();
-    ribbons.forEach(({ m, k }) => (m.visible = p.total !== null && a.e > 0.15 + k * 0.17));
-    tags.forEach((s) => s && fit(s, win(a.e, 0.55, 0.8)));
+    ribbons.forEach(({ m, k }) => (m.visible = R && a.e > 0.15 + k * 0.17));
+    totals.forEach((s) => s && fit(s, win(a.e, 0.55, 0.8)));
+    if (grand) fit(grand, win(a.e, 0.6, 0.85));
     if (sign) fit(sign, win(a.e, 0.75, 0.95));
-    if (!fired && a.ok && sign && a.e > 0.9) {
+    if (!fired && a.ok && R && a.e > 0.9) {
       fired = true;
-      sp.go(0, 5.5, 0.8);
+      sp.go(0, 2.5, 0);
     }
   });
 }
@@ -405,6 +424,66 @@ export function chessBoard(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
     });
     if (ans) fit(ans, ease(a.e * 2 - 0.9));
     if (!fired && a.ok && a.e > 0.8 && (pts.length > 1 || rings.length)) {
+      fired = true;
+      sp.go(0, 2.5, 0);
+    }
+  });
+}
+
+/** Counts as rows of the story's objects lying in rows of ten on the table, one row per count: the label of a row stands at its start and its count at its end, so a staircase (1, 2, 3, 4...)
+ * is a real staircase of pieces. A waiting row at the end shows a "?" until the reveal lays the next row; a sum shows its total under the rows. */
+export function countRows(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
+  c.focus = true;
+  c.pitch = 1.15;
+  const sol = solid(c);
+  const rowsOf = [...p.items.map((i) => ({ v: i.v, label: i.label, token: i.token ?? p.token, ghost: false })), ...(p.ghost ? [{ v: p.next ?? 0, label: '', token: p.items[p.items.length - 1]?.token ?? p.token, ghost: true }] : [])];
+  const maxV = Math.max(...rowsOf.map((r) => r.v), 1);
+  const lineCount = (pl: number) => rowsOf.reduce((n, r) => n + Math.max(1, Math.ceil(r.v / pl)), 0);
+  // rows of ten when they fit; a tall staircase widens its lines (12, 15, 20) so that every row keeps room for its own plates
+  const perLine = [10, 12, 15, 20].map((pl) => Math.min(pl, maxV)).find((pl) => lineCount(pl) <= 7) ?? Math.min(20, maxV);
+  const s = Math.min(9.6 / perLine, 1.6);
+  const sc = Math.max(0.6, Math.min(2.4, s * 1.1));
+  const lines = rowsOf.map((r) => Math.max(1, Math.ceil(r.v / perLine)));
+  const nLines = lines.reduce((a, b) => a + b, 0);
+  const pitch = Math.min(s * 1.2, 7.5 / Math.max(nLines, 1));
+  let acc = 0;
+  const z0 = rowsOf.map((_, i) => {
+    const z = (acc - (nLines - 1) / 2) * pitch;
+    acc += lines[i]!;
+    return z;
+  });
+  const left = -(perLine * s) / 2 - 0.9;
+  const right = (perLine * s) / 2 + 0.9;
+  const kinds = [...new Set(rowsOf.map((r) => r.token))];
+  const spots = rowsOf.flatMap((r, ri) => Array.from({ length: r.ghost && p.next === null ? 0 : r.v }, (_, j) => ({ ri, j, kind: r.token, x: -(perLine * s) / 2 + s / 2 + (j % perLine) * s, z: z0[ri]! + Math.floor(j / perLine) * pitch, ghost: r.ghost })));
+  const idx = new Map<string, number>();
+  const placed = spots.map((q) => {
+    const k = idx.get(q.kind) ?? 0;
+    idx.set(q.kind, k + 1);
+    return { ...q, k };
+  });
+  const insts = new Map(kinds.map((k) => [k, counted(c, tokenGeo(k), sol, Math.max(idx.get(k) ?? 0, 1))]));
+  insts.forEach((m, k) => (m.mesh.count = idx.get(k) ?? 0));
+  c.expect = spots.length;
+  rowsOf.forEach((r, ri) => {
+    if (r.label) plate(c, r.label, 'q', left, 0.2, z0[ri]!, 1.3);
+    if (r.ghost) {
+      if (p.next === null) plate(c, '?', 'q', left + (perLine * s) / 2 + 0.9, 0.5, z0[ri]!, 2);
+      else plate(c, `${p.next}`, 'win', right, 0.2, z0[ri]!, 1.6);
+    } else plate(c, `${r.v}`, 'n', right, 0.2, z0[ri]!, 1.3);
+  });
+  const total = !p.ghost && p.ans !== null ? plate(c, `${p.ans}`, 'win', 0, 0.3, (nLines / 2) * pitch + 1.2, 1.8) : null;
+  const sp = sparkles(c);
+  let fired = false;
+  c.tick((a) => {
+    placed.forEach((q) => {
+      const wave = p.ans === null && !p.ghost ? 0 : Math.sin(stag(a.e, q.ri, rowsOf.length, 0.1, 0.8, 0.3) * Math.PI) * 0.5;
+      const born = q.ghost ? pop((a.e * 2.2 - 0.3 - q.j * 0.02) / 0.6) : pop((a.enter * 2 - 0.1 - q.ri * 0.12) / 0.5);
+      insts.get(q.kind)!.set(q.k, q.x, wave, q.z, sc * Math.max(born, 0.001), 0);
+    });
+    insts.forEach((m) => m.commit());
+    if (total) fit(total, win(a.e, 0.6, 0.85));
+    if (!fired && a.ok && a.e > 0.85 && (total || p.ghost)) {
       fired = true;
       sp.go(0, 2.5, 0);
     }

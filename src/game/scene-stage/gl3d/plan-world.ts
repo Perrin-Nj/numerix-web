@@ -30,6 +30,12 @@ const WORD_PATHS: Record<string, { arrows: { from: { x: number; y: number }; to:
   'echecs.motifs.024': { arrows: [{ from: SQ(3, 1), to: SQ(6, 4) }] },
   'echecs.motifs.023': { arrows: [{ from: SQ(4, 4), to: SQ(5, 5) }] },
 };
+/** One object per card when every card names a piece or a place to sit ("tour", "2 rangées de 10"); null otherwise. */
+const PIECE_RE: [RegExp, string][] = [[/(pions?|pawns?)/i, 'pawn'], [/(tours?|rooks?)/i, 'rook'], [/(cavaliers?|knights?)/i, 'knight'], [/(fous?|bishops?)/i, 'bishop'], [/(dames?|reines?|queens?)/i, 'queen'], [/(rois?|kings?)/i, 'king'], [/rang[ée]es?|rows?|chaises?|chairs?/i, 'chair']];
+const cardTokens = (labels: string[]): string[] | undefined => {
+  const t = labels.map((l) => PIECE_RE.find(([re]) => re.test(l))?.[1]);
+  return t.every(Boolean) ? (t as string[]) : undefined;
+};
 const known = (o: string) => WT.has(o) || ['person', 'star', 'crew'].includes(o);
 
 export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | null {
@@ -41,7 +47,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
   if (pl?.t && pl.t.length >= 2 && pl.t.length <= 6 && pl.t.every((x) => x)) {
     const noun = (scene.spec.requires ?? []).find((r) => known(r) && !['clock', 'scale'].includes(r));
     const hasPair = pl.pair?.some((x) => x) ?? false;
-    return { kind: 'tags', token: noun && !['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'].includes(noun) ? tokenOf(noun) : 'card', labels: pl.t, win: null, rank: R && pl.rank?.length === pl.t.length ? pl.rank : null, pair: R && hasPair && pl.pair?.length === pl.t.length ? pl.pair : null, ...matchCols(pl, R), ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
+    return { kind: 'tags', token: noun && !['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'].includes(noun) ? tokenOf(noun) : 'card', tokens: cardTokens(pl.t), labels: pl.t, win: null, rank: R && pl.rank?.length === pl.t.length ? pl.rank : null, pair: R && hasPair && pl.pair?.length === pl.t.length ? pl.pair : null, ...matchCols(pl, R), ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
   }
   if (orig === 'medecine.card-row') {
     const cells = ((scene.visual?.data ?? {}) as { cells?: { label?: L }[] }).cells ?? [];

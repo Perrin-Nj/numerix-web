@@ -4,17 +4,17 @@ import { mountWith } from './mount-core';
 import type { BayPlan } from './plan';
 import { bars } from './scenes/bars';
 import { chain } from './scenes/chain';
-import { chessBoard, dice, mult, pairs, rect2, trays } from './scenes/echecs';
+import { chessBoard, countRows, dice, figures, mult, pairs, trays } from './scenes/echecs';
 import { heapShare } from './scenes/story';
-import { rect, values } from './scenes/values';
+import { values } from './scenes/values';
 import { tags } from './scenes/bay';
 
 function build(c: Ctx, p: BayPlan) {
-  if (p.kind === 'bars') bars(c, p);
+  if (p.kind === 'bars') (p.style === 'stack' || p.style === 'stairs') && p.items.every((i) => i.v <= 40) && (p.next ?? 0) <= 60 ? countRows(c, p) : bars(c, p);
   else if (p.kind === 'board') chessBoard(c, p);
   else if (p.kind === 'array') trays(c, p);
   else if (p.kind === 'values') values(c, p);
-  else if (p.kind === 'rect') (p.second ? rect2 : rect)(c, p);
+  else if (p.kind === 'rect') figures(c, p);
   else if (p.kind === 'share') heapShare(c, p);
   else if (p.kind === 'tags') tags(c, p);
   else if (p.kind === 'chain') chain(c, p);
