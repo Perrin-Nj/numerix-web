@@ -48,7 +48,8 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
   if (pl?.t && pl.t.length >= 2 && pl.t.length <= 6 && pl.t.every((x) => x)) {
     const noun = (scene.spec.requires ?? []).find((r) => known(r) && !['clock', 'scale'].includes(r));
     const hasPair = pl.pair?.some((x) => x) ?? false;
-    return { kind: 'tags', token: noun && !['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'].includes(noun) ? tokenOf(noun) : 'card', tokens: cardTokens(pl.t), plain: world === 'echecs', labels: pl.t, win: null, rank: R && pl.rank?.length === pl.t.length ? pl.rank : null, pair: R && hasPair && pl.pair?.length === pl.t.length ? pl.pair : null, ...matchCols(pl, R), ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
+    const generic = world === 'echecs' ? (pl.t.every((t) => /^[a-h][1-8]$/.test(t.trim())) ? 'pawn' : 'board') : 'card'; // cards of the club are squares of a board, not pink blobs
+    return { kind: 'tags', token: noun && !['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'].includes(noun) ? tokenOf(noun) : generic, tokens: cardTokens(pl.t), plain: world === 'echecs', labels: pl.t, win: null, rank: R && pl.rank?.length === pl.t.length ? pl.rank : null, pair: R && hasPair && pl.pair?.length === pl.t.length ? pl.pair : null, ...matchCols(pl, R), ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
   }
   if (orig === 'medecine.card-row') {
     const cells = ((scene.visual?.data ?? {}) as { cells?: { label?: L }[] }).cells ?? [];

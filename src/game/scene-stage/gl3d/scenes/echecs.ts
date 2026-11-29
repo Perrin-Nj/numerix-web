@@ -104,7 +104,6 @@ export function dice(c: Ctx, p: Extract<BayPlan, { kind: 'dice' }>) {
     c.root.add(m);
     return m;
   });
-  c.expect = n;
   const q = !R ? plate(c, '?', 'q', 0, 2.8, 0, 2.4) : null;
   const nums = R ? Array.from({ length: n }, (_, i) => plate(c, `${i + 1}`, 'n', pos(i).x, 0.2, pos(i).z + sx * 0.5 + 0.3, 1.3)) : [];
   const tot = R ? plate(c, `${n}`, 'win', 0, 4.4, pos(0).z - sx * 0.9, 2.2) : null;
@@ -319,6 +318,11 @@ function frameTexture(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   for (let q = 1; q <= p.cols; q++) g.fillText(p.checker === 'chess' ? 'abcdefghijkl'[q - 1]! : `${q}`, (0.55 + q - 0.5) * S, (h - 0.275) * S);
+  if (p.checker === 'chess') {
+    g.fillStyle = '#d9b48a'; // the columns are also counted from the left (1, 2, 3...) along the top
+    for (let q = 1; q <= p.cols; q++) g.fillText(`${q}`, (0.55 + q - 0.5) * S, 0.275 * S);
+    g.fillStyle = '#ffe9bd';
+  }
   for (let r = 1; r <= p.rows; r++) g.fillText(`${r}`, 0.275 * S, (0.55 + (p.yUp ? p.rows - r : r - 1) + 0.5) * S);
   const tex = c.own(new CanvasTexture(cv));
   tex.colorSpace = SRGBColorSpace;
@@ -442,7 +446,7 @@ export function countRows(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
   // rows of ten when they fit; a tall staircase widens its lines (12, 15, 20) so that every row keeps room for its own plates
   const perLine = [10, 12, 15, 20].map((pl) => Math.min(pl, maxV)).find((pl) => lineCount(pl) <= 5) ?? [10, 12, 15, 20].map((pl) => Math.min(pl, maxV)).find((pl) => lineCount(pl) <= 6) ?? Math.min(20, maxV);
   const s = Math.min(9.6 / perLine, 1.6);
-  const sc = Math.max(0.7, Math.min(2.4, s * 1.5));
+  const sc = Math.max(0.7, Math.min(1.3, s * 1.5)); // a piece never stands taller than its row
   const lines = rowsOf.map((r) => Math.max(1, Math.ceil(r.v / perLine)));
   const nLines = lines.reduce((a, b) => a + b, 0);
   const pitch = Math.max(1.9, Math.min(s * 1.2, 7.5 / Math.max(nLines, 1))); // a row is at least as tall as its plates
@@ -495,18 +499,20 @@ export function ribbon(c: Ctx, p: Extract<BayPlan, { kind: 'ribbon' }>) {
   c.focus = true;
   c.pitch = 1.0;
   const sol = colour(c, '#ffffff', { roughness: 0.6 });
-  const rows = Math.ceil(p.len / 12);
-  const strip = counted(c, new BoxGeometry(0.86, 0.1, 0.62), sol, p.len);
+  const per = 8;
+  const rows = Math.ceil(p.len / per);
+  const strip = counted(c, new BoxGeometry(1.2, 0.12, 0.8), sol, p.len);
   strip.mesh.userData.counted = false;
   const sz = p.board ? { w: Math.min(p.board.w, 10), h: Math.min(p.board.h, 8) } : { w: 1, h: 1 };
-  const bt = Math.min(0.9, 5 / Math.max(sz.w, sz.h));
+  const bt = Math.min(1.3, 5.5 / Math.max(sz.w, sz.h));
   const Y = 0.1;
   const slab = new Mesh(c.own(new BoxGeometry(12.4, 0.3, 10.5)), colour(c, '#d9b48a', { roughness: 0.85 }));
   slab.position.set(0, Y - 0.3, 1.2);
   c.root.add(slab);
-  const zTop = -3.6;
+  const zTop = -3.8;
   const need = p.board ? 2 * (p.board.w + p.board.h) : 0;
   plate(c, `${p.len} cm`, 'q', 0, Y + 0.3, zTop - 0.9, 1.6);
+  void rows;
   const cells = p.board ? Array.from({ length: sz.w * sz.h }, (_, k) => ({ x: (k % sz.w) + 1, y: Math.floor(k / sz.w) + 1 })) : [];
   const grid = counted(c, new BoxGeometry(bt * 0.96, 0.12, bt * 0.96), sol, Math.max(cells.length, 1));
   grid.mesh.userData.counted = false;
@@ -520,7 +526,7 @@ export function ribbon(c: Ctx, p: Extract<BayPlan, { kind: 'ribbon' }>) {
   c.tick((a) => {
     for (let k = 0; k < p.len; k++) {
       const used = p.board !== null && k < need;
-      strip.set(k, ((k % 12) - 5.5) * 0.92, Y + (used ? 0.06 : 0), zTop + Math.floor(k / 12) * 0.78, pop((a.enter * 2 - 0.1 - k * 0.01) / 0.5));
+      strip.set(k, ((k % per) - (per - 1) / 2) * 1.3, Y + (used ? 0.06 : 0), zTop + Math.floor(k / per) * 0.95, pop((a.enter * 2 - 0.1 - k * 0.01) / 0.5));
       if (!p.board) strip.tint(k, 1, 0.82, 0.3);
       else if (used) strip.tint(k, 1, 0.55, 0.2);
       else strip.tint(k, 0.55, 0.62, 0.58);
