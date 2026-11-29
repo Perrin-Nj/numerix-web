@@ -449,7 +449,7 @@ export function countRows(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
   const sc = Math.max(0.7, Math.min(1.3, s * 1.5)); // a piece never stands taller than its row
   const lines = rowsOf.map((r) => Math.max(1, Math.ceil(r.v / perLine)));
   const nLines = lines.reduce((a, b) => a + b, 0);
-  const pitch = Math.max(1.9, Math.min(s * 1.2, 7.5 / Math.max(nLines, 1))); // a row is at least as tall as its plates
+  const pitch = Math.max(1.9, Math.min(s * 1.2, 7.5 / Math.max(nLines, 1))) * ((c.h ?? 300) > 400 ? 1.5 : 1); // a row is at least as tall as its plates
   let acc = 0;
   const z0 = rowsOf.map((_, i) => {
     const z = (acc - (nLines - 1) / 2) * pitch;
