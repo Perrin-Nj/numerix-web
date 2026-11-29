@@ -71,7 +71,7 @@ export const ECHECS_SAMPLES: PilotScene[] = ${JSON.stringify(rows, null, 1)} as 
       const rv = resolveScene(s.spec, s.fr, { reveal: true });
       for (const [k, b] of Object.entries(s.spec.bind)) if (b.from === 'answer') expect(k in qv.values).toBe(false);
       expect(describeScene(qv, 'fr')).not.toMatch(/undefined|NaN/);
-      expect(describeScene(rv, 'en')).toMatch(/\d/);
+      if (Object.keys(s.spec.bind).length) expect(describeScene(rv, 'en')).toMatch(/\d/); // rooms scenes read their numbers from the cards
       expect(describeScene(qv, 'en').length).toBeGreaterThan(30);
     }
   });

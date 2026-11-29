@@ -125,7 +125,7 @@ function draftFor(q: Raw): Draft | null {
     case 'partie.016': return arr('set', 'table', V('/data/rows'), V('/data/rows/0/count'), {}, 'club');
     case 'partie.017': return arr('rook', 'set', V('/data/rows'), V('/data/rows/0/count'), {}, 'club');
     case 'partie.018': return arr('person', 'table', T(0), T(1), { claim: T(2) }, 'hall');
-    case 'partie.019': return arr('chair', 'table', T(0), T(1), {}, 'hall');
+    case 'partie.019': return arr('person', 'table', T(0), T(1), {}, 'hall');
     case 'partie.020': return arr('person', 'team', T(1), T(0), { tok: T(2) }, 'hall');
     case 'partie.021': return arr('chair', 'row', T(0), T(1), { res: T(2) }, 'hall');
     case 'partie.022': return arr('person', 'table', T(0), T(1), {}, 'hall');
@@ -171,7 +171,7 @@ function draftFor(q: Raw): Draft | null {
     case 'valeurs.001': case 'valeurs.002': case 'valeurs.003': case 'valeurs.004': case 'valeurs.005': case 'valeurs.007': case 'valeurs.016': case 'valeurs.017': case 'valeurs.018': case 'valeurs.006': case 'valeurs.010': return pieces(q, id === 'valeurs.006' || id === 'valeurs.010' ? 'more' : 'sum');
     case 'valeurs.008': return d({ archetype: 'echecs.compare-take', mode: 'take', room: 'club', bind: { t: V('/data/bars/0/value'), x: V('/data/bars/1/value') }, props: [{ id: 'rook', count: 1, layout: 'lost', lane: 'mid' }], alt: ['{t} jetons de points sur le plateau et une tour de {x} points qui est perdue.', '{t} point tokens on the tray and a rook worth {x} points that is lost.'] });
     case 'valeurs.009': return d({ archetype: 'echecs.compare-take', mode: 'sum', room: 'trophy', bind: { c0: V('/data/rows/0/count'), c1: V('/data/rows/1/count'), p0: T(1), p1: T(3) }, props: [{ id: 'pawn', count: '$c0', layout: 'row', lane: 'mid' }, { id: 'rook', count: '$c1', layout: 'row', lane: 'mid' }], alt: ['{c0} pions de {p0} point et {c1} tours de {p1} points.', '{c0} pawns worth {p0} point and {c1} rooks worth {p1} points.'] });
-    case 'valeurs.015': return d({ archetype: 'echecs.compare-take', mode: 'sum', room: 'trophy', bind: { c0: V('/data/rows/0/count'), c1: V('/data/rows/1/count'), p0: C(0), p1: C(2) }, props: [{ id: 'queen', count: '$c0', layout: 'row', lane: 'mid' }, { id: 'rook', count: '$c1', layout: 'row', lane: 'mid' }], alt: ['{c0} dames de {p0} points et {c1} tour de {p1} points.', '{c0} queens worth {p0} points and {c1} rook worth {p1} points.'] });
+    case 'valeurs.015': return d({ archetype: 'echecs.compare-take', mode: 'sum', room: 'trophy', bind: { c0: V('/data/rows/0/count'), c1: V('/data/rows/1/count'), p0: T(1), p1: T(2) }, props: [{ id: 'queen', count: '$c0', layout: 'row', lane: 'mid' }, { id: 'rook', count: '$c1', layout: 'row', lane: 'mid' }], alt: ['{c0} dames de {p0} points et {c1} tour de {p1} points.', '{c0} queens worth {p0} points and {c1} rook worth {p1} points.'] });
     case 'valeurs.014': return d({ archetype: 'echecs.compare-take', mode: 'sum', b: 'tally', room: 'club', bind: { c0: V('/data/rows/0/count'), c1: V('/data/rows/1/count'), c2: V('/data/rows/2/count') }, props: [{ id: 'pawn', count: '$c0', layout: 'row', lane: 'mid' }, { id: 'knight', count: '$c1', layout: 'row', lane: 'mid' }, { id: 'rook', count: '$c2', layout: 'row', lane: 'mid' }], alt: ['{c0} pions, {c1} cavaliers et {c2} tour pris pendant la partie.', '{c0} pawns, {c1} knights and {c2} rook taken during the game.'] });
     // combinations
     case 'combinaisons.001': return d({ archetype: 'echecs.combo', mode: 'die', bind: { faces: ANS }, props: [], alt: ['Un dé qui roule sur la table du club.', 'A die rolling on the club table.'], altReveal: ['Le dé a {faces} faces.', 'The die has {faces} faces.'] });
@@ -220,7 +220,7 @@ function draftFor(q: Raw): Draft | null {
   /** Order or match of rooms: every card is a room of `rows x per` chairs read from the question's own items. */
   function roomsDraft(q2: Raw): Draft | null {
     if (!roomsOf(q2)) return null;
-    return d({ archetype: 'echecs.hall-groups', mode: 'rooms', a: q2.answer.kind, room: 'hall', bind: { n: V('/data/rooms') }, props: [], alt: ['{n} salles du club, avec des chaises en rangées égales.', '{n} club rooms, with chairs in equal rows.'] });
+    return d({ archetype: 'echecs.hall-groups', mode: 'rooms', a: q2.answer.kind, room: 'hall', bind: {}, props: [], alt: ['Des salles du club, avec des chaises en rangées égales.', 'Club rooms, with chairs in equal rows.'] });
   }
   function stairs(q2: Raw, obj: string): Draft | null {
     const vis = q2.visual;
