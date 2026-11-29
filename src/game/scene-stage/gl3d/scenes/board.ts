@@ -41,7 +41,7 @@ export function board(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
     const mi = kinds.indexOf(cell.token);
     slotOf.set(k, { mi, i: counters[mi]!++ });
   });
-  if (p.cols <= 10 && p.rows <= 10) {
+  if (!p.bare && p.cols <= 10 && p.rows <= 10) {
     for (let q = 1; q <= p.cols; q++) g.add(plate(c, p.checker === 'chess' ? 'abcdefghijkl'[q - 1]! : `${q}`, 'n', px(q), py(p.yUp ? 0 : p.rows + 1), 0.3, 0.9));
     for (let r = 1; r <= p.rows; r++) g.add(plate(c, `${r}`, 'n', px(0), py(r), 0.3, 0.9));
   }

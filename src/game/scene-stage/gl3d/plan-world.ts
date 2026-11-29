@@ -54,7 +54,17 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const [m0 = '', obj = '', unit = ''] = setting.split('.');
     const v = scene.values;
     const w = v.w;
-    if (!w || v.w2 !== undefined) return null;
+    if (!w) return null;
+    if (m0 === 'area2' || m0 === 'perim2') {
+      const per = m0 === 'perim2';
+      const h = v.h ?? w;
+      const w2 = v.w2 ?? 0;
+      const h2 = v.h2 ?? w2;
+      if (!w2 || w > 12 || h > 10 || w2 > 12 || h2 > 10) return null;
+      const tot = (a: number, b: number) => (per ? 2 * (a + b) : a * b);
+      return { kind: 'rect', mode: per ? 'perim' : 'area', w, h, unit: unit === 'u' ? '' : unit, cols: w, rows: h, total: R ? tot(w, h) : null, second: { w: w2, h: h2, total: R ? tot(w2, h2) : null } };
+    }
+    if (v.w2 !== undefined) return null;
     const mode = m0 === 'area' ? 'area' : m0 === 'perim' ? 'perim' : m0 === 'frame' ? 'frame' : null;
     if (!mode) return null;
     const h = mode === 'frame' ? w : (v.h ?? w);
@@ -101,10 +111,29 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const pets = m[3]!.split('.').filter((x) => known(x)).slice(0, 6).map((x) => tokenOf(x));
     return { kind: 'clock', hour, minute, rockets: 1, view: 'clinic', pets: pets.length ? pets : ['dog'] };
   }
+  if (orig === 'echecs.combo' && setting.startsWith('die')) return { kind: 'dice', faces: R && scene.values.faces !== undefined ? scene.values.faces : null };
+  if (orig === 'echecs.combo' && setting.startsWith('pairs')) {
+    const n = scene.values.n;
+    if (!n || n < 3 || n > 8) return null;
+    const times = setting.includes('x2') ? 2 : 1;
+    return { kind: 'pairs', n, times, total: R ? ((n * (n - 1)) / 2) * times : null };
+  }
+  if (orig === 'echecs.combo' && setting.startsWith('three')) {
+    const { a, b, c } = scene.values;
+    if (!a || !b || !c || a > 6 || b > 6 || c > 6) return null;
+    return { kind: 'mult', factors: [{ token: 'board', n: a }, { token: 'set', n: b }, { token: 'trophy', n: c }], total: R ? a * b * c : null };
+  }
   if (orig === 'echecs.combo' && setting.startsWith('grid.')) {
     const { a, b } = scene.values;
     if (!a || !b || a > 12 || b > 12 || a * b > 90) return null;
     return { kind: 'array', token: 'badge', holder: 'row', n: a, m: b, total: R ? a * b : null };
+  }
+  if (orig === 'echecs.stairs' && setting.startsWith('hops')) {
+    const { step, max } = scene.values;
+    if (!step || !max || step < 2 || max / step > 12) return null;
+    const ans = R && scene.shown && /^\d+$/.test(scene.shown) ? Number(scene.shown) : null;
+    const upTo = ans !== null && ans % step === 0 ? ans - step : 2 * step;
+    return { kind: 'chain', token: 'pawn', vals: Array.from({ length: upTo / step + 1 }, (_, i) => i * step), next: ans !== null && ans % step === 0 ? ans : null, rule: false, step: null };
   }
   const stairs0 = orig === 'echecs.stairs';
   const fallback = stairs0 ? glyphName(setting.split('.')[1], 'pawn') : glyphName(setting.split('-').pop(), world === 'echecs' ? 'pawn' : 'cell');
@@ -112,22 +141,29 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
   if (orig === 'echecs.hall-groups') {
     const [hm = '', obj = '', holder = ''] = setting.split('.');
     const v = scene.values;
-    if (!known(obj)) return null;
+    const what = obj === 'pieces' ? 'pawn' : obj;
+    if (!known(what)) return null;
     if (hm === 'array') {
       const { n, m } = v;
       const empty = v.empty ?? 0;
-      if (!n || !m || n > 24 || m > 24 || n * m > 240 || ['res', 'x', 'tok'].some((k) => v[k] !== undefined) || empty < 0 || empty >= n * m) return null;
-      return { kind: 'array', token: tokenOf(obj), holder, n, m, total: R ? n * m - empty : null, empty };
+      const reserved = v.res ?? 0;
+      const extra = v.x ?? 0;
+      const mult = v.tok ?? 1;
+      if (!n || !m || n > 24 || m > 24 || n * m > 240 || empty < 0 || empty >= n * m || reserved >= n || mult > 4) return null;
+      const total = R ? (n - reserved) * m * mult - empty + extra : null;
+      return { kind: 'array', token: tokenOf(what), holder, n, m, total, empty, reserved: reserved || undefined, mult: mult > 1 ? mult : undefined, extra: extra || undefined, note: reserved ? (locale === 'fr' ? 'réservé' : 'kept') : undefined };
     }
     if (hm === 'divide' || hm === 'share') {
       const deal = hm === 'share';
       const a = v.total;
       const b = deal ? v.n : v.g;
-      if (!a || !b || a > 70) return null;
+      if (!a || !b || a > 100) return null;
       const holders = deal ? b : Math.floor(a / b);
       const per = deal ? Math.floor(a / b) : b;
-      if (holders < 1 || holders > 8 || per < 1) return null;
-      return { kind: 'share', token: tokenOf(obj), deal, holder: holder || 'box', a, b, holders: R ? holders : null, left: R ? a - holders * per : null };
+      if (holders < 1 || holders > 13 || per < 1) return null;
+      const left = a - holders * per;
+      const shown = R && scene.shown && /^\d+$/.test(scene.shown) ? Number(scene.shown) : null;
+      return { kind: 'share', token: tokenOf(what), deal, holder: holder || 'box', a, b, holders: R ? holders : null, left: R ? left : null, asked: shown !== null && shown !== left ? shown : null };
     }
     return null;
   }
@@ -144,6 +180,28 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const tokOf = (i: { icon?: string; fr?: string; label: string }) => tokenOf(speciesOf(i.icon, i.fr, i.label) ?? (glyphName(i.icon, speciesOf(story) ?? fallback)));
     const ansBar = stairs && R ? (scene.values.ans ?? null) : null;
     return { kind: 'bars', style, token: tokOf(items[0]!), pict, ghost: stairs, items: items.map((i) => ({ label: i.label, v: i.v, token: tokOf(i) })), max: Math.max(d.max ?? 0, ...items.map((i) => i.v), 1), ans: R && scene.values.ans !== undefined ? scene.values.ans : null, next: ansBar };
+  }
+  if (orig === 'echecs.chess-board' && setting.startsWith('corner')) {
+    const { cols, rows, k } = scene.values;
+    if (!cols || !rows || !k || k >= cols || k >= rows || cols > 12 || rows > 10) return null;
+    return { kind: 'rect', mode: 'area', w: cols, h: rows, unit: '', cols, rows, total: R ? cols * rows - k * k : null, cut: { w: k, h: k } };
+  }
+  if (orig === 'echecs.chess-board' && setting.startsWith('pattern')) {
+    const d = scene.visual?.data as { cells?: { x: number; y: number; label?: L }[] } | undefined;
+    const base = (d?.cells ?? []).slice().sort((a, b) => a.x - b.x).map((c) => pieceOfLabel(c.label?.fr)).filter((t): t is NonNullable<typeof t> => !!t);
+    const len = scene.values.len;
+    if (!base.length || !len || len > 20) return null;
+    let per = base.length;
+    for (let p = 1; p < base.length; p++) if (base.every((t, i) => t === base[i % p])) { per = p; break; }
+    const toks = Array.from({ length: len }, (_, i) => base[i % per]!);
+    const ans = R && scene.values.ans !== undefined ? scene.values.ans : null;
+    const asked = ans === null ? null : [...new Set(toks)].find((t) => toks.filter((x) => x === t).length === ans) ?? null;
+    const cols = Math.min(len, 10);
+    return {
+      kind: 'board', world, cols, rows: Math.ceil(len / 10), yUp: false, checker: 'chess', dark: false, bare: true,
+      cells: toks.map((t, i) => ({ x: (i % 10) + 1, y: Math.floor(i / 10) + 1, token: t })), arrows: null,
+      marks: asked ? toks.flatMap((t, i) => (t === asked ? [{ x: (i % 10) + 1, y: Math.floor(i / 10) + 1, good: true }] : [])) : null, ans,
+    };
   }
   const chess = orig.endsWith('chess-board');
   const isGrid = /-grid-/.test(setting) && scene.visual?.kind === 'grid';

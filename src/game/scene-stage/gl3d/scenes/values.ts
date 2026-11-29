@@ -102,6 +102,7 @@ export function rect(c: Ctx, p: Extract<BayPlan, { kind: 'rect' }>) {
   if (mode === 'perim' && p.h !== p.w) g.add(plate(c, `${p.h}${unit}`, 'q', px(0) - 0.6, 0, 0.4, 1));
   if (p.k !== undefined) g.add(plate(c, `× ${p.k}`, 'q', px(cols + 1), 0, 0.4, 1));
   if (p.claim !== undefined) g.add(plate(c, `${p.claim}${unit}`, 'out', 0, py(rows + 0.9), 0.4, 1));
+  if (p.cut) g.add(plate(c, `${p.cut.w} × ${p.cut.h}`, 'out', px(cols + 1.4), py(p.cut.h / 2 + 0.5), 0.4, 1.3));
   const totalTag = p.total !== null ? plate(c, `${p.total}${mode === 'perim' ? unit : ''}`, 'win', 0, 6.4, 0.8, 1.3) : null;
   // the perimeter ribbon: a lit frame that runs round the board at the reveal
   const sides = mode === 'perim' ? [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]].map(([x0, y0, x1, y1]) => {
@@ -121,10 +122,12 @@ export function rect(c: Ctx, p: Extract<BayPlan, { kind: 'rect' }>) {
       const q = cell.x;
       const r = cell.y;
       const k = b * cellList.length + ci;
-      const hollow = mode === 'frame' && !edge(q, r); // the middle of a frame is empty
-      const lit = p.total !== null && (mode === 'area' ? stag(a.e, ci, cellList.length, 0.1, 0.85, 0.2) > 0.5 : mode === 'frame' ? edge(q, r) && a.e > 0.3 : false);
+      const cutOut = !!p.cut && q > cols - p.cut.w && r <= p.cut.h; // the corner that was removed: sunk and red, never counted
+      const hollow = (mode === 'frame' && !edge(q, r)) || cutOut; // the middle of a frame is empty
+      const lit = p.total !== null && !cutOut && (mode === 'area' ? stag(a.e, ci, cellList.length, 0.1, 0.85, 0.2) > 0.5 : mode === 'frame' ? edge(q, r) && a.e > 0.3 : false);
       tiles.set(k, px(q, b), py(r), lit ? 0.1 : hollow ? -0.12 : 0, pop((a.enter * 2 - 0.1 - k * 0.01) / 0.5));
-      tiles.tint(k, hollow ? 0.28 : lit ? 1 : (q + r) % 2 ? 1 : 0.62, hollow ? 0.24 : lit ? 0.8 : (q + r) % 2 ? 0.9 : 0.4, hollow ? 0.22 : lit ? 0.25 : (q + r) % 2 ? 0.7 : 0.22);
+      if (cutOut) tiles.tint(k, 0.9, 0.3, 0.26);
+      else tiles.tint(k, hollow ? 0.28 : lit ? 1 : (q + r) % 2 ? 1 : 0.62, hollow ? 0.24 : lit ? 0.8 : (q + r) % 2 ? 0.9 : 0.4, hollow ? 0.22 : lit ? 0.25 : (q + r) % 2 ? 0.7 : 0.22);
     });
     tiles.commit();
     sides.forEach((m, k) => (m.visible = a.e > 0.15 + k * 0.17));
