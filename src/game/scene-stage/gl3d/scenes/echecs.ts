@@ -1,6 +1,6 @@
 // Echecs scenes that were still drawn as 2.5D layers: trays of equal groups with kept rows, coins and loose ones; the die with its six faces; the friends who each play each;
 // three choices multiplied. Every number is a plate sitting on its own object, the question shows no answer, the reveal adds the operation and the total.
-import { BoxGeometry, Group, Mesh, SphereGeometry } from 'three';
+import { BoxGeometry, CanvasTexture, Group, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, SphereGeometry, TorusGeometry } from 'three';
 import type { Ctx } from '../engine';
 import { at, merge, paint, tokenGeo } from '../geo';
 import { PAL, colour, counted, ease, fit, plate, pop, solid, sparkles, stag } from '../kit';
@@ -277,6 +277,136 @@ export function rect2(c: Ctx, p: Extract<BayPlan, { kind: 'rect' }>) {
     if (!fired && a.ok && sign && a.e > 0.9) {
       fired = true;
       sp.go(0, 5.5, 0.8);
+    }
+  });
+}
+
+/** The frame of a board with its coordinates painted on it (one textured plane, so the letters and digits grow with the board): files a, b, c... under it, ranks beside it. */
+function frameTexture(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
+  const S = 56;
+  const w = p.cols + 1.1;
+  const h = p.rows + 1.1;
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(w * S);
+  cv.height = Math.round(h * S);
+  const g = cv.getContext('2d')!;
+  g.fillStyle = '#7a4b27';
+  g.fillRect(0, 0, cv.width, cv.height);
+  g.strokeStyle = '#4a2c14';
+  g.lineWidth = 6;
+  g.strokeRect(3, 3, cv.width - 6, cv.height - 6);
+  g.fillStyle = '#ffe9bd';
+  g.font = `bold ${Math.round(S * 0.44)}px system-ui, sans-serif`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  for (let q = 1; q <= p.cols; q++) g.fillText(p.checker === 'chess' ? 'abcdefghijkl'[q - 1]! : `${q}`, (0.55 + q - 0.5) * S, (h - 0.275) * S);
+  for (let r = 1; r <= p.rows; r++) g.fillText(`${r}`, 0.275 * S, (0.55 + (p.yUp ? p.rows - r : r - 1) + 0.5) * S);
+  const tex = c.own(new CanvasTexture(cv));
+  tex.colorSpace = SRGBColorSpace;
+  tex.anisotropy = 4;
+  return { tex, w, h };
+}
+
+/** A chessboard lying on the table, seen from the front: pieces stand upright on their own squares (white at the front, a1 bottom-left), the coordinates are painted on the frame.
+ * The reveal glides the moving piece along its path leaving a gold trail, rings the landing or counted squares, and shows the answer plate behind the board. */
+export function chessBoard(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
+  c.focus = true;
+  c.pitch = 1.0;
+  const t = Math.min(11 / p.cols, 8 / p.rows, 1.6);
+  const px = (x: number) => (x - (p.cols + 1) / 2) * t;
+  const pz = (y: number) => (p.yUp ? -1 : 1) * (y - (p.rows + 1) / 2) * t;
+  const fr = frameTexture(c, p);
+  const Y = 0.35; // the board stands on a table top, clear of the hall floor
+  const slab = new Mesh(c.own(new BoxGeometry(fr.w * t + 1.4, 0.3, fr.h * t + 1.4)), colour(c, '#d9b48a', { roughness: 0.85 }));
+  slab.position.y = Y - 0.25;
+  slab.receiveShadow = true;
+  c.root.add(slab);
+  const frame = new Mesh(c.own(new PlaneGeometry(fr.w * t, fr.h * t)), c.own(new MeshStandardMaterial({ map: fr.tex, roughness: 0.9 })));
+  frame.rotation.x = -Math.PI / 2;
+  frame.position.y = Y - 0.1;
+  slab.position.y = Y - 0.38;
+  frame.receiveShadow = true;
+  c.root.add(frame);
+  const tiles = counted(c, new BoxGeometry(t * 0.98, 0.16, t * 0.98).translate(0, -0.08, 0), colour(c, '#ffffff', { roughness: 0.7 }), p.cols * p.rows);
+  tiles.mesh.userData.counted = false; // the squares are the floor of the picture, the pieces are what is counted
+  for (let r = 1; r <= p.rows; r++) {
+    for (let q = 1; q <= p.cols; q++) {
+      const dark = (q + r) % 2 === 0; // a1 is dark, whatever the row says
+      const k = (r - 1) * p.cols + q - 1;
+      tiles.set(k, px(q), Y, pz(r), 1);
+      const rgb: [number, number, number] = p.checker === 'chess' ? (dark ? [0.52, 0.32, 0.18] : [1, 0.94, 0.8]) : dark ? [0.56, 0.85, 0.82] : [1, 0.83, 0.42];
+      tiles.tint(k, rgb[0], rgb[1], rgb[2]);
+    }
+  }
+  tiles.commit();
+  const kinds = [...new Set(p.cells.map((q) => q.token))];
+  const meshes = kinds.map((k) => counted(c, tokenGeo(k), solid(c), p.cells.filter((q) => q.token === k).length));
+  const counters = new Array(kinds.length).fill(0) as number[];
+  const slot = p.cells.map((cell) => {
+    const mi = kinds.indexOf(cell.token);
+    return { mi, i: counters[mi]!++ };
+  });
+  c.expect = p.cells.length;
+  (p.labels ?? []).forEach((l) => plate(c, l.text, 'n', px(l.x), Y + 0.5, pz(l.y), 1.3)); // numbers written on the squares
+  const arrows = p.arrows ?? [];
+  const startIdx = arrows.length ? p.cells.findIndex((q) => q.x === arrows[0]!.from.x && q.y === arrows[0]!.from.y) : -1;
+  const pts: { x: number; y: number }[] = [];
+  if (arrows.length) {
+    pts.push({ x: arrows[0]!.from.x, y: arrows[0]!.from.y });
+    for (const a of arrows) {
+      if (a.via) pts.push({ x: a.via.x, y: a.via.y });
+      pts.push({ x: a.to.x, y: a.to.y });
+    }
+  }
+  const trail = pts.slice(1).map((b, k) => {
+    const a = pts[k]!;
+    const m = new Mesh(c.own(new BoxGeometry(1, 0.07, 0.16)), colour(c, PAL.gold, { emissive: 0.8 }));
+    m.position.set((px(a.x) + px(b.x)) / 2, Y + 0.1, (pz(a.y) + pz(b.y)) / 2);
+    m.scale.x = Math.hypot(px(b.x) - px(a.x), pz(b.y) - pz(a.y));
+    m.rotation.y = -Math.atan2(pz(b.y) - pz(a.y), px(b.x) - px(a.x));
+    c.root.add(m);
+    return m;
+  });
+  // a path of several legs names each leg (2, 2, 3)
+  const legs = pts.length > 2 ? pts.slice(1).map((b, k) => { const a = pts[k]!; return plate(c, `+${Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y))}`, 'n', (px(a.x) + px(b.x)) / 2, Y + 0.9, (pz(a.y) + pz(b.y)) / 2, 1.3); }) : [];
+  // the landing square of a path is ringed too
+  const rings = [...(p.marks ?? []).map((q) => ({ x: q.x, y: q.y, good: q.good })), ...(pts.length > 1 ? [{ x: pts[pts.length - 1]!.x, y: pts[pts.length - 1]!.y, good: true }] : [])].map((q) => {
+    const m = new Mesh(c.own(new TorusGeometry(t * 0.4, 0.07, 6, 18)), colour(c, q.good ? PAL.gold : PAL.teal, { emissive: 0.7 }));
+    m.rotation.x = Math.PI / 2;
+    m.position.set(px(q.x), Y + 0.12, pz(q.y));
+    c.root.add(m);
+    return m;
+  });
+  const ans = p.ans !== null ? plate(c, `${p.ans}`, 'win', 0, Y + 1.8, pz(p.yUp ? p.rows + 0.4 : 0.6), 1.6) : null;
+  const sp = sparkles(c);
+  let fired = false;
+  c.tick((a) => {
+    p.cells.forEach((cell, k) => {
+      const s = slot[k]!;
+      let x = px(cell.x);
+      let z = pz(cell.y);
+      let y = 0;
+      if (k === startIdx && pts.length > 1) {
+        const f = ease((a.e - 0.1) / 0.65) * (pts.length - 1);
+        const j = Math.min(Math.floor(f), pts.length - 2);
+        const u = f - j;
+        x = px(pts[j]!.x + (pts[j + 1]!.x - pts[j]!.x) * u);
+        z = pz(pts[j]!.y + (pts[j + 1]!.y - pts[j]!.y) * u);
+        y = Math.sin(u * Math.PI) * 0.5;
+      }
+      meshes[s.mi]!.set(s.i, x, Y + y, z, t * 1.05 * pop((a.enter * 2 - 0.15 - k * 0.04) / 0.5));
+    });
+    meshes.forEach((m) => m.commit());
+    trail.forEach((m, k) => (m.visible = a.e > 0.1 + k * 0.1));
+    legs.forEach((l, k) => fit(l, ease((a.e - 0.1 - k * 0.1) * 5)));
+    rings.forEach((m, k) => {
+      m.visible = a.e > 0.3 + k * 0.08;
+      m.scale.setScalar(1 + 0.12 * Math.sin(a.t * 6 + k));
+    });
+    if (ans) fit(ans, ease(a.e * 2 - 0.9));
+    if (!fired && a.ok && a.e > 0.8 && (pts.length > 1 || rings.length)) {
+      fired = true;
+      sp.go(0, 2.5, 0);
     }
   });
 }

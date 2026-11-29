@@ -13,6 +13,23 @@ export const speciesOf = (...names: (string | undefined)[]): string | null => {
   for (const n of names) for (const [re, g] of SPECIES) if (n && re.test(n)) return g;
   return null;
 };
+/** A chess piece token from a visual label: the black pieces ("chess-pawn-b") are the dark colourway. */
+const chessTok = (l?: string) => {
+  const p = pieceOfLabel(l);
+  return p ? (/-b$/.test(l ?? '') ? `${p}-b` : p) : '';
+};
+/** Moves the seed only tells in words (no arrows in its picture): the path of the reveal, drawn on the board. */
+const SQ = (x: number, y: number) => ({ x, y });
+const WORD_PATHS: Record<string, { arrows: { from: { x: number; y: number }; to: { x: number; y: number }; via?: { x: number; y: number } }[]; marks?: { x: number; y: number; tone: string }[] }> = {
+  'echecs.parcours.008': { arrows: [{ from: SQ(1, 1), to: SQ(3, 1) }, { from: SQ(3, 1), to: SQ(5, 1) }, { from: SQ(5, 1), to: SQ(8, 1) }] },
+  'echecs.parcours.009': { arrows: [{ from: SQ(1, 1), to: SQ(3, 1) }, { from: SQ(3, 1), to: SQ(4, 1) }, { from: SQ(4, 1), to: SQ(5, 1) }, { from: SQ(5, 1), to: SQ(6, 1) }, { from: SQ(6, 1), to: SQ(7, 1) }] },
+  'echecs.parcours.015': { arrows: [{ from: SQ(1, 1), to: SQ(1, 4) }] },
+  'echecs.parcours.016': { arrows: [{ from: SQ(7, 1), to: SQ(4, 1) }] },
+  'echecs.parcours.017': { arrows: [{ from: SQ(2, 1), to: SQ(7, 1) }] },
+  'echecs.parcours.018': { arrows: [{ from: SQ(1, 3), to: SQ(1, 5) }] },
+  'echecs.motifs.024': { arrows: [{ from: SQ(3, 1), to: SQ(6, 4) }] },
+  'echecs.motifs.023': { arrows: [{ from: SQ(4, 4), to: SQ(5, 5) }] },
+};
 const known = (o: string) => WT.has(o) || ['person', 'star', 'crew'].includes(o);
 
 export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | null {
@@ -188,7 +205,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
   }
   if (orig === 'echecs.chess-board' && setting.startsWith('pattern')) {
     const d = scene.visual?.data as { cells?: { x: number; y: number; label?: L }[] } | undefined;
-    const base = (d?.cells ?? []).slice().sort((a, b) => a.x - b.x).map((c) => pieceOfLabel(c.label?.fr)).filter((t): t is NonNullable<typeof t> => !!t);
+    const base = (d?.cells ?? []).slice().sort((a, b) => a.x - b.x).map((c) => chessTok(c.label?.fr)).filter((t) => !!t);
     const len = scene.values.len;
     if (!base.length || !len || len > 20) return null;
     let per = base.length;
@@ -211,14 +228,17 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const cols = scene.values.cols ?? d.cols;
     const rows = scene.values.rows ?? d.rows;
     if (!cols || !rows || cols > 12 || rows > 12 || cols * rows > 100) return null;
-    const cells = (d.cells ?? []).slice(0, 60).map((c) => ({ x: c.x, y: c.y, token: chess ? (pieceOfLabel(c.label?.fr) ?? '') : tokenOf(glyphName(c.label?.[locale === 'fr' ? 'fr' : 'en'] ?? c.label?.fr, fallback)) })).filter((c) => c.token);
+    const cells = (d.cells ?? []).slice(0, 60).map((c) => ({ x: c.x, y: c.y, token: chess ? chessTok(c.label?.fr) : tokenOf(glyphName(c.label?.[locale === 'fr' ? 'fr' : 'en'] ?? c.label?.fr, fallback)) })).filter((c) => c.token);
     if (cells.some((c) => c.x < 1 || c.y < 1 || c.x > cols || c.y > rows)) return null;
-    const after = R ? d.after : undefined;
+    const word = R && !d.after?.arrows?.length ? WORD_PATHS[scene.spec.brief?.id ?? ''] : undefined;
+    const after = R ? (word ? { arrows: word.arrows, marks: word.marks } : d.after) : undefined;
+    const shownN = R && scene.shown && /^d+$/.test(scene.shown) ? Number(scene.shown) : null;
+    const labels = chess ? (d.cells ?? []).flatMap((c) => { const t = c.label?.[locale]; return t && /^d+$/.test(t) ? [{ x: c.x, y: c.y, text: t }] : []; }) : [];
     return {
-      kind: 'board', world, cols, rows, yUp: chess, checker: chess ? 'chess' : 'mat', dark: chess && setting.split('.')[1] === 'dark', cells,
+      kind: 'board', world, labels: labels.length ? labels : undefined, cols, rows, yUp: chess, checker: chess ? 'chess' : 'mat', dark: chess && setting.split('.')[1] === 'dark', cells,
       arrows: after?.arrows?.map((a) => ({ from: a.from, to: a.to, via: a.via })) ?? null,
       marks: after?.marks?.map((m) => ({ x: m.x, y: m.y, good: m.tone === 'good' })) ?? null,
-      ans: R && scene.values.ans !== undefined ? scene.values.ans : null,
+      ans: R ? (scene.values.ans ?? shownN) : null,
     };
   }
   return null;

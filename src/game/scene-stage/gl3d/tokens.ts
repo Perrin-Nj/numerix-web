@@ -1,27 +1,7 @@
 // The counted things of the echecs and medecine worlds as low-poly vertex-coloured geometry (chess pieces, clinic animals and supplies), about 0.9 tall on y=0.
 import { BoxGeometry, type BufferGeometry, ConeGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { at, merge, paint } from './geo';
-
-const base = (hex: number) => paint(new CylinderGeometry(0.34, 0.38, 0.14, 12), hex, at(0, 0.07, 0));
-
-const piece = (name: string): BufferGeometry => {
-  const c = 0xfff1d6;
-  const d = 0xc98a4b;
-  switch (name) {
-    case 'pawn':
-      return merge([base(d), paint(new CylinderGeometry(0.1, 0.24, 0.5, 10), c, at(0, 0.38, 0)), paint(new TorusGeometry(0.15, 0.04, 6, 12), 0xffd166, at(0, 0.58, 0, Math.PI / 2, 0, 0)), paint(new SphereGeometry(0.2, 10, 8), c, at(0, 0.74, 0))]);
-    case 'rook':
-      return merge([base(d), paint(new CylinderGeometry(0.24, 0.3, 0.66, 10), c, at(0, 0.45, 0)), paint(new CylinderGeometry(0.32, 0.32, 0.16, 10), c, at(0, 0.84, 0)), paint(new BoxGeometry(0.12, 0.12, 0.12), c, at(0.2, 0.98, 0)), paint(new BoxGeometry(0.12, 0.12, 0.12), c, at(-0.2, 0.98, 0)), paint(new BoxGeometry(0.12, 0.12, 0.12), c, at(0, 0.98, 0.2)), paint(new BoxGeometry(0.12, 0.12, 0.12), c, at(0, 0.98, -0.2)), paint(new TorusGeometry(0.27, 0.04, 6, 12), 0xffd166, at(0, 0.7, 0, Math.PI / 2, 0, 0))]);
-    case 'knight':
-      return merge([base(d), paint(new CylinderGeometry(0.2, 0.28, 0.5, 8), c, at(0, 0.38, 0)), paint(new BoxGeometry(0.28, 0.5, 0.5), c, at(0, 0.82, 0.1, 0.5, 0, 0)), paint(new ConeGeometry(0.08, 0.2, 4), c, at(0.08, 1.12, -0.05)), paint(new ConeGeometry(0.08, 0.2, 4), c, at(-0.08, 1.12, -0.05)), paint(new BoxGeometry(0.2, 0.32, 0.3), c, at(0, 0.66, 0.38, 0.9, 0, 0)), paint(new BoxGeometry(0.08, 0.5, 0.14), 0x8a5a2b, at(0, 0.9, -0.2, -0.3, 0, 0)), paint(new SphereGeometry(0.05, 6, 4), 0x2d2140, at(0.15, 0.92, 0.3))]);
-    case 'bishop':
-      return merge([base(d), paint(new ConeGeometry(0.26, 0.8, 10), c, at(0, 0.5, 0)), paint(new SphereGeometry(0.16, 8, 6), c, at(0, 0.98, 0)), paint(new SphereGeometry(0.06, 6, 4), c, at(0, 1.18, 0))]);
-    case 'queen':
-      return merge([base(d), paint(new CylinderGeometry(0.14, 0.28, 0.8, 10), c, at(0, 0.54, 0)), paint(new CylinderGeometry(0.3, 0.16, 0.2, 10), c, at(0, 1.04, 0)), paint(new SphereGeometry(0.1, 6, 4), 0xffd166, at(0, 1.24, 0))]);
-    default: // king
-      return merge([base(d), paint(new CylinderGeometry(0.14, 0.28, 0.85, 10), c, at(0, 0.56, 0)), paint(new CylinderGeometry(0.28, 0.16, 0.18, 10), c, at(0, 1.07, 0)), paint(new BoxGeometry(0.08, 0.3, 0.08), 0xffd166, at(0, 1.3, 0)), paint(new BoxGeometry(0.24, 0.08, 0.08), 0xffd166, at(0, 1.32, 0))]);
-  }
-};
+import { CHESS, chessToken } from './pieces';
 
 /** An animal: body, head, and ears of a style. */
 function animal(body: number, ear: 'point' | 'tall' | 'floppy' | 'round' | 'none', o: { neck?: number; long?: boolean; tail?: boolean } = {}): BufferGeometry {
@@ -76,8 +56,9 @@ const THING: Record<string, () => BufferGeometry> = {
   board: () => merge([paint(new BoxGeometry(0.95, 0.12, 0.95), 0x9b6633, at(0, 0.06, 0)), ...[[-0.24, -0.24], [0.24, -0.24], [-0.24, 0.24], [0.24, 0.24]].map(([x, z], i) => paint(new BoxGeometry(0.46, 0.04, 0.46), i === 0 || i === 3 ? 0x8a5a2b : 0xfff1d6, at(x, 0.14, z)))]),
   ribbon: () => paint(new BoxGeometry(0.8, 0.08, 0.3), 0xe8553d, at(0, 0.04, 0)),
 };
-export const WORLD_TOKENS = new Set(['pawn', 'rook', 'knight', 'bishop', 'queen', 'king', ...Object.keys(THING)]);
+export const WORLD_TOKENS = new Set([...CHESS, ...CHESS.map((p) => `${p}-b`), ...Object.keys(THING)]);
 export function worldToken(name: string): BufferGeometry | null {
-  if (['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'].includes(name)) return piece(name);
+  const ch = chessToken(name);
+  if (ch) return ch;
   return THING[name]?.() ?? null;
 }
