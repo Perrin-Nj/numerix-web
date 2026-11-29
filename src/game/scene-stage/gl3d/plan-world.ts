@@ -1,4 +1,5 @@
 // 3D plans of the echecs and medecine worlds: charts (bars and pictographs) and boards (chess boards, picture grids). Pure, like plan.ts.
+import { numbersIn } from '../bind';
 import { glyphName } from '../kit/glyphs';
 import type { ResolvedScene } from '../spec';
 import { pieceOfLabel, type BoardData } from '../worlds/echecs/legal';
@@ -76,6 +77,15 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
   if (orig === 'echecs.perimeter-grid') {
     const [m0 = '', obj = '', unit = ''] = setting.split('.');
     const v = scene.values;
+    if (v.len && !v.w) {
+      // a roll of ribbon and the boards it could edge: the answer (a board) is drawn at the reveal from its own text
+      const nums = numbersIn(scene.shown ?? '');
+      const sq = /carr|square/i.test(scene.shown ?? '');
+      const w0 = nums[0];
+      const h0 = sq ? nums[0] : nums[1];
+      const ok = R && w0 && h0 && w0 <= 10 && h0 <= 8;
+      return v.len <= 36 ? { kind: 'ribbon', len: v.len, board: ok ? { w: w0!, h: h0! } : null } : null;
+    }
     const w = v.w;
     if (!w) return null;
     if (m0 === 'area2' || m0 === 'perim2') {

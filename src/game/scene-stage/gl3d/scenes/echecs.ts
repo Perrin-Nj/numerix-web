@@ -489,3 +489,52 @@ export function countRows(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
     }
   });
 }
+
+/** A roll of ribbon laid flat (one tile per cm, rows of twelve) with its length on it; the reveal lays the answer board in front, the ribbon it needs lights up round it and the spare ribbon stays grey. */
+export function ribbon(c: Ctx, p: Extract<BayPlan, { kind: 'ribbon' }>) {
+  c.focus = true;
+  c.pitch = 1.0;
+  const sol = colour(c, '#ffffff', { roughness: 0.6 });
+  const rows = Math.ceil(p.len / 12);
+  const strip = counted(c, new BoxGeometry(0.86, 0.1, 0.62), sol, p.len);
+  strip.mesh.userData.counted = false;
+  const sz = p.board ? { w: Math.min(p.board.w, 10), h: Math.min(p.board.h, 8) } : { w: 1, h: 1 };
+  const bt = Math.min(0.9, 5 / Math.max(sz.w, sz.h));
+  const Y = 0.1;
+  const slab = new Mesh(c.own(new BoxGeometry(12.4, 0.3, 10.5)), colour(c, '#d9b48a', { roughness: 0.85 }));
+  slab.position.set(0, Y - 0.3, 1.2);
+  c.root.add(slab);
+  const zTop = -3.6;
+  const need = p.board ? 2 * (p.board.w + p.board.h) : 0;
+  plate(c, `${p.len} cm`, 'q', 0, Y + 0.3, zTop - 0.9, 1.6);
+  const cells = p.board ? Array.from({ length: sz.w * sz.h }, (_, k) => ({ x: (k % sz.w) + 1, y: Math.floor(k / sz.w) + 1 })) : [];
+  const grid = counted(c, new BoxGeometry(bt * 0.96, 0.12, bt * 0.96), sol, Math.max(cells.length, 1));
+  grid.mesh.userData.counted = false;
+  grid.mesh.count = cells.length;
+  if (p.board) {
+    plate(c, `${p.board.w} cm`, 'q', 0, Y + 0.2, 2.2 + (sz.h * bt) / 2 + 0.6, 1.3);
+    plate(c, `= ${need} cm`, 'win', 0, Y + 0.7, 2.2, 1.6);
+  }
+  const sp = sparkles(c);
+  let fired = false;
+  c.tick((a) => {
+    for (let k = 0; k < p.len; k++) {
+      const used = p.board !== null && k < need;
+      strip.set(k, ((k % 12) - 5.5) * 0.92, Y + (used ? 0.06 : 0), zTop + Math.floor(k / 12) * 0.78, pop((a.enter * 2 - 0.1 - k * 0.01) / 0.5));
+      if (!p.board) strip.tint(k, 1, 0.82, 0.3);
+      else if (used) strip.tint(k, 1, 0.55, 0.2);
+      else strip.tint(k, 0.55, 0.62, 0.58);
+    }
+    strip.commit();
+    cells.forEach((cell, k) => {
+      grid.set(k, (cell.x - (sz.w + 1) / 2) * bt, Y, 2.2 + (cell.y - (sz.h + 1) / 2) * bt, pop((a.e * 3 - 0.2 - k * 0.01) / 0.5));
+      grid.tint(k, (cell.x + cell.y) % 2 ? 1 : 0.8, (cell.x + cell.y) % 2 ? 0.9 : 0.72, (cell.x + cell.y) % 2 ? 0.7 : 0.5);
+    });
+    grid.commit();
+    void rows;
+    if (!fired && a.ok && p.board && a.e > 0.8) {
+      fired = true;
+      sp.go(0, 2, 2.2);
+    }
+  });
+}

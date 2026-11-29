@@ -4,7 +4,7 @@ import { mountWith } from './mount-core';
 import type { BayPlan } from './plan';
 import { bars } from './scenes/bars';
 import { chain } from './scenes/chain';
-import { chessBoard, countRows, dice, figures, mult, pairs, trays } from './scenes/echecs';
+import { chessBoard, countRows, dice, ribbon, figures, mult, pairs, trays } from './scenes/echecs';
 import { heapShare } from './scenes/story';
 import { values } from './scenes/values';
 import { tags } from './scenes/bay';
@@ -19,6 +19,7 @@ function build(c: Ctx, p: BayPlan) {
   else if (p.kind === 'tags') tags(c, p);
   else if (p.kind === 'chain') chain(c, p);
   else if (p.kind === 'dice') dice(c, p);
+  else if (p.kind === 'ribbon') ribbon(c, p);
   else if (p.kind === 'pairs') pairs(c, p);
   else if (p.kind === 'mult') mult(c, p);
 }
