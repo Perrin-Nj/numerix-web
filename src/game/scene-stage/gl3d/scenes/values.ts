@@ -34,7 +34,9 @@ export function values(c: Ctx, p: Extract<BayPlan, { kind: 'values' }>) {
   c.root.add(ring);
   const tallest = p.pieces.findIndex((q) => q.coins === Math.max(...p.pieces.map((z) => z.coins)));
   if (p.mode === 'take') plate(c, `− ${p.x}`, 'out', 3.6, 2.4, 0.8, 1);
-  const ans = p.ans !== null ? plate(c, `${p.mode === 'more' && n > 2 ? '★' : p.ans}`, 'win', p.mode === 'sum' ? 4.6 : 0, p.mode === 'sum' ? 3.4 : 5.2, 0.8, 1.2) : null;
+  const ansX = p.mode === 'sum' ? 4.6 : p.mode === 'more' ? px(Math.max(tallest, 0)) : px(0) + 1.5;
+  const ansY = p.mode === 'sum' ? 3.4 : p.mode === 'more' ? 4.0 : 0.1 + (p.pieces[0]!.coins - p.x) * 0.24 + 1.4;
+  const ans = p.ans !== null ? plate(c, `${p.mode === 'more' && n > 2 ? '★' : p.ans}`, 'win', ansX, ansY, 0.8, 1.5) : null; // the answer sits on the thing it answers: the basket, the tallest piece, the coins that stay
   const sp = sparkles(c);
   let fired = false;
   const flat: { i: number; j: number; k: number }[] = [];
@@ -76,7 +78,7 @@ export function values(c: Ctx, p: Extract<BayPlan, { kind: 'values' }>) {
     if (ans) fit(ans, ease(a.e * 2 - 0.9));
     if (!fired && a.ok && p.ans !== null && a.e > 0.85) {
       fired = true;
-      sp.go(p.mode === 'sum' ? 4.6 : 0, 3.5, 0.8);
+      sp.go(ansX, ansY, 0.8);
     }
   });
 }

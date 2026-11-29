@@ -18,7 +18,7 @@ export function trays(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
   const mult = p.mult ?? 1;
   const empty = p.empty ?? 0;
   const T = n + (extra ? 1 : 0);
-  const narrow = (c.aspect ?? 1.7) < 1.2;
+  const narrow = (c.aspect ?? 1.7) < 1.6;
   const rowsN = Math.ceil(T / (narrow ? 3 : 7));
   const perRow = Math.ceil(T / rowsN);
   const slot = Math.min(4.1, 11.4 / perRow);
@@ -434,18 +434,18 @@ export function chessBoard(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
  * is a real staircase of pieces. A waiting row at the end shows a "?" until the reveal lays the next row; a sum shows its total under the rows. */
 export function countRows(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
   c.focus = true;
-  c.pitch = 1.15;
+  c.pitch = 1.9; // seen from high above: the rows keep their distance on screen, so each row's plates stay beside it
   const sol = solid(c);
   const rowsOf = [...p.items.map((i) => ({ v: i.v, label: i.label, token: i.token ?? p.token, ghost: false })), ...(p.ghost ? [{ v: p.next ?? 0, label: '', token: p.items[p.items.length - 1]?.token ?? p.token, ghost: true }] : [])];
   const maxV = Math.max(...rowsOf.map((r) => r.v), 1);
   const lineCount = (pl: number) => rowsOf.reduce((n, r) => n + Math.max(1, Math.ceil(r.v / pl)), 0);
   // rows of ten when they fit; a tall staircase widens its lines (12, 15, 20) so that every row keeps room for its own plates
-  const perLine = [10, 12, 15, 20].map((pl) => Math.min(pl, maxV)).find((pl) => lineCount(pl) <= 7) ?? Math.min(20, maxV);
+  const perLine = [10, 12, 15, 20].map((pl) => Math.min(pl, maxV)).find((pl) => lineCount(pl) <= 5) ?? [10, 12, 15, 20].map((pl) => Math.min(pl, maxV)).find((pl) => lineCount(pl) <= 6) ?? Math.min(20, maxV);
   const s = Math.min(9.6 / perLine, 1.6);
-  const sc = Math.max(0.6, Math.min(2.4, s * 1.1));
+  const sc = Math.max(0.7, Math.min(2.4, s * 1.5));
   const lines = rowsOf.map((r) => Math.max(1, Math.ceil(r.v / perLine)));
   const nLines = lines.reduce((a, b) => a + b, 0);
-  const pitch = Math.min(s * 1.2, 7.5 / Math.max(nLines, 1));
+  const pitch = Math.max(1.9, Math.min(s * 1.2, 7.5 / Math.max(nLines, 1))); // a row is at least as tall as its plates
   let acc = 0;
   const z0 = rowsOf.map((_, i) => {
     const z = (acc - (nLines - 1) / 2) * pitch;

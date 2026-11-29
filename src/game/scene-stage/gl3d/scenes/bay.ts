@@ -83,7 +83,7 @@ function tagsList(c: Ctx, p: P<'tags'>) {
   g.rotation.x = -0.555;
   g.position.set(0, (n * gap) / 2 + 0.6, 0);
   c.root.add(g);
-  const board = new Mesh(c.own(new BoxGeometry(17 * xf, n * gap + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: 0.55, roughness: 0.9 }));
+  const board = new Mesh(c.own(new BoxGeometry(17 * xf, n * gap + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: p.plain ? 0.96 : 0.55, roughness: 0.9 }));
   board.position.set(0, 0, -0.6);
   g.add(board);
   const sp = sparkles(c);
@@ -170,7 +170,7 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
   g.position.set(0, (n * rowH) / 2 + 0.6, 0);
   c.root.add(g);
   const COL = ['#ff8a5c', '#4fd1c5', '#a58bff', '#ffd166', '#6bbf4a', '#ff8fb1'];
-  const board = new Mesh(c.own(new BoxGeometry(narrow ? 11.5 : 17.5, n * rowH + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: 0.55, roughness: 0.9 }));
+  const board = new Mesh(c.own(new BoxGeometry(narrow ? 11.5 : 17.5, n * rowH + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: p.plain ? 0.96 : 0.55, roughness: 0.9 }));
   board.position.set(0, 0, -0.6);
   g.add(board);
   const geo = c.own(tokenGeo(p.token).scale(1.6, 1.6, 1.6));

@@ -6,7 +6,7 @@ import { worldPlan } from './plan-world';
 
 export type BayPlan =
   | { kind: 'tanks'; vals: number[]; capSmall: number; total: number | null; capBig: number | null }
-  | { kind: 'tags'; token: Token; /** one object per card when the cards name pieces or chairs */ tokens?: Token[]; labels: string[]; win: number | null; rank: number[] | null; pair: string[] | null; right?: string[] | null; pairTo?: number[] | null; ans?: number | null }
+  | { kind: 'tags'; token: Token; /** one object per card when the cards name pieces or chairs */ tokens?: Token[]; /** an opaque card board (rooms with their own walls) instead of the translucent one */ plain?: boolean; labels: string[]; win: number | null; rank: number[] | null; pair: string[] | null; right?: string[] | null; pairTo?: number[] | null; ans?: number | null }
   | { kind: 'share'; token: Token; deal: boolean; holder: string; a: number; b: number; holders: number | null; left: number | null; /** a plain number the question asks for ("how many shuttles"), reveal only */ asked?: number | null }
   | { kind: 'pile'; mode: 'add' | 'sub' | 'pile' | 'pairs' | 'packs' | 'steps' | 'gap'; token: Token; a: number; b: number; c: number; packed: boolean; total: number | null; est?: string | null }
   | { kind: 'cols'; token: Token; vals: number[]; hideLast?: boolean; /** the asked night when it comes after the columns drawn, and its value at the reveal */ ask?: number | null; askVal?: number | null }
