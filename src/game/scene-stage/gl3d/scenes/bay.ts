@@ -83,14 +83,14 @@ function tagsList(c: Ctx, p: P<'tags'>) {
   g.rotation.x = -0.555;
   g.position.set(0, (n * gap) / 2 + 0.6, 0);
   c.root.add(g);
-  const board = new Mesh(c.own(new BoxGeometry(17 * xf, n * gap + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: 0.55, roughness: 0.9 }));
+  const board = new Mesh(c.own(new BoxGeometry(17 * xf, n * gap + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: p.plain ? 0.96 : 0.55, roughness: 0.9 }));
   board.position.set(0, 0, -0.6);
   g.add(board);
   const sp = sparkles(c);
   const rows = p.labels.map((t, i) => {
     // "4 groupes de 5": the row's object is its groups, drawn as that many small stacks
     const gm = /^(\d+) groupes? de (\d+)/i.exec(t);
-    const m: Object3D = gm ? new Group() : new Mesh(geo, sol);
+    const m: Object3D = gm ? new Group() : new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(1.7, 1.7, 1.7)) : geo, sol);
     if (gm) {
       const ng = Math.min(Number(gm[1]), 5);
       for (let k = 0; k < ng; k++) {
@@ -170,7 +170,7 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
   g.position.set(0, (n * rowH) / 2 + 0.6, 0);
   c.root.add(g);
   const COL = ['#ff8a5c', '#4fd1c5', '#a58bff', '#ffd166', '#6bbf4a', '#ff8fb1'];
-  const board = new Mesh(c.own(new BoxGeometry(narrow ? 11.5 : 17.5, n * rowH + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: 0.55, roughness: 0.9 }));
+  const board = new Mesh(c.own(new BoxGeometry(narrow ? 11.5 : 17.5, n * rowH + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: p.plain ? 0.96 : 0.55, roughness: 0.9 }));
   board.position.set(0, 0, -0.6);
   g.add(board);
   const geo = c.own(tokenGeo(p.token).scale(1.6, 1.6, 1.6));
@@ -178,7 +178,7 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
   const sp = sparkles(c);
   const toks: Mesh[] = [];
   const left = p.labels.map((t, i) => {
-    const m = new Mesh(geo, sol);
+    const m = new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(1.6, 1.6, 1.6)) : geo, sol);
     m.position.set(LX() - 3.6, yOf(i) - 0.5, 0.2);
     m.visible = !narrow;
     toks.push(m);
@@ -316,7 +316,7 @@ export function tags(c: Ctx, p: P<'tags'>) {
   const sp = sparkles(c);
   const items = p.labels.map((t, i) => {
     const g = new Group();
-    const r = new Mesh(geo, sol);
+    const r = new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(3.2, 3.2, 3.2)) : geo, sol);
     r.castShadow = true;
     const f = new Mesh(flameGeo, flameMat);
     f.position.y = -0.5;

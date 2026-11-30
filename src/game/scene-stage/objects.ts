@@ -1,5 +1,6 @@
 // Story-element vocabulary (rule "story-objects" of check-scene-spec). Every object a question's own text names must be listed in the spec's
 // `requires` and be drawable by its archetype (ARCHETYPE_META.can). A scene that cannot draw a named object does not cover that question.
+import { ECHECS_NOUN, ECHECS_VOCAB } from './worlds/echecs/objects';
 export type World = 'echecs' | 'medecine' | 'espace';
 
 const V: Record<World, Record<string, RegExp>> = {
@@ -16,6 +17,7 @@ const V: Record<World, Record<string, RegExp>> = {
     person: /joueu(?:r|se)s?|players?|enfants?|children|élèves|pupils/i,
     table: /\btables?\b/i,
     clock: /horloge|pendule|\bclock\b/i,
+    ...ECHECS_VOCAB,
   },
   medecine: {
     dog: /chiens?|chiots?|\bdogs?\b|puppy|puppies/i,
@@ -75,6 +77,7 @@ export function namedObjects(world: World, text: string): string[] {
 
 /** Words for the accessible labels: fr singular, fr plural, en singular, en plural. Only objects the glyph kit draws. */
 export const NOUN: Record<string, [string, string, string, string]> = {
+  ...ECHECS_NOUN,
   panel: ['panneau', 'panneaux', 'panel', 'panels'], crate: ['caisse', 'caisses', 'crate', 'crates'], cell: ['bloc', 'blocs', 'block', 'blocks'], pawn: ['pion', 'pions', 'pawn', 'pawns'], rook: ['tour', 'tours', 'rook', 'rooks'], knight: ['cavalier', 'cavaliers', 'knight', 'knights'],
   bishop: ['fou', 'fous', 'bishop', 'bishops'], queen: ['dame', 'dames', 'queen', 'queens'], king: ['roi', 'rois', 'king', 'kings'],
   person: ['joueur', 'joueurs', 'player', 'players'], chair: ['chaise', 'chaises', 'chair', 'chairs'], dog: ['chien', 'chiens', 'dog', 'dogs'],

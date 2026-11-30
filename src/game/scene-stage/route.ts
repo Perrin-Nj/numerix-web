@@ -10,6 +10,7 @@ import { roomFor } from './kit/worlds';
 import type { SceneSource, SceneSpec } from './spec';
 import { CAMERAS, MAX_PROPS } from './spec';
 import type { PilotScene } from './fixtures/pilot';
+import { routeEchecs } from './worlds/echecs/route';
 import { plates as platesOf, routeEspace } from './worlds/espace/route';
 
 type L = { fr: string; en: string };
@@ -93,7 +94,7 @@ function countedObject(world: World, v: NonNullable<RawQuestion['visual']>, name
 
 /** An espace scene whose shape has a 3D picture draws it (archetype espace.*3d); the 2.5D archetype of the same setting stays as the 3D host's fallback. */
 function to3d(r: Routed, q?: RawQuestion): Routed {
-  if ('skip' in r || !r.spec.archetype.startsWith('espace.')) return r;
+  if ('skip' in r || !/^(espace|echecs)\./.test(r.spec.archetype)) return r;
   // the child's own cards (order) or left and right columns (match) ride on the visual as data.plates: texts, rank, partner. The 3D scene draws them and sorts or pairs them at the reveal.
   if (q?.items && (q.answer.kind === 'order' || q.answer.kind === 'match') && r.fr.visual?.kind !== 'plates') {
     for (const lang of ['fr', 'en'] as const) {
@@ -105,7 +106,7 @@ function to3d(r: Routed, q?: RawQuestion): Routed {
     const plan = bayPlan(resolveScene(r.spec, r.fr, { reveal: true }));
     if (plan && bayPlan(resolveScene(r.spec, r.fr))) {
       const world = r.spec.archetype.split('.')[0]!;
-      r.spec.fb = fallbackOf(resolveScene(r.spec, r.fr));
+      r.spec.fb = world === 'espace' ? fallbackOf(resolveScene(r.spec, r.fr)) : r.spec.archetype;
       r.spec.archetype = archetypeFor(plan.kind, world);
     }
   } catch {
@@ -121,6 +122,10 @@ export function routeQuestion(world: World, q: RawQuestion): Routed {
 
 function routeInner(world: World, q: RawQuestion): Routed {
   const skip = (why: string) => ({ id: q.id, skip: why });
+  if (world === 'echecs') {
+    const own = routeEchecs(q);
+    if (own) return own;
+  }
   if (world === 'espace') {
     const hand = routeEspace(q);
     if (hand) return hand;

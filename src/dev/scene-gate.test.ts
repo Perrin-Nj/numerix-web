@@ -15,11 +15,12 @@ import { loadArchetype } from '@/game/scene-stage/registry';
 import { GLYPHS } from '@/game/scene-stage/kit/glyphs';
 import { routeQuestion, type RawQuestion } from '@/game/scene-stage/route';
 import { checkScene } from '@/game/scene-stage/validate';
+import { movesAreLegal, type BoardData } from '@/game/scene-stage/worlds/echecs/legal';
 import { espaceClockDocked } from '@/game/scene-stage/fixtures/espace-clock';
 import { PILOT_SCENES } from '@/game/scene-stage/fixtures/pilot';
 
 const OUT = process.env.SCENE_GATE_OUT;
-const WORLDS: World[] = ['espace'];
+const WORLDS = (process.env.SCENE_WORLDS ?? 'espace,echecs').split(',') as World[];
 const seed = (w: World) => (process.env.SEED_ROOT ? path.join(process.env.SEED_ROOT, `${w}.json`) : `C:/nx/rel2-api/seed/questions/${w}.json`);
 const NODE_MAX = 250;
 const ALIAS: Record<string, string> = { 'chess-pawn-b': 'pawn', 'chess-rook': 'rook', 'chess-knight': 'knight', 'chess-bishop': 'bishop', 'chess-queen': 'queen', 'chess-king': 'king', 'water-drop': 'drop', tile: 'mat', 'tile-yellow': 'mat', 'tile-blue': 'mat', 'person-man': 'person', 'person-woman': 'person' };
@@ -102,6 +103,10 @@ describe.skipIf(!OUT)('scene gate', () => {
           if (!okSet.has(g) && !(g === 'mat' && !drawable.length)) add(`stand-in-glyph: draws "${g}" but the question names ${named.join(',') || 'nothing drawable'}`);
           if (g === 'cell' && drawable.length) add(`stand-in-glyph: neutral block used while the question names ${drawable.join(',')}`);
         }
+        // chess legality
+        const bd = q.visual?.data as BoardData | undefined;
+        const drawsArrows = spec.archetype === 'echecs.board3d' || spec.archetype === 'echecs.chess-board'; // order and match scenes draw cards, the seed's arrows only point at the order or the offset
+        if (w === 'echecs' && drawsArrows && bd?.after?.arrows?.length && !movesAreLegal(bd)) add('illegal-move: the board arrows are not a legal chain for the piece');
         res[q.id] = { pass: why.length === 0, reasons: why };
       }
     }
