@@ -45,7 +45,7 @@ export function trays(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
   const front = (i: number) => bz(i) + tw * 0.5 + 0.35;
   for (let i = 0; i < T; i++) plate(c, i < n ? `${m}` : `+${extra}`, i < reserved ? 'out' : 'q', bx(i), 0.2, front(i), 1.3);
   if (reserved && p.note) plate(c, `${reserved} ${p.note}`, 'out', bx(0), 0.2, bz(0) - tw * 0.5 - 0.6, 1.3);
-  const topZ = bz(T - 1) + tw * 0.5 + 2.2; // the answer sits on the table right under the trays
+  const topZ = bz(T - 1) + tw * 0.5 + 3.3; // the answer sits on the table right under the trays
   const q = p.total === null ? plate(c, '?', 'q', 0, 0.35, topZ, 2.2) : null;
   const tot = p.total !== null ? plate(c, `${p.total}`, 'win', 0, 0.35, topZ, 2.0) : null;
   if (mult > 1) plate(c, `× ${mult}`, 'out', 3.6, 0.35, topZ, 1.5); // every one carries this many tokens
