@@ -6,6 +6,7 @@ import { at, merge, paint, tokenGeo } from '../geo';
 import { PAL, colour, counted, ease, fit, plate, pop, solid, sparkles, stag } from '../kit';
 import type { BayPlan } from '../plan';
 
+const TEAM: [number, number, number][] = [[1, 0.62, 0.55], [0.6, 0.78, 1], [0.65, 1, 0.7], [1, 0.9, 0.5], [0.85, 0.65, 1], [1, 0.75, 0.45]];
 const win = (e: number, from: number, to: number) => ease((e - from) / Math.max(to - from, 0.01));
 
 /** n trays of m objects (plus a tray of loose ones), a count on every tray; kept rows are dimmed, tokens sit beside their object, the total shows at the reveal. */
@@ -63,6 +64,8 @@ export function trays(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
         const dim = kept || (empty > 0 && i * m + j >= n * m - empty);
         things.set(idx, bx(i) + o.x * pp, 0.1 + lift, bz(i) + o.z * pp, sc * pp, 0);
         if (dim) things.tint(idx, 0.3, 0.3, 0.38);
+        else if (p.halves && j >= m / 2) things.tint(idx, 0.38, 0.34, 0.5); // the dark half of a set
+        else if (p.token === 'player' || p.token === 'seat') things.tint(idx, ...TEAM[i % TEAM.length]!); // one colour for each table or team
         if (coins) for (let t = 0; t < mult; t++) coins.set(idx * mult + t, bx(i) + (o.x + sp * 0.34) * pp, 0.1 + lift + t * 0.12 * sc, bz(i) + (o.z + sp * 0.3) * pp, sc * 0.5 * pp);
       }
     }
@@ -566,13 +569,16 @@ const TINTS: [number, number, number][] = [[1, 0.35, 0.3], [0.3, 0.6, 1], [0.4, 
 /** a x b combinations as a grid: one object for every row (a ribbon colour, a board) and one on it for every column (a sticker, a piece set); the counts of the rows and the columns sit on their sides and the product at the reveal. */
 export function combos(c: Ctx, p: Extract<BayPlan, { kind: 'combos' }>) {
   c.focus = true;
-  c.pitch = 1.25;
+  c.pitch = 1.7; // from high above: the rows keep their distance
   const R = p.total !== null;
-  const cell = Math.min(2.4, 9 / p.b, 5.6 / p.a);
-  const px = (j: number) => (j - (p.b - 1) / 2) * cell;
-  const pz = (i: number) => (i - (p.a - 1) / 2) * cell * 1.1;
+  const cx = Math.min(2.8, 9.5 / p.b);
+  const cz = Math.min(2.6, 7 / p.a);
+  const cell = Math.min(cx, cz);
+  const px = (j: number) => (j - (p.b - 1) / 2) * cx;
+  const pz = (i: number) => (i - (p.a - 1) / 2) * cz;
   const sol = solid(c);
   const base = counted(c, tokenGeo(p.tokA), sol, p.a * p.b);
+  base.mesh.userData.counted = false; // the rows' holders are not counted: the pieces on them are
   const kinds = [...new Set(p.tokB)];
   const per = kinds.map((k) => ({ k, cols: Array.from({ length: p.b }, (_, j) => j).filter((j) => p.tokB[j % p.tokB.length] === k) }));
   const tops = per.map((q) => counted(c, tokenGeo(q.k), sol, Math.max(p.a * q.cols.length, 1)));
@@ -593,10 +599,10 @@ export function combos(c: Ctx, p: Extract<BayPlan, { kind: 'combos' }>) {
         const k = i * p.b + j;
         const lift = R ? Math.sin(stag(a.e, k, p.a * p.b, 0.1, 0.8, 0.2) * Math.PI) * 0.5 : 0;
         const pp = Math.max(pop((a.enter * 2 - 0.1 - k * 0.03) / 0.5), 0.001);
-        base.set(k, px(j), lift, pz(i), cell * 0.85 * pp, 0);
+        base.set(k, px(j), lift, pz(i), cell * 0.95 * pp, 0);
         if (p.rowTints) base.tint(k, ...TINTS[i % TINTS.length]!);
         const sl = slot(i, j);
-        tops[sl.q]!.set(sl.idx, px(j), 0.25 + lift, pz(i), cell * 0.7 * pp, 0);
+        tops[sl.q]!.set(sl.idx, px(j), 0.25 + lift, pz(i), cell * 0.62 * pp, 0);
       }
     }
     base.commit();

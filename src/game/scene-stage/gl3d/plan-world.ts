@@ -42,6 +42,8 @@ const BARE_IDS = new Set(['echecs.partie.014']); // equal rows of pawns on a cou
 const EXTRA_REVEAL: Record<string, { x: number; y: number; token: string }[]> = { 'echecs.motifs.016': [3, 6, 9, 12].map((x) => ({ x, y: 1, token: 'pawn' })) };
 const EXTRA_ALWAYS: Record<string, { x: number; y: number; token: string }[]> = { 'echecs.combinaisons.007': [{ x: 1, y: 1, token: 'pawn' }] };
 const SQUARES_LIT: Record<string, 'dark' | 'all'> = { 'echecs.motifs.013': 'dark', 'echecs.combinaisons.007': 'all' };
+/** The echecs people and chairs: a player with hair and a seat in the hall's colours, not the space crew or the clinic bench. */
+const clubToken = (w: string) => (w === 'person' ? 'player' : w === 'chair' ? 'seat' : tokenOf(w));
 const known = (o: string) => WT.has(o) || ['person', 'star', 'crew'].includes(o);
 
 export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | null {
@@ -194,7 +196,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
       const mult = v.tok ?? 1;
       if (!n || !m || n > 24 || m > 24 || n * m > 240 || empty < 0 || empty >= n * m || reserved >= n || mult > 4) return null;
       const total = R ? (n - reserved) * m * mult - empty + extra : null;
-      return { kind: 'array', token: tokenOf(what), holder, n, m, total, empty, reserved: reserved || undefined, mult: mult > 1 ? mult : undefined, extra: extra || undefined, note: reserved ? (locale === 'fr' ? 'réservé' : 'kept') : undefined };
+      return { kind: 'array', token: clubToken(what), holder, n, m, total, empty, reserved: reserved || undefined, mult: mult > 1 ? mult : undefined, extra: extra || undefined, halves: scene.spec.brief?.id === 'echecs.partie.017' || undefined, note: reserved ? (locale === 'fr' ? 'réservé' : 'kept') : undefined };
     }
     if (hm === 'divide' || hm === 'share') {
       const deal = hm === 'share';
@@ -206,7 +208,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
       if (holders < 1 || holders > 13 || per < 1) return null;
       const left = a - holders * per;
       const shown = R && scene.shown && /^\d+$/.test(scene.shown) ? Number(scene.shown) : null;
-      return { kind: 'share', token: tokenOf(what), deal, holder: holder || 'box', a, b, holders: R ? holders : null, left: R ? left : null, asked: shown !== null && shown !== left ? shown : null };
+      return { kind: 'share', token: clubToken(what), deal, holder: holder || 'box', a, b, holders: R ? holders : null, left: R ? left : null, asked: shown !== null && shown !== left ? shown : null };
     }
     return null;
   }
