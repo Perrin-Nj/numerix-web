@@ -624,6 +624,10 @@ Every error is `application/problem+json` (RFC 9457):
 | `forbidden` | 403 | Wrong role (a child token on a parent route), or the action is not allowed | Toast "Accès refusé" | `errors.forbidden` |
 | `forbidden_origin` | 403 | Produced by the **web app proxy**, not the backend: a mutating request whose `Origin` is not the app origin (S1) | Falls into `unknown` today until its message exists (M3) | none yet (`errors.unknown`) |
 | `invalid_pin` | 403 | Child token requested with a wrong or missing PIN | PIN dialog stays open, field cleared, text "Ce code ne correspond pas" | `errors.invalid_pin` |
+| `reset_code_invalid` | 400 | Password reset code is wrong, used or expired | Message asks the parent to get a new code from support | `errors.reset_code_invalid` |
+| `retry_not_allowed` | 409 | Second try asked for a question that does not allow one | Message, no second try | `errors.retry_not_allowed` |
+| `world_inactive` | 422 | World is a draft, not open yet | Message, world stays closed | `errors.world_inactive` |
+| `world_not_ready` | 422 | World is open but not offered to this family yet | Message, world stays closed | `errors.world_not_ready` |
 | `consent_missing` | 403 | Token creation, session start or feed read for a child whose parent has not consented | Dialog "Un adulte doit d'abord dire oui"; the picker shows the ask-a-grown-up state | `errors.consent_missing` |
 | `daily_limit_reached` | 403 | The child already played `daily_time_limit_minutes` today (child time zone) | Dialog "C'est assez pour aujourd'hui" | `errors.daily_limit_reached` |
 | `account_blocked` | 403 | The parent is blocked by an admin. Wins over any subscription state, also under policy `allow`. Body has `i18n`. | Dialog "Le compte est en pause" | `errors.account_blocked` |
@@ -914,6 +918,9 @@ Callers: the admin question editor, coverage, import and export, and media scree
 - `GET /admin/v1/questions/{id}/versions/{n}` returns one snapshot.
 - `POST /admin/v1/questions/{id}/restore` body `{version}`; the old version becomes a new draft version.
 - `GET /admin/v1/worlds` lists worlds; `PUT /admin/v1/worlds/{id}` hotfixes one (the seed files own worlds).
+- `PUT /admin/v1/worlds/{id}/status` body `{status}` with `published` or `draft`: opens or closes a world. A world in `default_worlds` or `ready_worlds` cannot be closed (422). Writes an audit row.
+- `POST /admin/v1/parents/{parentId}/password-reset` creates a one-time reset code the admin gives to the parent.
+- `PUT /admin/v1/parents/{parentId}/free-access` grants free access to a parent; `DELETE /admin/v1/parents/{parentId}/free-access` ends it. Both write an audit row.
 - `GET /admin/v1/quests` lists quests (`world` filter); `PUT /admin/v1/quests/{id}` hotfixes one.
 - `GET /admin/v1/content/coverage` counts questions by status and type per quest against `target_count`.
 - `GET /admin/v1/assets` page of assets with filters; `POST /admin/v1/assets` answers 501 (images come from `tools/assets` and `cmd/seed`).
@@ -1271,6 +1278,8 @@ Payloads: home 20 KB or less gzip, journey 10 KB or less, list pages 50 KB or le
 | `NEXT_PUBLIC_DEFAULT_LOCALE`, `NEXT_PUBLIC_LOCALES` | public | `fr-CA`, `fr-CA,en-CA` | Locales offered. |
 | `NEXT_PUBLIC_FEATURE_FEED`, `NEXT_PUBLIC_FEATURE_KIOSK`, `NEXT_PUBLIC_FEATURE_TV`, `NEXT_PUBLIC_FEATURE_READ_ALOUD` | public | true | Feature switches in the UI. |
 | `NEXT_PUBLIC_FEATURE_SUBSCRIPTION_UI`, `NEXT_PUBLIC_FEATURE_WELCOME_GIFT`, `NEXT_PUBLIC_SHOW_DEMO_BADGE` | public | false | Hide-by-default UI switches: the trial and subscription badge, card and links; the first-visit welcome gift (other gifts stay); the demo-data badge. They hide UI only, the server still enforces the subscription gate (BE-62, BE-63). |
+| `NEXT_PUBLIC_FEATURE_SCENES` | public | false | Shows the animated question scenes; the API flag `platform.scenes_enabled` must also be on. |
+| `NEXT_PUBLIC_SUPPORT_EMAIL` | public | empty | Support address shown to parents; empty hides it. |
 | `NEXT_PUBLIC_SOUND_DEFAULT`, `NEXT_PUBLIC_ANALYTICS_ENABLED` | public | true | Defaults. No analytics sender is wired. |
 | `NEXT_PUBLIC_MASCOT_ENABLED`, `NEXT_PUBLIC_MASCOT_KIND`, `NEXT_PUBLIC_MASCOT_EMOJI` | public | true, `owl`, 🦊 | Mascot. |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | public | not in the schema yet | Needed for web push (M7). |
