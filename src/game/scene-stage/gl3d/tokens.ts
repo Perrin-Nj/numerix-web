@@ -1,7 +1,7 @@
 // The counted things of the echecs and medecine worlds as low-poly vertex-coloured geometry (chess pieces, clinic animals and supplies), about 0.9 tall on y=0.
 import { BoxGeometry, type BufferGeometry, ConeGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { at, merge, paint } from './geo';
-import { CHESS, chessToken } from './pieces';
+import { CHESS, chessPiece, chessToken } from './pieces';
 
 /** An animal: body, head, and ears of a style. */
 function animal(body: number, ear: 'point' | 'tall' | 'floppy' | 'round' | 'none', o: { neck?: number; long?: boolean; tail?: boolean } = {}): BufferGeometry {
@@ -52,8 +52,9 @@ const THING: Record<string, () => BufferGeometry> = {
   token: () => merge([paint(new CylinderGeometry(0.34, 0.34, 0.12, 14), 0xffd166, at(0, 0.1, 0)), paint(new CylinderGeometry(0.22, 0.22, 0.14, 14), 0xffb347, at(0, 0.1, 0))]),
   badge: () => merge([paint(new CylinderGeometry(0.34, 0.34, 0.1, 6), 0xe8553d, at(0, 0.3, 0, Math.PI / 2, 0, 0)), paint(new CylinderGeometry(0.16, 0.16, 0.12, 6), 0xfff3d6, at(0, 0.3, 0, Math.PI / 2, 0, 0))]),
   die: () => merge([paint(new BoxGeometry(0.6, 0.6, 0.6), 0xffffff, at(0, 0.3, 0)), paint(new SphereGeometry(0.06, 4, 3), 0x2d2140, at(0, 0.62, 0)), paint(new SphereGeometry(0.06, 4, 3), 0x2d2140, at(0.31, 0.3, 0)), paint(new SphereGeometry(0.06, 4, 3), 0x2d2140, at(0, 0.3, 0.31))]),
-  set: () => merge([paint(new BoxGeometry(0.9, 0.12, 0.9), 0x9b6633, at(0, 0.06, 0)), paint(new BoxGeometry(0.8, 0.06, 0.8), 0xfff1d6, at(0, 0.14, 0)), paint(new BoxGeometry(0.4, 0.07, 0.4), 0x8a5a2b, at(-0.2, 0.17, -0.2)), paint(new BoxGeometry(0.4, 0.07, 0.4), 0x8a5a2b, at(0.2, 0.17, 0.2)), paint(new CylinderGeometry(0.12, 0.16, 0.5, 8), 0xffd166, at(0, 0.45, 0))]),
+  set: () => merge([paint(new BoxGeometry(0.95, 0.14, 0.95), 0x9b6633, at(0, 0.07, 0)), ...[[-0.24, -0.24], [0.24, -0.24], [-0.24, 0.24], [0.24, 0.24]].map(([x, z], i) => paint(new BoxGeometry(0.46, 0.04, 0.46), i === 0 || i === 3 ? 0x8a5a2b : 0xfff1d6, at(x, 0.16, z))), (() => { const g = chessPiece('pawn'); g.scale(0.5, 0.5, 0.5); g.translate(0, 0.18, 0); return g; })()]),
   board: () => merge([paint(new BoxGeometry(0.95, 0.12, 0.95), 0x9b6633, at(0, 0.06, 0)), ...[[-0.24, -0.24], [0.24, -0.24], [-0.24, 0.24], [0.24, 0.24]].map(([x, z], i) => paint(new BoxGeometry(0.46, 0.04, 0.46), i === 0 || i === 3 ? 0x8a5a2b : 0xfff1d6, at(x, 0.14, z)))]),
+  disc: () => paint(new CylinderGeometry(0.42, 0.42, 0.1, 18), 0xffffff, at(0, 0.05, 0)),
   ribbon: () => paint(new BoxGeometry(0.8, 0.08, 0.3), 0xe8553d, at(0, 0.04, 0)),
 };
 export const WORLD_TOKENS = new Set([...CHESS, ...CHESS.map((p) => `${p}-b`), ...Object.keys(THING)]);

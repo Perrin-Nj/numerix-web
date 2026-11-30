@@ -11,5 +11,6 @@ describe('answerShown', () => {
     expect(answerShown('5 h', false)).toBe('5 h');
     expect(answerShown([4, 2], false)).toBe('4 r 2');
     expect(answerShown(null, false)).toBeUndefined();
+    expect(answerShown(23, true, true)).toBe('≈ 25');
   });
 });

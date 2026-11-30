@@ -25,7 +25,7 @@ export function sceneStageFor(q: Question | undefined, phase: StagePhase, correc
   // any 3D scene of an order or match question: the cards ride on the visual, rank and partner from the released answer
   const cards = q.visual && spec.archetype.endsWith('3d') && q.items && (q.kind === 'order' || q.kind === 'match') ? runtimePlates(q.items as RunItems, [], correctAnswer, reveal_) : null;
   const visual = cards && q.visual ? { kind: q.visual.kind, data: { ...(q.visual.data as object), plates: cards } } : (q.visual ?? (plates ? { kind: 'plates', data: plates } : undefined));
-  const shown = reveal_ ? answerShown(correctAnswer, q.kind === 'estimate') : undefined;
+  const shown = reveal_ ? answerShown(correctAnswer, q.kind === 'estimate', spec.archetype.startsWith('echecs.')) : undefined;
   return (
     <SceneStage
       spec={spec}
@@ -37,9 +37,10 @@ export function sceneStageFor(q: Question | undefined, phase: StagePhase, correc
 }
 
 /** The answer as a badge text: a number, a text, a quotient with its remainder, or a rounded estimate (the number the explanation states). */
-export function answerShown(a: unknown, estimate: boolean): string | undefined {
+export function answerShown(a: unknown, estimate: boolean, nearestFive = false): string | undefined {
   if (typeof a === 'number') {
     if (!estimate || a === 0) return String(a);
+    if (nearestFive) return `≈ ${Math.round(a / 5) * 5}`; // the club's estimates round to the nearest 5, which stays inside the accepted range (23 shows as 25)
     const p = 10 ** Math.floor(Math.log10(Math.abs(a)));
     return `≈ ${Math.round(a / p) * p}`;
   }

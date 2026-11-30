@@ -27,12 +27,12 @@ export function trays(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
     const inRow = Math.min(perRow, T - Math.floor(i / perRow) * perRow);
     return ((i % perRow) - (inRow - 1) / 2) * slot;
   };
-  const bz = (i: number) => (Math.floor(i / perRow) - (rowsN - 1) / 2) * slot * 1.3;
+  const bz = (i: number) => (Math.floor(i / perRow) - (rowsN - 1) / 2) * slot * 1.75; // room between the rows for the count plates
   const cnt = (i: number) => (i < n ? m : extra);
   const k = m > 12 ? 10 : Math.ceil(Math.sqrt(m));
   const rowsIn = Math.ceil(Math.max(m, extra) / k);
   const sp = Math.min((tw * 0.88) / k, (tw * 0.88) / rowsIn);
-  const sc = Math.max(0.4, Math.min(2.2, sp * 1.35));
+  const sc = Math.max(0.4, Math.min(2.2, sp * 1.15));
   const spot = (j: number) => ({ x: ((j % k) - (k - 1) / 2) * sp, z: (Math.floor(j / k) - (rowsIn - 1) / 2) * sp });
   const sol = solid(c);
   const things = counted(c, tokenGeo(p.token), sol, n * m + extra);
@@ -42,11 +42,12 @@ export function trays(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
   base.mesh.userData.counted = false;
   c.expect = n * m + extra;
   const front = (i: number) => bz(i) + tw * 0.5 + 0.35;
-  for (let i = 0; i < T; i++) plate(c, i < n ? (mult > 1 ? `${m} ×${mult}` : `${m}`) : `+${extra}`, i < reserved ? 'out' : 'q', bx(i), 0.2, front(i), 1.3);
-  if (reserved && p.note) plate(c, `${reserved} ${p.note}`, 'out', bx(0), 1.6, bz(0) - tw * 0.4, 1.3);
-  const topZ = bz(0) - tw * 0.9;
-  const q = p.total === null ? plate(c, '?', 'q', 0, 4.2, topZ, 2.4) : null;
-  const tot = p.total !== null ? plate(c, `${p.total}`, 'win', 0, 4.2, topZ, 2.2) : null;
+  for (let i = 0; i < T; i++) plate(c, i < n ? `${m}` : `+${extra}`, i < reserved ? 'out' : 'q', bx(i), 0.2, front(i), 1.3);
+  if (reserved && p.note) plate(c, `${reserved} ${p.note}`, 'out', bx(0), 0.2, bz(0) - tw * 0.5 - 0.6, 1.3);
+  const topZ = bz(T - 1) + tw * 0.5 + 2.2; // the answer sits on the table right under the trays
+  const q = p.total === null ? plate(c, '?', 'q', 0, 0.35, topZ, 2.2) : null;
+  const tot = p.total !== null ? plate(c, `${p.total}`, 'win', 0, 0.35, topZ, 2.0) : null;
+  if (mult > 1) plate(c, `× ${mult}`, 'out', 3.6, 0.35, topZ, 1.5); // every one carries this many tokens
   const sp2 = sparkles(c);
   let fired = false;
   c.tick((a) => {
@@ -55,13 +56,13 @@ export function trays(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
       const kept = i < reserved;
       const lift = p.total === null || kept ? 0 : Math.sin(win(a.e, 0.1 + i * 0.04, 0.3 + i * 0.04) * Math.PI) * 0.7;
       base.set(i, bx(i), lift, bz(i), tw * pp);
-      if (kept) base.tint(i, 0.55, 0.55, 0.6);
+      if (kept) base.tint(i, 0.4, 0.4, 0.48);
       for (let j = 0; j < cnt(i); j++) {
         const o = spot(j);
         const idx = i < n ? i * m + j : n * m + j;
         const dim = kept || (empty > 0 && i * m + j >= n * m - empty);
         things.set(idx, bx(i) + o.x * pp, 0.1 + lift, bz(i) + o.z * pp, sc * pp, 0);
-        if (dim) things.tint(idx, 0.4, 0.4, 0.46);
+        if (dim) things.tint(idx, 0.3, 0.3, 0.38);
         if (coins) for (let t = 0; t < mult; t++) coins.set(idx * mult + t, bx(i) + (o.x + sp * 0.34) * pp, 0.1 + lift + t * 0.12 * sc, bz(i) + (o.z + sp * 0.3) * pp, sc * 0.5 * pp);
       }
     }
@@ -72,7 +73,7 @@ export function trays(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
     if (tot) fit(tot, win(a.e, 0.55, 0.8));
     if (!fired && a.ok && tot && a.e > 0.85) {
       fired = true;
-      sp2.go(0, 4, topZ);
+      sp2.go(0, 1, topZ);
     }
   });
 }
@@ -105,13 +106,13 @@ export function dice(c: Ctx, p: Extract<BayPlan, { kind: 'dice' }>) {
     return m;
   });
   const q = !R ? plate(c, '?', 'q', 0, 2.8, 0, 2.4) : null;
-  const nums = R ? Array.from({ length: n }, (_, i) => plate(c, `${i + 1}`, 'n', pos(i).x, 0.2, pos(i).z + sx * 0.5 + 0.3, 1.3)) : [];
+  const nums = R ? Array.from({ length: n }, (_, i) => plate(c, `${i + 1}`, 'n', pos(i).x, 0.2, pos(i).z + sx * 0.5 + 0.9, 1.3)) : [];
   const tot = R ? plate(c, `${n}`, 'win', 0, 4.4, pos(0).z - sx * 0.9, 2.2) : null;
   const sp = sparkles(c);
   let fired = false;
   c.tick((a) => {
     meshes.forEach((m, i) => {
-      const s = (R ? sx * 0.8 : 3.4) * Math.max(pop((a.enter * 2 - 0.1 - i * 0.1) / 0.5), 0.001);
+      const s = (R ? sx * 0.7 : 3.4) * Math.max(pop((a.enter * 2 - 0.1 - i * 0.1) / 0.5), 0.001);
       m.scale.setScalar(s);
       m.position.set(pos(i).x, s * 0.5 + (R ? Math.sin(stag(a.e, i, n, 0.1, 0.7) * Math.PI) * 0.6 : Math.abs(Math.sin(a.t * 1.4)) * 0.5), pos(i).z);
       m.rotation.y = R ? 0 : a.t * 0.8;
@@ -135,7 +136,7 @@ export function pairs(c: Ctx, p: Extract<BayPlan, { kind: 'pairs' }>) {
   const rad = 3.3;
   const pt = (i: number) => ({ x: Math.sin((i / n) * Math.PI * 2 + Math.PI / n) * rad, z: -Math.cos((i / n) * Math.PI * 2 + Math.PI / n) * rad * 0.8 });
   const sol = solid(c);
-  const people = counted(c, tokenGeo('person'), sol, n);
+  const people = counted(c, tokenGeo('pawn'), sol, n); // friends are pieces of the club: cream and plum in turn
   c.expect = n;
   const names = 'ABCDEFGH';
   for (let i = 0; i < n; i++) plate(c, names[i]!, 'n', pt(i).x, 0.2, pt(i).z + 1.3, 1.3);
@@ -167,7 +168,10 @@ export function pairs(c: Ctx, p: Extract<BayPlan, { kind: 'pairs' }>) {
   const sp = sparkles(c);
   let fired = false;
   c.tick((a) => {
-    for (let i = 0; i < n; i++) people.set(i, pt(i).x, 0.1, pt(i).z, 2.4 * pop((a.enter * 2 - 0.1 - i * 0.12) / 0.5));
+    for (let i = 0; i < n; i++) {
+      people.set(i, pt(i).x, 0.1, pt(i).z, 2.2 * pop((a.enter * 2 - 0.1 - i * 0.12) / 0.5));
+      if (i % 2) people.tint(i, 0.4, 0.36, 0.55);
+    }
     people.commit();
     lines.forEach(({ m, k }) => (m.visible = R && a.e > 0.1 + (k / list.length) * 0.65));
     labels.forEach((s, k) => fit(s, win(a.e, 0.1 + (k / list.length) * 0.65, 0.2 + (k / list.length) * 0.65)));
@@ -198,7 +202,10 @@ export function mult(c: Ctx, p: Extract<BayPlan, { kind: 'mult' }>) {
   c.tick((a) => {
     F.forEach((f, i) => {
       const on = R ? Math.sin(win(a.e, 0.1 + i * 0.2, 0.3 + i * 0.2) * Math.PI) * 0.6 : 0;
-      for (let j = 0; j < f.n; j++) sets[i]!.set(j, (j - (f.n - 1) / 2) * sx(f.n),0.1 + (j % 2 ? on : 0), zRow(i), 2 * pop((a.enter * 2 - 0.1 - (i * 3 + j) * 0.05) / 0.5), 0);
+      for (let j = 0; j < f.n; j++) {
+        sets[i]!.set(j, (j - (f.n - 1) / 2) * sx(f.n), 0.1 + (j % 2 ? on : 0), zRow(i), 2 * pop((a.enter * 2 - 0.1 - (i * 3 + j) * 0.05) / 0.5), 0);
+        if (f.tokens && j % 2) sets[i]!.tint(j, 0.38, 0.34, 0.5);
+      }
       sets[i]!.commit();
     });
     running.forEach((s, i) => fit(s, win(a.e, 0.15 + i * 0.2, 0.3 + i * 0.2)));
@@ -269,6 +276,14 @@ export function figures(c: Ctx, p: Extract<BayPlan, { kind: 'rect' }>) {
         }),
       )
     : [];
+  if (p.door && per && figs.length === 1) {
+    const f = figs[0]!;
+    const gl = Math.min((p.door / p.w) * f.cols * t, f.cols * t * 0.8);
+    const gap = new Mesh(c.own(new BoxGeometry(gl, 0.2, 0.3)), colour(c, '#3a2a20', { roughness: 0.9 }));
+    gap.position.set(f.cx, Y + 0.12, (f.rows * t) / 2 + 0.08);
+    c.root.add(gap); // the doorway: no rope there
+    plate(c, `${p.door}${unit}`, 'out', f.cx + gl / 2 + 1.4, Y + 0.2, (f.rows * t) / 2 + 0.9, 1.3);
+  }
   const sp = sparkles(c);
   let fired = false;
   const R = p.total !== null;
@@ -317,13 +332,13 @@ function frameTexture(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
   g.font = `bold ${Math.round(S * 0.44)}px system-ui, sans-serif`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  for (let q = 1; q <= p.cols; q++) g.fillText(p.checker === 'chess' ? 'abcdefghijkl'[q - 1]! : `${q}`, (0.55 + q - 0.5) * S, (h - 0.275) * S);
-  if (p.checker === 'chess') {
+  for (let q = 1; !p.bare && q <= p.cols; q++) g.fillText(p.checker === 'chess' ? 'abcdefghijkl'[q - 1]! : `${q}`, (0.55 + q - 0.5) * S, (h - 0.275) * S);
+  if (!p.bare && p.checker === 'chess') {
     g.fillStyle = '#d9b48a'; // the columns are also counted from the left (1, 2, 3...) along the top
-    for (let q = 1; q <= p.cols; q++) g.fillText(`${q}`, (0.55 + q - 0.5) * S, 0.275 * S);
+    for (let q = 1; !p.bare && q <= p.cols; q++) g.fillText(`${q}`, (0.55 + q - 0.5) * S, 0.275 * S);
     g.fillStyle = '#ffe9bd';
   }
-  for (let r = 1; r <= p.rows; r++) g.fillText(`${r}`, 0.275 * S, (0.55 + (p.yUp ? p.rows - r : r - 1) + 0.5) * S);
+  for (let r = 1; !p.bare && r <= p.rows; r++) g.fillText(`${r}`, 0.275 * S, (0.55 + (p.yUp ? p.rows - r : r - 1) + 0.5) * S);
   const tex = c.own(new CanvasTexture(cv));
   tex.colorSpace = SRGBColorSpace;
   tex.anisotropy = 4;
@@ -334,13 +349,14 @@ function frameTexture(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
  * The reveal glides the moving piece along its path leaving a gold trail, rings the landing or counted squares, and shows the answer plate behind the board. */
 export function chessBoard(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
   c.focus = true;
-  c.pitch = 1.0;
+  const crowd = p.cells.length >= 5; // many pieces: seen from higher, a little smaller, so none hides the squares behind it
+  c.pitch = crowd ? 1.25 : 1.0;
   const t = Math.min(11 / p.cols, 8 / p.rows, 1.6);
   const px = (x: number) => (x - (p.cols + 1) / 2) * t;
   const pz = (y: number) => (p.yUp ? -1 : 1) * (y - (p.rows + 1) / 2) * t;
   const fr = frameTexture(c, p);
   const Y = 0.35; // the board stands on a table top, clear of the hall floor
-  const slab = new Mesh(c.own(new BoxGeometry(fr.w * t + 1.4, 0.3, fr.h * t + 1.4)), colour(c, '#d9b48a', { roughness: 0.85 }));
+  const slab = new Mesh(c.own(new BoxGeometry(fr.w * t + 0.6, 0.3, fr.h * t + 0.6)), colour(c, '#d9b48a', { roughness: 0.85 }));
   slab.position.y = Y - 0.25;
   slab.receiveShadow = true;
   c.root.add(slab);
@@ -417,13 +433,13 @@ export function chessBoard(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
         z = pz(pts[j]!.y + (pts[j + 1]!.y - pts[j]!.y) * u);
         y = Math.sin(u * Math.PI) * 0.5;
       }
-      meshes[s.mi]!.set(s.i, x, Y + y, z, t * 1.05 * pop((a.enter * 2 - 0.15 - k * 0.04) / 0.5));
+      meshes[s.mi]!.set(s.i, x, Y + y, z, t * (crowd ? 0.88 : 1.05) * pop((a.enter * 2 - 0.15 - k * 0.04) / 0.5));
     });
     meshes.forEach((m) => m.commit());
     trail.forEach((m, k) => (m.visible = a.e > 0.1 + k * 0.1));
     legs.forEach((l, k) => fit(l, ease((a.e - 0.1 - k * 0.1) * 5)));
     rings.forEach((m, k) => {
-      m.visible = a.e > 0.3 + k * 0.08;
+      m.visible = a.e > 0.2 + Math.min(k * 0.02, 0.55); // every ring is lit by the end of the reveal, however many
       m.scale.setScalar(1 + 0.12 * Math.sin(a.t * 6 + k));
     });
     if (ans) fit(ans, ease(a.e * 2 - 0.9));
@@ -470,7 +486,7 @@ export function countRows(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
   insts.forEach((m, k) => (m.mesh.count = idx.get(k) ?? 0));
   c.expect = spots.length;
   rowsOf.forEach((r, ri) => {
-    if (r.label) plate(c, r.label, 'q', left, 0.2, z0[ri]!, 1.3);
+    if (r.label) plate(c, r.label, 'q', -(perLine * s) / 2 - 0.4 - (0.2 * Math.min(r.label.length, 9) + 0.55), 0.2, z0[ri]!, 1.3);
     if (r.ghost) {
       if (p.next === null) plate(c, '?', 'q', left + (perLine * s) / 2 + 0.9, 0.5, z0[ri]!, 2);
       else plate(c, `${p.next}`, 'win', right, 0.2, z0[ri]!, 1.6);
@@ -484,6 +500,7 @@ export function countRows(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
       const wave = p.ans === null && !p.ghost ? 0 : Math.sin(stag(a.e, q.ri, rowsOf.length, 0.1, 0.8, 0.3) * Math.PI) * 0.5;
       const born = q.ghost ? pop((a.e * 2.2 - 0.3 - q.j * 0.02) / 0.6) : pop((a.enter * 2 - 0.1 - q.ri * 0.12) / 0.5);
       insts.get(q.kind)!.set(q.k, q.x, wave, q.z, sc * Math.max(born, 0.001), 0);
+      if (p.split && q.j >= rowsOf[q.ri]!.v / 2) insts.get(q.kind)!.tint(q.k, 0.38, 0.34, 0.5); // two white and two black rooks to a set
     });
     insts.forEach((m) => m.commit());
     if (total) fit(total, win(a.e, 0.6, 0.85));
@@ -541,6 +558,54 @@ export function ribbon(c: Ctx, p: Extract<BayPlan, { kind: 'ribbon' }>) {
     if (!fired && a.ok && p.board && a.e > 0.8) {
       fired = true;
       sp.go(0, 2, 2.2);
+    }
+  });
+}
+
+const TINTS: [number, number, number][] = [[1, 0.35, 0.3], [0.3, 0.6, 1], [0.4, 0.85, 0.4], [1, 0.8, 0.25], [0.8, 0.4, 0.9], [1, 0.6, 0.3]];
+/** a x b combinations as a grid: one object for every row (a ribbon colour, a board) and one on it for every column (a sticker, a piece set); the counts of the rows and the columns sit on their sides and the product at the reveal. */
+export function combos(c: Ctx, p: Extract<BayPlan, { kind: 'combos' }>) {
+  c.focus = true;
+  c.pitch = 1.25;
+  const R = p.total !== null;
+  const cell = Math.min(2.4, 9 / p.b, 5.6 / p.a);
+  const px = (j: number) => (j - (p.b - 1) / 2) * cell;
+  const pz = (i: number) => (i - (p.a - 1) / 2) * cell * 1.1;
+  const sol = solid(c);
+  const base = counted(c, tokenGeo(p.tokA), sol, p.a * p.b);
+  const kinds = [...new Set(p.tokB)];
+  const per = kinds.map((k) => ({ k, cols: Array.from({ length: p.b }, (_, j) => j).filter((j) => p.tokB[j % p.tokB.length] === k) }));
+  const tops = per.map((q) => counted(c, tokenGeo(q.k), sol, Math.max(p.a * q.cols.length, 1)));
+  const slot = (i: number, j: number) => {
+    const q = per.findIndex((z) => z.cols.includes(j));
+    return { q, idx: i * per[q]!.cols.length + per[q]!.cols.indexOf(j) };
+  };
+  c.expect = p.a * p.b;
+  plate(c, String(p.a), 'q', px(0) - cell * 0.5 - 1.6, 0.3, 0, 1.6);
+  plate(c, String(p.b), 'q', 0, 0.3, pz(0) - cell * 0.6 - 0.6, 1.6);
+  const tot = R ? plate(c, String(p.total), 'win', 0, 0.35, pz(p.a - 1) + cell * 0.5 + 1.6, 2) : null;
+  const q = !R ? plate(c, '?', 'q', 0, 0.35, pz(p.a - 1) + cell * 0.5 + 1.6, 2.2) : null;
+  const sp = sparkles(c);
+  let fired = false;
+  c.tick((a) => {
+    for (let i = 0; i < p.a; i++) {
+      for (let j = 0; j < p.b; j++) {
+        const k = i * p.b + j;
+        const lift = R ? Math.sin(stag(a.e, k, p.a * p.b, 0.1, 0.8, 0.2) * Math.PI) * 0.5 : 0;
+        const pp = Math.max(pop((a.enter * 2 - 0.1 - k * 0.03) / 0.5), 0.001);
+        base.set(k, px(j), lift, pz(i), cell * 0.85 * pp, 0);
+        if (p.rowTints) base.tint(k, ...TINTS[i % TINTS.length]!);
+        const sl = slot(i, j);
+        tops[sl.q]!.set(sl.idx, px(j), 0.25 + lift, pz(i), cell * 0.7 * pp, 0);
+      }
+    }
+    base.commit();
+    tops.forEach((t) => t.commit());
+    if (q) q.scale.set(q.userData.sx * (1 + 0.08 * Math.sin(a.t * 4)), q.userData.sy * (1 + 0.08 * Math.sin(a.t * 4)), 1);
+    if (tot) fit(tot, win(a.e, 0.6, 0.85));
+    if (!fired && a.ok && tot && a.e > 0.85) {
+      fired = true;
+      sp.go(0, 1, pz(p.a - 1));
     }
   });
 }
