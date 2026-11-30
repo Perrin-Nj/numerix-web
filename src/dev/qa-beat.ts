@@ -123,7 +123,7 @@ const ref = (a: Asset): MediaRef => ({ id: a.id, alt: a.alt, width: a.w, height:
 /** The scene spec the API will send with the question: the routed one (same source as the scene gate), or null when routing refuses. */
 export function sceneSpecFor(world: string, seed: unknown): SceneSpec | null {
   const raw = seed as RawQuestion;
-  const r = [...PILOT_SCENES, espaceClockDocked].find((p) => p.id === raw.id) ?? routeQuestion(world as 'echecs' | 'medecine' | 'espace', raw);
+  const r = [...PILOT_SCENES.filter((p) => p.id !== 'echecs.cases.004'), espaceClockDocked].find((p) => p.id === raw.id) ?? routeQuestion(world as 'echecs' | 'medecine' | 'espace', raw);
   return 'spec' in r ? r.spec : null;
 }
 

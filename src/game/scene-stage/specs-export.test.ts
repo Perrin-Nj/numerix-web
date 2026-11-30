@@ -41,7 +41,7 @@ function routed(): { id: string; r: ReturnType<typeof routeQuestion> }[] {
   const rows: { id: string; r: ReturnType<typeof routeQuestion> }[] = [];
   for (const w of WORLDS) {
     const qs = (JSON.parse(fs.readFileSync(file(w)!, 'utf8')) as { questions: RawQuestion[] }).questions;
-    for (const q of qs) rows.push({ id: q.id, r: [...PILOT_SCENES, espaceClockDocked].find((p) => p.id === q.id) ?? routeQuestion(w, q) });
+    for (const q of qs) rows.push({ id: q.id, r: [...PILOT_SCENES.filter((p) => p.id !== 'echecs.cases.004'), espaceClockDocked].find((p) => p.id === q.id) ?? routeQuestion(w, q) });
   }
   return rows.sort((a, b) => (a.id < b.id ? -1 : 1));
 }

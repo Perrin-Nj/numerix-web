@@ -44,7 +44,7 @@ describe.skipIf(!OUT)('scene gate', () => {
       for (const q of qs) {
         const why: string[] = [];
         const add = (r: string) => why.push(r);
-        const pilot = [...PILOT_SCENES, espaceClockDocked].find((p) => p.id === q.id);
+        const pilot = [...PILOT_SCENES.filter((p) => p.id !== 'echecs.cases.004'), espaceClockDocked].find((p) => p.id === q.id);
         const r = pilot ?? routeQuestion(w, q);
         if ('skip' in r) {
           add(`refusal: ${r.skip}`);
