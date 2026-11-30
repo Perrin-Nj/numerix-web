@@ -75,6 +75,7 @@ interface Filters {
   setAudit: (p: Partial<Filters['audit']>) => void;
   toggle: (id: string) => void;
   clearSel: () => void;
+  setSel: (ids: string[]) => void;
 }
 // Any filter change resets to page 1 unless the page itself changes.
 const merge = <T extends { page: number }>(cur: T, p: Partial<T>): T => ({ ...cur, page: 1, ...p });
@@ -89,4 +90,5 @@ export const useFilters = create<Filters>((set) => ({
   setAudit: (p) => set((s) => ({ audit: merge(s.audit, p) })),
   toggle: (id) => set((s) => ({ selected: s.selected.includes(id) ? s.selected.filter((x) => x !== id) : [...s.selected, id] })),
   clearSel: () => set({ selected: [] }),
+  setSel: (ids) => set({ selected: ids }),
 }));

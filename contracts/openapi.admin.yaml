@@ -84,6 +84,50 @@ paths:
                     properties:
                       items: { type: array, items: { $ref: '#/components/schemas/Parent' } }
 
+  /parents/bulk-subscription:
+    post:
+      tags: [Parents]
+      operationId: adminBulkParentSubscription
+      summary: Extend, free or end free access for many parents (audited per parent)
+      description: Each parent runs in its own transaction. extend = later of now and current end plus days, status active. free = open ended free access. end_free = end the grant. Audit actions parent.bulk_extend and parent.free_access, detail starts with the bulk id.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [parent_ids, action]
+              additionalProperties: false
+              properties:
+                parent_ids: { type: array, minItems: 1, maxItems: 200, items: { type: string, format: uuid } }
+                action: { type: string, enum: [extend, free, end_free] }
+                days: { type: integer, minimum: 1, maximum: 3650, description: 'Required for extend, refused for the others' }
+                note: { type: string, maxLength: 200, description: 'Reason stored with a free grant' }
+      responses:
+        '200':
+          description: One result per distinct parent id, in request order
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [bulk_id, action, counts, results]
+                properties:
+                  bulk_id: { type: string, format: uuid }
+                  action: { type: string, enum: [extend, free, end_free] }
+                  counts: { type: object, properties: { ok: { type: integer }, skipped: { type: integer }, failed: { type: integer } } }
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      required: [parent_id, status]
+                      properties:
+                        parent_id: { type: string }
+                        status: { type: string, enum: [ok, skipped, failed] }
+                        reason: { type: string, enum: [blocked, already_free, not_free, not_found, error] }
+                        access_until: { type: [string, 'null'], format: date-time }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { description: 'Bad ids, more than 200 ids, days out of range, unknown key' }
+
   /parents/{parentId}/password-reset:
     parameters:
       - $ref: '#/components/parameters/ParentId'
