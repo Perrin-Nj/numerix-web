@@ -228,8 +228,10 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     if (!items.length || items.length > (pict ? 6 : 8) || items.some((i) => !Number.isFinite(i.v) || i.v < 0 || (counted && i.v > 120))) return null;
     const story = (scene.spec.requires ?? []).find((r) => speciesOf(r)) ?? '';
     const tokOf = (i: { icon?: string; fr?: string; label: string }) => tokenOf(speciesOf(i.icon, i.fr, i.label) ?? (glyphName(i.icon, speciesOf(story) ?? fallback)));
-    const ansBar = stairs && R ? (scene.values.ans ?? null) : null;
-    return { kind: 'bars', style, split: scene.spec.brief?.id === 'echecs.partie.017' || undefined, token: tokOf(items[0]!), pict, ghost: stairs, items: items.map((i) => ({ label: i.label, v: i.v, token: tokOf(i) })), max: Math.max(d.max ?? 0, ...items.map((i) => i.v), 1), ans: R && scene.values.ans !== undefined ? scene.values.ans : null, next: ansBar };
+    const asksTotal = stairs && scene.spec.brief?.id === 'echecs.motifs.012'; // how many pawns in all: the steps are given, the total is asked
+    const ansBar = stairs && R && !asksTotal ? (scene.values.ans ?? null) : null;
+    const shownAns = R && scene.shown && /^\d+$/.test(scene.shown) ? Number(scene.shown) : null;
+    return { kind: 'bars', style, split: scene.spec.brief?.id === 'echecs.partie.017' || undefined, token: tokOf(items[0]!), pict, ghost: stairs && !asksTotal, total: asksTotal || undefined, items: items.map((i) => ({ label: i.label, v: i.v, token: tokOf(i) })), max: Math.max(d.max ?? 0, ...items.map((i) => i.v), 1), ans: R ? (scene.values.ans ?? shownAns) : null, next: ansBar };
   }
   if (orig === 'echecs.chess-board' && setting.startsWith('corner')) {
     const { cols, rows, k } = scene.values;

@@ -19,8 +19,9 @@ export function trays(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
   const mult = p.mult ?? 1;
   const empty = p.empty ?? 0;
   const T = n + (extra ? 1 : 0);
-  const narrow = (c.aspect ?? 1.7) < 1.6;
-  const rowsN = Math.ceil(T / (narrow ? 3 : 7));
+  // a grid of trays about as wide as the stage is: more trays across a wide stage, fewer on a phone
+  const across = Math.min(T, 8, Math.max(2, Math.round(Math.sqrt(T * (c.aspect ?? 1.7) * 1.3))));
+  const rowsN = Math.ceil(T / across);
   const perRow = Math.ceil(T / rowsN);
   const slot = Math.min(4.1, 11.4 / perRow);
   const tw = slot * 0.9;
@@ -612,6 +613,73 @@ export function combos(c: Ctx, p: Extract<BayPlan, { kind: 'combos' }>) {
     if (!fired && a.ok && tot && a.e > 0.85) {
       fired = true;
       sp.go(0, 1, pz(p.a - 1));
+    }
+  });
+}
+
+const STEP_TINT: [number, number, number][] = [[0.95, 0.7, 0.45], [0.85, 0.6, 0.38]];
+/** A real staircase: one step (a block) for every count, as tall as its count, the count written on the face of the step and its name under it, a piece standing on top. The waiting step at the end is a
+ * ghost with a "?"; the reveal raises it to the next count and the pieces hop up the stairs. */
+export function staircase(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
+  c.focus = true;
+  c.pitch = 0.8;
+  const steps = [...p.items.map((i) => ({ v: i.v, label: i.label, token: i.token ?? p.token, ghost: false })), ...(p.ghost ? [{ v: p.next ?? 0, label: '', token: p.items[p.items.length - 1]?.token ?? p.token, ghost: true }] : [])];
+  const n = steps.length;
+  const known = p.items.map((i) => i.v);
+  const last = known[known.length - 1] ?? 1;
+  const prev = known[known.length - 2] ?? 0;
+  const est = last > prev ? last + (last - prev) : last;
+  const maxAll = Math.max(...known, p.next ?? 0, est, 1);
+  const H = (v: number) => 0.7 + Math.pow(Math.max(v, 0) / maxAll, 0.75) * 4.3;
+  const w = Math.min(2.6, 11 / n);
+  const x = (i: number) => (i - (n - 1) / 2) * w;
+  const sol = solid(c);
+  const geo = c.own(new BoxGeometry(1, 1, 1));
+  const R = p.next !== null && p.next !== undefined;
+  const blocks = steps.map((s, i) => {
+    const col = STEP_TINT[i % 2]!;
+    const m = new Mesh(geo, colour(c, s.ghost ? '#cfe8ff' : '#e0b27a', s.ghost ? { opacity: 0.45, emissive: 0.3 } : { roughness: 0.8 }));
+    m.castShadow = true;
+    m.receiveShadow = true;
+    if (!s.ghost) (m.material as MeshStandardMaterial).color.setRGB(col[0], col[1], col[2]);
+    c.root.add(m);
+    return m;
+  });
+  const hOf = (s: (typeof steps)[number]) => (s.ghost ? (R ? H(s.v) : H(last)) : H(s.v));
+  const pieces = steps.map((s) => new Mesh(c.own(tokenGeo(s.token)), sol));
+  pieces.forEach((m, i) => {
+    m.castShadow = true;
+    m.visible = !steps[i]!.ghost || R;
+    c.root.add(m);
+  });
+  steps.forEach((s, i) => {
+    const h = hOf(s);
+    if (s.label) plate(c, s.label, 'q', x(i), 0.2, 1.7, 1.3);
+    if (!s.ghost) plate(c, `${s.v}`, 'n', x(i), h * 0.5, 0.95, 1.5);
+    else if (R) plate(c, `${s.v}`, 'win', x(i), h * 0.5, 0.95, 1.7);
+    else plate(c, '?', 'q', x(i), h * 0.5, 0.95, 2);
+  });
+  if (p.total) {
+    if (p.ans !== null) plate(c, `${p.ans}`, 'win', 0, 0.35, 3.2, 2);
+    else plate(c, '?', 'q', 0, 0.35, 3.2, 2.2);
+  }
+  const sp = sparkles(c);
+  let fired = false;
+  c.tick((a) => {
+    steps.forEach((s, i) => {
+      const h = hOf(s);
+      const rise = s.ghost && R ? win(a.e, 0.2, 0.6) : 1;
+      const hh = s.ghost && R ? 0.7 + (h - 0.7) * rise : h;
+      const pp = Math.max(pop((a.enter * 2 - 0.1 - i * 0.15) / 0.5), 0.001);
+      blocks[i]!.scale.set(w * 0.92, Math.max(hh * pp, 0.001), 1.6);
+      blocks[i]!.position.set(x(i), (hh * pp) / 2, 0);
+      const hop = R ? Math.sin(win(a.e, 0.05 + i * 0.1, 0.25 + i * 0.1) * Math.PI) * 0.8 : 0;
+      pieces[i]!.scale.setScalar(Math.max(w * 0.85, 0.5) * pp);
+      pieces[i]!.position.set(x(i), hh * pp + hop, 0);
+    });
+    if (!fired && a.ok && R && a.e > 0.8) {
+      fired = true;
+      sp.go(x(n - 1), hOf(steps[n - 1]!) + 1, 0);
     }
   });
 }
