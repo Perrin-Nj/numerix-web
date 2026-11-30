@@ -12,7 +12,7 @@ import { sceneApproved } from '@/game/scene-stage/approval';
  * current stage. After the answer, `reveal` (AnswerResult.scene_reveal) is merged into the spec. Swappable: only this
  * file knows where the spec and the numbers come from. qaAll is the dev route only (QA_SCENES_ALL).
  */
-export function sceneStageFor(q: Question | undefined, phase: StagePhase, correctAnswer: unknown, fallback: ReactNode, qaAll = false, id?: string, reveal?: Record<string, unknown> | null): ReactNode | null {
+export function sceneStageFor(q: Question | undefined, phase: StagePhase, correctAnswer: unknown, fallback: ReactNode, qaAll = false, id?: string, reveal?: Record<string, unknown> | null, onUnavailable?: () => void): ReactNode | null {
   const base = (q as (Question & { scene?: SceneQuestionPart | null }) | undefined)?.scene;
   if (!appConfig.features.scenes) return null;
   if (id && !sceneApproved(id, true, qaAll)) return null; // the dev route only (it passes an id): scene-approved.json or QA_SCENES_ALL
@@ -32,6 +32,7 @@ export function sceneStageFor(q: Question | undefined, phase: StagePhase, correc
       source={{ story: q.story ?? '', prompt: q.prompt ?? '', math_text: q.math_text, visual, correctAnswer: answer, shown }}
       phase={phase}
       fallback={fallback}
+      onUnavailable={onUnavailable}
     />
   );
 }

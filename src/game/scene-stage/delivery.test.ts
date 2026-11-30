@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolveScene } from './bind';
 import { entryOf, mergeReveal, splitSpec } from './delivery';
-import { echecsCases004, PILOT_SCENES } from './fixtures/pilot';
+import { echecsCases004, SAMPLE_SCENES as PILOT_SCENES } from './bind-samples';
 
 const withEnd = { ...echecsCases004.spec, setting: 'clinic-waiting-queue-3-1-cat.cat-e4:30-d0' };
 

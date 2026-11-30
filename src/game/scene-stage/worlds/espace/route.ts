@@ -3,11 +3,11 @@
 // A question with no row falls through to the generic router; a row never types a count: every number is a binding.
 import type { BindSource, SceneSpec } from '../../spec';
 import { CAMERAS } from '../../spec';
-import type { PilotScene } from '../../fixtures/pilot';
+import type { PilotScene } from '../../routed';
 import { namedObjects } from '../../objects';
 import { numbersIn } from '../../bind';
 import type { RawQuestion } from '../../route';
-import type { EsRoom } from './Rooms';
+import type { EsRoom } from './rooms';
 
 type Kind = 'tags' | 'count' | 'hop' | 'chain' | 'gauge' | 'wing' | 'grid';
 type Row = {

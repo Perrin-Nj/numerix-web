@@ -11,13 +11,11 @@ vi.hoisted(() => { process.env.NEXT_PUBLIC_FEATURE_SCENES = 'true'; });
 import { hasProvenance, numbersIn, resolveScene } from '@/game/scene-stage/bind';
 import { describeScene } from '@/game/scene-stage/describe';
 import { glyphOf, namedObjects, type World } from '@/game/scene-stage/objects';
-import { loadArchetype } from '@/game/scene-stage/registry';
+import { ARCHETYPE_IDS, loadArchetype } from '@/game/scene-stage/registry';
 import { GLYPHS } from '@/game/scene-stage/kit/glyphs';
 import { routeQuestion, type RawQuestion } from '@/game/scene-stage/route';
 import { checkScene } from '@/game/scene-stage/validate';
 import { movesAreLegal, type BoardData } from '@/game/scene-stage/worlds/echecs/legal';
-import { espaceClockDocked } from '@/game/scene-stage/fixtures/espace-clock';
-import { PILOT_SCENES } from '@/game/scene-stage/fixtures/pilot';
 
 const OUT = process.env.SCENE_GATE_OUT;
 const WORLDS = (process.env.SCENE_WORLDS ?? 'espace,echecs').split(',') as World[];
@@ -44,10 +42,14 @@ describe.skipIf(!OUT)('scene gate', () => {
       for (const q of qs) {
         const why: string[] = [];
         const add = (r: string) => why.push(r);
-        const pilot = [...PILOT_SCENES, espaceClockDocked].find((p) => p.id === q.id);
-        const r = pilot ?? routeQuestion(w, q);
+        const r = routeQuestion(w, q);
         if ('skip' in r) {
           add(`refusal: ${r.skip}`);
+          res[q.id] = { pass: false, reasons: why };
+          continue;
+        }
+        if (!ARCHETYPE_IDS.includes(r.spec.archetype)) {
+          add(`no-3d: ${r.spec.archetype} has no 3D picture, the question plays without a scene`);
           res[q.id] = { pass: false, reasons: why };
           continue;
         }

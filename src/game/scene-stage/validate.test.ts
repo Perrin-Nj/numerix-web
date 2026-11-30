@@ -2,13 +2,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PILOT_SCENES, type PilotScene } from './fixtures/pilot';
+import { SAMPLE_SCENES } from './bind-samples';
+import type { PilotScene } from './routed';
 import { ARCHETYPE_IDS } from './registry';
 import { checkAll, checkScene } from './validate';
 
 function scenes(): PilotScene[] {
   const f = process.env.SCENE_EXPORT;
-  if (!f) return PILOT_SCENES;
+  if (!f) return SAMPLE_SCENES.filter((p) => p.world !== 'medecine'); // medecine has no 3D scene: its sample only serves the binding tests
   const rows = JSON.parse(fs.readFileSync(f, 'utf8')) as Array<Record<string, unknown>>;
   return rows.filter((q) => q.scene).map((q) => ({ id: q.id, world: q.world, grade: q.grade, spec: q.scene, fr: q.source_fr, en: q.source_en }) as PilotScene);
 }
@@ -21,15 +22,15 @@ describe('scene content gate', () => {
   });
 
   it('flags a clock on a chess board (FR-005) unless the question names a clock', () => {
-    const base = PILOT_SCENES.find((p) => p.id === 'echecs.cases.004')!;
+    const base = SAMPLE_SCENES.find((p) => p.id === 'echecs.cases.004')!;
     const bad = { ...base, spec: { ...base.spec, subjects: ['board', 'clock'] } };
     expect(checkScene(bad).some((p) => p.rule === 'forbidden-prop')).toBe(true);
-    const clockQ = PILOT_SCENES.find((p) => p.id === 'espace.horloge.001')!;
+    const clockQ = SAMPLE_SCENES.find((p) => p.id === 'espace.horloge.001')!;
     expect(checkScene(clockQ)).toEqual([]); // the story names the control centre clock
   });
 
   it('flags a hand-typed count that disagrees with the question', () => {
-    const base = PILOT_SCENES.find((p) => p.id === 'medecine.doses.001')!;
+    const base = SAMPLE_SCENES.find((p) => p.id === 'medecine.doses.001')!;
     const bad = { ...base, spec: { ...base.spec, props: [{ id: 'slots', count: 37, layout: 'ten-frame', lane: 'mid' as const }, base.spec.props[1]!] } };
     // a literal that is not a bound number still renders 37: the provenance rule is on bindings, so the validator checks literals against the text
     const r = checkScene(bad);

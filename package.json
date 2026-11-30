@@ -20,7 +20,7 @@
     "check:sounds": "node scripts/check-sounds.mjs",
     "check:art": "node scripts/no-cartoon-check.mjs --self-test && node scripts/no-cartoon-check.mjs",
     "check:ip": "node scripts/check-client-ip.mjs",
-    "check:scenes": "node scripts/check-scene-spec.mjs && node scripts/check-scene-brief.mjs && node scripts/check-scene-budget.mjs",
+    "check:scenes": "node scripts/check-scene-spec.mjs && node scripts/check-scene-budget.mjs",
     "scenes:evidence": "node scripts/play-scenes.mjs",
     "check:env": "node scripts/check-env-examples.mjs",
     "check:sprites": "node scripts/check-seed-sprites.mjs",

@@ -10,15 +10,16 @@ import { ARCHETYPE_META, loadArchetype, type ArchetypeProps, type StagePhase } f
 import { SceneErrorBoundary } from './SceneErrorBoundary';
 import type { SceneSource, SceneSpec } from './spec';
 import './rig.css';
-import './kit/moves.css';
 
 export type SceneStageProps = {
   spec: SceneSpec;
   source: SceneSource;
   /** question: entrance then idle. ok / ko: the reveal, using `source.correctAnswer` for reveal-only values. */
   phase?: StagePhase;
-  /** Calm picture shown when the scene cannot load or bind (QuestionVisual or ScenePicture). */
+  /** The question's own diagram, shown when the 3D scene cannot draw (no WebGL, weak device, chunk or bind error). Null: no picture. */
   fallback?: ReactNode;
+  /** Called once when the 3D scene cannot draw, so the caller drops the stage and shows its plain layout. */
+  onUnavailable?: () => void;
   /** Force a tier (stories, evidence runs). Normally detected. */
   tier?: Tier;
   className?: string;
@@ -208,7 +209,7 @@ function StageInner({ spec, source, phase = 'question', tier: forced, className 
 /** Per-question illustrated 3D scene. Falls back to `fallback` when anything fails, never to an empty box. */
 export function SceneStage(props: SceneStageProps) {
   return (
-    <SceneErrorBoundary fallback={props.fallback ?? null}>
+    <SceneErrorBoundary fallback={props.fallback ?? null} onError={props.onUnavailable}>
       <StageInner {...props} />
     </SceneErrorBoundary>
   );

@@ -6,7 +6,7 @@ import { useReducedMotion } from '@/platform/motion';
 import { useSound, type SoundName } from '@/platform/audio';
 import type { WorldId } from '@/data/api/types';
 import { Mascot, type MascotPose } from '@/game/mascot';
-import { ITEMS } from '@/game/scene-picture';
+import { ITEMS } from './items';
 import { SCENE_BY_ID, SKIN } from './catalog';
 import type { Rig } from './catalog';
 import { amountOf, type Amount } from './amounts';

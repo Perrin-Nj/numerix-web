@@ -6,10 +6,10 @@ import { numbersIn, numbersWithPos, resolveScene } from './bind';
 import { archetypeFor, bayPlan, fallbackOf } from './gl3d/plan';
 import { CONTAINERS, glyphOf, namedObjects, nounAlt, type World } from './objects';
 import { GLYPHS } from './kit/glyphs';
-import { roomFor } from './kit/worlds';
+import { roomFor } from './rooms';
 import type { SceneSource, SceneSpec } from './spec';
 import { CAMERAS, MAX_PROPS } from './spec';
-import type { PilotScene } from './fixtures/pilot';
+import type { PilotScene } from './routed';
 import { routeEchecs } from './worlds/echecs/route';
 import { plates as platesOf, routeEspace } from './worlds/espace/route';
 

@@ -4,7 +4,6 @@ import { QuestionInput } from '@/game/question-input';
 import { QuestionSwap } from '@/game/question-swap';
 import { QuestionVisual } from '@/game/question-visual';
 import { IllustrationFrame } from '@/game/illustration-frame';
-import { ScenePicture } from '@/game/scene-picture';
 import { NarrationText } from '@/game/narration-text';
 import { OutcomeBeat, OutcomeSheet } from '@/game/outcome-beat';
 import { StoryPanel } from '@/game/story-panel';
@@ -24,7 +23,7 @@ export function QaQuestion({ beat, phase, qaAll = false }: { beat: QaBeat; phase
   const q = beat.question;
   const world = beat.world as WorldId;
   const reveal = phase === 'reveal';
-  const { nums, sceneMedia, sprite, showCounting, compact } = stageInputs(q);
+  const { compact } = stageInputs(q);
   const ca = beat.correctAnswer as AnswerValue | null;
   const solution = reveal && ca != null
     ? {
@@ -34,7 +33,7 @@ export function QaQuestion({ beat, phase, qaAll = false }: { beat: QaBeat; phase
       }
     : undefined;
   const sceneStage = sceneStageFor(q, reveal ? 'ok' : 'question', ca, q.visual ? <QuestionVisual visual={q.visual} /> : null, qaAll, beat.id, reveal ? beat.sceneReveal : null);
-  const kind = stageKind({ hasScene: Boolean(sceneStage), hasBeat: true, outcomeStage: reveal, showHow: false, hasMethodVisual: false, hasVisual: Boolean(q.visual), showCounting });
+  const kind = stageKind({ hasScene: Boolean(sceneStage), hasBeat: true, outcomeStage: reveal, showHow: false, hasMethodVisual: false, hasVisual: Boolean(q.visual) });
   const stage =
     kind === 'scene' ? sceneStage
     : kind === 'answer-on-visual' && q.visual ? (
@@ -45,7 +44,6 @@ export function QaQuestion({ beat, phase, qaAll = false }: { beat: QaBeat; phase
         </div>
       )
     : kind === 'visual' && q.visual ? <QuestionVisual visual={q.visual} context={q.story ?? undefined} />
-    : kind === 'counting' ? <ScenePicture world={world} skillId={beat.skill} numbers={nums} mathText={q.math_text} sprite={sprite} />
     : undefined;
 
   return (
@@ -57,8 +55,8 @@ export function QaQuestion({ beat, phase, qaAll = false }: { beat: QaBeat; phase
         mediumStage={Boolean(q.kind)}
         visualStage={Boolean(q.visual)}
         illustration={
-          <div data-qa="stage" className="size-full">
-            <IllustrationFrame world={world} media={sceneMedia} fill mood={reveal ? 'success' : 'idle'} alt={t('illustration')} stageKey={`scene-${beat.id}`} stage={stage} />
+          kind === 'none' ? undefined : <div data-qa="stage" className="size-full">
+            <IllustrationFrame world={world} fill mood={reveal ? 'success' : 'idle'} alt={t('illustration')} stageKey={`scene-${beat.id}`} stage={stage} />
           </div>
         }
         narration={
