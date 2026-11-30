@@ -105,7 +105,7 @@ describe.skipIf(!OUT)('scene gate', () => {
         }
         // chess legality
         const bd = q.visual?.data as BoardData | undefined;
-        const drawsArrows = spec.archetype === 'echecs.board3d' || spec.archetype === 'echecs.chess-board'; // order and match scenes draw cards, the seed's arrows only point at the order or the offset
+        const drawsArrows = (spec.archetype === 'echecs.board3d' || spec.archetype === 'echecs.chess-board') && !['order', 'match'].includes(q.answer.kind); // order and match scenes draw cards, the seed's arrows only point at the order or the offset
         if (w === 'echecs' && drawsArrows && bd?.after?.arrows?.length && !movesAreLegal(bd)) add('illegal-move: the board arrows are not a legal chain for the piece');
         res[q.id] = { pass: why.length === 0, reasons: why };
       }

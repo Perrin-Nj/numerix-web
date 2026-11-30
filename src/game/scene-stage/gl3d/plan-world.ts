@@ -21,13 +21,17 @@ const chessTok = (l?: string) => {
 };
 /** Moves the seed only tells in words (no arrows in its picture): the path of the reveal, drawn on the board. */
 const SQ = (x: number, y: number) => ({ x, y });
-const WORD_PATHS: Record<string, { arrows: { from: { x: number; y: number }; to: { x: number; y: number }; via?: { x: number; y: number } }[]; marks?: { x: number; y: number; tone: string }[] }> = {
+const WORD_PATHS: Record<string, { arrows: { from: { x: number; y: number }; to: { x: number; y: number }; via?: { x: number; y: number } }[]; marks?: { x: number; y: number; tone: string }[]; labels?: { x: number; y: number; text: string }[] }> = {
   'echecs.parcours.008': { arrows: [{ from: SQ(1, 1), to: SQ(3, 1) }, { from: SQ(3, 1), to: SQ(5, 1) }, { from: SQ(5, 1), to: SQ(8, 1) }] },
-  'echecs.parcours.009': { arrows: [{ from: SQ(1, 1), to: SQ(3, 1) }, { from: SQ(3, 1), to: SQ(4, 1) }, { from: SQ(4, 1), to: SQ(5, 1) }, { from: SQ(5, 1), to: SQ(6, 1) }, { from: SQ(6, 1), to: SQ(7, 1) }] },
+  'echecs.parcours.009': { arrows: [{ from: SQ(2, 2), to: SQ(2, 4) }, { from: SQ(2, 4), to: SQ(2, 5) }, { from: SQ(2, 5), to: SQ(2, 6) }, { from: SQ(2, 6), to: SQ(2, 7) }, { from: SQ(2, 7), to: SQ(2, 8) }] },
+  'echecs.cases.016': { arrows: [], marks: [6, 7, 8].map((x) => ({ x, y: 1, tone: 'good' })) },
+  'echecs.cases.017': { arrows: [], marks: [1, 3, 4, 6].map((x) => ({ x, y: 1, tone: 'good' })) },
+  'echecs.cases.018': { arrows: [], marks: [{ x: 5, y: 1, tone: 'info' }] },
+  'echecs.cases.019': { arrows: [], marks: [3, 4, 5].map((x) => ({ x, y: 1, tone: 'good' })) },
   'echecs.parcours.015': { arrows: [{ from: SQ(1, 1), to: SQ(1, 4) }] },
   'echecs.parcours.016': { arrows: [{ from: SQ(7, 1), to: SQ(4, 1) }] },
   'echecs.parcours.017': { arrows: [{ from: SQ(2, 1), to: SQ(7, 1) }] },
-  'echecs.parcours.018': { arrows: [{ from: SQ(1, 3), to: SQ(1, 5) }] },
+  'echecs.parcours.018': { arrows: [{ from: SQ(1, 3), to: SQ(1, 5) }], marks: [{ x: 1, y: 5, tone: 'good' }], labels: [{ x: 1, y: 5, text: '5' }] },
   'echecs.motifs.024': { arrows: [{ from: SQ(3, 1), to: SQ(6, 4) }] },
   'echecs.motifs.023': { arrows: [{ from: SQ(4, 4), to: SQ(5, 5) }] },
 };
@@ -38,15 +42,27 @@ const cardTokens = (labels: string[]): string[] | undefined => {
   return t.every(Boolean) ? (t as string[]) : undefined;
 };
 /** Pictures the seed leaves bare, completed by id (the seed has no pieces or squares for them). */
+const BOARD_OVERRIDE: Record<string, { cols: number; rows: number; cells: { x: number; y: number; token: string }[] }> = { 'echecs.parcours.009': { cols: 3, rows: 8, cells: [{ x: 2, y: 2, token: 'pawn' }] } }; // a pawn walks up a file, never along a rank
+const ANS_AT: Record<string, { x: number; y: number }> = { 'echecs.motifs.024': { x: 6, y: 4 }, 'echecs.parcours.013': { x: 3, y: 3 } };
+const V2_TRAYS = new Set(['partie.001', 'partie.002', 'partie.003', 'partie.004', 'partie.005', 'partie.006', 'partie.009', 'partie.010', 'partie.012', 'partie.015', 'partie.019', 'partie.020', 'partie.021', 'partie.022'].map((x) => 'echecs.' + x));
 const BARE_IDS = new Set(['echecs.partie.014']); // equal rows of pawns on a counting grid: no coordinates, no black pawns on a first rank
 const EXTRA_REVEAL: Record<string, { x: number; y: number; token: string }[]> = { 'echecs.motifs.016': [3, 6, 9, 12].map((x) => ({ x, y: 1, token: 'pawn' })) };
 const EXTRA_ALWAYS: Record<string, { x: number; y: number; token: string }[]> = { 'echecs.combinaisons.007': [{ x: 1, y: 1, token: 'pawn' }] };
 const SQUARES_LIT: Record<string, 'dark' | 'all'> = { 'echecs.motifs.013': 'dark', 'echecs.combinaisons.007': 'all' };
 /** The echecs people and chairs: a player with hair and a seat in the hall's colours, not the space crew or the clinic bench. */
 const clubToken = (w: string) => (w === 'person' ? 'player' : w === 'chair' ? 'seat' : tokenOf(w));
+const bs0 = String.fromCharCode(92);
 const known = (o: string) => WT.has(o) || ['person', 'star', 'crew'].includes(o);
 
 export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | null {
+  if (scene.spec.brief?.id === 'echecs.cases.011') {
+    // four pieces on row 4: they stand on a real board; the reveal writes 1 to 4 on them from the left
+    const bd = scene.visual?.data as { cols?: number; rows?: number; cells?: { x: number; y: number; label?: { fr?: string } }[] } | undefined;
+    const cs = (bd?.cells ?? []).map((c) => ({ x: c.x, y: c.y, token: chessTok(c.label?.fr) })).filter((c) => c.token);
+    if (!bd?.cols || !bd.rows || !cs.length) return null;
+    const order = [...cs].sort((a, b) => a.x - b.x);
+    return { kind: 'board', world: 'echecs', cols: bd.cols, rows: bd.rows, yUp: true, checker: 'chess', dark: false, cells: cs, arrows: null, marks: null, ans: null, labels: scene.revealed ? order.map((c, k) => ({ x: c.x, y: c.y, text: String(k + 1) })) : undefined };
+  }
   const world = scene.spec.archetype.split('.')[0]!;
   const orig = scene.spec.fb ?? scene.spec.archetype; // the 2.5D archetype this scene replaces (the router records it as `fb` once it draws in 3D)
   const R = scene.revealed;
@@ -56,7 +72,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const noun = (scene.spec.requires ?? []).find((r) => known(r) && !['clock', 'scale'].includes(r));
     const hasPair = pl.pair?.some((x) => x) ?? false;
     const generic = world === 'echecs' ? (pl.t.every((t) => /^[a-h][1-8]$/.test(t.trim())) ? 'pawn' : 'board') : 'card'; // cards of the club are squares of a board, not pink blobs
-    return { kind: 'tags', token: noun ? (['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'].includes(noun) ? noun : tokenOf(noun)) : generic, tokens: cardTokens(pl.t), plain: world === 'echecs', labels: pl.t, win: null, rank: R && pl.rank?.length === pl.t.length ? pl.rank : null, pair: R && hasPair && pl.pair?.length === pl.t.length ? pl.pair : null, ...matchCols(pl, R), ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
+    return { kind: 'tags', token: noun ? (['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'].includes(noun) ? noun : tokenOf(noun)) : generic, tokens: cardTokens(pl.t) ?? (noun && ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'].includes(noun) && !hasPair && !pl.right ? pl.t.map(() => noun) : undefined), plain: world === 'echecs', labels: pl.t, win: null, rank: R && pl.rank?.length === pl.t.length ? pl.rank : null, pair: R && hasPair && pl.pair?.length === pl.t.length ? pl.pair : null, ...matchCols(pl, R), ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
   }
   if (orig === 'medecine.card-row') {
     const cells = ((scene.visual?.data ?? {}) as { cells?: { label?: L }[] }).cells ?? [];
@@ -181,7 +197,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     return { kind: 'chain', token: 'pawn', vals: Array.from({ length: upTo / step + 1 }, (_, i) => i * step), next: ans !== null && ans % step === 0 ? ans : null, rule: false, step: null };
   }
   const stairs0 = orig === 'echecs.stairs';
-  const fallback = stairs0 ? glyphName(setting.split('.')[1], 'pawn') : glyphName(setting.split('-').pop(), world === 'echecs' ? 'pawn' : 'cell');
+  const fallback = stairs0 ? (WT.has(setting.split('.')[1] ?? '') ? setting.split('.')[1]! : glyphName(setting.split('.')[1], 'pawn')) : glyphName(setting.split('-').pop(), world === 'echecs' ? 'pawn' : 'cell');
   const stairs = orig === 'echecs.stairs' && (scene.visual?.kind === 'bars' || scene.visual?.kind === 'pictograph');
   if (orig === 'echecs.hall-groups') {
     const [hm = '', obj = '', holder = ''] = setting.split('.');
@@ -196,7 +212,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
       const mult = v.tok ?? 1;
       if (!n || !m || n > 24 || m > 24 || n * m > 240 || empty < 0 || empty >= n * m || reserved >= n || mult > 4) return null;
       const total = R ? (n - reserved) * m * mult - empty + extra : null;
-      return { kind: 'array', token: clubToken(what), holder, n, m, total, empty, reserved: reserved || undefined, mult: mult > 1 ? mult : undefined, extra: extra || undefined, halves: scene.spec.brief?.id === 'echecs.partie.017' || undefined, note: reserved ? (locale === 'fr' ? 'réservé' : 'kept') : undefined };
+      return { kind: 'array', token: clubToken(what), v2: V2_TRAYS.has(scene.spec.brief?.id ?? '') || undefined, holder, n, m, total, empty, reserved: reserved || undefined, mult: mult > 1 ? mult : undefined, extra: extra || undefined, halves: scene.spec.brief?.id === 'echecs.partie.017' || undefined, note: reserved ? (locale === 'fr' ? 'réservé' : 'kept') : undefined };
     }
     if (hm === 'divide' || hm === 'share') {
       const deal = hm === 'share';
@@ -208,7 +224,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
       if (holders < 1 || holders > 13 || per < 1) return null;
       const left = a - holders * per;
       const shown = R && scene.shown && /^\d+$/.test(scene.shown) ? Number(scene.shown) : null;
-      return { kind: 'share', token: clubToken(what), deal, holder: holder || 'box', a, b, holders: R ? holders : null, left: R ? left : null, asked: shown !== null && shown !== left ? shown : null };
+      return { kind: 'share', token: clubToken(what), club: scene.spec.brief?.id !== 'echecs.tournoi.006', askLeft: shown !== null && shown === left, deal, holder: holder || 'box', a, b, holders: R ? holders : null, left: R ? left : null, asked: shown !== null && shown !== left ? shown : null };
     }
     return null;
   }
@@ -230,8 +246,11 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const tokOf = (i: { icon?: string; fr?: string; label: string }) => tokenOf(speciesOf(i.icon, i.fr, i.label) ?? (glyphName(i.icon, speciesOf(story) ?? fallback)));
     const asksTotal = stairs && scene.spec.brief?.id === 'echecs.motifs.012'; // how many pawns in all: the steps are given, the total is asked
     const ansBar = stairs && R && !asksTotal ? (scene.values.ans ?? null) : null;
-    const shownAns = R && scene.shown && /^\d+$/.test(scene.shown) ? Number(scene.shown) : null;
-    return { kind: 'bars', style, split: scene.spec.brief?.id === 'echecs.partie.017' || undefined, token: tokOf(items[0]!), pict, ghost: stairs && !asksTotal, total: asksTotal || undefined, items: items.map((i) => ({ label: i.label, v: i.v, token: tokOf(i) })), max: Math.max(d.max ?? 0, ...items.map((i) => i.v), 1), ans: R ? (scene.values.ans ?? shownAns) : null, next: ansBar };
+    const ptsOf = (l: string) => { const m = new RegExp(bs0 + '((' + bs0 + 'd+)' + bs0 + 's*(?:points?|pts)' + bs0 + ')', 'i').exec(l); return m ? Number(m[1]) : undefined; };
+    const nameOnly = (l: string) => PIECE_RE.some(([re]) => re.test(l.replace(new RegExp(bs0 + '(.*' + bs0 + ')'), '')));
+    const shownAns = R && scene.shown ? (/^\d+$/.test(scene.shown) ? Number(scene.shown) : /^≈ ?\d+$/.test(scene.shown) ? Number(scene.shown.replace(/[^0-9]/g, '')) : null) : null;
+    const estText = R && scene.shown?.startsWith('≈') ? scene.shown : undefined;
+    return { kind: 'bars', style, split: scene.spec.brief?.id === 'echecs.partie.017' || undefined, token: tokOf(items[0]!), pict, ghost: stairs && !asksTotal, total: asksTotal || undefined, est: estText, items: items.map((i) => ({ label: !stairs && nameOnly(i.label) && ptsOf(i.label) === undefined ? '' : ptsOf(i.label) !== undefined ? `${ptsOf(i.label)} pt` : i.label, pts: stairs ? undefined : ptsOf(i.label), v: i.v, token: tokOf(i) })), max: Math.max(d.max ?? 0, ...items.map((i) => i.v), 1), ans: R ? (scene.values.ans ?? shownAns) : null, next: ansBar };
   }
   if (orig === 'echecs.chess-board' && setting.startsWith('corner')) {
     const { cols, rows, k } = scene.values;
@@ -270,12 +289,13 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const shownN = R && scene.shown && /^\d+$/.test(scene.shown) ? Number(scene.shown) : null;
     const labels = chess ? (d.cells ?? []).flatMap((c) => { const t = c.label?.[locale]; return t && /^\d+$/.test(t) ? [{ x: c.x, y: c.y, text: t }] : []; }) : [];
     const id = scene.spec.brief?.id ?? '';
+    const ov = BOARD_OVERRIDE[id];
     const bare = BARE_IDS.has(id);
     const everySquare = (keep: (x: number, y: number) => boolean) => Array.from({ length: cols * rows }, (_, i) => ({ x: (i % cols) + 1, y: Math.floor(i / cols) + 1 })).filter((q) => keep(q.x, q.y)).map((q) => ({ ...q, good: true }));
     const wholeBoard = R && SQUARES_LIT[id] ? everySquare((x, y) => (SQUARES_LIT[id] === 'dark' ? (x + y) % 2 === 0 : true)) : null;
     return {
-      kind: 'board', world, labels: labels.length ? labels : undefined, bare: bare || undefined, cols, rows, yUp: chess, checker: chess ? 'chess' : 'mat', dark: chess && setting.split('.')[1] === 'dark',
-      cells: [...cells.map((c) => (bare ? { ...c, token: c.token.replace(/-b$/, '') } : c)), ...(EXTRA_ALWAYS[id] ?? []), ...(R ? (EXTRA_REVEAL[id] ?? []) : [])],
+      kind: 'board', world, labels: [...labels, ...(word?.labels ?? [])].length ? [...labels, ...(word?.labels ?? [])] : undefined, bare: bare || undefined, ansAt: ANS_AT[id], cols: ov?.cols ?? cols, rows: ov?.rows ?? rows, yUp: chess, checker: chess ? 'chess' : 'mat', dark: chess && setting.split('.')[1] === 'dark',
+      cells: [...(ov ? ov.cells : cells.map((c) => (bare ? { ...c, token: c.token.replace(/-b$/, '') } : c))), ...(EXTRA_ALWAYS[id] ?? []), ...(R ? (EXTRA_REVEAL[id] ?? []) : [])],
       arrows: after?.arrows?.map((a) => ({ from: a.from, to: a.to, via: a.via })) ?? null,
       marks: wholeBoard ?? after?.marks?.map((m) => ({ x: m.x, y: m.y, good: m.tone === 'good' })) ?? null,
       ans: R ? (scene.values.ans ?? shownN) : null,
