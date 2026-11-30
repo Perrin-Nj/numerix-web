@@ -45,6 +45,7 @@ const cardTokens = (labels: string[]): string[] | undefined => {
 const BOARD_OVERRIDE: Record<string, { cols: number; rows: number; cells: { x: number; y: number; token: string }[] }> = { 'echecs.parcours.009': { cols: 3, rows: 8, cells: [{ x: 2, y: 2, token: 'pawn' }] } }; // a pawn walks up a file, never along a rank
 const ANS_AT: Record<string, { x: number; y: number }> = { 'echecs.motifs.024': { x: 6, y: 4 }, 'echecs.parcours.013': { x: 3, y: 3 } };
 const V2_TRAYS = new Set(['partie.001', 'partie.002', 'partie.003', 'partie.004', 'partie.005', 'partie.006', 'partie.009', 'partie.010', 'partie.012', 'partie.015', 'partie.019', 'partie.020', 'partie.021', 'partie.022'].map((x) => 'echecs.' + x));
+const HIGH_VIEW = new Set(['echecs.parcours.009', 'echecs.parcours.018']);
 const BARE_IDS = new Set(['echecs.partie.014']); // equal rows of pawns on a counting grid: no coordinates, no black pawns on a first rank
 const EXTRA_REVEAL: Record<string, { x: number; y: number; token: string }[]> = { 'echecs.motifs.016': [3, 6, 9, 12].map((x) => ({ x, y: 1, token: 'pawn' })) };
 const EXTRA_ALWAYS: Record<string, { x: number; y: number; token: string }[]> = { 'echecs.combinaisons.007': [{ x: 1, y: 1, token: 'pawn' }] };
@@ -294,7 +295,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const everySquare = (keep: (x: number, y: number) => boolean) => Array.from({ length: cols * rows }, (_, i) => ({ x: (i % cols) + 1, y: Math.floor(i / cols) + 1 })).filter((q) => keep(q.x, q.y)).map((q) => ({ ...q, good: true }));
     const wholeBoard = R && SQUARES_LIT[id] ? everySquare((x, y) => (SQUARES_LIT[id] === 'dark' ? (x + y) % 2 === 0 : true)) : null;
     return {
-      kind: 'board', world, labels: [...labels, ...(word?.labels ?? [])].length ? [...labels, ...(word?.labels ?? [])] : undefined, bare: bare || undefined, ansAt: ANS_AT[id], cols: ov?.cols ?? cols, rows: ov?.rows ?? rows, yUp: chess, checker: chess ? 'chess' : 'mat', dark: chess && setting.split('.')[1] === 'dark',
+      kind: 'board', world, labels: [...labels, ...(word?.labels ?? [])].length ? [...labels, ...(word?.labels ?? [])] : undefined, bare: bare || undefined, ansAt: ANS_AT[id], high: HIGH_VIEW.has(id) || undefined, cols: ov?.cols ?? cols, rows: ov?.rows ?? rows, yUp: chess, checker: chess ? 'chess' : 'mat', dark: chess && setting.split('.')[1] === 'dark',
       cells: [...(ov ? ov.cells : cells.map((c) => (bare ? { ...c, token: c.token.replace(/-b$/, '') } : c))), ...(EXTRA_ALWAYS[id] ?? []), ...(R ? (EXTRA_REVEAL[id] ?? []) : [])],
       arrows: after?.arrows?.map((a) => ({ from: a.from, to: a.to, via: a.via })) ?? null,
       marks: wholeBoard ?? after?.marks?.map((m) => ({ x: m.x, y: m.y, good: m.tone === 'good' })) ?? null,

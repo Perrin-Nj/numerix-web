@@ -355,7 +355,7 @@ function frameTexture(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
 export function chessBoard(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
   c.focus = true;
   const crowd = p.cells.length >= 5; // many pieces: seen from higher, a little smaller, so none hides the squares behind it
-  c.pitch = crowd ? 1.25 : 1.0;
+  c.pitch = crowd ? 1.25 : p.high ? 1.8 : 1.0;
   const t = Math.min(11 / p.cols, 8 / p.rows, 1.6);
   const px = (x: number) => (x - (p.cols + 1) / 2) * t;
   const pz = (y: number) => (p.yUp ? -1 : 1) * (y - (p.rows + 1) / 2) * t;
@@ -819,7 +819,7 @@ export function lineup(c: Ctx, p: Extract<BayPlan, { kind: 'tags' }>) {
   c.focus = true;
   c.pitch = 1.2;
   const n = p.labels.length;
-  const gap = Math.min(3.2, 11 / n);
+  const gap = Math.min(3.8, 14 / n);
   const x = (i: number) => (i - (n - 1) / 2) * gap;
   const sol = solid(c);
   const slab = new Mesh(c.own(new BoxGeometry(n * gap + 1.6, 0.3, 6)), colour(c, '#d9b48a', { roughness: 0.85 }));
@@ -839,7 +839,7 @@ export function lineup(c: Ctx, p: Extract<BayPlan, { kind: 'tags' }>) {
     rows.forEach((r, i) => {
       const f = ease(a.e * 1.6);
       const xx = x(i) + (x(r.to) - x(i)) * f;
-      const s = 2.3 * Math.max(pop((a.enter * 2 - 0.1 - i * 0.15) / 0.5), 0.001);
+      const s = 3.4 * Math.max(pop((a.enter * 2 - 0.1 - i * 0.15) / 0.5), 0.001);
       r.m.scale.setScalar(s);
       r.m.position.set(xx, Math.sin(f * Math.PI) * 0.9, 0);
       r.lab.position.x = xx;
