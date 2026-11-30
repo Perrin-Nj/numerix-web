@@ -133,6 +133,22 @@ try {
   check('free access empty reason refused (422)', u.status === 422, u.status);
   u = await call(`parents/${target.id}/free-access`, 'DELETE');
   check('free access end', u.status === 200 && !u.data?.subscription?.free_access, u.status);
+  // Bulk subscription: select 2 parents, extend by 30 days, check the new end in the list, mark one free, then restore.
+  const two = pl.data.items.filter((p) => p.status === 'active').slice(0, 2).map((p) => p.id);
+  const before = Date.now();
+  u = await call('parents/bulk-subscription', 'POST', { parent_ids: [...two, two[0]], action: 'extend', days: 30 });
+  check('bulk extend: 2 ok, duplicate run once', u.status === 200 && u.data?.counts?.ok === two.length && u.data.results.length === two.length, u.status);
+  let list = await call('parents?page_size=100');
+  const ends = two.map((id) => list.data.items.find((p) => p.id === id)?.subscription);
+  check('bulk extend: list shows active with an end at least 30 days out', ends.every((s) => s?.status === 'active' && new Date(s.renews_at).getTime() >= before + 30 * 864e5 - 6e4), JSON.stringify(ends));
+  u = await call('parents/bulk-subscription', 'POST', { parent_ids: [two[0]], action: 'free', note: 'smoke' });
+  list = await call('parents?page_size=100');
+  const fpar = list.data.items.find((p) => p.id === two[0]);
+  check('bulk free: list shows open ended free access', u.status === 200 && fpar?.subscription?.free_access?.until === null && fpar.subscription.can_play !== false, u.status);
+  u = await call('parents/bulk-subscription', 'POST', { parent_ids: [two[0]], action: 'end_free' });
+  check('bulk end free', u.status === 200 && u.data?.counts?.ok === 1, u.status);
+  u = await call('parents/bulk-subscription', 'POST', { parent_ids: [two[0]], action: 'extend', days: 0 });
+  check('bulk days 0 refused (422)', u.status === 422, u.status);
   const wl = await call('worlds');
   check('worlds list has the 3 inactive worlds as draft', wl.status === 200 && ['histoires', 'english', 'francais'].every((id) => wl.data.items.find((w) => w.id === id)?.status === 'draft'), wl.status);
   u = await call('worlds/histoires/status', 'PUT', { status: 'published' });

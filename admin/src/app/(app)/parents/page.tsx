@@ -1,12 +1,13 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { api, qs } from '@/lib/api';
 import { useAct, useApi, useParentActions } from '@/lib/hooks';
 import { useT } from '@/lib/i18n';
 import { useFilters, useUI } from '@/lib/store';
-import type { Page, Parent } from '@/lib/types';
-import { Button, ConfirmDialog, DataState, PageTitle, Select, fmtDay, type ConfirmSpec } from '@/components/ui';
+import type { BulkAnswer, Page, Parent } from '@/lib/types';
+import { Badge, Button, ConfirmDialog, DataState, PageTitle, Select, errText, fmtDay, type ConfirmSpec } from '@/components/ui';
+import { BULK_MAX, BulkBar, BulkResultModal } from '@/components/bulk';
 import { AccountBadge, Filters, Pager, SearchBox, SubBadge, TableWrap, Td, Th } from '@/components/parts';
 
 const SIZE = 15;
@@ -14,11 +15,41 @@ const SIZE = 15;
 export default function ParentsPage() {
   const t = useT();
   const locale = useUI((s) => s.locale);
-  const { parents: f, setParents, selected, toggle, clearSel } = useFilters();
+  const { parents: f, setParents, selected, toggle, clearSel, setSel } = useFilters();
   const [confirm, setConfirm] = useState<ConfirmSpec | null>(null);
+  const [result, setResult] = useState<{ answer: BulkAnswer; names: Map<string, string> } | null>(null);
   const act = useAct();
   const actions = useParentActions(setConfirm);
   const q = useApi<Page<Parent>>(`parents${qs({ q: f.q, status: f.status, subscription: f.sub, plan: f.plan, page: f.page, page_size: SIZE })}`);
+
+  const rows = (q.data?.items ?? []).filter((p) => f.plan === 'all' || p.subscription.plan === f.plan);
+  const allOn = rows.length > 0 && rows.every((p) => selected.includes(p.id));
+  const someOn = rows.some((p) => selected.includes(p.id));
+  const allRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (allRef.current) allRef.current.indeterminate = someOn && !allOn;
+  }, [someOn, allOn]);
+  const names = new Map(rows.map((p) => [p.id, p.name])); // parents selected on another page show a short id in the result
+  const total = q.data?.total ?? rows.length;
+  const [loadingAll, setLoadingAll] = useState(false);
+  // The list API pages at 100 and has no ids-only call: fetch the pages of the current filters, capped at the bulk limit of 200.
+  const selectMatching = async () => {
+    setLoadingAll(true);
+    try {
+      const ids: string[] = [];
+      for (let page = 1; ids.length < Math.min(total, BULK_MAX); page++) {
+        const r = await api<Page<Parent>>(`parents${qs({ q: f.q, status: f.status, subscription: f.sub, plan: f.plan, page, page_size: 100 })}`);
+        if (!r.items.length) break;
+        ids.push(...r.items.filter((p) => f.plan === 'all' || p.subscription.plan === f.plan).map((p) => p.id));
+      }
+      setSel(ids.slice(0, BULK_MAX));
+    } catch (e) {
+      useUI.getState().toast('err', errText(e, t));
+    } finally {
+      setLoadingAll(false);
+    }
+  };
+  const toggleAll = () => setSel(allOn ? selected.filter((id) => !rows.some((p) => p.id === id)) : [...new Set([...selected, ...rows.map((p) => p.id)])]);
 
   const bulk = (status: 'active' | 'unpaid') =>
     setConfirm({
@@ -61,19 +92,14 @@ export default function ParentsPage() {
           ))}
         </Select>
       </Filters>
-      {selected.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-brand-soft px-3 py-2 text-sm">
-          <span className="font-semibold">{t('bulk.selected', { n: selected.length })}</span>
-          <Button small variant="primary" onClick={() => bulk('active')}>
-            {t('act.paid')}
-          </Button>
-          <Button small onClick={() => bulk('unpaid')}>
-            {t('act.unpaid')}
-          </Button>
-          <Button small variant="ghost" onClick={clearSel}>
-            {t('common.clear')}
-          </Button>
-        </div>
+      {allOn && total > rows.length && selected.length < Math.min(total, BULK_MAX) && (
+        <p className="mb-2 text-sm">
+          {t('bulk.page_selected', { n: rows.length })}{' '}
+          <button type="button" className="font-semibold text-brand underline disabled:opacity-50" disabled={loadingAll} onClick={selectMatching}>
+            {loadingAll ? t('common.working') : t('bulk.all_matching', { n: Math.min(total, BULK_MAX) })}
+          </button>
+          {total > BULK_MAX && <span className="text-muted"> {t('bulk.cap', { max: BULK_MAX, total })}</span>}
+        </p>
       )}
       <DataState q={q} isEmpty={(d) => !d.items?.length} emptyText={t('parents.empty')}>
         {(d) => (
@@ -81,7 +107,9 @@ export default function ParentsPage() {
             <TableWrap>
               <thead>
                 <tr>
-                  <Th />
+                  <Th>
+                    <input ref={allRef} type="checkbox" className="size-4 accent-[var(--brand)]" checked={allOn} onChange={toggleAll} aria-label={t('bulk.all')} />
+                  </Th>
                   <Th>{t('col.parent')}</Th>
                   <Th>{t('f.account')}</Th>
                   <Th>{t('f.subscription')}</Th>
@@ -93,10 +121,10 @@ export default function ParentsPage() {
               </thead>
               <tbody>
                 {/* the platform has no plan filter yet: applied to the current page */}
-                {d.items.filter((p) => f.plan === 'all' || p.subscription.plan === f.plan).map((p) => (
+                {rows.map((p) => (
                   <tr key={p.id} className="hover:bg-sunken/60">
                     <Td>
-                      <input type="checkbox" className="size-4 accent-[var(--brand)]" checked={selected.includes(p.id)} onChange={() => toggle(p.id)} aria-label={p.name} />
+                      <input type="checkbox" className="size-4 accent-[var(--brand)]" checked={selected.includes(p.id)} onChange={() => toggle(p.id)} aria-label={t('bulk.row', { name: p.name })} />
                     </Td>
                     <Td>
                       <Link href={`/parents/${p.id}`} className="font-semibold text-brand hover:underline">
@@ -108,7 +136,10 @@ export default function ParentsPage() {
                       <AccountBadge status={p.status} />
                     </Td>
                     <Td>
-                      <SubBadge status={p.subscription.status} />
+                      <div className="flex flex-wrap gap-1">
+                        <SubBadge status={p.subscription.status} />
+                        {p.subscription.free_access && <Badge tone="brand">{t('sub.free_access')}</Badge>}
+                      </div>
                     </Td>
                     <Td>{t(`plan.${p.subscription.plan}`)}</Td>
                     <Td>{p.children_count}</Td>
@@ -143,6 +174,15 @@ export default function ParentsPage() {
           </>
         )}
       </DataState>
+      {selected.length > 0 && <BulkBar names={names} ask={setConfirm} onDone={setResult}>
+          <Button small variant="soft" onClick={() => bulk('active')}>
+            {t('act.paid')}
+          </Button>
+          <Button small onClick={() => bulk('unpaid')}>
+            {t('act.unpaid')}
+          </Button>
+        </BulkBar>}
+      <BulkResultModal result={result} onClose={() => setResult(null)} />
       <ConfirmDialog spec={confirm} onClose={() => setConfirm(null)} />
     </>
   );

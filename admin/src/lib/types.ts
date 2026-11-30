@@ -12,6 +12,18 @@ export interface Subscription {
   /** Admin grant; parents and children never see it. */
   free_access?: { granted_by: string; granted_at: string; until: string | null; reason: string };
 }
+export interface BulkResult {
+  parent_id: string;
+  status: 'ok' | 'skipped' | 'failed';
+  reason?: 'blocked' | 'already_free' | 'not_free' | 'not_found' | 'error';
+  access_until: string | null;
+}
+export interface BulkAnswer {
+  bulk_id: string;
+  action: 'extend' | 'free' | 'end_free';
+  counts: { ok: number; skipped: number; failed: number };
+  results: BulkResult[];
+}
 export interface Parent {
   id: string;
   email: string;
