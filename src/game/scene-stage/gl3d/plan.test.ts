@@ -76,10 +76,12 @@ describe('bay3d plan', () => {
     expect(bayPlan(mk('es:chain:star:control:step', { n0: 5, n1: 5 }, true))).toMatchObject({ vals: [5, 10, 15], next: 20 });
     expect(bayPlan(mk('es:chain:star:exterior:arith4', { n0: 3, n1: 2 }, false))).toMatchObject({ kind: 'cols', vals: [3, 5, 7, 9] });
   });
-  it('other worlds have no 3D plan: echecs and medecine keep their own scenes', () => {
-    const bars = { kind: 'bars', data: { bars: [{ label: { fr: 'Lun' }, value: 3, icon: 'dog' }], max: 6 } };
+  it('echecs boards get a 3D plan with the reveal marks and the answer only at the reveal; medecine keeps its own scenes', () => {
+    const bars = { kind: 'bars', data: { bars: [{ label: { fr: 'Lun' }, value: 3, icon: 'dog' }, { label: { fr: 'Mar' }, value: 5, icon: 'dog' }], max: 6 } };
     expect(bayPlan(mk('medecine-chart-dog', {}, false, bars))).toBeNull();
-    expect(bayPlan(mk('board.dark..t1', { cols: 8, rows: 8 }, false))).toBeNull();
+    const board = { kind: 'grid', data: { cols: 8, rows: 8, board: true, cells: [{ x: 1, y: 1, label: { fr: 'img:chess-rook' } }], after: { arrows: [{ from: { x: 1, y: 1 }, to: { x: 1, y: 4 } }], marks: [{ x: 1, y: 4, tone: 'good' }] } } };
+    expect(bayPlan(mk('board.dark..t1', { cols: 8, rows: 8 }, false, board))).toMatchObject({ kind: 'board', yUp: true, arrows: null, marks: null });
+    expect(bayPlan(mk('board..t1', { cols: 8, rows: 8 }, true, board))).toMatchObject({ arrows: [{ to: { x: 1, y: 4 } }], marks: [{ good: true }], cells: [{ token: 'rook' }] });
   });
   it('unsupported shapes return null and fall back to the matching 2.5D archetype', () => {
     expect(bayPlan(mk('es:steps:canister:surface', { n0: 45, n1: 20 }, false))).toBeNull();

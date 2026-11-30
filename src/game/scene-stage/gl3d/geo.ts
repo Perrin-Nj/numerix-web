@@ -1,5 +1,6 @@
 // Low-poly geometry made in code: one vertex-coloured BufferGeometry per object, so each counted object is one draw call (or one InstancedMesh).
 import { BoxGeometry, BufferAttribute, ExtrudeGeometry, Shape, type BufferGeometry, Color, ConeGeometry, CylinderGeometry, Euler, Matrix4, OctahedronGeometry, Quaternion, SphereGeometry, TorusGeometry, Vector3 } from 'three';
+import { WORLD_TOKENS, worldToken } from './tokens';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const at = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => new Matrix4().compose(new Vector3(x, y, z), new Quaternion().setFromEuler(new Euler(rx, ry, rz)), new Vector3(1, 1, 1));
@@ -102,12 +103,14 @@ export function tokenGeo(t: Token): BufferGeometry {
     case 'meal':
       return merge([paint(new CylinderGeometry(0.34, 0.3, 0.3, 10), 0xffb347, at(0, 0.15, 0)), paint(new CylinderGeometry(0.28, 0.28, 0.1, 10), 0xb6e35a, at(0, 0.34, 0))]);
     default: {
+      const w = worldToken(t);
+      if (w) return w;
       return merge([paint(new BoxGeometry(0.7, 0.7, 0.7), 0xc98a4b, at(0, 0.35, 0)), paint(new BoxGeometry(0.72, 0.12, 0.2), 0xe8b04a, at(0, 0.5, 0.36))]);
     }
   }
 }
 /** Glyph ids of the 2.5D kit (route rows) to the 3D token that stands for them. */
-export const tokenOf = (g: string): Token => (({ mini: 'mini', rocket: 'mini', canister: 'canister', tank: 'canister', star: 'star', crew: 'person', astronaut: 'person', suit: 'person', meal: 'meal', tomato: 'ball', panel: 'panel', flask: 'flask', tool: 'tool', card: 'card', comet: 'comet', probe: 'probe', person: 'person' }) as Record<string, string>)[g] ?? 'crate';
+export const tokenOf = (g: string): Token => (({ mini: 'mini', rocket: 'mini', canister: 'canister', tank: 'canister', star: 'star', crew: 'person', astronaut: 'person', suit: 'person', meal: 'meal', tomato: 'ball', panel: 'panel', flask: 'flask', tool: 'tool', card: 'card', comet: 'comet', probe: 'probe', person: 'person' }) as Record<string, string>)[g] ?? (WORLD_TOKENS.has(g) ? g : 'crate');
 
 /** A little space station: a horizontal hull, a dome, two solar wings and a docking arm; about 5 wide. */
 export function stationGeo(): BufferGeometry {

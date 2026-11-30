@@ -2,10 +2,11 @@
 // A plan is null when the shape has no 3D picture: the caller then draws the 2.5D archetype of the same setting.
 import type { ResolvedScene } from '../spec';
 import { tokenOf, type Token } from './geo';
+import { worldPlan } from './plan-world';
 
 export type BayPlan =
   | { kind: 'tanks'; vals: number[]; capSmall: number; total: number | null; capBig: number | null }
-  | { kind: 'tags'; token: Token; labels: string[]; win: number | null; rank: number[] | null; pair: string[] | null; right?: string[] | null; pairTo?: number[] | null; ans?: number | null }
+  | { kind: 'tags'; token: Token; /** one object per card when the cards name pieces or chairs */ tokens?: Token[]; /** an opaque card board (rooms with their own walls) instead of the translucent one */ plain?: boolean; labels: string[]; win: number | null; rank: number[] | null; pair: string[] | null; right?: string[] | null; pairTo?: number[] | null; ans?: number | null }
   | { kind: 'share'; token: Token; deal: boolean; holder: string; a: number; b: number; holders: number | null; left: number | null; /** a plain number the question asks for ("how many shuttles"), reveal only */ asked?: number | null }
   | { kind: 'pile'; mode: 'add' | 'sub' | 'pile' | 'pairs' | 'packs' | 'steps' | 'gap'; token: Token; a: number; b: number; c: number; packed: boolean; total: number | null; est?: string | null }
   | { kind: 'cols'; token: Token; vals: number[]; hideLast?: boolean; /** the asked night when it comes after the columns drawn, and its value at the reveal */ ask?: number | null; askVal?: number | null }
@@ -14,8 +15,15 @@ export type BayPlan =
   | { kind: 'gauge'; mode: 'add' | 'sub' | 'steps' | 'two' | 'cmp'; a: number; b: number; c: number; cap: number; end: number | null; label: string | null }
   | { kind: 'wing'; dims: { rows: number; cols: number }[]; broken: number; total: number | null; sat: boolean; /** the estimate ("≈ 100") the question asks for, reveal only */ est?: string | null }
   | { kind: 'chain'; token: Token; vals: number[]; next: number | null; rule: boolean; step: number | null }
+  | { kind: 'bars'; style: 'stack' | 'stairs' | 'thermo' | 'scale'; token: Token; pict: boolean; ghost?: boolean; next?: number | null; items: { label: string; v: number; token?: Token }[]; max: number; ans: number | null }
   | { kind: 'values'; mode: 'sum' | 'more' | 'take'; pieces: { token: Token; coins: number }[]; x: number; ans: number | null }
-  | { kind: 'array'; token: Token; holder: string; n: number; m: number; total: number | null; empty?: number; big?: boolean }
+  | { kind: 'rect'; mode: 'area' | 'perim' | 'frame'; w: number; h: number; unit: string; cols: number; rows: number; total: number | null; k?: number; claim?: number; shape?: { x: number; y: number }[]; /** a second figure drawn beside the first, with its own total at the reveal */ second?: { w: number; h: number; total: number | null }; /** a corner square cut off the board (its squares are not counted) */ cut?: { w: number; h: number } }
+  | { kind: 'array'; token: Token; holder: string; n: number; m: number; total: number | null; empty?: number; big?: boolean; /** the first rows kept for others (not counted) */ reserved?: number; /** every object carries this many tokens (a coin each) */ mult?: number; /** loose objects beside the holders */ extra?: number; /** word for the kept rows, in the child's language */ note?: string }
+  | { kind: 'dice'; faces: number | null }
+  | { kind: 'ribbon'; len: number; /** the board the answer names (a square or a rectangle), reveal only */ board: { w: number; h: number } | null }
+  | { kind: 'pairs'; n: number; times: number; total: number | null }
+  | { kind: 'mult'; factors: { token: Token; n: number }[]; total: number | null }
+  | { kind: 'board'; world: string; cols: number; rows: number; yUp: boolean; checker: 'chess' | 'mat'; dark: boolean; /** no file letters or rank digits (a row of pieces, not a board position) */ bare?: boolean; /** numbers written on squares */ labels?: { x: number; y: number; text: string }[]; cells: { x: number; y: number; token: Token }[]; arrows: { from: { x: number; y: number }; to: { x: number; y: number }; via?: { x: number; y: number } }[] | null; marks: { x: number; y: number; good: boolean }[] | null; ans: number | null }
   | { kind: 'grid'; mode: 'path' | 'count' | 'ring' | 'rover'; legs: { right: number; down: number } | null; cols: number; rows: number; cells: { x: number; y: number; label: string }[]; sel: number[]; target: number | null; ans: number | null }
   | { kind: 'clock'; hour: number; minute: number; rockets: number; view: 'pad' | 'approach' | 'docked' | 'clinic'; pets?: Token[]; /** a duration question, reveal only: the sweep from `from` (minutes after 12:00) over `mins`, the label of the length and the clock the span ends at */ dur?: { from: number; mins: number; label: string; end: string; asked: 'end' | 'len' } | null }
   | { kind: 'vial'; total: number; given: number; left: number | null; pet?: Token }
@@ -31,8 +39,9 @@ export function fallbackOf(scene: ResolvedScene): string {
 /** Bound numbers n0..n7 in order, the ones that exist. */
 const nums = (s: ResolvedScene): number[] => Array.from({ length: 8 }, (_, k) => s.values[`n${k}`]).filter((v): v is number => v !== undefined);
 /** The registered 3D archetype id of a plan: they share one host module, the id names the family for the gate and the API list. */
-export const ARCHETYPE_OF: Record<BayPlan['kind'], string> = { tanks: 'espace.bay3d', tags: 'espace.bay3d', share: 'espace.bay3d', pile: 'espace.pile3d', track: 'espace.track3d', clock: 'espace.clock3d', grid: 'espace.grid3d', array: 'espace.pile3d', vial: 'espace.bay3d', values: 'espace.pile3d', chain: 'espace.chain3d', gauge: 'espace.bay3d', wing: 'espace.wing3d', cols: 'espace.chain3d', route: 'espace.track3d', span: 'espace.track3d' };
-export const archetypeFor = (kind: BayPlan['kind'], _world: string): string => ARCHETYPE_OF[kind];
+export const ARCHETYPE_OF: Record<BayPlan['kind'], string> = { tanks: 'espace.bay3d', tags: 'espace.bay3d', share: 'espace.bay3d', pile: 'espace.pile3d', track: 'espace.track3d', clock: 'espace.clock3d', grid: 'espace.grid3d', bars: 'espace.chain3d', board: 'espace.grid3d', array: 'espace.pile3d', dice: 'espace.bay3d', ribbon: 'espace.bay3d', pairs: 'espace.bay3d', mult: 'espace.bay3d', vial: 'espace.bay3d', values: 'espace.pile3d', rect: 'espace.grid3d', chain: 'espace.chain3d', gauge: 'espace.bay3d', wing: 'espace.wing3d', cols: 'espace.chain3d', route: 'espace.track3d', span: 'espace.track3d' };
+/** The registered 3D archetype id of a plan in a world (espace keeps its family ids; the other worlds have one id per family). */
+export const archetypeFor = (kind: BayPlan['kind'], world: string): string => (world === 'espace' ? ARCHETYPE_OF[kind] : `${world}.${kind === 'bars' ? 'bars3d' : kind === 'board' ? 'board3d' : kind === 'array' ? 'array3d' : kind === 'rect' ? 'rect3d' : 'bay3d'}`);
 
 /** The next term of a constant step, a constant whole ratio, or a step that grows by one; null when the numbers show no such rule. */
 export function nextOf(a: number[]): number | null {
@@ -74,7 +83,7 @@ const sums = (labels: string[]): string[] | null => {
 };
 
 export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPlan | null {
-  if (scene.spec.archetype.split('.')[0] !== 'espace') return null;
+  if (scene.spec.archetype.split('.')[0] !== 'espace') return worldPlan(scene, locale);
   const [, mode = '', g = '', , x = ''] = scene.spec.setting.split(':');
   const R = scene.revealed;
   const N = nums(scene);

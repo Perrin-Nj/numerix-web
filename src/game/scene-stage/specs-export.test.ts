@@ -1,7 +1,7 @@
-// Scene spec delivery export + spoiler gate over the real seed questions (espace). Run through scripts/qa/scene-specs.mjs and scripts/qa/scene-spoiler-check.mjs.
+// Scene spec delivery export + spoiler gate over the real seed questions (espace and echecs). Run through scripts/qa/scene-specs.mjs and scripts/qa/scene-spoiler-check.mjs.
 //   SCENE_SPECS_OUT=<file>  write the specs (deterministic, sorted keys)
 //   SCENE_SPOILER=<file>    read a specs file and fail when any question-phase part leaks an answer-bound value
-// Seeds: SEED_ROOT (<world>.json) or the API seed (C:/nx/rel2-api/seed/questions).
+// Seeds: SEED_ROOT (<world>.json) or the API seed (C:/nx/rc-api/seed/questions). SCENE_WORLDS=espace,echecs picks the worlds (default both; medecine has no 3D scenes yet).
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -13,8 +13,8 @@ import type { World } from './objects';
 import { routeQuestion, type RawQuestion } from './route';
 import { checkScene } from './validate';
 
-const WORLDS: World[] = ['espace'];
-const file = (w: World) => [process.env.SEED_ROOT && path.join(process.env.SEED_ROOT, `${w}.json`), `C:/nx/rel2-api/seed/questions/${w}.json`].find((f) => f && fs.existsSync(f));
+const WORLDS = (process.env.SCENE_WORLDS ?? 'espace,echecs').split(',') as World[];
+const file = (w: World) => [process.env.SEED_ROOT && path.join(process.env.SEED_ROOT, `${w}.json`), `C:/nx/rc-api/seed/questions/${w}.json`].find((f) => f && fs.existsSync(f));
 const have = WORLDS.every(file);
 
 export function spoilers(id: string, e: SceneEntry, r: ReturnType<typeof routeQuestion>): string[] {

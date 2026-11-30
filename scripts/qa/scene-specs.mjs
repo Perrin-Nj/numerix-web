@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates the scene specs the API seeds: {questionId: {question, reveal, hash}} for every covered espace question.
+// Generates the scene specs the API seeds: {questionId: {question, reveal, hash}} for every covered question of espace and echecs (SCENE_WORLDS=espace,echecs picks the worlds).
 //   node scripts/qa/scene-specs.mjs [out.json]     default C:/nx/rel2-api/seed/scene/specs.json (override: SCENE_SPECS_OUT)
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';

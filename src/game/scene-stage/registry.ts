@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import type { FxStyle } from './fx/Particles';
 import type { Locale, ResolvedScene } from './spec';
+import { ECHECS_LOADERS, ECHECS_META } from './worlds/echecs/meta';
 import { ESPACE_LOADERS, ESPACE_META } from './worlds/espace';
 
 export type StagePhase = 'question' | 'ok' | 'ko';
@@ -35,6 +36,7 @@ const LOADERS: Record<string, () => Promise<ArchetypeModule>> = {
   'echecs.group-by': () => import('./archetypes/group'),
   'medecine.group-by': () => import('./archetypes/group'),
   'espace.group-by': () => import('./archetypes/group'),
+  ...ECHECS_LOADERS,
   ...ESPACE_LOADERS,
 };
 
@@ -64,7 +66,14 @@ ARCHETYPE_META['medecine.group-by'] = gridBurst(clinicFx, '#bfe6dc', 'medecine',
 ARCHETYPE_META['espace.group-by'] = gridBurst(spaceFx, '#0c1633', 'espace', [...SPACE, ...BOXES]);
 ARCHETYPE_META['espace.sky-count'] = gridBurst(spaceFx, '#0c1633', 'espace', SPACE);
 
+Object.assign(ARCHETYPE_META, ECHECS_META);
 Object.assign(ARCHETYPE_META, ESPACE_META);
+// 3D archetypes of echecs: they share the 3D host and the facts of the 2.5D archetype they replace (objects they can draw, sky, fx)
+const G3D: Record<string, string> = { 'echecs.board3d': 'echecs.hall-groups', 'echecs.bars3d': 'echecs.hall-groups', 'echecs.array3d': 'echecs.hall-groups', 'echecs.bay3d': 'echecs.hall-groups', 'echecs.rect3d': 'echecs.hall-groups' };
+for (const [id, like] of Object.entries(G3D)) {
+  LOADERS[id] = () => import('./gl3d/Host');
+  ARCHETYPE_META[id] = ARCHETYPE_META[like]!;
+}
 
 export const ARCHETYPE_IDS: readonly string[] = Object.keys(LOADERS);
 
