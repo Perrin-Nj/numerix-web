@@ -515,7 +515,7 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
         compactStage={compact}
         mediumStage={Boolean(q?.kind)}
         visualStage={Boolean(q?.visual)}
-        tallStage={world === 'medecine'}
+        tallStage={world === 'medecine' || world === 'histoires'}
         illustration={
           kind === 'none' ? undefined : (
           <IllustrationFrame

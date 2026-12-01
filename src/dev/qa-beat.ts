@@ -122,7 +122,7 @@ const ref = (a: Asset): MediaRef => ({ id: a.id, alt: a.alt, width: a.w, height:
 /** The scene spec the API will send with the question: the routed one (same source as the scene gate), or null when routing refuses. */
 export function sceneSpecFor(world: string, seed: unknown): SceneSpec | null {
   const raw = seed as RawQuestion;
-  const r = routeQuestion(world as 'echecs' | 'medecine' | 'espace', raw);
+  const r = routeQuestion(world as 'echecs' | 'medecine' | 'espace' | 'histoires', raw);
   return 'spec' in r && ARCHETYPE_IDS.includes(r.spec.archetype) ? r.spec : null; // only a real 3D archetype is a scene
 }
 

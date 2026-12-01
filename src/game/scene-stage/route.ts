@@ -11,6 +11,7 @@ import type { SceneSource, SceneSpec } from './spec';
 import { CAMERAS, MAX_PROPS } from './spec';
 import type { PilotScene } from './routed';
 import { routeEchecs } from './worlds/echecs/route';
+import { routeHistoires } from './worlds/histoires/route';
 import { routeMedecine } from './worlds/medecine/route';
 import { compose } from './worlds/medecine/compositions';
 import { plates as platesOf, routeEspace } from './worlds/espace/route';
@@ -36,6 +37,7 @@ const LIGHTS: Record<World, SceneSpec['light']['key'][]> = {
   echecs: ['warm-left', 'ceiling-lamp', 'cool-top', 'rim-right'],
   medecine: ['pastel-evening', 'window-morning', 'cool-morning', 'sunrise'],
   espace: ['cool-top', 'rim-right', 'sunrise', 'window-morning'],
+  histoires: ['window-morning', 'sunrise', 'warm-left', 'rim-right'],
 };
 const HOOKS = ['drop-in', 'pop-in', 'light-sweep'] as const;
 const SKY_NOUNS = ['rocket', 'star', 'planet', 'moon', 'astronaut', 'comet', 'satellite', 'capsule', 'sun', 'people', 'suit', 'panel', 'crate'];
@@ -118,6 +120,7 @@ function to3d(r: Routed, q?: RawQuestion): Routed {
 }
 
 export function routeQuestion(world: World, q: RawQuestion): Routed {
+  if (world === 'histoires') return routeHistoires(q); // authored recipes, own 3D plan: nothing of the other worlds applies
   const r = routeInner(world, q);
   return to3d(r, q);
 }
@@ -232,7 +235,7 @@ function routeInner(world: World, q: RawQuestion): Routed {
       if ('refuse' in c) return skip(c.refuse);
       glyph = c.glyph;
     }
-    const place = { echecs: ['un échiquier', 'a chessboard'], medecine: ['un plateau de la clinique', 'a clinic tray'], espace: ['une carte des étoiles', 'a star map'] }[world];
+    const place = { echecs: ['un échiquier', 'a chessboard'], medecine: ['un plateau de la clinique', 'a clinic tray'], espace: ['une carte des étoiles', 'a star map'], histoires: ['', ''] }[world];
     const nf = nounAlt('items', glyph);
     return out({
       archetype: `${world}.${world === 'echecs' ? 'grid-board' : world === 'medecine' ? 'mat-grid' : 'star-grid'}`,

@@ -3,8 +3,10 @@
 import type { ResolvedScene } from '../spec';
 import { tokenOf, type Token } from './geo';
 import { worldPlan } from './plan-world';
+import { histoiresPlan, type HistPlan } from '../worlds/histoires/plan';
 
 export type BayPlan =
+  | HistPlan
   | { kind: 'care'; hero: Token; heroLabel: string | null; /** the hero's own number at the reveal (each cat's share) */ rows: { label: string; token: Token; n: number; per?: { token: Token; n: number }; tag?: string }[]; join: boolean; total: string | null; tagAt: boolean }
   | { kind: 'tanks'; vals: number[]; capSmall: number; total: number | null; capBig: number | null }
   | { kind: 'tags'; /** medecine: icons per card, objects per card, the cream clinic board */ icons?: string[] | null; counts?: number[] | null; ctoken?: Token; med?: boolean; token: Token; /** one object per card when the cards name pieces or chairs */ tokens?: Token[]; /** an opaque card board (rooms with their own walls) instead of the translucent one */ plain?: boolean; labels: string[]; win: number | null; rank: number[] | null; pair: string[] | null; right?: string[] | null; pairTo?: number[] | null; ans?: number | null }
@@ -40,7 +42,7 @@ export function fallbackOf(scene: ResolvedScene): string {
 /** Bound numbers n0..n7 in order, the ones that exist. */
 const nums = (s: ResolvedScene): number[] => Array.from({ length: 8 }, (_, k) => s.values[`n${k}`]).filter((v): v is number => v !== undefined);
 /** The registered 3D archetype id of a plan: they share one host module, the id names the family for the gate and the API list. */
-export const ARCHETYPE_OF: Record<BayPlan['kind'], string> = { care: 'espace.pile3d', tanks: 'espace.bay3d', tags: 'espace.bay3d', share: 'espace.bay3d', pile: 'espace.pile3d', track: 'espace.track3d', clock: 'espace.clock3d', grid: 'espace.grid3d', bars: 'espace.chain3d', board: 'espace.grid3d', array: 'espace.pile3d', dice: 'espace.bay3d', ribbon: 'espace.bay3d', pairs: 'espace.bay3d', mult: 'espace.bay3d', vial: 'espace.bay3d', values: 'espace.pile3d', rect: 'espace.grid3d', chain: 'espace.chain3d', gauge: 'espace.bay3d', wing: 'espace.wing3d', cols: 'espace.chain3d', route: 'espace.track3d', span: 'espace.track3d' };
+export const ARCHETYPE_OF: Record<BayPlan['kind'], string> = { care: 'espace.pile3d', tanks: 'espace.bay3d', tags: 'espace.bay3d', share: 'espace.bay3d', pile: 'espace.pile3d', track: 'espace.track3d', hist: 'histoires.story3d', clock: 'espace.clock3d', grid: 'espace.grid3d', bars: 'espace.chain3d', board: 'espace.grid3d', array: 'espace.pile3d', dice: 'espace.bay3d', ribbon: 'espace.bay3d', pairs: 'espace.bay3d', mult: 'espace.bay3d', vial: 'espace.bay3d', values: 'espace.pile3d', rect: 'espace.grid3d', chain: 'espace.chain3d', gauge: 'espace.bay3d', wing: 'espace.wing3d', cols: 'espace.chain3d', route: 'espace.track3d', span: 'espace.track3d' };
 /** The registered 3D archetype id of a plan in a world (espace keeps its family ids; the other worlds have one id per family). */
 export const archetypeFor = (kind: BayPlan['kind'], world: string): string => (world === 'espace' ? ARCHETYPE_OF[kind] : `${world}.${kind === 'bars' ? 'bars3d' : kind === 'board' ? 'board3d' : kind === 'array' ? 'array3d' : kind === 'rect' ? 'rect3d' : 'bay3d'}`);
 
@@ -84,6 +86,7 @@ const sums = (labels: string[]): string[] | null => {
 };
 
 export function bayPlan(scene: ResolvedScene, locale: 'fr' | 'en' = 'fr'): BayPlan | null {
+  if (scene.spec.archetype.startsWith('histoires.')) return histoiresPlan(scene, locale);
   if (scene.spec.archetype.split('.')[0] !== 'espace') return worldPlan(scene, locale);
   const [, mode = '', g = '', , x = ''] = scene.spec.setting.split(':');
   const R = scene.revealed;

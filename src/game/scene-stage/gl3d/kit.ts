@@ -1,4 +1,5 @@
 // Shared 3D kit: environments per world, number plates, counted-object instancing, sparkles, reveal helpers. Kind low-poly look, warm palette.
+import { savannaProps } from '../worlds/histoires/env';
 import {
   AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DynamicDrawUsage, Fog, HemisphereLight, InstancedMesh, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   type Material, Object3D, PlaneGeometry, Points, PointsMaterial, SRGBColorSpace, Sprite, SpriteMaterial, type Scene,
@@ -20,11 +21,12 @@ export const stag = (e: number, i: number, n: number, from = 0.15, to = 0.85, le
 
 export const PAL = { gold: '#ffd166', amber: '#ffb347', teal: '#4fd1c5', pink: '#ff8fb1', lime: '#b6e35a', cream: '#fff3d6', ink: '#2d2140', red: '#e8553d' } as const;
 
-export type EnvTheme = 'space' | 'hall' | 'clinic';
+export type EnvTheme = 'space' | 'hall' | 'clinic' | 'savanna';
 const THEME = {
   space: { bg: '#2a2342', wall: '#6a5584', floor: '#d9b58a', win: '#0f1636', hemi: ['#ffe9c7', '#6b4f7a'] as const },
   hall: { bg: '#7a5230', wall: '#e3b98a', floor: '#ecdcb4', win: '#c3e5f8', hemi: ['#fff6e0', '#a07850'] as const },
   clinic: { bg: '#dff5ee', wall: '#c8eee4', floor: '#f6ecd6', win: '#f3fffb', hemi: ['#ffffff', '#8fcfc0'] as const },
+  savanna: { bg: '#bfe3f2', wall: '#cfe9f4', floor: '#ecd29c', win: '#ffffff', hemi: ['#fff6e0', '#b89868'] as const },
 };
 const LIGHT: Record<string, { c: string; p: [number, number, number] }> = {
   'warm-left': { c: '#ffd9a0', p: [-7, 9, 5] },
@@ -42,6 +44,7 @@ const VARIANT: Record<string, { wall: string; floor?: string; bg: string }[]> = 
   hall: [{ wall: '#e3b98a', bg: '#7a5230' }, { wall: '#d9a9a0', bg: '#6b3f3f' }, { wall: '#c9c08a', bg: '#5d5a2e' }],
   clinic: [{ wall: '#c8eee4', bg: '#dff5ee' }, { wall: '#f6d9e6', bg: '#fbe9f1' }, { wall: '#dcd7f5', bg: '#ece9fb' }],
   space: [{ wall: '#6a5584', bg: '#2a2342' }, { wall: '#4f6a8a', bg: '#1f2d45' }, { wall: '#7a5a74', bg: '#35243a' }],
+  savanna: [{ wall: '#cfe9f4', bg: '#bfe3f2' }, { wall: '#e8f3f7', bg: '#d6ecf5' }, { wall: '#f6c79a', bg: '#f1b88a', floor: '#e0b985' }],
 };
 export function buildEnv(scene: Scene, theme: EnvTheme, light: string, own: <T extends { dispose(): void }>(x: T) => T, variant = 0, room: Room = 'clinic') {
   const T = { ...THEME[theme], ...VARIANT[theme]![variant % 3]! };
@@ -90,6 +93,7 @@ export function buildEnv(scene: Scene, theme: EnvTheme, light: string, own: <T e
     scene.add(gm);
   } else {
     if (theme === 'hall') hallProps(scene, own);
+    else if (theme === 'savanna') savannaProps(scene, own, variant);
     else clinicProps(scene, own, room);
   }
 }
