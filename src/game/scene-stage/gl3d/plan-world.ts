@@ -3,6 +3,7 @@ import { numbersIn } from '../bind';
 import { glyphName } from '../kit/glyphs';
 import type { ResolvedScene } from '../spec';
 import { pieceOfLabel, type BoardData } from '../worlds/echecs/legal';
+import { francaisPlan } from '../worlds/francais/plan';
 import { tokenOf } from './geo';
 import { WORLD_TOKENS as WT } from './tokens';
 import { matchCols, type BayPlan } from './plan';
@@ -158,6 +159,7 @@ function careOf(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | null {
 
 export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | null {
   const world = scene.spec.archetype.split('.')[0]!;
+  if (world === 'francais') return francaisPlan(scene, locale);
   if (world !== 'echecs' && world !== 'medecine') return null; // 3D plans exist for the chess and medecine worlds besides the space bays
   const care = world === 'medecine' ? careOf(scene, locale) ?? groupsOf(scene, locale) : null;
   if (care) return care;

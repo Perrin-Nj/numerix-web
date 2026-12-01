@@ -1,9 +1,10 @@
 // Story-element vocabulary (rule "story-objects" of check-scene-spec). Every object a question's own text names must be listed in the spec's
 // `requires` and be drawable by its archetype (ARCHETYPE_META.can). A scene that cannot draw a named object does not cover that question.
 import { ECHECS_NOUN, ECHECS_VOCAB } from './worlds/echecs/objects';
-export type World = 'echecs' | 'medecine' | 'espace';
+export type World = 'echecs' | 'medecine' | 'espace' | 'francais';
 
 const V: Record<World, Record<string, RegExp>> = {
+  francais: {},
   echecs: {
     pawn: /\bpions?\b|\bpawns?\b/i,
     rook: /\btours?\b(?! de)|\brooks?\b/i,

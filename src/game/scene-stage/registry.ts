@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type { FxStyle } from './fx/Particles';
 import type { Locale, ResolvedScene } from './spec';
 import { ECHECS_META } from './worlds/echecs/meta';
+import { FRANCAIS_IDS, FRANCAIS_META } from './worlds/francais/meta';
 import { ESPACE_LOADERS, ESPACE_META } from './worlds/espace';
 import { MEDECINE_IDS, MEDECINE_META } from './worlds/medecine/meta';
 
@@ -17,7 +18,7 @@ export type ArchetypeMeta = {
   /** Story-shaped burst: paper stars for chess, little stars for space. */
   fx: FxStyle;
   sky: string;
-  world: 'echecs' | 'medecine' | 'espace';
+  world: 'echecs' | 'medecine' | 'espace' | 'francais';
   /** Story objects this archetype can draw (objects.ts ids): the gate fails a question that names an object outside this list. */
   can: readonly string[];
 };
@@ -27,8 +28,8 @@ export type ArchetypeMeta = {
  * (git tag archive/2d-scenes-v1.6.0, docs/archive/2D_SCENES.md): an id that is not here has no scene, the play screen shows the plain layout.
  */
 const LOADERS: Record<string, () => Promise<ArchetypeModule>> = { ...ESPACE_LOADERS };
-export const ARCHETYPE_META: Record<string, ArchetypeMeta> = { ...ESPACE_META, ...MEDECINE_META };
-for (const id of [...MEDECINE_IDS, 'echecs.board3d', 'echecs.bars3d', 'echecs.array3d', 'echecs.bay3d', 'echecs.rect3d']) {
+export const ARCHETYPE_META: Record<string, ArchetypeMeta> = { ...ESPACE_META, ...MEDECINE_META, ...FRANCAIS_META };
+for (const id of [...MEDECINE_IDS, ...FRANCAIS_IDS, 'echecs.board3d', 'echecs.bars3d', 'echecs.array3d', 'echecs.bay3d', 'echecs.rect3d']) {
   LOADERS[id] = () => import('./gl3d/Host');
   ARCHETYPE_META[id] ??= ECHECS_META;
 }

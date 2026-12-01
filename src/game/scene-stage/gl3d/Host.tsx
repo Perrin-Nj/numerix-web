@@ -44,10 +44,10 @@ function Canvas3D({ scene, plan, phase, onWeak }: ArchetypeProps & { plan: NonNu
     let h: Handle | null = null;
     let io: IntersectionObserver | null = null;
     const world = scene.spec.archetype.split('.')[0];
-    (world === 'echecs' ? import('./mount-echecs') : world === 'medecine' ? import('./mount-medecine') : import('./mount-espace'))
+    (world === 'echecs' ? import('./mount-echecs') : world === 'medecine' ? import('./mount-medecine') : world === 'francais' ? import('./mount-francais') : import('./mount-espace'))
       .then((m) => {
         if (dead) return;
-        h = m.mountScene(el, { reduced, room: roomOf(plan), variant: [...plan.kind].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 3, theme: world === 'echecs' ? 'hall' : world === 'medecine' ? 'clinic' : 'space', light: scene.spec.light.key, camera: scene.spec.camera, onWeak });
+        h = m.mountScene(el, { reduced, room: roomOf(plan), variant: [...plan.kind].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 3, theme: world === 'echecs' ? 'hall' : world === 'medecine' ? 'clinic' : world === 'francais' ? 'school' : 'space', light: scene.spec.light.key, camera: scene.spec.camera, onWeak });
         handle.current = h;
         h.show(latest.current.scene, latest.current.plan, latest.current.phase);
         io = new IntersectionObserver(([e]) => h?.setVisible(Boolean(e?.isIntersecting)), { threshold: 0.05 });

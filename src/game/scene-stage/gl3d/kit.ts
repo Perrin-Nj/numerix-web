@@ -6,6 +6,7 @@ import {
 import type { Ctx } from './engine';
 import { gantryGeo } from './geo';
 import { clinicProps, hallFloorTexture, hallProps, type Room } from './env-props';
+import { schoolProps } from '../worlds/francais/kit/school';
 
 export const ease = (x: number) => 1 - (1 - MathUtils.clamp(x, 0, 1)) ** 3;
 /** Overshoot pop-in, 0 to 1 (then settles). */
@@ -20,11 +21,12 @@ export const stag = (e: number, i: number, n: number, from = 0.15, to = 0.85, le
 
 export const PAL = { gold: '#ffd166', amber: '#ffb347', teal: '#4fd1c5', pink: '#ff8fb1', lime: '#b6e35a', cream: '#fff3d6', ink: '#2d2140', red: '#e8553d' } as const;
 
-export type EnvTheme = 'space' | 'hall' | 'clinic';
+export type EnvTheme = 'space' | 'hall' | 'clinic' | 'school';
 const THEME = {
   space: { bg: '#2a2342', wall: '#6a5584', floor: '#d9b58a', win: '#0f1636', hemi: ['#ffe9c7', '#6b4f7a'] as const },
   hall: { bg: '#7a5230', wall: '#e3b98a', floor: '#ecdcb4', win: '#c3e5f8', hemi: ['#fff6e0', '#a07850'] as const },
   clinic: { bg: '#dff5ee', wall: '#c8eee4', floor: '#f6ecd6', win: '#f3fffb', hemi: ['#ffffff', '#8fcfc0'] as const },
+  school: { bg: '#f3e2c4', wall: '#f6e3bd', floor: '#d9b58a', win: '#f3fffb', hemi: ['#fff8e8', '#b89a6a'] as const },
 };
 const LIGHT: Record<string, { c: string; p: [number, number, number] }> = {
   'warm-left': { c: '#ffd9a0', p: [-7, 9, 5] },
@@ -41,6 +43,7 @@ const LIGHT: Record<string, { c: string; p: [number, number, number] }> = {
 const VARIANT: Record<string, { wall: string; floor?: string; bg: string }[]> = {
   hall: [{ wall: '#e3b98a', bg: '#7a5230' }, { wall: '#d9a9a0', bg: '#6b3f3f' }, { wall: '#c9c08a', bg: '#5d5a2e' }],
   clinic: [{ wall: '#c8eee4', bg: '#dff5ee' }, { wall: '#f6d9e6', bg: '#fbe9f1' }, { wall: '#dcd7f5', bg: '#ece9fb' }],
+  school: [{ wall: '#f6e3bd', bg: '#f3e2c4' }, { wall: '#dcecd0', bg: '#e8f2dc' }, { wall: '#f7d9c9', bg: '#f9e6da' }],
   space: [{ wall: '#6a5584', bg: '#2a2342' }, { wall: '#4f6a8a', bg: '#1f2d45' }, { wall: '#7a5a74', bg: '#35243a' }],
 };
 export function buildEnv(scene: Scene, theme: EnvTheme, light: string, own: <T extends { dispose(): void }>(x: T) => T, variant = 0, room: Room = 'clinic') {
@@ -90,6 +93,7 @@ export function buildEnv(scene: Scene, theme: EnvTheme, light: string, own: <T e
     scene.add(gm);
   } else {
     if (theme === 'hall') hallProps(scene, own);
+    else if (theme === 'school') schoolProps(scene, own);
     else clinicProps(scene, own, room);
   }
 }
