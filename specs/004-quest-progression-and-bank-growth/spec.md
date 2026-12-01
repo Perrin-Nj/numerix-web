@@ -26,7 +26,7 @@ Today a quest is one curriculum skill, `ord` is display order only, nothing unlo
 ## User stories
 
 ### US1 - A clear track per grade (P1)
-As a child I see 4 quests for my grade in a line. Quest 1 is open, the others are locked with a short reason. When I finish a quest the next one opens with a small celebration. **Test**: new child in grade 2 sees q1 open and q2 to q4 locked; finishing q1 with >= 4 of 5 opens q2.
+As a child I see 4 quests for my grade in a line. Quest 1 is open, the others are locked with a short reason. When I finish a quest the next one opens with a small celebration. **Test**: new child in grade 2 sees q1 open and q2 to q4 locked; finishing q1 with >= 3 of 5 opens q2.
 
 ### US2 - Harder step by step (P1)
 As a child each quest feels a little harder than the one before, and a new grade starts gentler than the end of the last one. **Test**: served difficulty per quest stays inside its band over 1000 simulated chapters.
@@ -44,7 +44,7 @@ The track turns on per world by a platform setting and turns off without data lo
 
 - **FR-001 Track fields**: a quest record gains `grade` (1..4, single), `band` `[lo,hi]` (difficulty 1..5) and optional `requires` (quest id, default: previous `ord` of the same world and grade). Config-first: stored in `seed/quests.json`.
 - **FR-002 Order**: per (world, grade) the quests have contiguous `ord` 1..4, shown in that order on the journey.
-- **FR-003 Unlock rule**: quest N+1 opens when quest N has one completed chapter (5 questions) with >= `min_correct` first-try correct (default 4 of 5). Parameters live in platform setting `quest_track` (`worlds`, `min_correct`, `placement_mastery`, `bands`). Replays serve unseen questions first.
+- **FR-003 Unlock rule**: quest N+1 opens when quest N has one completed chapter (5 questions) with >= `min_correct` first-try correct (default 3 of 5). Parameters live in platform setting `quest_track` (`worlds`, `min_correct`, `placement_mastery`, `bands`). Replays serve unseen questions first.
 - **FR-004 Placement**: on first entry to a grade, quests whose band top is <= the child's target difficulty `1+round(4*mastery)` (mastery from BKT, else the grade prior) open as "done by level"; the first quest above that is current. q4 of the child's own grade is never skipped without a completed chapter or mastery >= `placement_mastery` (default 0.7).
 - **FR-005 Bands** (lo-hi): g1 1-2, 2-3, 3-4, 4-5; g2 1-3, 2-3, 3-4, 4-5; g3 2-3, 2-4, 3-4, 4-5; g4 2-4, 3-4, 3-5, 4-5. Inside a grade lo and hi never decrease and the band mean strictly rises. Grade start means are 1.5, 2.0, 2.5, 3.0: each is above the previous start and below the previous end (4.5).
 - **FR-006 Planner**: a session on a quest serves only questions with `quest == id`, `grade == quest.grade` and difficulty inside the band. Target `1+round(4*mastery)` clamped to the band; unseen first; when all are seen re-serve the oldest inside the band; never outside the band (a short chapter beats a wrong-level one).
@@ -70,9 +70,9 @@ The track turns on per world by a platform setting and turns off without data lo
 
 Rewriting frozen live scenes; curriculum skill graph changes; the other 20 worlds (flag off, today's rules); adaptive step sizes beyond the bands.
 
-## Open questions for the owner
+## Decisions (owner, delegated)
 
-1. Next quest opens at 4 of 5 (default), or 3 of 5 for grades 1 and 2?
-2. May a strong child jump ahead by mastery (placement), or always start at q1 of the grade?
-3. Is the track of grade g+1 opened by the child's saved grade only, or also by finishing q4 of g?
-4. Target 80 per world, or stretch to 96 where reviews allow?
+1. The next quest opens when the previous quest has one completed chapter with at least 3 of 5 first-try correct (`min_correct = 3`, set in `quest_track`).
+2. Placement is on: strong children skip ahead by mastery. Skipped quests show "done by level" and stay replayable.
+3. The track of grade g+1 opens by the child's saved grade only. A parent or admin can change the grade.
+4. Target is 80 approved per world (stretch to 96 later). 50 is the hard floor for enabling a world.

@@ -32,7 +32,7 @@ Make each grade a four-quest track with rising difficulty bands, unlock quest by
 `seed/quests.json` quest record adds: `"grade": 2, "band": [1,3], "requires": "espace.decompte"` (requires optional). Existing multi-grade quests split into one record per grade (same skill allowed). Platform setting `quest_track`:
 
 ```json
-{"worlds": [], "min_correct": 4, "placement_mastery": 0.7,
+{"worlds": [], "min_correct": 3, "placement_mastery": 0.7,
  "bands": {"1": [[1,2],[2,3],[3,4],[4,5]], "2": [[1,3],[2,3],[3,4],[4,5]],
            "3": [[2,3],[2,4],[3,4],[4,5]], "4": [[2,4],[3,4],[3,5],[4,5]]}}
 ```
@@ -41,7 +41,7 @@ Seed bands are authoritative; the setting `bands` is the default the admin edito
 
 ### D2 Unlock and placement (API, `GetJourney`)
 
-For a child in a flagged world: nodes = quests of the child's grade ordered by `ord`, then earlier grades collapsed (replay). State per quest: `mastered` (done: chapter >= `min_correct`), `in_progress`, `available` (previous done or placed), `locked` with `locked_reason = previous_quest`. Placement (first visit to the grade, stored as derived value from mastery, recomputed each call): quests with `band_hi <= 1+round(4*mastery)` and not q4 count as `done_by_level`. Completion query reads completed sessions with `data.quest_id` and first-try correct count. `StartSession(quest_id)` refuses a locked quest with 422 `previous_quest`.
+For a child in a flagged world: nodes = quests of the child's grade ordered by `ord`, then earlier grades collapsed (replay). State per quest: `mastered` (done: chapter >= `min_correct` (3)), `in_progress`, `available` (previous done or placed), `locked` with `locked_reason = previous_quest`. Placement (first visit to the grade, stored as derived value from mastery, recomputed each call): quests with `band_hi <= 1+round(4*mastery)` and not q4 count as `done_by_level`. Completion query reads completed sessions with `data.quest_id` and first-try correct count. `StartSession(quest_id)` refuses a locked quest with 422 `previous_quest`.
 
 ### D3 Picker (API)
 
