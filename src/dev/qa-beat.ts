@@ -3,9 +3,8 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import type { MediaRef, Question } from '@/data/api/types';
 import { entryOf } from '@/game/scene-stage/delivery';
+import { ARCHETYPE_IDS } from '@/game/scene-stage/registry';
 import { routeQuestion, type RawQuestion } from '@/game/scene-stage/route';
-import { PILOT_SCENES } from '@/game/scene-stage/fixtures/pilot';
-import { espaceClockDocked } from '@/game/scene-stage/fixtures/espace-clock';
 import type { SceneSpec } from '@/game/scene-stage';
 
 /**
@@ -123,8 +122,8 @@ const ref = (a: Asset): MediaRef => ({ id: a.id, alt: a.alt, width: a.w, height:
 /** The scene spec the API will send with the question: the routed one (same source as the scene gate), or null when routing refuses. */
 export function sceneSpecFor(world: string, seed: unknown): SceneSpec | null {
   const raw = seed as RawQuestion;
-  const r = [...PILOT_SCENES, espaceClockDocked].find((p) => p.id === raw.id) ?? routeQuestion(world as 'echecs' | 'medecine' | 'espace', raw);
-  return 'spec' in r ? r.spec : null;
+  const r = routeQuestion(world as 'echecs' | 'medecine' | 'espace', raw);
+  return 'spec' in r && ARCHETYPE_IDS.includes(r.spec.archetype) ? r.spec : null; // only a real 3D archetype is a scene
 }
 
 export function qaBeat(id: string): QaBeat | null {

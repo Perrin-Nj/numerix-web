@@ -6,8 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { entryOf, mergeReveal, type SceneEntry } from './delivery';
-import { espaceClockDocked } from './fixtures/espace-clock';
-import { PILOT_SCENES } from './fixtures/pilot';
+import { ARCHETYPE_IDS } from './registry';
 import { hasProvenance, resolveScene } from './bind';
 import type { World } from './objects';
 import { routeQuestion, type RawQuestion } from './route';
@@ -41,7 +40,7 @@ function routed(): { id: string; r: ReturnType<typeof routeQuestion> }[] {
   const rows: { id: string; r: ReturnType<typeof routeQuestion> }[] = [];
   for (const w of WORLDS) {
     const qs = (JSON.parse(fs.readFileSync(file(w)!, 'utf8')) as { questions: RawQuestion[] }).questions;
-    for (const q of qs) rows.push({ id: q.id, r: [...PILOT_SCENES, espaceClockDocked].find((p) => p.id === q.id) ?? routeQuestion(w, q) });
+    for (const q of qs) rows.push({ id: q.id, r: routeQuestion(w, q) });
   }
   return rows.sort((a, b) => (a.id < b.id ? -1 : 1));
 }
@@ -52,7 +51,7 @@ describe.skipIf(!have || !process.env.SCENE_SPECS_OUT)('export scene specs', () 
     let skipped = 0;
     const bad: string[] = [];
     for (const { id, r } of routed()) {
-      if ('skip' in r || checkScene(r).length) { skipped++; continue; }
+      if ('skip' in r || !ARCHETYPE_IDS.includes(r.spec.archetype) || checkScene(r).length) { skipped++; continue; } // only a real 3D archetype is a scene
       const e = entryOf(r.spec);
       bad.push(...spoilers(id, e, r));
       lines.push(`${JSON.stringify(id)}:${JSON.stringify(e)}`);

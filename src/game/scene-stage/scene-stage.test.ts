@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { groupCount, resolveScene, SceneBindError } from './bind';
 import { altNumbersAreBound, describeScene } from './describe';
-import { PILOT_SCENES, echecsCases004, espaceHorloge001, medecineDoses001 } from './fixtures/pilot';
+import { SAMPLE_SCENES, echecsCases004, espaceHorloge001, medecineDoses001 } from './bind-samples';
 import { ARCHETYPE_IDS } from './registry';
 import { validateSpec, type SceneSpec } from './spec';
 
@@ -73,7 +73,7 @@ describe('scene binding (counts come from the question, never typed)', () => {
 });
 
 describe('pilot specs', () => {
-  it.each(PILOT_SCENES)('$id is a valid spec with bound alt text in both languages', (p) => {
+  it.each(SAMPLE_SCENES)('$id is a valid spec with bound alt text in both languages', (p) => {
     expect(validateSpec(p.spec, ARCHETYPE_IDS)).toEqual([]);
     for (const lang of ['fr', 'en'] as const) {
       const r = resolveScene(p.spec, p[lang], { reveal: true });
@@ -83,7 +83,7 @@ describe('pilot specs', () => {
   });
 
   it('every question has its own signature', () => {
-    const sigs = PILOT_SCENES.map((p) => resolveScene(p.spec, p.fr).signature);
+    const sigs = SAMPLE_SCENES.map((p) => resolveScene(p.spec, p.fr).signature);
     expect(new Set(sigs).size).toBe(sigs.length);
   });
 

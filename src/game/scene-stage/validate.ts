@@ -1,7 +1,7 @@
 // Content validators for scenes (FR-004, FR-005, FR-050). Pure, node runnable: scripts/check-scene-spec.mjs bundles this file.
 import { hasProvenance, resolveScene, SceneBindError } from './bind';
 import { altNumbersAreBound } from './describe';
-import type { PilotScene } from './fixtures/pilot';
+import type { PilotScene } from './routed';
 import { namedObjects, type World } from './objects';
 import { ARCHETYPE_IDS, ARCHETYPE_META } from './registry';
 import { validateSpec, type SceneSource } from './spec';

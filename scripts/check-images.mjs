@@ -8,7 +8,7 @@ const BASE = (process.argv[2] ?? process.env.BASE_URL ?? 'http://localhost:3000'
 import { readFileSync, existsSync } from 'node:fs';
 const bad = [];
 // every bundled object photo a world can count must exist in public/objects (a missing slug is a 404 in a chapter)
-const src = readFileSync(new URL('../src/game/scene-picture/ScenePicture.tsx', import.meta.url), 'utf8');
+const src = readFileSync(new URL('../src/game/consequence/items.ts', import.meta.url), 'utf8');
 for (const slug of new Set([...src.matchAll(/\['([a-z-]+)', '([a-z-]+)'\]/g)].flatMap((m) => [m[1], m[2]]))) {
   if (!existsSync(new URL(`../public/objects/${slug}-256.webp`, import.meta.url))) bad.push(`public/objects/${slug}-256.webp is missing`);
 }

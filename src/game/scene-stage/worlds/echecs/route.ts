@@ -2,7 +2,7 @@
 // order-cards, combo) with every number BOUND (visual pointers, calc or the text, only where French and English agree on the index).
 // A question no rule fits returns null: the shared router (route.ts) then uses its generic archetypes, and never a stand-in glyph.
 import { numbersIn } from '../../bind';
-import type { PilotScene } from '../../fixtures/pilot';
+import type { PilotScene } from '../../routed';
 import { namedObjects, nounAlt } from '../../objects';
 import type { BindSource, SceneSpec } from '../../spec';
 import { CAMERAS } from '../../spec';

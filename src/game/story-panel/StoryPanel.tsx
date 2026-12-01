@@ -4,7 +4,8 @@ import { cn } from '@/shared/cn';
 import { Icon } from '@/ui/icon';
 
 export type StoryPanelProps = {
-  illustration: ReactNode;
+  /** The picture of the question (a 3D scene or its own diagram). Absent: no picture at all, the story, question and answers take the whole screen. */
+  illustration?: ReactNode;
   narration: ReactNode;
   question?: ReactNode;
   choices?: ReactNode;
@@ -129,13 +130,14 @@ export function StoryPanel({
         // items-start: when the text grows the stage must not slide (centering would move everything)
         'split:grid split:h-auto split:min-h-svh split:grid-cols-2 split:grid-rows-1 split:items-start split:gap-10 split:pt-[calc(4rem+env(safe-area-inset-top))]',
         'short:h-svh short:min-h-0 short:items-stretch short:gap-5 short:px-3 short:pt-0',
+        !illustration && 'split:mx-auto split:max-w-2xl split:grid-cols-1 short:grid-cols-1',
         // the phone sheet is fixed: keep its room under the content
         sheet && 'pb-[calc(var(--nx-sheet-h,0px)+0.75rem)] split:pb-0',
         className,
       )}
     >
-      <div className="px-3 pt-[calc(3.5rem+env(safe-area-inset-top))] split:px-0 split:pt-0 short:flex short:items-center short:pt-[calc(3.5rem+env(safe-area-inset-top))]">
-        <div
+      <div className={cn('px-3 pt-[calc(3.5rem+env(safe-area-inset-top))] split:px-0 split:pt-0 short:flex short:items-center short:pt-[calc(3.5rem+env(safe-area-inset-top))]', !illustration && 'split:hidden short:hidden')}>
+        {illustration && <div
           data-stage-slot=""
           className={cn(
             'h-[clamp(5rem,min(var(--stage-pref),var(--stage-max,100svh)),28rem)] w-full',
@@ -146,7 +148,7 @@ export function StoryPanel({
           )}
         >
           {illustration}
-        </div>
+        </div>}
       </div>
       <div
         ref={bodyRef}

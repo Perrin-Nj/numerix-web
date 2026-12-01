@@ -1,9 +1,6 @@
-// Pilot scenes (T055). Local typed fixtures until the API serves `question.scene` (see specs/001-three-worlds-premium/contract-delta.md).
-// The `source` blocks are copied from the seed questions; the specs hold NO hand-typed counts or times: every number is bound.
-// Each spec carries a `brief` block: keywords that must occur in the approved scene brief line of its question (scripts/check-scene-brief.mjs).
-import type { SceneSource, SceneSpec } from '../spec';
+// Binding test data only (never imported by the app): three question specs with their text, used to test bind, describe, delivery and the content gate.
 
-export type PilotScene = { id: string; world: 'echecs' | 'medecine' | 'espace'; grade: number; spec: SceneSpec; fr: SceneSource; en: SceneSource };
+import type { PilotScene } from './routed';
 
 const cells = (xs: number[]) => xs.map((x) => ({ x, y: 1 }));
 
@@ -14,7 +11,7 @@ export const echecsCases004: PilotScene = {
   grade: 1,
   spec: {
     v: 1,
-    archetype: 'echecs.board-row',
+    archetype: 'echecs.bay3d',
     setting: 'club-room-snow-window',
     subjects: ['board', 'pawn'],
     requires: ['board', 'pawn'],
@@ -60,7 +57,7 @@ export const medecineDoses001: PilotScene = {
   grade: 2,
   spec: {
     v: 1,
-    archetype: 'medecine.dose-vial',
+    archetype: 'espace.bay3d',
     setting: 'clinic-corner-doses',
     subjects: ['puppy', 'dropper', 'drops', 'vial'],
     requires: ['dog', 'drop'],
@@ -112,7 +109,7 @@ export const espaceHorloge001: PilotScene = {
   grade: 2,
   spec: {
     v: 1,
-    archetype: 'espace.control-clock',
+    archetype: 'espace.bay3d',
     setting: 'mission-control-window-rocket',
     subjects: ['clock', 'rocket', 'drone'],
     requires: ['clock'],
@@ -150,6 +147,5 @@ export const espaceHorloge001: PilotScene = {
   },
 };
 
-export const PILOT_SCENES: PilotScene[] = [espaceHorloge001, echecsCases004, medecineDoses001];
+export const SAMPLE_SCENES: PilotScene[] = [espaceHorloge001, echecsCases004, medecineDoses001];
 
-export const SCENES_BY_ID: Record<string, PilotScene> = Object.fromEntries(PILOT_SCENES.map((p) => [p.id, p]));

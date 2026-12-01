@@ -5,7 +5,7 @@ import { SceneBindError } from './bind';
 
 /**
  * A scene that fails (chunk load, bad binding, render error) falls back to the calm picture the caller passes
- * (QuestionVisual or ScenePicture). The error is reported, never swallowed; in production only logged so a child sees no alert.
+ * (the question's own diagram, or nothing). The error is reported, never swallowed; in production only logged so a child sees no alert.
  */
 export class SceneErrorBoundary extends Component<{ fallback: ReactNode; children: ReactNode; onError?: (e: unknown) => void }, { failed: boolean }> {
   state = { failed: false };

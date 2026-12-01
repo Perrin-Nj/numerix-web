@@ -35,7 +35,6 @@ import { loadVariantHistory, mergeHistory } from '@/game/consequence';
 import { MethodVisual } from '@/game/method-visual';
 import { PreviousReveal } from '@/game/previous-reveal';
 import { RetryMoment } from '@/game/retry-moment';
-import { ScenePicture } from '@/game/scene-picture';
 import { sceneStageFor } from './sceneStageFor';
 import { stageInputs, stageKind } from './stageChoice';
 import { useCoach } from '@/platform/coach/useCoach';
@@ -108,6 +107,7 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
     sessionRef.current = s.session as { variant_history?: string[] | null } | null;
   });
   const [attempt, setAttempt] = useState(0);
+  const [lostScene, setLostScene] = useState<string | null>(null);
   const [pauseOpen, setPauseOpen] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
   const pick = usePickLine();
@@ -450,7 +450,7 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
   const latest = askedHint && askedHint.at >= coach.at ? askedHint.text : coach.hint;
   const hasCoachMessage = Boolean(latest);
   const q = s.beat?.question;
-  const { nums, sceneMedia, sprite, showCounting, compact } = stageInputs(q);
+  const { compact } = stageInputs(q);
   const questionText = q?.prompt ?? q?.math_text ?? '';
   const denReady = s.denouementStatus === 'ready' || s.denouementStatus === 'fallback';
   const outcomeStage = s.phase === 'outcome' && !!s.outcome;
@@ -473,9 +473,10 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
   const coachText = latest ?? (showQuestion ? mascotLine : null);
 
   // Illustrated 3D scene (only questions that carry `scene`); null keeps the stage below unchanged
-  const sceneStage = sceneStageFor(q, outcomeStage ? (s.outcome === 'correct' ? 'ok' : 'ko') : 'question', s.correctAnswer, q?.visual ? <QuestionVisual visual={q.visual} /> : null, false, undefined, s.sceneReveal);
+  // A scene that cannot draw (no WebGL, weak device, chunk error) tells us once: this beat then shows the plain layout
+  const sceneStage = lostScene === s.beat?.id ? null : sceneStageFor(q, outcomeStage ? (s.outcome === 'correct' ? 'ok' : 'ko') : 'question', s.correctAnswer, q?.visual ? <QuestionVisual visual={q.visual} /> : null, false, undefined, s.sceneReveal, () => setLostScene(s.beat?.id ?? null));
 
-  const kind = stageKind({ hasScene: Boolean(sceneStage), hasBeat: Boolean(s.beat), outcomeStage, showHow, hasMethodVisual: Boolean(s.methodVisual), hasVisual: Boolean(q?.visual), showCounting });
+  const kind = stageKind({ hasScene: Boolean(sceneStage), hasBeat: Boolean(s.beat), outcomeStage, showHow, hasMethodVisual: Boolean(s.methodVisual), hasVisual: Boolean(q?.visual) });
 
   if (s.phase === 'error') {
     const code = s.error?.code ?? 'unknown';
@@ -515,9 +516,9 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
         mediumStage={Boolean(q?.kind)}
         visualStage={Boolean(q?.visual)}
         illustration={
+          kind === 'none' ? undefined : (
           <IllustrationFrame
             world={world}
-            media={sceneMedia}
             fill
             mood={mood}
             alt={t('illustration')}
@@ -536,11 +537,10 @@ export function StoryScreen({ sessionId }: { sessionId: string }) {
                 </div>
               ) : kind === 'visual' && q?.visual ? (
                 <QuestionVisual visual={q.visual} context={q.story ?? undefined} />
-              ) : kind === 'counting' && s.beat ? (
-                <ScenePicture world={world} skillId={s.beat.skill_id} numbers={nums} mathText={q?.math_text} sprite={sprite} />
               ) : undefined
             }
           />
+          )
         }
         narration={
           <>
