@@ -5,7 +5,7 @@ import {
 } from 'three';
 import type { Ctx } from './engine';
 import { gantryGeo } from './geo';
-import { clinicProps, hallFloorTexture, hallProps } from './env-props';
+import { clinicProps, hallFloorTexture, hallProps, type Room } from './env-props';
 
 export const ease = (x: number) => 1 - (1 - MathUtils.clamp(x, 0, 1)) ** 3;
 /** Overshoot pop-in, 0 to 1 (then settles). */
@@ -43,7 +43,7 @@ const VARIANT: Record<string, { wall: string; floor?: string; bg: string }[]> = 
   clinic: [{ wall: '#c8eee4', bg: '#dff5ee' }, { wall: '#f6d9e6', bg: '#fbe9f1' }, { wall: '#dcd7f5', bg: '#ece9fb' }],
   space: [{ wall: '#6a5584', bg: '#2a2342' }, { wall: '#4f6a8a', bg: '#1f2d45' }, { wall: '#7a5a74', bg: '#35243a' }],
 };
-export function buildEnv(scene: Scene, theme: EnvTheme, light: string, own: <T extends { dispose(): void }>(x: T) => T, variant = 0) {
+export function buildEnv(scene: Scene, theme: EnvTheme, light: string, own: <T extends { dispose(): void }>(x: T) => T, variant = 0, room: Room = 'clinic') {
   const T = { ...THEME[theme], ...VARIANT[theme]![variant % 3]! };
   const L = LIGHT[light] ?? LIGHT['cool-top']!;
   scene.background = new Color(T.bg);
@@ -90,7 +90,7 @@ export function buildEnv(scene: Scene, theme: EnvTheme, light: string, own: <T e
     scene.add(gm);
   } else {
     if (theme === 'hall') hallProps(scene, own);
-    else clinicProps(scene, own);
+    else clinicProps(scene, own, room);
   }
 }
 

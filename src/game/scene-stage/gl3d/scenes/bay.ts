@@ -63,6 +63,7 @@ export function tanks(c: Ctx, p: P<'tanks'>) {
   });
 }
 
+const pairText = (t: string) => (/^\p{L}/u.test(t) ? t : `= ${t}`); // a partner text ("reste 5") stands as written, a number follows an equals sign
 /** Cards with long texts (times, sums, rooms, descriptions): one row per card on a board that leans toward the camera (equal depth, one x per column): the object at the left, its text on a plate, the partner text further right; the reveal slides the rows into rank order. */
 function tagsList(c: Ctx, p: P<'tags'>) {
   const n = p.labels.length;
@@ -74,7 +75,7 @@ function tagsList(c: Ctx, p: P<'tags'>) {
   const asp = c.aspect ?? 1.7;
   const ps = (c.h ?? 300) > 400 ? 0.95 : 1.25; // a tall stage makes every plate big: the list plates stay smaller
   const tiny = (c.h ?? 300) < 230 && !p.pair; // a very short stage: one-line plates
-  const wrapN = tiny ? 34 : asp < 1.3 ? 16 : narrow ? 22 : 26;
+  const wrapN = tiny ? 34 : asp < 1.3 ? 20 : narrow ? 24 : 28;
   const gap = 3.0 + 0.9 * (Math.max(...[...p.labels, ...(p.pair ?? [])].map((t) => Math.ceil(t.length / wrapN)), 1) - 1);
   let rk = 1; // the engine stretches the rows when its plates are taller than the row pitch at this zoom, the columns when they are wider
   let sk = 1;
@@ -83,14 +84,15 @@ function tagsList(c: Ctx, p: P<'tags'>) {
   g.rotation.x = -0.555;
   g.position.set(0, (n * gap) / 2 + 0.6, 0);
   c.root.add(g);
-  const board = new Mesh(c.own(new BoxGeometry(17 * xf, n * gap + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: p.plain ? 0.96 : 0.55, roughness: 0.9 }));
+  const board = new Mesh(c.own(new BoxGeometry(17 * xf, n * gap + 0.8, 0.4)), p.med ? colour(c, '#fff3d6', { opacity: 0.94, roughness: 0.9, emissive: 0.3 }) : colour(c, '#fff8e6', { opacity: p.plain ? 0.96 : 0.55, roughness: 0.9 }));
   board.position.set(0, 0, -0.6);
   g.add(board);
   const sp = sparkles(c);
   const rows = p.labels.map((t, i) => {
     // "4 groupes de 5": the row's object is its groups, drawn as that many small stacks
     const gm = /^(\d+) groupes? de (\d+)/i.exec(t);
-    const m: Object3D = gm ? new Group() : new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(1.7, 1.7, 1.7)) : geo, sol);
+    const cnt = p.counts?.[i];
+    const m: Object3D = gm || cnt ? new Group() : new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(1.7, 1.7, 1.7)) : p.icons?.[i] ? c.own(tokenGeo(p.icons[i]!).scale(2.2, 2.2, 2.2)) : geo, sol);
     if (gm) {
       const ng = Math.min(Number(gm[1]), 5);
       for (let k = 0; k < ng; k++) {
@@ -99,10 +101,21 @@ function tagsList(c: Ctx, p: P<'tags'>) {
         m.add(b);
       }
     }
+    if (cnt) {
+      const cg = c.own(tokenGeo(p.ctoken ?? 'cell'));
+      const spc = Math.min(0.78, 5.6 / cnt);
+      for (let k = 0; k < cnt; k++) {
+        const it = new Mesh(cg, sol);
+        it.position.set(k * spc, 0, 0);
+        it.scale.setScalar(Math.min(1.25, spc * 1.55));
+        it.castShadow = true;
+        m.add(it);
+      }
+    }
     m.castShadow = true;
     g.add(m);
     const lab = plate(c, t, p.win === i ? 'win' : 'q', 0, 0, 0.6, ps, wrapN);
-    const par = p.pair?.[i] ? plate(c, `= ${p.pair[i]}`, 'win', 0, 0, 0.6, ps, wrapN) : null;
+    const par = p.pair?.[i] ? plate(c, pairText(p.pair[i]!), 'win', 0, 0, 0.6, ps, wrapN) : null;
     const rk2 = p.rank && !p.pair?.[i] ? plate(c, `${p.rank[i]! + 1}`, 'win', 0, 0, 0.6, ps) : null;
     g.add(lab);
     if (par) g.add(par);
@@ -130,9 +143,9 @@ function tagsList(c: Ctx, p: P<'tags'>) {
   c.tick((a) => {
     rows.forEach((r, i) => {
       const y = yOf(i) + (yOf(r.to) - yOf(i)) * ease(a.e * 1.6);
-      r.m.position.set(-7.0 * xf * sk, y - 0.5, 0.2);
+      r.m.position.set((p.counts ? -1.2 : -7.0) * xf * sk, y - 0.5, 0.2);
       r.m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.1 - i * 0.15) / 0.5), 0.001));
-      r.lab.position.set(-1.6 * xf * sk, y, 0.6);
+      r.lab.position.set((p.counts ? -4.4 : p.icons ? 0.9 : -1.6) * xf * sk, y, 0.6);
       if (r.par) {
         r.par.position.set(5.0 * xf * sk, y, 0.6);
         fit(r.par, ease(a.e * 2 - 0.5 - i * 0.12));
@@ -170,7 +183,7 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
   g.position.set(0, (n * rowH) / 2 + 0.6, 0);
   c.root.add(g);
   const COL = ['#ff8a5c', '#4fd1c5', '#a58bff', '#ffd166', '#6bbf4a', '#ff8fb1'];
-  const board = new Mesh(c.own(new BoxGeometry(narrow ? 11.5 : 17.5, n * rowH + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: p.plain ? 0.96 : 0.55, roughness: 0.9 }));
+  const board = new Mesh(c.own(new BoxGeometry(narrow ? (p.icons ? 12.6 : 11.5) : 17.5, n * rowH + 0.8, 0.4)), p.med ? colour(c, '#fff3d6', { opacity: 0.94, roughness: 0.9, emissive: 0.3 }) : colour(c, '#fff8e6', { opacity: p.plain ? 0.96 : 0.55, roughness: 0.9 }));
   board.position.set(0, 0, -0.6);
   g.add(board);
   const geo = c.own(tokenGeo(p.token).scale(1.6, 1.6, 1.6));
@@ -178,9 +191,10 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
   const sp = sparkles(c);
   const toks: Mesh[] = [];
   const left = p.labels.map((t, i) => {
-    const m = new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(1.6, 1.6, 1.6)) : geo, sol);
-    m.position.set(LX() - 3.6, yOf(i) - 0.5, 0.2);
-    m.visible = !narrow;
+    const is = narrow ? 1.3 : 1.9;
+    const m = new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(1.6, 1.6, 1.6)) : p.icons?.[i] ? c.own(tokenGeo(p.icons[i]!).scale(is, is, is)) : geo, sol);
+    m.position.set(LX() - (narrow && p.icons ? 2.5 : 3.6), yOf(i) - 0.5, 0.2);
+    m.visible = !narrow || Boolean(p.icons);
     toks.push(m);
     g.add(m);
     const pl = plate(c, t, 'q', LX(), yOf(i), 0.6, 1.25, narrow ? 11 : 14);
@@ -209,7 +223,7 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
       sk *= k;
       left.forEach((pl) => (pl.position.x = LX()));
       rightP.forEach((pl) => (pl.position.x = RX()));
-      toks.forEach((m) => (m.position.x = LX() - 3.6));
+      toks.forEach((m) => (m.position.x = LX() - (narrow ? 2.5 : 3.6)));
       board.scale.x = sk;
     },
   };
@@ -312,11 +326,23 @@ export function tags(c: Ctx, p: P<'tags'>) {
   const n = p.labels.length;
   const gap = Math.min(4.6, 12 / n);
   const x = (i: number) => (i - (n - 1) / 2) * gap;
-  const top = rockety ? (n > 3 ? 5.8 : 7.6) : 3.4; // the digit sits just above its own object
+  const top = rockety ? (n > 3 ? 5.8 : 7.6) : p.counts ? 2.4 + Math.ceil(Math.max(...p.counts) / 3) * 0.55 : 3.4; // the digit sits just above its own object
   const sp = sparkles(c);
   const items = p.labels.map((t, i) => {
     const g = new Group();
-    const r = new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(3.2, 3.2, 3.2)) : geo, sol);
+    const cnt = p.counts?.[i];
+    const r: Object3D = cnt ? new Group() : new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(3.2, 3.2, 3.2)) : p.icons?.[i] ? c.own(tokenGeo(p.icons[i]!).scale(3.2, 3.2, 3.2)) : geo, sol);
+    if (cnt) {
+      // a card that stands for a number of things (the visits of a day): that many objects in a tidy block of three columns
+      const cg = c.own(tokenGeo(p.ctoken ?? 'cell'));
+      for (let k = 0; k < cnt; k++) {
+        const it = new Mesh(cg, sol);
+        it.position.set(((k % 3) - 1) * 1.25, 0, -Math.floor(k / 3) * 1.15 + 0.6);
+        it.scale.setScalar(1.35);
+        it.castShadow = true;
+        r.add(it);
+      }
+    }
     r.castShadow = true;
     const f = new Mesh(flameGeo, flameMat);
     f.position.y = -0.5;
@@ -325,13 +351,13 @@ export function tags(c: Ctx, p: P<'tags'>) {
     if (rockety) g.add(f);
     c.root.add(g);
     const to = p.rank ? x(p.rank[i]!) : x(i);
-    const extra = p.pair?.[i] ? plate(c, `= ${p.pair[i]}`, 'win', x(i), 1.2, 2.4, 0.9) : p.rank ? plate(c, `${p.rank[i]! + 1}`, 'win', x(i), 1.2, 2.4, 0.7) : null;
+    const extra = p.pair?.[i] ? plate(c, pairText(p.pair[i]!), 'win', x(i), 1.2, 2.4, 0.9) : p.rank ? plate(c, `${p.rank[i]! + 1}`, 'win', x(i), 1.2, 2.4, 0.7) : null;
     const line = p.pair?.[i] ? new Mesh(c.own(new BoxGeometry(0.06, 0.06, 1)), colour(c, PAL.gold, { emissive: 0.6 })) : null;
     if (line) {
       line.position.set(x(i), 0.6, 1.5);
       c.root.add(line);
     }
-    return { g, f, to, extra, line, tag: plate(c, t, p.win === i ? 'win' : 'q', x(i), top + (n > 3 && p.labels.some((l) => l.length > 8) ? (Math.min(i, n - 1 - i) % 2) * 1.8 : 0), 0.6, 1.7), lit: p.win === i };
+    return { g, f, to, extra, line, tag: plate(c, t, p.win === i ? 'win' : 'q', x(i), top + (n > 3 && p.labels.some((l) => l.length > 8) ? (Math.min(i, n - 1 - i) % 2) * 1.8 : 0), 0.6, n > 3 ? 1.25 : 1.7), lit: p.win === i };
   });
   if (p.win !== null) {
     const l = new PointLight('#ffe29a', 30, 9);

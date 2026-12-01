@@ -65,21 +65,21 @@ export function gauge(c: Ctx, p: Extract<BayPlan, { kind: 'gauge' }>) {
 export function vial(c: Ctx, p: Extract<BayPlan, { kind: 'vial' }>) {
   const mk = tankKit(c);
   const t = mk('#4aa8ff');
-  t.g.position.x = 1.6;
+  t.g.position.x = 2.4;
   const sp = sparkles(c);
   let pet: Mesh | null = null;
   if (p.pet) {
     pet = new Mesh(c.own(tokenGeo(p.pet).scale(2.6, 2.6, 2.6)), solid(c));
     pet.castShadow = true;
-    pet.position.set(-3.2, 0, 1.2);
+    pet.position.set(-2.6, 0, 1.2);
     c.root.add(pet);
   }
-  plate(c, `${p.given}`, 'q', -0.6, 2.2, 0.9, 1);
-  plate(c, `${p.total}`, 'n', 4.2, 5.0, 0.9, 1);
-  const tag = p.left !== null ? plate(c, `${p.left}`, 'win', 4.2, 3.2, 0.9, 1.3) : null;
+  plate(c, `${p.given}`, 'q', 0.4, 2.0, 0.9, 1);
+  plate(c, `${p.total}`, 'n', 2.4, 5.2, 0.9, 1);
+  const tag = p.left !== null ? plate(c, `${p.left}`, 'win', 4.6, 3.4, 0.9, 1.3) : null;
   let fired = false;
   c.tick((a) => {
-    t.g.scale.setScalar(Math.max(pop((a.enter * 2 - 0.2) / 0.7), 0.001) * 1.4);
+    t.g.scale.setScalar(Math.max(pop((a.enter * 2 - 0.2) / 0.7), 0.001) * 1.15);
     pet?.scale.setScalar(Math.max(pop((a.enter * 2 - 0.4) / 0.7), 0.001));
     if (pet) pet.position.y = ease(a.e * 2 - 0.4) * Math.abs(Math.sin(a.t * 6)) * 0.4;
     const fill = ease(a.enter * 2 - 0.5);

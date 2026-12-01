@@ -127,6 +127,16 @@ export function rect(c: Ctx, p: Extract<BayPlan, { kind: 'rect' }>) {
       const cutOut = !!p.cut && q > cols - p.cut.w && r <= p.cut.h; // the corner that was removed: sunk and red, never counted
       const hollow = (mode === 'frame' && !edge(q, r)) || cutOut; // the middle of a frame is empty
       const lit = p.total !== null && !cutOut && (mode === 'area' ? stag(a.e, ci, cellList.length, 0.1, 0.85, 0.2) > 0.5 : mode === 'frame' ? edge(q, r) && a.e > 0.3 : false);
+      const tn = p.tint?.[(r - 1) * cols + (q - 1)];
+      if (tn) {
+        // two-colour floor: the counted colour lights up at the reveal, the other dims
+        const asked = p.askTint === undefined || p.askTint === tn;
+        const f = p.total !== null && p.askTint !== undefined ? (asked ? 1.1 : 0.45) : 1;
+        const [cr, cg, cb] = tn === 1 ? [1, 0.82, 0.2] : [0.3, 0.6, 1];
+        tiles.tint(k, cr! * f, cg! * f, cb! * f);
+        tiles.set(k, px(q, b), py(r), p.total !== null && asked && p.askTint !== undefined ? 0.1 : 0, pop((a.enter * 2 - 0.1 - k * 0.01) / 0.5));
+        return;
+      }
       tiles.set(k, px(q, b), py(r), lit ? 0.1 : hollow ? -0.12 : 0, pop((a.enter * 2 - 0.1 - k * 0.01) / 0.5));
       if (cutOut) tiles.tint(k, 0.9, 0.3, 0.26);
       else tiles.tint(k, hollow ? 0.28 : lit ? 1 : (q + r) % 2 ? 1 : 0.62, hollow ? 0.24 : lit ? 0.8 : (q + r) % 2 ? 0.9 : 0.4, hollow ? 0.22 : lit ? 0.25 : (q + r) % 2 ? 0.7 : 0.22);

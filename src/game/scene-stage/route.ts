@@ -11,6 +11,8 @@ import type { SceneSource, SceneSpec } from './spec';
 import { CAMERAS, MAX_PROPS } from './spec';
 import type { PilotScene } from './routed';
 import { routeEchecs } from './worlds/echecs/route';
+import { routeMedecine } from './worlds/medecine/route';
+import { compose } from './worlds/medecine/compositions';
 import { plates as platesOf, routeEspace } from './worlds/espace/route';
 
 type L = { fr: string; en: string };
@@ -94,7 +96,7 @@ function countedObject(world: World, v: NonNullable<RawQuestion['visual']>, name
 
 /** An espace scene whose shape has a 3D picture draws it (archetype espace.*3d); the 2.5D archetype of the same setting stays as the 3D host's fallback. */
 function to3d(r: Routed, q?: RawQuestion): Routed {
-  if ('skip' in r || !/^(espace|echecs)\./.test(r.spec.archetype)) return r;
+  if ('skip' in r || !/^(espace|echecs|medecine)\./.test(r.spec.archetype)) return r;
   // the child's own cards (order) or left and right columns (match) ride on the visual as data.plates: texts, rank, partner. The 3D scene draws them and sorts or pairs them at the reveal.
   if (q?.items && (q.answer.kind === 'order' || q.answer.kind === 'match') && r.fr.visual?.kind !== 'plates') {
     for (const lang of ['fr', 'en'] as const) {
@@ -148,8 +150,14 @@ function routeInner(world: World, q: RawQuestion): Routed {
     reveal: { ok: 'hop-wave' as const, ko: 'recount' as const },
   };
   const brief = { id: q.id, setting: [], camera: [], light: [], idle: [], hook: [], ok: [], ko: [] };
-  const dressed = common;
+  const med = world === 'medecine' ? compose(q.id) : null;
+  const dressed = med ? { ...common, room: med.room ?? common.room, camera: { ...common.camera, preset: med.camera }, light: { ...common.light, key: med.light }, hook: { ...common.hook, kind: med.hook } } : common;
   const out = (spec: Omit<SceneSpec, 'v' | 'subjects' | 'requires' | 'camera' | 'light' | 'hook' | 'reveal'> & Partial<SceneSpec>): Routed => ({ id: q.id, world, grade: q.grade, spec: { ...dressed, brief, ...spec } as SceneSpec, fr, en });
+
+  if (world === 'medecine') {
+    const m = routeMedecine({ q, named, out: out as never, skip });
+    if (m) return m;
+  }
 
   if (v?.kind === 'clock' && (world === 'espace' || world === 'medecine') && typeof v.data?.hour === 'number') {
     const where = world === 'espace' ? (/s.approche|approach|arrive|arriv(?:e|ent|ing)/i.test(txtFr) ? 'approach' : /arrim|dock/i.test(txtFr) ? 'docked' : 'pad') : 'clinic';
@@ -188,6 +196,18 @@ function routeInner(world: World, q: RawQuestion): Routed {
   if (gf && ge && gf.i === ge.i && !(overCap && v?.kind === 'grid' && ((v.data?.cells ?? []) as unknown[]).length <= MAX_PROPS)) {
     const glyph = CELLISH.test(gf.noun) ? 'cell' : namedObjects(world, gf.noun).map(glyphOf).find(isGlyph);
     if (!glyph) return skip(`"${gf.n} ${gf.container} of ${gf.m} ${gf.noun}": the kit has no glyph for "${gf.noun}"`);
+    if (overCap && world === 'medecine' && gf.n <= 12) {
+      // too many to draw one by one: tens rods and ones in every container (bound n and m, nothing typed)
+      const gl2 = glyph === 'cell' ? 'mat' : glyph;
+      const nf2 = nounAlt('m', gl2);
+      return out({
+        archetype: 'medecine.group-tens',
+        setting: `medecine-group-${containerKind(gf.container)}`,
+        bind: { n: { from: 'text', index: gf.i }, m: { from: 'text', index: gf.i + 1 }, ...(typeof q.answer.value === 'number' ? { ans: { from: 'answer' as const, reveal_only: true } } : {}) }, // the plate shows the asked number, not always n x m
+        props: [{ id: 'groups', count: '$n', layout: 'group', lane: 'mid' }, { id: gl2, count: 0, layout: 'group', lane: 'mid' }],
+        alt: { fr: `{n} {n:groupe|groupes}, avec ${nf2.fr} dans chacun, rangés par dizaines.`, en: `{n} {n:group|groups}, with ${nf2.en} in each, packed in tens.` },
+      });
+    }
     if (overCap) return skip(`${gf.n} groups of ${gf.m} is over the cap`);
     const nf = nounAlt('m', glyph);
     return out({
