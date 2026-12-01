@@ -15,9 +15,10 @@ export function bars(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
   const bigAll = p.items.some((i) => i.v > 40); // one representation for every bar: columns when any bar is too big to count
   const sol = solid(c);
   // one instanced mesh per kind of object (each bar draws what its own label names)
-  const kinds = [...new Set([...p.items.map((i) => i.token ?? p.token), p.token])];
+  const ANIMALS = new Set(['cat', 'dog', 'rabbit', 'hamster', 'guinea', 'ferret', 'mouse', 'bird', 'giraffe']);
+  const kinds = [...new Set([...p.items.map((i) => i.token ?? p.token), p.token, 'cell'])];
   const need = new Map<string, number>(kinds.map((k) => [k, 0]));
-  const place: { x: number; y: number; z: number; col: number; kind: string; idx: number; late?: boolean }[] = [];
+  const place: { x: number; y: number; z: number; col: number; kind: string; idx: number; late?: boolean; fig?: boolean }[] = [];
   const slot = 11 / n;
   const maxV = Math.max(...p.items.map((i) => i.v), p.next ?? 0, 1);
   const w = (v: number) => (v <= 3 ? 1 : v <= 8 ? 2 : v <= 15 ? 3 : v <= 24 ? 4 : 6); // a stack is a small block, never a tower: the count reads as rows of a few
@@ -55,8 +56,15 @@ export function bars(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
         if (stairs) mesh(c, new BoxGeometry(slot * 0.95, 0.4, 1.4), colour(c, '#c98a4b', { roughness: 0.8 })).position.set(cx, 0.2, 0.6);
         const ww = w(it.v);
         const s1 = sz(it.v);
-        for (let j = 0; j < it.v; j++) add(kind, cx + ((j % ww) - (ww - 1) / 2) * s1 * F, (stairs ? 0.4 : 0) + Math.floor(j / ww) * s1 * F, col);
-        if (!stairs && showV(col)) plate(c, `${it.v}`, 'n', cx, Math.ceil(it.v / ww) * s1 * F + 0.9, 0.9, 1.1);
+        // a big bar of animals is a block of unit cubes (countable, never a clump) with one animal of its species standing on top
+        const blocky = ANIMALS.has(kind) && it.v > 5 && !stairs;
+        for (let j = 0; j < it.v; j++) add(blocky ? 'cell' : kind, cx + ((j % ww) - (ww - 1) / 2) * s1 * F, (stairs ? 0.4 : 0) + Math.floor(j / ww) * s1 * F, col);
+        if (blocky) {
+          const idx = need.get(kind)!;
+          need.set(kind, idx + 1);
+          place.push({ x: cx, y: Math.ceil(it.v / ww) * s1 * F + 0.05, z: 0.9, col, kind, idx, fig: true });
+        }
+        if (!stairs && showV(col)) plate(c, `${it.v}`, 'n', cx, Math.ceil(it.v / ww) * s1 * F + (ANIMALS.has(kind) && it.v > 5 ? 2.0 : 0.9), 0.9, 1.1);
       }
       if (it.label) plate(c, it.label, 'q', cx, 0.55, 1.6, 0.9);
       if (stairs && col > 0) plate(c, `${it.v - p.items[col - 1]!.v >= 0 ? '+' : '−'}${Math.abs(it.v - p.items[col - 1]!.v)}`, 'out', cx - slot / 2, 2.6, 1.2, 0.9);
@@ -77,9 +85,9 @@ export function bars(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
     }
   } else {
     const maxC = Math.max(...p.items.map((i) => i.v), 1);
-    const s1 = Math.min(0.62, 8 / (maxC * 1.6), 4.4 / n);
+    const s1 = Math.min(n === 1 ? 1.0 : 0.62, 8 / (maxC * 1.6), 4.4 / n);
     p.items.forEach((it, row) => {
-      const y = (p.items.length - 1 - row) * Math.min(s1 * 2.5, 2);
+      const y = (p.items.length - 1 - row) * Math.min(s1 * 3.4, 2.4);
       for (let j = 0; j < it.v; j++) add(it.token ?? p.token, -4.2 + j * s1 * 1.6, y, row);
       if (it.label) plate(c, it.label, 'q', -5.6, y + 0.5, 0.8, 0.9);
       if (showV(row)) plate(c, `${it.v}`, 'n', -4.2 + it.v * s1 * 1.6 + 0.4, y + 0.5, 0.8, 1);
@@ -91,7 +99,7 @@ export function bars(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
   const ansPlate = ansText && (p.est || p.hide === null) && !stairs ? plate(c, ansText, 'win', 0, hi + 2.6, 0.9, 1.3) : null;
   const scaleOf = (kind: string, col: number) => {
     void kind;
-    if (p.pict) return Math.min(0.62, 8 / (Math.max(...p.items.map((i) => i.v), 1) * 1.6), 4.4 / n) * 1.7;
+    if (p.pict) return Math.min(n === 1 ? 1.0 : 0.62, 8 / (Math.max(...p.items.map((i) => i.v), 1) * 1.6), 4.4 / n) * 1.45;
     const v = p.items[Math.min(col, p.items.length - 1)]!.v;
     return sz(col >= p.items.length ? (p.next ?? v) : v) * F * 1.05;
   };
@@ -103,7 +111,7 @@ export function bars(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
     place.forEach((q) => {
       const wave = Math.sin(stag(a.e, q.col, n, 0.1, 0.8, 0.3) * Math.PI) * 0.6; // the stacks hop one column at a time
       const born = q.late ? pop((a.e * 2.2 - 0.3) / 0.6) : pop((a.enter * 2 - 0.1 - q.col * 0.12) / 0.5);
-      meshes.get(q.kind)!.set(q.idx, q.x, q.y + wave, q.z, scaleOf(q.kind, q.col) * born);
+      meshes.get(q.kind)!.set(q.idx, q.x, q.y + wave, q.z, (q.fig ? Math.min(1.5, slot * 0.55) : scaleOf(q.kind, q.col)) * born);
     });
     meshes.forEach((m) => m.commit());
     if (ansPlate) fit(ansPlate, ease(a.e * 2 - 0.9));
@@ -119,9 +127,9 @@ function thermo(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
   const n = p.items.length;
   const showV = (i: number) => p.hide !== i || (p.ans !== null && p.ans !== undefined);
   const slot = 11 / n;
-  const tube = c.own(new CylinderGeometry(0.22, 0.22, 4, 12, 1, true).translate(0, 2.2, 0));
-  const liq = c.own(new CylinderGeometry(0.16, 0.16, 4, 12).translate(0, 2.2, 0));
-  const bulb = c.own(new SphereGeometry(0.4, 12, 8));
+  const tube = c.own(new CylinderGeometry(0.36, 0.36, 4, 14, 1, true).translate(0, 2.2, 0));
+  const liq = c.own(new CylinderGeometry(0.27, 0.27, 4, 14).translate(0, 2.2, 0));
+  const bulb = c.own(new SphereGeometry(0.62, 14, 10));
   const glass = c.own(new MeshStandardMaterial({ color: '#e9fbf6', transparent: true, opacity: 0.35, roughness: 0.1, depthWrite: false, side: DoubleSide }));
   const liquid = colour(c, '#ff6b5a', { emissive: 0.3, roughness: 0.3 });
   const items = p.items.map((it, i) => {
@@ -130,14 +138,14 @@ function thermo(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
     g.position.set(x, 0, 0.6);
     const l = new Mesh(liq, liquid);
     const b = new Mesh(bulb, liquid);
-    b.position.y = 0.4;
+    b.position.y = 0.62;
     g.add(l, b, new Mesh(tube, glass));
     c.root.add(g);
-    const vp = showV(i) ? plate(c, `${it.v}`, 'n', x, 0.8 + (it.v / p.max) * 0.95 * 4 + 0.9, 0.6, 1) : null; // the reading sits on top of its own liquid
+    const vp = showV(i) ? plate(c, `${it.v}`, p.hide === i ? 'win' : 'n', x, 0.8 + (it.v / p.max) * 0.95 * 4 + 0.9, 0.6, 1) : null; // the reading sits on top of its own liquid
     if (it.label) plate(c, it.label, 'q', x, -0.1 + 0.55, 1.4, 0.9);
     return { l, v: it.v, vp };
   });
-  if (p.ans !== null) plate(c, `${p.ans}`, 'win', 0, 6.6, 0.8, 1.3);
+  if (p.ans !== null && p.ans !== undefined && p.hide === null) plate(c, `${p.ans}`, 'win', 0, 1.2 + Math.max(...p.items.map((q) => q.v / p.max)) * 3.8 + 1.4, 0.8, 1.3); // a difference or a count sits just above the tallest reading
   c.tick((a) =>
     items.forEach((it, i) => {
       it.l.scale.y = Math.max(0.02, (it.v / p.max) * 0.95 * ease(a.enter * 2 - 0.3 - i * 0.15));
@@ -162,19 +170,19 @@ function scale(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
     const b = new Mesh(base, colour(c, '#9be0d6', { roughness: 0.5 }));
     b.position.set(x, 0.12, 0.6);
     const pst = new Mesh(post, colour(c, '#ffffff'));
-    pst.position.set(x, 1.0, 0.0);
+    pst.position.set(x + slot * 0.36, 1.0, 0.0);
     const d = new Mesh(dial, colour(c, '#ffffff', { roughness: 0.4 }));
-    d.position.set(x, 2.2, 0.15);
+    d.position.set(x + slot * 0.36, 2.2, 0.15);
     const nd = new Mesh(needle, colour(c, '#e8553d'));
     nd.geometry.translate(0, 0.28, 0);
-    nd.position.set(x, 2.2, 0.26);
+    nd.position.set(x + slot * 0.36, 2.2, 0.26);
     const pet = new Mesh(c.own(tokenGeo(it.token ?? p.token)), sol);
-    pet.position.set(x, 0.25, 0.6);
+    pet.position.set(x - slot * 0.12, 0.25, 0.6);
     pet.castShadow = true;
     c.root.add(b, pst, d, nd, pet);
     needles.push(nd);
     pets.push(pet);
-    plate(c, `${it.v}`, 'n', x, 3.6, 0.6, 1);
+    plate(c, `${it.v}`, 'n', x + slot * 0.36, 3.5, 0.6, 1);
     if (it.label) plate(c, it.label, 'q', x, -0.1 + 0.55, 1.6, 0.9);
   });
   const sAns = p.est ?? (p.ans !== null && p.ans !== undefined ? `${p.ans}` : null);
@@ -183,7 +191,7 @@ function scale(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
     if (sPlate) fit(sPlate, ease(a.e * 2 - 0.9));
     p.items.forEach((it, i) => {
       needles[i]!.rotation.z = -((it.v / p.max) * 1.5 - 0.75) * Math.PI * ease(a.enter * 2 - 0.3 - i * 0.1) + 0.75 * Math.PI * 0;
-      const s = Math.max(pop((a.enter * 2 - 0.1 - i * 0.1) / 0.6), 0.001) * 1.7;
+      const s = Math.max(pop((a.enter * 2 - 0.1 - i * 0.1) / 0.6), 0.001) * (p.items.length === 1 ? 1.25 : p.items.length >= 3 ? 2.0 : 1.7);
       pets[i]!.scale.setScalar(s);
       pets[i]!.position.y = 0.25 + Math.sin(stag(a.e, i, p.items.length, 0.1, 0.8, 0.3) * Math.PI) * 0.4;
     });

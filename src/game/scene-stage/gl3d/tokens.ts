@@ -5,10 +5,14 @@ import { CHESS, chessToken } from './pieces';
 
 
 /** An adhesive plaster standing up: a skin-coloured strip with a white pad, two round ends and tiny holes. */
-function plasterUp(): BufferGeometry {
-  const skin = 0xf2b88a;
-  return merge([paint(new BoxGeometry(0.4, 0.9, 0.1), skin, at(0, 0.5, 0, 0, 0, 0.12)), paint(new BoxGeometry(0.4, 0.34, 0.12), 0xfff6ea, at(0, 0.5, 0.01, 0, 0, 0.12)), paint(new CylinderGeometry(0.2, 0.2, 0.1, 10), skin, at(-0.047, 0.95, 0, Math.PI / 2, 0, 0)), paint(new CylinderGeometry(0.2, 0.2, 0.1, 10), skin, at(0.047, 0.05, 0, Math.PI / 2, 0, 0)), ...[-0.1, 0.1].map((x) => paint(new SphereGeometry(0.035, 5, 4), 0xd9956b, at(x - 0.02, 0.75, 0.06)))]);
+function plasterUp(skin = 0xf2b88a, pattern: 'none' | 'dots' | 'stripes' = 'none'): BufferGeometry {
+  const parts: BufferGeometry[] = [paint(new BoxGeometry(0.4, 0.9, 0.1), skin, at(0, 0.5, 0, 0, 0, 0.12)), paint(new BoxGeometry(0.4, 0.34, 0.12), 0xfff6ea, at(0, 0.5, 0.01, 0, 0, 0.12)), paint(new CylinderGeometry(0.2, 0.2, 0.1, 10), skin, at(-0.047, 0.95, 0, Math.PI / 2, 0, 0)), paint(new CylinderGeometry(0.2, 0.2, 0.1, 10), skin, at(0.047, 0.05, 0, Math.PI / 2, 0, 0))];
+  if (pattern === 'dots') for (const [x, y] of [[-0.1, 0.8], [0.1, 0.72], [-0.1, 0.28], [0.1, 0.2], [0, 0.9], [0, 0.1]] as const) parts.push(paint(new SphereGeometry(0.05, 6, 5), 0x4a3a5a, at(x - 0.02, y, 0.07)));
+  else if (pattern === 'stripes') for (const y of [0.78, 0.66, 0.34, 0.22]) parts.push(paint(new BoxGeometry(0.42, 0.06, 0.12), 0x4aa8ff, at(0, y, 0.03, 0, 0, 0.12)));
+  else for (const x of [-0.1, 0.1]) parts.push(paint(new SphereGeometry(0.035, 5, 4), 0xd9956b, at(x - 0.02, 0.75, 0.06)));
+  return merge(parts);
 }
+const PLASTER_COLOUR: Record<string, number> = { blue: 0x6ec6ff, green: 0x6bd08a, pink: 0xff9ec4, yellow: 0xffd166, red: 0xe8553d };
 /** A kind rubber glove: round palm, cuff, four fingers of different length and a thumb. */
 function gloveGeo(): BufferGeometry {
   const c = 0x5fc4ff;
@@ -49,7 +53,7 @@ const THING: Record<string, () => BufferGeometry> = {
   dog: () => animal(0xc98a4b, 'floppy'),
   cat: () => animal(0xf0a05a, 'point', { tailUp: true, whiskers: true, stripes: 3 }),
   rabbit: () => animal(0xf7f3ee, 'tall', { puff: true }),
-  mouse: () => animal(0xc9c9d4, 'round', { tail: true }),
+  mouse: () => merge([animal(0xf6f3f8, 'round', { tail: false }), paint(new CylinderGeometry(0.02, 0.035, 0.7, 5), 0xff9ec4, at(-0.62, 0.3, 0, 0, 0, 1.3)), paint(new SphereGeometry(0.11, 8, 6), 0xffc4cf, at(0.16, 0.88, 0.16)), paint(new SphereGeometry(0.11, 8, 6), 0xffc4cf, at(0.16, 0.88, -0.16)), paint(new SphereGeometry(0.045, 6, 5), 0xff7aa8, at(0.56, 0.6, 0))]),
   hamster: () => animal(0xe8c08a, 'round'),
   guinea: () => animal(0xd9894b, 'none', { tail: false }),
   ferret: () => animal(0x7a5a46, 'round', { long: true }),
@@ -102,7 +106,7 @@ export const WORLD_TOKENS = new Set([...CHESS, ...CHESS.map((p) => `${p}-b`), ..
 function clockFace(h: number, m: number): BufferGeometry {
   const a = (turn: number) => -turn * Math.PI * 2;
   const hand = (len: number, w: number, turn: number, c: number) => paint(new BoxGeometry(w, len, 0.06), c, at(-(len / 2) * Math.sin(a(turn)), 0.5 + (len / 2) * Math.cos(a(turn)), 0.12, 0, 0, a(turn)));
-  return merge([paint(new CylinderGeometry(0.5, 0.5, 0.14, 24), 0xffffff, at(0, 0.5, 0, Math.PI / 2, 0, 0)), paint(new TorusGeometry(0.5, 0.05, 6, 24), 0xe8553d, at(0, 0.5, 0.05)), hand(0.28, 0.07, ((h % 12) + m / 60) / 12, 0x2d2140), hand(0.42, 0.045, m / 60, 0x4aa8ff), paint(new SphereGeometry(0.05, 6, 4), 0x2d2140, at(0, 0.5, 0.14))]);
+  return merge([paint(new CylinderGeometry(0.5, 0.5, 0.14, 24), 0xffffff, at(0, 0.5, 0, Math.PI / 2, 0, 0)), paint(new TorusGeometry(0.5, 0.05, 6, 24), 0xe8553d, at(0, 0.5, 0.05)), hand(0.3, 0.12, ((h % 12) + m / 60) / 12, 0x2d2140), hand(0.44, 0.085, m / 60, 0x4aa8ff), ...[0, 1, 2, 3].map((k) => paint(new BoxGeometry(k % 2 ? 0.1 : 0.06, k % 2 ? 0.06 : 0.1, 0.05), 0x2d2140, at(k === 0 ? 0 : k === 2 ? 0 : (k === 1 ? 0.4 : -0.4), k === 0 ? 0.88 : k === 2 ? 0.12 : 0.5, 0.1))), paint(new SphereGeometry(0.05, 6, 4), 0x2d2140, at(0, 0.5, 0.14))]);
 }
 /** A rug of cols x rows square tiles, flat on the floor, tiles in two soft colours: a rug drawn by its true size (token "mat:C:R"). */
 function matGeo(cols: number, rows: number): BufferGeometry {
@@ -112,6 +116,8 @@ function matGeo(cols: number, rows: number): BufferGeometry {
   return merge(parts);
 }
 export function worldToken(name: string): BufferGeometry | null {
+  const pc = /^plaster:([a-z]+)$/.exec(name);
+  if (pc) return pc[1] === 'dots' ? plasterUp(0xf2b88a, 'dots') : pc[1] === 'stripes' ? plasterUp(0xfff0e0, 'stripes') : plasterUp(PLASTER_COLOUR[pc[1]!] ?? 0xf2b88a);
   const mt = /^mat:(\d+):(\d+)$/.exec(name);
   if (mt) return matGeo(Number(mt[1]), Number(mt[2]));
   const ck = /^clock:(\d+):(\d+)$/.exec(name);

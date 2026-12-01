@@ -2,7 +2,7 @@
 import { BoxGeometry, type Group, Mesh } from 'three';
 import { tokenGeo } from '../geo';
 import type { Ctx } from '../engine';
-import { PAL, colour, ease, fit, plate, pop, solid, sparkles } from '../kit';
+import { PAL, colour, counted, ease, fit, plate, pop, solid, sparkles } from '../kit';
 import type { BayPlan } from '../plan';
 import { tankKit } from './bay';
 
@@ -64,29 +64,59 @@ export function gauge(c: Ctx, p: Extract<BayPlan, { kind: 'gauge' }>) {
 /** A dose vial: the given drops are in, the rest of the vial is empty until the reveal fills it up and shows what was missing. */
 export function vial(c: Ctx, p: Extract<BayPlan, { kind: 'vial' }>) {
   const mk = tankKit(c);
+  const sx = p.flip ? -1 : 1; // mirrored layout
+  const tx1 = p.second ? 0.4 * sx : 2.4 * sx;
   const t = mk('#4aa8ff');
-  t.g.position.x = 2.4;
+  t.g.position.x = tx1;
+  const t2 = p.second ? mk('#4fd1c5') : null;
+  if (t2) t2.g.position.x = 4.0 * sx;
   const sp = sparkles(c);
   let pet: Mesh | null = null;
   if (p.pet) {
-    pet = new Mesh(c.own(tokenGeo(p.pet).scale(2.6, 2.6, 2.6)), solid(c));
+    pet = new Mesh(c.own(tokenGeo(p.pet).scale(p.second ? 2.1 : 2.6, p.second ? 2.1 : 2.6, p.second ? 2.1 : 2.6)), solid(c));
     pet.castShadow = true;
-    pet.position.set(-2.6, 0, 1.2);
+    pet.position.set(-2.8 * sx, 0, 1.2);
     c.root.add(pet);
   }
-  plate(c, `${p.given}`, 'q', 0.4, 2.0, 0.9, 1);
-  plate(c, `${p.total}`, 'n', 2.4, 5.2, 0.9, 1);
-  const tag = p.left !== null ? plate(c, `${p.left}`, 'win', 4.6, 3.4, 0.9, 1.3) : null;
+  plate(c, `${p.given}`, 'q', p.second ? tx1 : 0.4 * sx, p.second ? 5.0 : 2.0, 0.9, 1);
+  plate(c, `${p.total}`, 'n', p.second ? 2.2 * sx : 2.4 * sx, p.second ? 6.1 : 5.2, 0.9, 1);
+  const tag = p.left !== null ? plate(c, `${p.left}`, 'win', p.second ? 4.0 * sx : 4.6 * sx, p.second ? 5.0 : 3.4, 0.9, 1.3) : null;
+  const ask = p.second && p.left === null ? plate(c, '?', 'q', 4.0 * sx, 5.0, 0.9, 1.1) : null;
+  // the drops themselves, in rows of ten in front: the ones given (blue) and the ones still missing (gold, they arrive at the reveal)
+  const nDrops = p.total <= 60 ? p.total : 0;
+  const drops = nDrops ? counted(c, tokenGeo('drop'), solid(c), nDrops) : null;
+  if (drops) drops.mesh.userData.counted = false;
   let fired = false;
   c.tick((a) => {
-    t.g.scale.setScalar(Math.max(pop((a.enter * 2 - 0.2) / 0.7), 0.001) * 1.15);
+    if (drops) {
+      for (let k2 = 0; k2 < nDrops; k2++) {
+        const have = k2 < p.given;
+        const row = Math.floor(k2 / 10);
+        const col = k2 % 10;
+        const rowsN = Math.ceil(nDrops / 10);
+        const x = (col - 4.5) * 0.62 * sx;
+        const grow = have ? pop((a.enter * 2 - 0.3 - k2 * 0.01) / 0.5) : p.left !== null ? pop((a.e * 2.2 - 0.2 - (k2 - p.given) * 0.05) / 0.5) : 0.001;
+        drops.set(k2, x, 0, 3.0 + (rowsN - 1 - row) * 0.55, Math.max(grow, 0.001) * 0.55);
+        drops.tint(k2, have ? 0.9 : 1.4, have ? 0.95 : 1.1, have ? 1 : 0.2);
+      }
+      drops.commit();
+    }
+    const k = p.second ? 0.95 : 1.15;
+    t.g.scale.setScalar(Math.max(pop((a.enter * 2 - 0.2) / 0.7), 0.001) * k);
+    t2?.g.scale.setScalar(Math.max(pop((a.enter * 2 - 0.3) / 0.7), 0.001) * k);
     pet?.scale.setScalar(Math.max(pop((a.enter * 2 - 0.4) / 0.7), 0.001));
     if (pet) pet.position.y = ease(a.e * 2 - 0.4) * Math.abs(Math.sin(a.t * 6)) * 0.4;
     const fill = ease(a.enter * 2 - 0.5);
     const f = ease(a.e * 1.4 - 0.25);
-    const lvl = (p.given / p.total + (p.left !== null ? (1 - p.given / p.total) * f : 0)) * 0.92;
-    t.l.scale.y = Math.max(0.02, lvl * fill);
+    if (p.second) {
+      t.l.scale.y = Math.max(0.02, (p.given / p.total) * 0.92 * fill);
+      if (t2) t2.l.scale.y = Math.max(0.02, p.left !== null ? ((p.total - p.given) / p.total) * 0.92 * f : 0.02);
+    } else {
+      const lvl = (p.given / p.total + (p.left !== null ? (1 - p.given / p.total) * f : 0)) * 0.92;
+      t.l.scale.y = Math.max(0.02, lvl * fill);
+    }
     if (tag) fit(tag, ease(a.e * 2 - 0.9));
+    if (ask) fit(ask, 1);
     if (!fired && a.ok && p.left !== null && a.e > 0.8) {
       fired = true;
       sp.go(0, 5, 0.9);
