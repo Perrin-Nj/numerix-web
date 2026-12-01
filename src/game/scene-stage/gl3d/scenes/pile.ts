@@ -3,6 +3,7 @@
 import { BoxGeometry, CylinderGeometry } from 'three';
 import type { Ctx } from '../engine';
 import { crateGeo, tokenGeo } from '../geo';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { colour, counted, ease, plate, pop, solid, sparkles, stag } from '../kit';
 import { PACK, type BayPlan } from '../plan';
 
@@ -96,8 +97,9 @@ export function pile(c: Ctx, p: Extract<BayPlan, { kind: 'pile' }>) {
     plate(c, `×${b}`, 'q', groups[0]!.cx, 2.4, 1.6, 0.9);
     if (third) plate(c, `+ ${third}`, 'q', groups[1]!.cx, 3.1, 0.6);
   } else if (mode === 'gap') {
-    plate(c, `${a}`, 'q', 0, 3.4, 0.6);
-    plate(c, `\u2713 ${b}`, 'n', 0, 2.4, 1.6, 0.9);
+    // the two counts sit in front of the box, one each side, never on the treats
+    plate(c, `${a}`, 'q', -2.4, 0.5, 4.3, 1);
+    plate(c, `\u2713 ${b}`, 'n', 2.4, 0.5, 4.3, 1);
   } else groups.forEach((g, gi) => plate(c, `${g.n}`, gi ? 'q' : 'n', g.cx, 2.8, 0.6));
   if (mode === 'add') plate(c, '+', 'n', 0, 2.2, 0.6, 0.9);
   if (mode === 'sub' || mode === 'steps') plate(c, `− ${b}`, 'out', mode === 'sub' ? 3.1 : 0.2, 2.6, 1.2, 0.9);
@@ -161,13 +163,18 @@ export function array(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
   const w = Math.min(slotW * 0.92, 3.4);
   const depth = rowsN > 2 ? 1.7 : rowsN > 1 ? 2.1 : 2.6;
   const k = Math.min(m, Math.max(1, Math.ceil(Math.sqrt((m * w) / depth))));
-  const sz = Math.min(1.2, (w * 0.9) / k, (depth * 0.85) / Math.ceil(m / k));
+  const PT = 1.65; // pitch of the objects of a holder over their cell size: they touch, they never pile
+  const sz = Math.min(1.2, (w * 0.9) / (k * PT), (depth * 0.85) / (Math.ceil(m / k) * PT));
   const inst = counted(c, tokenGeo(p.token), solid(c), n * m);
   const trayD = Math.min(depth, 0.5 + Math.ceil(m / k) * sz);
   const bowlish = p.holder === 'bowl';
   const petKind = p.holder.startsWith('pet:') ? p.holder.slice(4) : null;
   const pets = petKind ? counted(c, tokenGeo(petKind), solid(c), n) : null;
-  const trays = counted(c, bowlish ? new CylinderGeometry(Math.min(w, trayD) / 2 + 0.1, Math.min(w, trayD) / 2 - 0.05, 0.22, 20) : new BoxGeometry(w, 0.12, trayD), colour(c, bowlish ? '#6ec6ff' : '#c9a27a', { roughness: 0.9 }), n);
+  const look = p.look ?? 0;
+  const wall = (wd: number, hh: number, dd: number, x: number, z: number) => new BoxGeometry(wd, hh, dd).translate(x, hh / 2, z);
+  const openBox = mergeGeometries([new BoxGeometry(w, 0.12, trayD), wall(w, 0.35, 0.08, 0, trayD / 2), wall(w, 0.35, 0.08, 0, -trayD / 2), wall(0.08, 0.35, trayD, w / 2, 0), wall(0.08, 0.35, trayD, -w / 2, 0)].map((g2) => g2.toNonIndexed()).map((g2) => (g2.deleteAttribute('uv'), g2)))!;
+  const trayGeo = bowlish ? new CylinderGeometry(Math.min(w, trayD) / 2 + 0.1, Math.min(w, trayD) / 2 - 0.05, 0.22, 20) : look === 1 ? openBox : look === 2 ? new CylinderGeometry(Math.min(w, trayD * 1.4) / 2, Math.min(w, trayD * 1.4) / 2, 0.1, 24).scale(1, 1, trayD / Math.min(w, trayD * 1.4)) : new BoxGeometry(w, 0.12, trayD);
+  const trays = counted(c, trayGeo, colour(c, bowlish ? '#6ec6ff' : look === 1 ? '#7ed3c8' : look === 2 ? '#f6a6c1' : '#c9a27a', { roughness: 0.9 }), n);
   if (pets) trays.mesh.count = 0;
   const sp = sparkles(c);
   // few holders: each carries its own count on a plate right above it (the groups are countable and the number is anchored); many holders: one corner pair
@@ -177,7 +184,12 @@ export function array(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
   } else {
     plate(c, p.empty || p.used ? `${m}` : `${n} × ${m}`, 'q', 0, 0.5, 1.8 + (rowsN - 1) * (depth + 0.4) + depth / 2 + 1.1, 1); // the rule of the groups, under the front row
   }
-  if (p.total !== null) plate(c, p.say ?? `${p.total}`, 'win', 0, 5.4, 0.6, 1.3);
+  const qr = p.say ? /^(\d+) r (\d+)$/.exec(p.say) : null;
+  if (p.total !== null && qr) {
+    // a quotient with a remainder: two plates, so both numbers are read
+    plate(c, qr[1]!, 'win', -1.3, 5.4, 0.6, 1.3);
+    plate(c, `r ${qr[2]}`, 'win', 1.3, 5.4, 0.6, 1.3);
+  } else if (p.total !== null) plate(c, p.say ?? `${p.total}`, 'win', 0, 5.4, 0.6, 1.3);
   let fired = false;
   c.tick((a) => {
     for (let i = 0; i < n; i++) {
@@ -189,7 +201,7 @@ export function array(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
         const wave = Math.sin(stag(a.e, i * m + j, n * m, 0.1, 0.8, 0.2) * Math.PI) * 0.5;
         const dim = (p.empty !== undefined && i * m + j >= n * m - p.empty) || (p.used !== undefined && p.total !== null && i * m + j >= n * m - p.used);
         if (dim) inst.tint(i * m + j, 0.35, 0.35, 0.4);
-        inst.set(i * m + j, cx + ((j % k) - (k - 1) / 2) * sz * 1.05, 0.12 + wave, cz + (Math.floor(j / k) - (Math.ceil(m / k) - 1) / 2) * sz * 1.05, sz * 1.9 * pop((a.enter * 2 - 0.1 - i * Math.min(0.06, 0.8 / n) - j * 0.01) / 0.5));
+        inst.set(i * m + j, cx + ((j % k) - (k - 1) / 2) * sz * PT, 0.12 + wave, cz + (Math.floor(j / k) - (Math.ceil(m / k) - 1) / 2) * sz * PT, sz * PT * 1.1 * pop((a.enter * 2 - 0.1 - i * Math.min(0.06, 0.8 / n) - j * 0.01) / 0.5));
       }
     }
     inst.commit();
@@ -212,7 +224,7 @@ function bigGroups(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
   const inst = counted(c, tokenGeo(holder), solid(c), n);
   const sp = sparkles(c);
   for (let i = 0; i < n; i++) plate(c, `${m}`, 'q', -5.5 + slotW * ((i % perRow) + 0.5), 2.4 - Math.floor(i / perRow) * 0.2, 1.6 - Math.floor(i / perRow) * 2.4 + 0.8, 1);
-  if (p.total !== null) plate(c, `${p.total}`, 'win', 0, 5.6, 0.6, 1.3);
+  if (p.total !== null) plate(c, p.say ?? `${p.total}`, 'win', 0, 5.6, 0.6, 1.3);
   const sc = Math.min(2.6, slotW * 1.3, 4.2 / rowsN);
   let fired = false;
   c.tick((a) => {

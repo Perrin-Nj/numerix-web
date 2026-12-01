@@ -105,7 +105,7 @@ export function rect(c: Ctx, p: Extract<BayPlan, { kind: 'rect' }>) {
   if (p.k !== undefined) g.add(plate(c, `× ${p.k}`, 'q', px(cols + 1), 0, 0.4, 1));
   if (p.claim !== undefined) g.add(plate(c, `${p.claim}${unit}`, 'out', 0, py(rows + 0.9), 0.4, 1));
   if (p.cut) g.add(plate(c, `${p.cut.w} × ${p.cut.h}`, 'out', px(cols + 1.4), py(p.cut.h / 2 + 0.5), 0.4, 1.3));
-  const totalTag = p.total !== null ? plate(c, `${p.total}${mode === 'perim' ? unit : ''}`, 'win', 0, 6.4, 0.8, 1.3) : null;
+  const totalTag = p.total !== null ? plate(c, p.est ?? `${p.total}${mode === 'perim' ? unit : ''}`, 'win', 0, 6.4, 0.8, 1.3) : null;
   // the perimeter ribbon: a lit frame that runs round the board at the reveal
   const sides = mode === 'perim' ? [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]].map(([x0, y0, x1, y1]) => {
     const m = new Mesh(c.own(new BoxGeometry(1, 0.12, 0.12)), colour(c, PAL.gold, { emissive: 0.9 }));

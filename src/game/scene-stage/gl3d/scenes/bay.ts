@@ -63,7 +63,18 @@ export function tanks(c: Ctx, p: P<'tanks'>) {
   });
 }
 
-const pairText = (t: string) => (/^\p{L}/u.test(t) ? t : `= ${t}`); // a partner text ("reste 5") stands as written, a number follows an equals sign
+/** An icon geometry scaled so its longest side is `size` world units and standing on y=0: clocks, rugs and boxes read at one size whatever they are. */
+function iconGeo(c: Ctx, name: string, size: number) {
+  const g = c.own(tokenGeo(name));
+  if (name.startsWith('mat:')) g.rotateX(Math.PI / 2); // a rug stands up to face the camera on a card
+  g.computeBoundingBox();
+  const b = g.boundingBox!;
+  const k = size / Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z, 0.01);
+  g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
+  g.scale(k, k, k);
+  return g;
+}
+const pairText = (t: string) => (/^[\p{L}→]/u.test(t) ? t : `= ${t}`); // a partner text ("reste 5") stands as written, a number follows an equals sign
 /** Cards with long texts (times, sums, rooms, descriptions): one row per card on a board that leans toward the camera (equal depth, one x per column): the object at the left, its text on a plate, the partner text further right; the reveal slides the rows into rank order. */
 function tagsList(c: Ctx, p: P<'tags'>) {
   const n = p.labels.length;
@@ -73,7 +84,8 @@ function tagsList(c: Ctx, p: P<'tags'>) {
   const narrow = (c.aspect ?? 1.7) < 1.5;
   const xf = narrow ? 0.6 : 1; // narrow stage: the columns of the list come closer
   const asp = c.aspect ?? 1.7;
-  const ps = (c.h ?? 300) > 400 ? 0.95 : 1.25; // a tall stage makes every plate big: the list plates stay smaller
+  const phoneW = (c.aspect ?? 1.7) * (c.h ?? 300) < 420; // a phone-wide stage gets bigger card text; a tablet does not need it
+  const ps = (c.h ?? 300) > 400 ? 0.95 : phoneW ? 1.5 : 1.25; // a tall stage makes every plate big: the list plates stay smaller
   const tiny = (c.h ?? 300) < 230 && !p.pair; // a very short stage: one-line plates
   const wrapN = tiny ? 34 : asp < 1.3 ? 20 : narrow ? 24 : 28;
   const gap = 3.0 + 0.9 * (Math.max(...[...p.labels, ...(p.pair ?? [])].map((t) => Math.ceil(t.length / wrapN)), 1) - 1);
@@ -92,7 +104,7 @@ function tagsList(c: Ctx, p: P<'tags'>) {
     // "4 groupes de 5": the row's object is its groups, drawn as that many small stacks
     const gm = /^(\d+) groupes? de (\d+)/i.exec(t);
     const cnt = p.counts?.[i];
-    const m: Object3D = gm || cnt ? new Group() : new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(1.7, 1.7, 1.7)) : p.icons?.[i] ? c.own(tokenGeo(p.icons[i]!).scale(2.2, 2.2, 2.2)) : geo, sol);
+    const m: Object3D = gm || cnt ? new Group() : new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(1.7, 1.7, 1.7)) : p.icons?.[i] ? iconGeo(c, p.icons[i]!, 2.3) : geo, sol);
     if (gm) {
       const ng = Math.min(Number(gm[1]), 5);
       for (let k = 0; k < ng; k++) {
@@ -145,7 +157,7 @@ function tagsList(c: Ctx, p: P<'tags'>) {
       const y = yOf(i) + (yOf(r.to) - yOf(i)) * ease(a.e * 1.6);
       r.m.position.set((p.counts ? -1.2 : -7.0) * xf * sk, y - 0.5, 0.2);
       r.m.scale.setScalar(Math.max(pop((a.enter * 2 - 0.1 - i * 0.15) / 0.5), 0.001));
-      r.lab.position.set((p.counts ? -4.4 : p.icons ? 0.9 : -1.6) * xf * sk, y, 0.6);
+      r.lab.position.set((p.counts ? -4.4 : p.icons && !p.pair ? 0.9 : -1.6) * xf * sk, y, 0.6);
       if (r.par) {
         r.par.position.set(5.0 * xf * sk, y, 0.6);
         fit(r.par, ease(a.e * 2 - 0.5 - i * 0.12));
@@ -175,6 +187,7 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
   let rk = 1; // the engine stretches the rows when its plates are taller than the row pitch at this zoom
   const yOf = (i: number) => ((n - 1 - i) * rowH - ((n - 1) * rowH) / 2) * rk; // local to the board, which leans back so its plane is square to the camera: equal depth, one x per column
   const narrow = (c.aspect ?? 1.7) < 1.5; // a tall or squarish stage: closer columns, no icons
+  const phoneW = (c.aspect ?? 1.7) * (c.h ?? 300) < 420;
   let sk = 1; // column spread, widened by the engine when the plates are wider than the gap between the columns
   const LX = () => (narrow ? -3.3 : -5.2) * sk;
   const RX = () => (narrow ? 3.3 : 5.2) * sk;
@@ -191,18 +204,18 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
   const sp = sparkles(c);
   const toks: Mesh[] = [];
   const left = p.labels.map((t, i) => {
-    const is = narrow ? 1.3 : 1.9;
-    const m = new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(1.6, 1.6, 1.6)) : p.icons?.[i] ? c.own(tokenGeo(p.icons[i]!).scale(is, is, is)) : geo, sol);
+    const is = narrow ? 1.7 : 2.4;
+    const m = new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(1.6, 1.6, 1.6)) : p.icons?.[i] ? iconGeo(c, p.icons[i]!, is) : geo, sol);
     m.position.set(LX() - (narrow && p.icons ? 2.5 : 3.6), yOf(i) - 0.5, 0.2);
     m.visible = !narrow || Boolean(p.icons);
     toks.push(m);
     g.add(m);
-    const pl = plate(c, t, 'q', LX(), yOf(i), 0.6, 1.25, narrow ? 11 : 14);
+    const pl = plate(c, t, 'q', LX(), yOf(i), 0.6, phoneW ? 1.5 : 1.25, narrow ? 10 : 14);
     g.add(pl);
     return pl;
   });
   const rightP = right.map((t, j) => {
-    const pl = plate(c, t, 'q', RX(), yOf(j), 0.6, 1.25, narrow ? 11 : 14);
+    const pl = plate(c, t, 'q', RX(), yOf(j), 0.6, phoneW ? 1.5 : 1.25, narrow ? 10 : 14);
     g.add(pl);
     return pl;
   });
@@ -243,6 +256,7 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
   let fired = false;
   c.tick((a) => {
     left.forEach((l, i) => fit(l, ease(a.enter * 2 - 0.1 - i * 0.12)));
+    if (p.icons) toks.forEach((m, i) => (m.position.x = left[i]!.position.x - (left[i]!.scale.x / 2) * (c.dist?.() ?? 14) - (narrow ? 1.3 : 1.7)));
     rightP.forEach((r, j) => fit(r, ease(a.enter * 2 - 0.2 - j * 0.12)));
     links.forEach((k) => {
       const f = ease(a.e * 2.2 - 0.2 - k.i * 0.25);
@@ -326,22 +340,29 @@ export function tags(c: Ctx, p: P<'tags'>) {
   const n = p.labels.length;
   const gap = Math.min(4.6, 12 / n);
   const x = (i: number) => (i - (n - 1) / 2) * gap;
-  const top = rockety ? (n > 3 ? 5.8 : 7.6) : p.counts ? 2.4 + Math.ceil(Math.max(...p.counts) / 3) * 0.55 : 3.4; // the digit sits just above its own object
+  const top = rockety ? (n > 3 ? 5.8 : 7.6) : p.counts ? 2.9 + Math.ceil(Math.max(...p.counts) / 3) * 0.75 : p.icons ? 2.6 : 3.4; // the digit sits just above its own object
   const sp = sparkles(c);
   const items = p.labels.map((t, i) => {
     const g = new Group();
     const cnt = p.counts?.[i];
-    const r: Object3D = cnt ? new Group() : new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(3.2, 3.2, 3.2)) : p.icons?.[i] ? c.own(tokenGeo(p.icons[i]!).scale(3.2, 3.2, 3.2)) : geo, sol);
+    const r: Object3D = cnt ? new Group() : new Mesh(p.tokens?.[i] ? c.own(tokenGeo(p.tokens[i]!).scale(3.2, 3.2, 3.2)) : p.icons?.[i] ? iconGeo(c, p.icons[i]!, 3.0) : geo, sol);
     if (cnt) {
       // a card that stands for a number of things (the visits of a day): that many objects in a tidy block of three columns
       const cg = c.own(tokenGeo(p.ctoken ?? 'cell'));
+      // the number of things is a block of unit cubes (3 columns, rising), with one animal of the species standing on top
+      const cube = c.own(tokenGeo('cell'));
       for (let k = 0; k < cnt; k++) {
-        const it = new Mesh(cg, sol);
-        it.position.set(((k % 3) - 1) * 1.25, 0, -Math.floor(k / 3) * 1.15 + 0.6);
+        const it = new Mesh(cube, sol);
+        it.position.set(((k % 3) - 1) * 1.1, Math.floor(k / 3) * 0.75, 0);
         it.scale.setScalar(1.35);
         it.castShadow = true;
         r.add(it);
       }
+      const fig = new Mesh(cg, sol);
+      fig.position.set(0, Math.ceil(cnt / 3) * 0.75, 0);
+      fig.scale.setScalar(2.1);
+      fig.castShadow = true;
+      r.add(fig);
     }
     r.castShadow = true;
     const f = new Mesh(flameGeo, flameMat);

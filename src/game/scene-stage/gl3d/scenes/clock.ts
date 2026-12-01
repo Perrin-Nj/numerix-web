@@ -3,7 +3,7 @@
 import { BoxGeometry, CanvasTexture, CircleGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, SRGBColorSpace, TorusGeometry } from 'three';
 import type { Ctx } from '../engine';
 import { rocketGeo, stationGeo, tokenGeo } from '../geo';
-import { PAL, colour, ease, mesh, pop, solid, sparkles } from '../kit';
+import { PAL, colour, ease, fit, mesh, plate, pop, solid, sparkles } from '../kit';
 import type { BayPlan } from '../plan';
 
 function face(c: Ctx) {
@@ -41,6 +41,7 @@ export function clock(c: Ctx, p: Extract<BayPlan, { kind: 'clock' }>) {
   const dial = new Mesh(c.own(new CircleGeometry(R, 48)), c.own(new MeshBasicMaterial({ map: face(c) })));
   dial.position.set(0, cy, cz);
   c.root.add(dial);
+  const sayPlate = p.say ? plate(c, p.say, 'win', 0, cy + R + 1.2, cz + 0.6, 1.4) : null; // the released answer sits over the dial
   const rim = mesh(c, new TorusGeometry(R + 0.1, 0.16, 8, 40), colour(c, '#e8b04a', { roughness: 0.4 }));
   rim.position.set(0, cy, cz + 0.05);
   const hourMat = c.own(new MeshStandardMaterial({ color: PAL.red, emissive: PAL.gold, emissiveIntensity: 0, roughness: 0.5 }));
@@ -76,6 +77,7 @@ export function clock(c: Ctx, p: Extract<BayPlan, { kind: 'clock' }>) {
   const minA = p.minute * 6;
   let fired = false;
   c.tick((a) => {
+    if (sayPlate) fit(sayPlate, ease(a.e * 2 - 0.9));
     const sweep = ease(a.enter * 1.6 - 0.1); // the hands sweep from 12 to the time, never past it
     hh.rotation.z = (-hourA * Math.PI * sweep) / 180;
     mh.rotation.z = (-minA * Math.PI * sweep) / 180;
