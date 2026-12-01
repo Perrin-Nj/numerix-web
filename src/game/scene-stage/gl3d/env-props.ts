@@ -88,7 +88,8 @@ export function hallProps(scene: Scene, own: Own) {
   scene.add(lamp);
 }
 
-export function clinicProps(scene: Scene, own: Own) {
+export type Room = 'clinic' | 'waiting' | 'pantry' | 'scales';
+export function clinicProps(scene: Scene, own: Own, room: Room = 'clinic') {
   sky(own, scene, '#8fd3f4', '#f4fcff');
   const solid = own(new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.7 }));
   const add = (g: BufferGeometry, x: number, y: number, z: number) => {
@@ -111,6 +112,41 @@ export function clinicProps(scene: Scene, own: Own) {
   // friendly sign: a paw print on a round plaque (no cross)
   const paw = merge([paint(new CylinderGeometry(0.9, 0.9, 0.12, 20), 0xfff3d6, at(0, 0, 0, Math.PI / 2, 0, 0)), paint(new SphereGeometry(0.28, 8, 6), 0xff8fb1, at(0, -0.15, 0.1)), ...[[-0.35, 0.25], [-0.12, 0.45], [0.12, 0.45], [0.35, 0.25]].map(([x, y]) => paint(new SphereGeometry(0.12, 6, 4), 0xff8fb1, at(x!, y!, 0.1)))]);
   add(paw, 7.4, 4.6, -4.7);
+  if (room === 'pantry') {
+    // pantry: a rack of food bags and bowls on both walls, a wooden pallet instead of the rug
+    const rack = (x: number) => {
+      const parts: BufferGeometry[] = [paint(new BoxGeometry(3.2, 0.14, 0.8), 0xc98a4b, at(0, 0, 0)), paint(new BoxGeometry(3.2, 0.14, 0.8), 0xc98a4b, at(0, -1.5, 0))];
+      for (let k = 0; k < 3; k++) {
+        parts.push(tokenGeo('bag').scale(1.05, 1.05, 1.05).translate(-1 + k, 0.07, 0));
+        parts.push(tokenGeo('bowl').scale(0.9, 0.9, 0.9).translate(-1 + k, -1.43, 0));
+      }
+      return merge(parts);
+    };
+    add(rack(-6), -6.2, 3.8, -4.4);
+    add(rack(6), 6.2, 3.8, -4.4);
+    add(paint(new BoxGeometry(9, 0.12, 4.6), 0xd9b27a, at(0, 0, 0)), 0, 0.06, 0.6);
+    return;
+  }
+  if (room === 'scales') {
+    // scale room: a height chart on the wall, a clean tiled floor, no rug
+    const chart: BufferGeometry[] = [paint(new BoxGeometry(1.6, 3.6, 0.1), 0xffffff, at(0, 0, 0))];
+    [0xff8fb1, 0x4fd1c5, 0xffd166, 0xb6e35a, 0xa58bff].forEach((c, k) => chart.push(paint(new BoxGeometry(0.5, 0.35, 0.12), c, at(-0.45, -1.4 + k * 0.7, 0.06)), paint(new BoxGeometry(0.1 + k * 0.12, 0.08, 0.12), 0x4a3a5a, at(0.25, -1.4 + k * 0.7, 0.06))));
+    add(merge(chart), 6.8, 2.6, -4.7);
+    const tiles = new Mesh(own(new PlaneGeometry(10, 6)), own(new MeshStandardMaterial({ map: tileTexture(own), roughness: 0.6 })));
+    tiles.rotation.x = -Math.PI / 2;
+    tiles.position.set(0, 0.03, 0.6);
+    tiles.receiveShadow = true;
+    scene.add(tiles);
+    return;
+  }
+  if (room === 'waiting') {
+    // waiting room: chairs along the wall and a long blue runner
+    const chairs = merge([-1.2, 0, 1.2].map((x) => tokenGeo('chair').translate(x, 0, 0)));
+    add(chairs, -6, 0, -3.8);
+    add(chairs, 6, 0, -3.8);
+    add(paint(new BoxGeometry(9.5, 0.1, 3.4), 0xb9d6ff, at(0, 0, 0)), 0, 0.05, 0.8);
+    return;
+  }
   // round rug in the middle, soft pink with a lighter ring
   const rug = new Mesh(own(new CylinderGeometry(4.4, 4.4, 0.04, 36)), own(new MeshStandardMaterial({ color: '#ffc9d6', roughness: 1 })));
   rug.position.set(0, 0.02, 0.6);
@@ -120,6 +156,19 @@ export function clinicProps(scene: Scene, own: Own) {
   rug2.position.set(0, 0.03, 0.6);
   scene.add(rug2);
   ring(own, scene, 0, 0.6, '#fff5d6', 6.5, 0.16);
+}
+
+export function tileTexture(own: Own) {
+  const t = canvasTex(own, 128, 128, (g) => {
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#bfeee6';
+    g.fillRect(0, 0, 64, 64);
+    g.fillRect(64, 64, 64, 64);
+  });
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.repeat.set(5, 3);
+  return t;
 }
 
 /** A checkered floor texture for the hall (warm cream and caramel squares). */

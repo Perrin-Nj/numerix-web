@@ -25,6 +25,9 @@ function hasWebGL(): boolean {
   }
 }
 
+/** Each family of the clinic stands in its own room: scales and thermometers in the scale room, food and carrots in the pantry, clocks in the waiting room. */
+const roomOf = (p: NonNullable<ReturnType<typeof bayPlan>>) => (p.kind === 'care' && p.hero !== 'plush' ? 'pantry' : p.kind === 'bars' && (p.style === 'scale' || p.style === 'thermo') ? 'scales' : p.kind === 'vial' ? 'scales' : p.kind === 'clock' || p.kind === 'track' ? 'waiting' : 'clinic') as 'clinic' | 'waiting' | 'pantry' | 'scales';
+
 function Canvas3D({ scene, plan, phase, onWeak }: ArchetypeProps & { plan: NonNullable<ReturnType<typeof bayPlan>>; onWeak: () => void }) {
   const reduced = useReducedMotion();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -41,10 +44,10 @@ function Canvas3D({ scene, plan, phase, onWeak }: ArchetypeProps & { plan: NonNu
     let h: Handle | null = null;
     let io: IntersectionObserver | null = null;
     const world = scene.spec.archetype.split('.')[0];
-    (world === 'echecs' ? import('./mount-echecs') : import('./mount-espace'))
+    (world === 'echecs' ? import('./mount-echecs') : world === 'medecine' ? import('./mount-medecine') : import('./mount-espace'))
       .then((m) => {
         if (dead) return;
-        h = m.mountScene(el, { reduced, variant: [...plan.kind].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 3, theme: world === 'echecs' ? 'hall' : 'space', light: scene.spec.light.key, camera: scene.spec.camera, onWeak });
+        h = m.mountScene(el, { reduced, room: roomOf(plan), variant: [...plan.kind].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 3, theme: world === 'echecs' ? 'hall' : world === 'medecine' ? 'clinic' : 'space', light: scene.spec.light.key, camera: scene.spec.camera, onWeak });
         handle.current = h;
         h.show(latest.current.scene, latest.current.plan, latest.current.phase);
         io = new IntersectionObserver(([e]) => h?.setVisible(Boolean(e?.isIntersecting)), { threshold: 0.05 });
@@ -69,6 +72,7 @@ function Canvas3D({ scene, plan, phase, onWeak }: ArchetypeProps & { plan: NonNu
   );
 }
 
+/** The 3D stage of a scene: one canvas, the lazy per-world mount, replays on the phase. */
 export default function Gl3dHost(props: ArchetypeProps) {
   const { scene } = props;
   const plan = useMemo(() => bayPlan(scene, props.locale), [scene, props.locale]);

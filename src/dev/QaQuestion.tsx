@@ -54,6 +54,7 @@ export function QaQuestion({ beat, phase, qaAll = false }: { beat: QaBeat; phase
         compactStage={compact}
         mediumStage={Boolean(q.kind)}
         visualStage={Boolean(q.visual)}
+        tallStage={world === 'medecine'}
         illustration={
           kind === 'none' ? undefined : <div data-qa="stage" className="size-full">
             <IllustrationFrame world={world} fill mood={reveal ? 'success' : 'idle'} alt={t('illustration')} stageKey={`scene-${beat.id}`} stage={stage} />

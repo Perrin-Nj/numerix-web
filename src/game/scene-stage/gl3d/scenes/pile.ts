@@ -163,25 +163,37 @@ export function array(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
   const k = Math.min(m, Math.max(1, Math.ceil(Math.sqrt((m * w) / depth))));
   const sz = Math.min(1.2, (w * 0.9) / k, (depth * 0.85) / Math.ceil(m / k));
   const inst = counted(c, tokenGeo(p.token), solid(c), n * m);
-  const trays = counted(c, new BoxGeometry(w, 0.12, Math.min(depth, 0.5 + Math.ceil(m / k) * sz)), colour(c, '#c9a27a', { roughness: 0.9 }), n);
+  const trayD = Math.min(depth, 0.5 + Math.ceil(m / k) * sz);
+  const bowlish = p.holder === 'bowl';
+  const petKind = p.holder.startsWith('pet:') ? p.holder.slice(4) : null;
+  const pets = petKind ? counted(c, tokenGeo(petKind), solid(c), n) : null;
+  const trays = counted(c, bowlish ? new CylinderGeometry(Math.min(w, trayD) / 2 + 0.1, Math.min(w, trayD) / 2 - 0.05, 0.22, 20) : new BoxGeometry(w, 0.12, trayD), colour(c, bowlish ? '#6ec6ff' : '#c9a27a', { roughness: 0.9 }), n);
+  if (pets) trays.mesh.count = 0;
   const sp = sparkles(c);
-  plate(c, `${n}`, 'n', -5.4, 3.6, 0.6, 1);
-  plate(c, `${m}`, 'q', 5.4, 3.6, 0.6, 1);
-  if (p.total !== null) plate(c, `${p.total}`, 'win', 0, 5.4, 0.6, 1.3);
+  // few holders: each carries its own count on a plate right above it (the groups are countable and the number is anchored); many holders: one corner pair
+  const own = n <= 6 && rowsN === 1;
+  if (own) {
+    for (let i = 0; i < n; i++) plate(c, `${m}`, 'q', -5.5 + slotW * ((i % perRow) + 0.5), 0.5, 1.8 + trayD / 2 + 0.8, 1); // under its own holder, never on its things
+  } else {
+    plate(c, p.empty || p.used ? `${m}` : `${n} × ${m}`, 'q', 0, 0.5, 1.8 + (rowsN - 1) * (depth + 0.4) + depth / 2 + 1.1, 1); // the rule of the groups, under the front row
+  }
+  if (p.total !== null) plate(c, p.say ?? `${p.total}`, 'win', 0, 5.4, 0.6, 1.3);
   let fired = false;
   c.tick((a) => {
     for (let i = 0; i < n; i++) {
       const cx = -5.5 + slotW * ((i % perRow) + 0.5);
       const cz = 1.8 - Math.floor(i / perRow) * (depth + 0.4);
-      trays.set(i, cx, 0.06, cz, pop((a.enter * 2 - i * 0.06) / 0.5));
+      if (pets) pets.set(i, cx, 0, cz - trayD / 2 - 0.5, 1.6 * pop((a.enter * 2 - i * 0.06) / 0.5));
+      else trays.set(i, cx, 0.06, cz, pop((a.enter * 2 - i * 0.06) / 0.5));
       for (let j = 0; j < m; j++) {
         const wave = Math.sin(stag(a.e, i * m + j, n * m, 0.1, 0.8, 0.2) * Math.PI) * 0.5;
-        const dim = p.empty !== undefined && i * m + j >= n * m - p.empty;
+        const dim = (p.empty !== undefined && i * m + j >= n * m - p.empty) || (p.used !== undefined && p.total !== null && i * m + j >= n * m - p.used);
         if (dim) inst.tint(i * m + j, 0.35, 0.35, 0.4);
         inst.set(i * m + j, cx + ((j % k) - (k - 1) / 2) * sz * 1.05, 0.12 + wave, cz + (Math.floor(j / k) - (Math.ceil(m / k) - 1) / 2) * sz * 1.05, sz * 1.9 * pop((a.enter * 2 - 0.1 - i * Math.min(0.06, 0.8 / n) - j * 0.01) / 0.5));
       }
     }
     inst.commit();
+    pets?.commit();
     trays.commit();
     if (!fired && a.ok && p.total !== null && a.e > 0.8) {
       fired = true;

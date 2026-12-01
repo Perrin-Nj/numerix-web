@@ -9,7 +9,7 @@ import { matchCols, type BayPlan } from './plan';
 
 type L = { fr?: string; en?: string };
 /** The species or thing a label or icon names (fr or en), else null: every bar draws what its own label says. */
-const SPECIES: [RegExp, string][] = [[/oiseau|perroquet|canari|bird|parrot/i, 'bird'], [/lapin|rabbit|bunny/i, 'rabbit'], [/chat|cat|kitten/i, 'cat'], [/chien|chiot|dog|puppy/i, 'dog'], [/hamster/i, 'hamster'], [/cochon d.inde|guinea/i, 'guinea'], [/furet|ferret/i, 'ferret'], [/souris|mouse/i, 'mouse'], [/girafe|giraffe/i, 'giraffe'], [/peluche|plush|teddy/i, 'plush'], [/carotte|carrot/i, 'carrot'], [/pansement|bandage/i, 'bandage']];
+const SPECIES: [RegExp, string][] = [[/oiseau|perroquet|canari|bird|parrot/i, 'bird'], [/lapin|rabbit|bunny/i, 'rabbit'], [/\bchats?\b|chatons?|\bcats?\b|kittens?/i, 'cat'], [/chien|chiot|dog|puppy/i, 'dog'], [/hamster/i, 'hamster'], [/cochon d.inde|guinea/i, 'guinea'], [/furet|ferret/i, 'ferret'], [/souris|mouse/i, 'mouse'], [/girafe|giraffe/i, 'giraffe'], [/peluche|plush|teddy/i, 'plush'], [/carotte|carrot/i, 'carrot'], [/pansement|bandage/i, 'bandage']];
 export const speciesOf = (...names: (string | undefined)[]): string | null => {
   for (const n of names) for (const [re, g] of SPECIES) if (n && re.test(n)) return g;
   return null;
@@ -37,11 +37,130 @@ const cardTokens = (labels: string[]): string[] | undefined => {
   const t = labels.map((l) => PIECE_RE.find(([re]) => re.test(l))?.[1]);
   return t.every(Boolean) ? (t as string[]) : undefined;
 };
+/** What each card of a sort or match shows when its text is a time, a mass or drops: a clock at that time, a platform scale, a drop (the card is the thing, not a generic animal). */
+export function iconsOf(labels: string[], text = ''): string[] | null {
+  const tm = labels.map((l) => /^\s*(\d{1,2})\s*(?:h|:)\s*(\d{2})?\s*$/i.exec(l));
+  if (tm.every(Boolean)) return tm.map((m) => `clock:${m![1]}:${m![2] ?? 0}`);
+  if (labels.every((l) => /^\s*\d+([.,]\d+)?\s*(kg|g)\b(\s*\d+\s*g)?\s*$/i.test(l))) return labels.map(() => 'weight');
+  if (labels.every((l) => /\b(gouttes?|drops?)\b/i.test(l))) return labels.map(() => (/plant/i.test(text) ? 'plant' : /robot/i.test(text) ? 'robot' : 'drop'));
+  const mt = labels.map((l) => /(\d+) (?:sur|by) (\d+)\s*$/i.exec(l));
+  if (mt.every(Boolean)) return mt.map((m) => `mat:${m![1]}:${m![2]}`);
+  const noun = labels.map((l) => (/bo[iî]te|\bbox\b/i.test(l) ? 'box' : /\bbols?\b|bowl|gamelle/i.test(l) ? 'bowl' : /\bsacs?\b|\bbags?\b/i.test(l) ? 'bag' : null));
+  if (noun.every(Boolean)) return noun as string[];
+  return null;
+}
+/** The objects each sorted card stands for: a day of the register is a row of its visits (pictograph rows or bar values read by label). */
+function countsOf(scene: ResolvedScene, labels: string[], locale: 'fr' | 'en'): { counts: number[]; ctoken: string } | null {
+  const d = scene.visual?.data as { rows?: { label?: L; count: number; icon?: string }[]; bars?: { label?: L; value: number; icon?: string }[] } | undefined;
+  const src = [...(Array.isArray(d?.rows) ? d!.rows! : []).map((r) => ({ l: r.label?.[locale] ?? '', n: r.count, icon: r.icon })), ...(Array.isArray(d?.bars) ? d!.bars! : []).map((b) => ({ l: b.label?.[locale] ?? '', n: b.value, icon: b.icon }))];
+  const counts = labels.map((t) => src.find((x) => x.l && t.toLowerCase().startsWith(x.l.toLowerCase()))?.n);
+  if (!counts.length || counts.some((n) => !(typeof n === 'number' && n >= 1 && n <= 15))) return null;
+  return { counts: counts as number[], ctoken: tokenOf(speciesOf(src[0]?.icon, src[0]?.l) ?? 'cell') };
+}
+const THINGS: [RegExp, string][] = [[/pansement|bandage/i, 'bandage'], [/autocollant|sticker/i, 'star'], [/croquette|kibble/i, 'kibble'], [/biscuit|friandise|treat/i, 'treat'], [/gant|glove/i, 'glove'], [/carotte|carrot/i, 'carrot'], [/goutte|drop/i, 'drop']];
+/** "A box holds 10 stickers, Lea has 3 boxes" or "each cat gets 8 biscuits, 5 cats": n holders (boxes, bags, pets) each with m things, drawn as that, from the story text. null when the text is not that shape or the total would not be n x m. */
+function groupsOf(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | null {
+  const t = scene.text ?? '';
+  const v = scene.visual;
+  if (scene.spec.archetype.split('.')[0] !== 'medecine' || !t || /environ|about|approx|\d+ (?:jours?|days?|semaines?|weeks?|mois|months?)|en (?:une |un )?(?:semaine|mois|week|month)/i.test(t)) return null;
+  // "23 pansements dans des trousses de 5": full holders and a part-filled last one (empty places shown dark); "4 boîtes de 12, 10 utilisés": the used ones leave at the reveal
+  const rem = /(\d+)\s+([A-Za-zÀ-ÿ-]+)[^.?]*?(?:dans des|dans|in)\s+(?:des\s+)?([A-Za-zÀ-ÿ-]+)\s+de\s+(\d+)/i.exec(t);
+  const grp = /groupes? de (\d+) ([A-Za-zÀ-ÿ-]+)/i.exec(t);
+  let T = 0;
+  let mm = 0;
+  let thingW = '';
+  if (rem) {
+    T = Number(rem[1]);
+    thingW = rem[2]!;
+    mm = Number(rem[4]);
+  } else if (grp) {
+    mm = Number(grp[1]);
+    thingW = grp[2]!;
+    T = [...t.matchAll(new RegExp(`(\\d+) ${grp[2]}`, 'gi'))].map((x) => Number(x[1])).find((x) => x !== mm) ?? 0;
+  }
+  const shownText = scene.revealed ? (scene.shown ?? (ansOf(scene) !== null ? String(ansOf(scene)) : null)) : null;
+  if (T > 0 && mm >= 2 && mm <= 12 && v?.kind === 'grid') {
+    const thing = THINGS.find(([re]) => re.test(thingW))?.[1];
+    const nn = Math.ceil(T / mm);
+    if (thing && nn >= 2 && nn <= 9) return { kind: 'array', token: thing, holder: 'tray', n: nn, m: mm, total: scene.revealed ? T : null, empty: nn * mm - T, say: shownText };
+  }
+  if (v?.kind === 'pictograph') {
+    const rows2 = (v.data as { rows?: { label?: L; count: number; icon?: string }[] } | undefined)?.rows ?? [];
+    const bx = rows2.length === 2 ? /(?:bo[iî]tes?|boxes|trousses?) de (\d+)/i.exec(rows2[0]!.label?.[locale] ?? '') : null;
+    if (bx && /utilis|used|donn|given/i.test(rows2[1]!.label?.[locale] ?? '') && rows2[0]!.count >= 2 && rows2[0]!.count <= 9 && Number(bx[1]) <= 24) {
+      return { kind: 'array', token: 'bandage', holder: 'tray', n: rows2[0]!.count, m: Number(bx[1]), total: scene.revealed ? rows2[0]!.count * Number(bx[1]) : null, used: rows2[1]!.count, say: shownText };
+    }
+  }
+  let n = 0;
+  let holderWord = '';
+  if (v?.kind === 'pictograph') {
+    const rows = ((v.data as { rows?: { label?: L; count: number; icon?: string }[] } | undefined)?.rows ?? []);
+    if (rows.length !== 1) return null;
+    n = rows[0]!.count;
+    holderWord = `${rows[0]!.label?.[locale] ?? ''} ${rows[0]!.icon ?? ''}`;
+  } else if (v?.kind === 'grid') {
+    const d = v.data as { cols?: number; rows?: number; cells?: { label?: L }[] } | undefined;
+    if (!d?.rows || !d.cols || (d.cells ?? []).length !== d.rows * d.cols) return null;
+    n = d.rows;
+    holderWord = t;
+  } else return null;
+  const m1 = /(?:contient|contiennent|chaque|chacun|chacune|each|holds?|per)[^.?]*?(\d+)[ ]+([A-Za-zÀ-ÿ-]+)/i.exec(t) ?? /(\d+)[ ]+([A-Za-zÀ-ÿ-]+)[ ]+(?:par|dans chaque|in each|each)/i.exec(t);
+  if (!m1) return null;
+  const m = Number(m1[1]);
+  const thing = THINGS.find(([re]) => re.test(m1[2]!))?.[1];
+  if (!thing || !(n >= 2 && n <= 9) || !(m >= 2 && m <= 24) || scene.revealed && scene.values.ans !== undefined && scene.values.ans !== n * m) return null;
+  const pet = speciesOf(holderWord);
+  const box = /bo[iî]tes?|boxes|box/i.test(holderWord) ? 'tray' : /sacs?|bags?/i.test(holderWord) ? 'bag' : /bols?|bowls?/i.test(holderWord) ? 'bowl' : /sachets?|trousses?|paquets?|packs?/i.test(holderWord) ? 'tray' : null;
+  if (!pet && !box) return null;
+  return { kind: 'array', token: thing, holder: pet ? `pet:${pet}` : box!, n, m, total: scene.revealed ? n * m : null };
+}
+/** The answer as a number once released: the bound answer, else the number the badge shows (a chart sum is not always bound). */
+const ansOf = (scene: ResolvedScene): number | null => (!scene.revealed ? null : scene.values.ans !== undefined ? scene.values.ans : scene.shown && /^[0-9]+$/.test(scene.shown) ? Number(scene.shown) : null);
+/** Flask cards ("Après 12 gouttes" of a flask of 30): what is left in each, shown at the reveal ("reste 18"). */
+const leftOf = (scene: ResolvedScene, labels: string[]): string[] | null => {
+  const flask = /(?:de|of) (\d+) (?:gouttes?|drops?)/i.exec(scene.text ?? '');
+  const drops = labels.map((l) => /(\d+) (?:gouttes?|drops?)/i.exec(l));
+  return scene.revealed && flask && drops.every(Boolean) ? drops.map((m) => `reste ${Number(flask[1]) - Number(m![1])}`) : null;
+};
 const known = (o: string) => WT.has(o) || ['person', 'star', 'crew'].includes(o);
+
+type Row = { label?: L; count: number; icon?: string };
+/** The story's own props (rule: the story text reaches the plan): a plush with plasters, a food bag shared between cats, carrots in meal bowls. null when the story has none. */
+function careOf(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | null {
+  const t = scene.text ?? '';
+  const R = scene.revealed;
+  const v = scene.visual;
+  const ans = ansOf(scene) !== null ? String(ansOf(scene)) : null;
+  if (!t || scene.spec.archetype.split('.')[0] !== 'medecine') return null;
+  if (v?.kind === 'pictograph') {
+    const rows = ((v.data as { rows?: Row[] } | undefined)?.rows ?? []).map((r) => ({ label: r.label?.[locale] ?? '', n: r.count, icon: r.icon }));
+    if (!rows.length || rows.length > 3 || rows.some((r) => !(r.n >= 1 && r.n <= 14))) return null;
+    if (/peluche|ourson|teddy|plush/i.test(t) && rows.every((r) => /bandage|pansement/i.test(r.icon ?? ''))) {
+      return { kind: 'care', hero: 'plush', heroLabel: null, rows: rows.map((r) => ({ label: r.label, token: 'plaster', n: r.n })), join: rows.length > 1, total: ans, tagAt: false };
+    }
+    if (/carotte|carrot/i.test(t) && rows.length === 1) {
+      const per = /(\d+) (?:carottes?|carrots?)/i.exec(t);
+      if (!per) return null;
+      return { kind: 'care', hero: 'rabbit', heroLabel: null, rows: [{ label: rows[0]!.label, token: 'bowl', n: rows[0]!.n, per: { token: 'carrot', n: Number(per[1]) } }], join: false, total: ans, tagAt: false };
+    }
+  }
+  const cells = v?.kind === 'grid' ? ((v.data as { cells?: { label?: L }[] } | undefined)?.cells ?? []) : [];
+  if (/\b(?:sac|bag)\b/i.test(t) && /partag|share|shared/i.test(t) && cells.length >= 2 && cells.length <= 6 && cells.every((c) => /^img:/.test(c.label?.fr ?? ''))) {
+    const kg = /(\d+) ?kg/i.exec(t);
+    const sp = speciesOf(cells[0]!.label?.fr?.slice(4));
+    if (!kg || !sp) return null;
+    const per = Number(kg[1]) / cells.length;
+    if (!Number.isInteger(per)) return null;
+    return { kind: 'care', hero: 'bag', heroLabel: `${kg[1]} kg`, rows: [{ label: '', token: sp, n: cells.length, tag: R ? `${per} kg` : undefined }], join: false, total: null, tagAt: R };
+  }
+  return null;
+}
 
 export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | null {
   const world = scene.spec.archetype.split('.')[0]!;
-  if (world !== 'echecs') return null; // only the chess world has 3D plans besides the space bays
+  if (world !== 'echecs' && world !== 'medecine') return null; // 3D plans exist for the chess and medecine worlds besides the space bays
+  const care = world === 'medecine' ? careOf(scene, locale) ?? groupsOf(scene, locale) : null;
+  if (care) return care;
   const orig = scene.spec.fb ?? scene.spec.archetype; // the 2.5D archetype this scene replaces (the router records it as `fb` once it draws in 3D)
   const R = scene.revealed;
   const setting = scene.spec.setting;
@@ -50,7 +169,29 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const noun = (scene.spec.requires ?? []).find((r) => known(r) && !['clock', 'scale'].includes(r));
     const hasPair = pl.pair?.some((x) => x) ?? false;
     const generic = world === 'echecs' ? (pl.t.every((t) => /^[a-h][1-8]$/.test(t.trim())) ? 'pawn' : 'board') : 'card'; // cards of the club are squares of a board, not pink blobs
-    return { kind: 'tags', token: noun && !['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'].includes(noun) ? tokenOf(noun) : generic, tokens: cardTokens(pl.t), plain: world === 'echecs', labels: pl.t, win: null, rank: R && pl.rank?.length === pl.t.length ? pl.rank : null, pair: R && hasPair && pl.pair?.length === pl.t.length ? pl.pair : null, ...matchCols(pl, R), ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
+    return { kind: 'tags', token: noun && !['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'].includes(noun) ? tokenOf(noun) : generic, ...(world === 'medecine' ? { icons: iconsOf(pl.t, scene.text), ...countsOf(scene, pl.t, locale), med: true } : { tokens: cardTokens(pl.t), plain: true }), labels: pl.t, win: null, rank: R && pl.rank?.length === pl.t.length ? pl.rank : null, pair: R && hasPair && pl.pair?.length === pl.t.length ? pl.pair : world === 'medecine' ? leftOf(scene, pl.t) : null, ...matchCols(pl, R), ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
+  }
+  if (orig === 'medecine.card-row') {
+    const cells = ((scene.visual?.data ?? {}) as { cells?: { label?: L }[] }).cells ?? [];
+    const labels = cells.map((c) => c.label?.[locale] ?? '');
+    if (!labels.length || labels.length > 6 || labels.some((t) => !t)) return null;
+    const kind = setting.split('-').pop();
+    const txt = R ? scene.answerText : undefined;
+    const rank = kind === 'order' && txt ? txt.split(',').map((x) => Number(x) - 1) : null;
+    const pair = kind === 'match' && txt ? txt.split('|') : null;
+    // "semaine 1 : 300 g": a pet on a scale for every card, the needle at its mass
+    const wt = labels.map((l) => /^(.+?)\s*:\s*(\d+)\s*(?:kg|g)\s*$/i.exec(l));
+    const pet = speciesOf(scene.text);
+    if (kind !== 'order' && kind !== 'match' && pet && wt.length >= 2 && wt.length <= 4 && wt.every(Boolean)) {
+      const vals = wt.map((m) => Number(m![2]));
+      return { kind: 'bars', style: 'scale', token: tokenOf(pet), pict: false, items: wt.map((m, i) => ({ label: m![1]!, v: vals[i]!, token: tokenOf(pet) })), max: Math.max(...vals) * 1.15, ans: ansOf(scene), est: R && scene.shown && /^[≈~]/.test(scene.shown) ? scene.shown : null };
+    }
+    // flasks: what is left in each at the reveal ("Après 12 gouttes" of 30 leaves 18)
+    const drops = labels.map((l) => /(\d+) (?:gouttes?|drops?)/i.exec(l));
+    const flask = /(?:de|of) (\d+) (?:gouttes?|drops?)/i.exec(scene.text ?? '');
+    const left = R && kind === 'order' && flask && drops.every(Boolean) ? drops.map((m) => `reste ${Number(flask[1]) - Number(m![1])}`) : null;
+    const noun = (scene.spec.requires ?? []).find((r) => known(r) || ['dog', 'cat', 'rabbit'].includes(r));
+    return { kind: 'tags', med: true, icons: iconsOf(labels, scene.text), token: noun ? tokenOf(noun) : 'card', labels, win: null, rank: rank && rank.length === labels.length && rank.every((x) => Number.isFinite(x)) ? rank : null, pair: pair && pair.length === labels.length ? pair : left, ans: R && scene.values.ans !== undefined ? scene.values.ans : null };
   }
   if (orig === 'echecs.compare-take' && scene.visual?.kind !== 'pictograph') {
     const mode = setting.split('.')[0];
@@ -110,6 +251,62 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     if (!a || !b || !c || a > 6 || b > 6 || c > 6) return null;
     return { kind: 'mult', factors: [{ token: 'board', n: a }, { token: 'set', n: b }, { token: 'trophy', n: c }], total: R ? a * b * c : null };
   }
+  if (orig === 'medecine.group-by' || orig === 'medecine.group-tens') {
+    const { n, m } = scene.values;
+    const glyph = scene.spec.props[1]?.id.replace(/-\d+$/, '') ?? '';
+    if (!n || !m || n > 24 || m > 120 || !known(glyph)) return null;
+    return { kind: 'array', token: tokenOf(glyph), holder: setting.split('-').pop() ?? 'box', n, m, total: R ? n * m : null, big: m > 24 || n * m > 240 };
+  }
+  if (orig === 'medecine.tile-floor') {
+    const { cols, rows } = scene.values;
+    const cells = ((scene.visual?.data ?? {}) as { cells?: unknown[] }).cells ?? [];
+    if (!cols || !rows || cols > 12 || rows > 10 || !cells.length) return null;
+    const shape = (cells as { x: number; y: number }[]).map((q) => ({ x: q.x, y: q.y }));
+    // an L-shaped or holed floor draws only its own tiles; the total is the released answer, never n x m
+    const total = R ? (scene.values.ans ?? (shape.length === cols * rows ? cols * rows : null)) : null;
+    if (R && total === null) return null;
+    // two colours of tile ("bleu ou jaune"): every tile keeps its own colour and the reveal lights the one the question counts
+    const lab = (cells as { x: number; y: number; label?: L }[]).map((q) => ({ x: q.x, y: q.y, k: /yellow|jaune/i.test(q.label?.fr ?? '') ? 1 : /blue|bleu/i.test(q.label?.fr ?? '') ? 2 : 0 }));
+    let tint: number[] | undefined;
+    let askTint: number | undefined;
+    if (shape.length === cols * rows && lab.some((q) => q.k === 1) ) {
+      tint = Array(cols * rows).fill(2);
+      lab.forEach((q) => (tint![(q.y - 1) * cols + (q.x - 1)] = q.k || 2));
+      const last = (scene.text ?? '').split(/(?<=[.!])\s+/).filter((x) => x.includes('?')).pop() ?? '';
+      askTint = /bleus?|blue/i.test(last) ? 2 : /jaunes?|yellow/i.test(last) ? 1 : undefined;
+    } else if (lab.some((q) => q.k === 1) && shape.length < cols * rows) {
+      // only the yellow tiles are listed: the others are the blue ones
+      tint = Array(cols * rows).fill(2);
+      lab.forEach((q) => (tint![(q.y - 1) * cols + (q.x - 1)] = 1));
+      const last = (scene.text ?? '').split(/(?<=[.!])\s+/).filter((x) => x.includes('?')).pop() ?? '';
+      askTint = /bleus?|blue/i.test(last) ? 2 : /jaunes?|yellow/i.test(last) ? 1 : undefined;
+    }
+    if (tint) return { kind: 'rect', mode: 'area', w: cols, h: rows, unit: '', cols, rows, total, tint, askTint };
+    return { kind: 'rect', mode: 'area', w: cols, h: rows, unit: '', cols, rows, total, shape: shape.length === cols * rows ? undefined : shape };
+  }
+  if (orig === 'medecine.ruler') {
+    const d = scene.visual?.data as { min?: number; max?: number; step?: number; labels?: number[]; pins?: { value: number; label?: L }[] } | undefined;
+    if (d?.min === undefined || d.max === undefined || d.max <= d.min) return null;
+    const steps = d.step ? Math.round((d.max - d.min) / d.step) : 10;
+    if (steps < 1 || steps > 40) return null;
+    return { kind: 'track', lo: d.min, hi: d.max, steps, labels: (d.labels ?? [d.min, d.max]).slice(0, 12), at: d.min, mark: null, gap: null, ans: R && scene.values.ans !== undefined ? scene.values.ans : null, token: 'dog', pins: (d.pins ?? []).slice(0, 4).map((q) => ({ v: q.value, label: q.label?.[locale] ?? '' })) };
+  }
+  if (orig === 'medecine.dose-vial') {
+    const { total, given, left } = scene.values;
+    if (!total || !given || given >= total || total > 120) return null;
+    if (setting.endsWith('treat-box')) return { kind: 'pile', mode: 'gap', token: 'treat', a: total, b: given, c: 0, packed: false, total: R ? total : null };
+    // the flask stands beside what it feeds: a toy robot, a cactus or a plant (never a pet receiving drops)
+    const tx = scene.text ?? '';
+    const pet = /robot/i.test(tx) ? 'robot' : /cactus/i.test(tx) ? 'cactus' : 'plant';
+    return { kind: 'vial', total, given, left: R ? (left ?? total - given) : null, pet };
+  }
+  if (orig === 'medecine.waiting-room') {
+    const { hour, minute = 0 } = scene.values;
+    const m = /queue-(\d+)-(\d+)-([a-z.]+)/.exec(setting);
+    if (hour === undefined || !m) return null;
+    const pets = m[3]!.split('.').filter((x) => known(x)).slice(0, 6).map((x) => tokenOf(x));
+    return { kind: 'clock', hour, minute, rockets: 1, view: 'clinic', pets: pets.length ? pets : ['dog'] };
+  }
   if (orig === 'echecs.combo' && setting.startsWith('grid.')) {
     const { a, b } = scene.values;
     if (!a || !b || a > 12 || b > 12 || a * b > 90) return null;
@@ -165,8 +362,34 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     if (!items.length || items.length > (pict ? 6 : 8) || items.some((i) => !Number.isFinite(i.v) || i.v < 0 || (counted && i.v > 120))) return null;
     const story = (scene.spec.requires ?? []).find((r) => speciesOf(r)) ?? '';
     const tokOf = (i: { icon?: string; fr?: string; label: string }) => tokenOf(speciesOf(i.icon, i.fr, i.label) ?? (glyphName(i.icon, speciesOf(story) ?? fallback)));
+    if (style === 'thermo' && items.length === 1 && R) {
+      // a room that warms every hour: the reveal adds one thermometer per hour up to the asked reading
+      const txt = scene.text ?? '';
+      const step = Number(/(\d+) (?:degr|°)[^.]*?(?:chaque|each|every|par) ?(?:heure|hour)/i.exec(txt)?.[1] ?? /(?:chaque|each|every) heure[^.]*?(\d+)/i.exec(txt)?.[1] ?? Number.NaN);
+      const goal = Number(/(?:atteint|reach(?:es)?)[^0-9]*(\d+)/i.exec(txt)?.[1] ?? Number.NaN);
+      const h0 = Number(/^(\d+)/.exec(items[0]!.label)?.[1] ?? Number.NaN);
+      const n = (goal - items[0]!.v) / step;
+      if (step > 0 && Number.isInteger(n) && n >= 1 && n <= 5 && Number.isFinite(h0)) {
+        const all = Array.from({ length: n + 1 }, (_, k) => ({ label: `${h0 + k} h`, v: items[0]!.v + k * step, token: items[0]!.icon ? undefined : undefined }));
+        return { kind: 'bars', style, token: 'cell', pict, items: all, max: Math.max(d.max ?? 0, goal), ans: scene.values.ans !== undefined ? scene.values.ans : null };
+      }
+    }
+    if (!pict && !stairs && style === 'stack' && items.length === 1 && /de (?:moins|plus)|(?:fewer|more) than|less/i.test(scene.text ?? '')) {
+      // Monday has 18, Tuesday is 7 fewer: Tuesday waits as a dotted bar with its name and a question mark, and fills at the reveal
+      const q2 = (scene.text ?? '').split(/(?<=[.!])\s+/).filter((x) => x.includes('?')).pop() ?? '';
+      const day = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].find((dd) => new RegExp(`(^|[^\\p{L}])${dd}($|[^\\p{L}])`, 'iu').test(q2) && dd !== items[0]!.label.toLowerCase());
+      if (day) return { kind: 'bars', style, token: tokOf(items[0]!), pict, ghost: true, ghostLabel: day, next: ansOf(scene), items: items.map((i) => ({ label: i.label, v: i.v, token: tokOf(i) })), max: Math.max(d.max ?? 0, items[0]!.v, 1), ans: null };
+    }
     const ansBar = stairs && R ? (scene.values.ans ?? null) : null;
-    return { kind: 'bars', style, token: tokOf(items[0]!), pict, ghost: stairs, items: items.map((i) => ({ label: i.label, v: i.v, token: tokOf(i) })), max: Math.max(d.max ?? 0, ...items.map((i) => i.v), 1), ans: R && scene.values.ans !== undefined ? scene.values.ans : null, next: ansBar };
+    // the bar a question names alone ("a quelle heure 10 h ?") keeps its value unwritten until the reveal; comparisons and totals show every value
+    const asked = (() => {
+      const q = (scene.text ?? '').split(/(?<=[.!])\s+/).filter((x) => x.includes('?')).pop() ?? '';
+      if (/de plus|de moins|en tout|ensemble|total|différence|plus que|moins que|range|ordre|more|fewer|altogether|in all|sum|order|rank/i.test(q)) return null;
+      const norm = (x: string) => ` ${x.toLowerCase().split(/[^\p{L}\d]+/u).filter(Boolean).join(' ')} `;
+      const hit = items.map((i, k) => (i.label && norm(q).includes(norm(i.label)) ? k : -1)).filter((k) => k >= 0);
+      return hit.length === 1 ? hit[0]! : null;
+    })();
+    return { kind: 'bars', hide: asked, style, token: tokOf(items[0]!), pict, ghost: stairs, items: items.map((i) => ({ label: i.label, v: i.v, token: tokOf(i) })), max: Math.max(d.max ?? 0, ...items.map((i) => i.v), 1), ans: ansOf(scene), est: R && scene.shown && /^[≈~]/.test(scene.shown) ? scene.shown : null, next: ansBar };
   }
   if (orig === 'echecs.chess-board' && setting.startsWith('corner')) {
     const { cols, rows, k } = scene.values;
@@ -192,6 +415,20 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
   }
   const chess = orig.endsWith('chess-board');
   const isGrid = /-grid-/.test(setting) && scene.visual?.kind === 'grid';
+  if (isGrid && world === 'medecine') {
+    // a grid of identical things in holders ("7 bols de 6 croquettes", "8 sachets de 4 pansements"): n holders each with m things, drawn as holders, not as a flat grid
+    const d = scene.visual?.data as { cols?: number; rows?: number; cells?: { label?: L }[] } | undefined;
+    const holder = /(sachets?|bols?|trousses?|bo[iî]tes?|plateaux?|paquets?|sacs?|bags?|bowls?|boxes|trays?|packs?)/i.exec(scene.text ?? '')?.[1]?.toLowerCase();
+    const cl = d?.cells ?? [];
+    const glyph = (cl[0]?.label?.fr ?? '').replace(/^img:/, '');
+    const same = cl.length > 0 && cl.every((c) => /^img:/.test(c.label?.fr ?? '') && c.label?.fr === cl[0]!.label?.fr);
+    const rows = d?.rows ?? 0;
+    const cols = d?.cols ?? 0;
+    if (holder && same && rows >= 2 && rows <= 9 && cols >= 2 && cols <= 12 && cl.length === rows * cols) {
+      const tok = tokenOf(speciesOf(glyph) ?? glyphName(glyph, 'cell'));
+      return { kind: 'array', token: tok, holder: /bol|bowl/.test(holder) ? 'bowl' : /sac|bag/.test(holder) ? 'bag' : 'tray', n: rows, m: cols, total: R ? (scene.values.ans ?? rows * cols) : null };
+    }
+  }
   if ((chess && setting.startsWith('board.')) || isGrid) {
     const d = scene.visual?.data as (BoardData & { cells?: { x: number; y: number; label?: L }[] }) | undefined;
     if (scene.visual?.kind !== 'grid' || !d) return null;

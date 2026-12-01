@@ -72,6 +72,8 @@ export type ResolvedScene = {
   /** Visual kind and data when the question has one the child must read. */
   visual?: SceneSource['visual'];
   revealed: boolean;
+  /** The story and the prompt as the child reads them: the 3D plans read the story props (a food bag, carrots, a plush) from it. */
+  text?: string;
   /** The correct answer as text, only once revealed (order: rank of each card "2,1,3"; match: partner text per card joined by "|"; choice: its text). */
   answerText?: string;
   /** The answer as text for a badge on the picture, only once revealed. */

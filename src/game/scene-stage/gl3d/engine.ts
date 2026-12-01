@@ -3,6 +3,7 @@
 // an fps guard and context-loss hook, and disposal of every geometry, material and texture a scene made.
 import { type Fog, Group, type InstancedMesh, MathUtils, type Mesh, Matrix4, type Object3D, PCFSoftShadowMap, PerspectiveCamera, Scene, type Sprite, Vector3, WebGLRenderer } from 'three';
 import { buildEnv, type EnvTheme } from './kit';
+import type { Room } from './env-props';
 
 export type Anim = { t: number; dt: number; /** 0..1 entrance */ enter: number; /** 0..1 reveal */ e: number; ok: boolean; reduced: boolean };
 type Disposable = { dispose(): void };
@@ -32,7 +33,7 @@ export type Ctx = {
   /** Per-frame callback of this content. */
   tick(fn: (a: Anim) => void): void;
 };
-export type Opts = { reduced: boolean; variant?: number; theme: EnvTheme; light: string; camera: { preset: string; drift: string }; onWeak: () => void };
+export type Opts = { reduced: boolean; variant?: number; room?: Room; theme: EnvTheme; light: string; camera: { preset: string; drift: string }; onWeak: () => void };
 export type Engine = {
   /** Replace the drawn content (question to reveal swaps it; the entrance is not replayed). */
   setContent(build: (c: Ctx) => void, revealed: boolean, ok: boolean, instant?: boolean): void;
@@ -50,7 +51,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
   const scene = new Scene();
   const camera = new PerspectiveCamera(38, 1.7, 0.5, 70);
   const envOwned: Disposable[] = [];
-  buildEnv(scene, o.theme, o.light, (x) => (envOwned.push(x), x), o.variant ?? 0);
+  buildEnv(scene, o.theme, o.light, (x) => (envOwned.push(x), x), o.variant ?? 0, o.room);
   const root = new Group();
   scene.add(root);
   let owned: Disposable[] = [];

@@ -92,7 +92,7 @@ export function resolveScene(spec: SceneSpec, src: SceneSource, opts: { reveal?:
     }
     props[p.id] = { id: p.id, count, cells, lane: p.lane, layout: p.layout };
   }
-  return { spec, values, props, visual: src.visual ?? undefined, revealed: reveal, answerText: reveal && typeof src.correctAnswer === 'string' ? src.correctAnswer : undefined, shown: reveal ? src.shown : undefined, signature: signatureOf(spec) };
+  return { spec, values, props, visual: src.visual ?? undefined, text: `${src.story} ${src.prompt}`, revealed: reveal, answerText: reveal && typeof src.correctAnswer === 'string' ? src.correctAnswer : undefined, shown: reveal ? src.shown : undefined, signature: signatureOf(spec) };
 }
 
 /** Tens and ones for archetypes that group above the cap (a rod of ten is drawn with its number). */
