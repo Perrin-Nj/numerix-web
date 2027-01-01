@@ -117,7 +117,7 @@ export function stage(c: Ctx, L: Layout, R: boolean) {
     });
     labels.forEach(({ l, sp: s }) => {
       const only = l.only ?? 'q';
-      const k = only === 'r' ? ease((rv * 2 - 0.9 - (l.at ?? 0)) / 0.5) : only === 'q' ? ease(a.enter * 2 - 0.3) * (1 - ease(rv * 3.5)) : ease(a.enter * 2 - 0.3);
+      const k = only === 'r' ? ease((rv * 2 - 0.9 - (l.at ?? 0) * 0.5) / 0.35) : only === 'q' ? ease(a.enter * 2 - 0.3) * (1 - ease(rv * 3.5)) : ease(a.enter * 2 - 0.3);
       fit(s, k);
     });
     if (!fired && a.ok && rv > 0.8 && L.win) {
