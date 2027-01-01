@@ -106,7 +106,8 @@ export function choose(k: Kit, s: S<'choose'>) {
   const { c, p, T, plan } = k;
   const R = plan.R;
   const down = s.move === 'down';
-  const pic = place(k, s.pic, 0, down ? -1.2 : s.opts.some((o) => o.length > 14) ? -3.4 : -1.5);
+  const longOpts = !down && s.opts.some((o) => o.length > 14);
+  const pic = place(k, longOpts ? s.pic.map((q) => ({ ...q, s: (q.s ?? 1) * 1.7 })) : s.pic, 0, down ? -1.2 : longOpts ? -5.2 : -1.5);
   const nO = s.opts.length;
   const short = s.stem && s.opts.every((o) => o.length <= 4) ? true : false;
   const sentence = !!s.stem && !short;
@@ -124,7 +125,7 @@ export function choose(k: Kit, s: S<'choose'>) {
     stemTile.g.position.set(-total / 2 + 1.75 + w / 2, 0, RZ);
     c.root.add(stemTile.g);
   }
-  const stemPlate = sentence ? twin(k, s.stem!.replace('…', '…'), 0, 0.2, RZ + 0.3, 1.75, 24, 'win') : null;
+  const stemPlate = sentence ? twin(k, s.stem!.replace('…', '…'), 0, 0.2, RZ + 0.3, (s.stem!.length > 45 ? 1.45 : 1.75), 24, 'win') : null;
   // the options
   const tiles3 = short ? s.opts.map((o, j) => {
     const t = T.tile(o, { w: wordW(o), col: tileCol(j, TILE_COLS) });
@@ -142,7 +143,7 @@ export function choose(k: Kit, s: S<'choose'>) {
   const fi = s.focus !== undefined ? pic[s.focus]! : null;
   const hl = fi ? ring(k, fi.x, fi.z, 0.9 * Math.max(fi.s, 0.9)) : null;
   // the gold sentence once the gap is filled
-  const filled = R && sentence ? plate(c, s.stem!.replace('…', s.ans), 'win', 0, 0.2, RZ + 0.3, 1.75, 24) : null;
+  const filled = R && sentence ? plate(c, s.stem!.replace('…', s.ans), 'win', 0, 0.2, RZ + 0.3, (s.stem!.length > 45 ? 1.45 : 1.75), 24) : null;
   if (filled) {
     filled.userData.seq = true;
     fit(filled, 0);
@@ -205,7 +206,7 @@ export function choose(k: Kit, s: S<'choose'>) {
       if (j === s.right) {
         const f = ease((e - 0.25) / 0.4);
         o.set(f, px(j), 0.2 + f * (sentence ? 1.3 : 0.6), pz(j) + (sentence ? -1.2 * f : 0));
-      } else fit(o.a, s.cut ? 1 - ease((e - 0.3) * 3) : 1 - 0.2 * ease((e - 0.3) * 3));
+      } else fit(o.a, s.cut || sentence ? 1 - ease((e - 0.3) * 3) : 1 - 0.2 * ease((e - 0.3) * 3));
     });
     if (stemPlate && filled) {
       const f = ease((e - 0.55) / 0.3);
@@ -229,7 +230,7 @@ export function tf(k: Kit, s: S<'tf'>) {
   const { c, plan } = k;
   const R = plan.R;
   const pic = place(k, s.pic, 0, -0.8);
-  const bubble = twin(k, s.say, 0, 2.6, 0.8, 1.5, 13, s.right ? 'win' : 'out');
+  const bubble = twin(k, s.say, 0, 2.6, 0.8, 1.5, s.say.length > 30 ? 22 : 13, s.right ? 'win' : 'out');
   const stamp = R ? plate(c, plan.fr ? s.ans : s.right ? 'True' : 'False', s.right ? 'win' : 'out', 0, 1.0, 2.6, 2.0) : null;
   if (stamp) fit(stamp, 0);
   const counts = R && s.count ? pic.filter((q) => q.g && true).map((q, i) => { const sp = plate(c, String(i + 1), 'n', q.x, 1.3 * q.s + 0.6, q.z, 1.45); fit(sp, 0); return sp; }) : [];

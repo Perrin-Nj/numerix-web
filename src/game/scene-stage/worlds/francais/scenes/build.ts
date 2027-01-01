@@ -29,7 +29,7 @@ export function build(k: Kit, s: S<'build'>) {
   const ansW = s.answer.map((a) => w[s.tiles.indexOf(a)]!);
   const dst = rowsOf(ansW, maxW, 0.22);
   const sep = rows === 1 && !sorting; // one row: its own rail behind the loose tiles
-  const rowGap = sorting ? 2.1 : 1.75;
+  const rowGap = sorting ? 2.1 : 2.3;
   const zLoose = sep ? 2.9 : 0.4;
   const zRail = 0.9;
   const pic = s.pic ? place(k, s.pic, 0, sep ? -2.1 : -2.8) : [];

@@ -16,7 +16,7 @@ export function parse(k: Kit, s: S<'parse'>) {
   const ws = s.words.map(wordW);
   const pos = rowsOf(ws, 8.4, 0.22);
   const rows = Math.max(...pos.map((q) => q.row)) + 1;
-  const rowZ = (r: number) => 0.9 + r * 1.9 - (rows - 1) * 0.5;
+  const rowZ = (r: number) => 0.9 + r * 2.5 - (rows - 1) * 0.6;
   const tl = s.words.map((w, i) => {
     const t = T.tile(w, { w: ws[i]!, col: '#fff3d6' });
     t.g.position.set(pos[i]!.x, 0, rowZ(pos[i]!.row));
@@ -35,6 +35,7 @@ export function parse(k: Kit, s: S<'parse'>) {
     const q = span(s.ask[0], s.ask[1]);
     p.box(c.root as Group, '#9aa3b8', [q.w, 0.06, 0.16], [q.x, 0.03, q.z + 0.62]);
   }
+  const st = Math.min(0.3, 0.3 / Math.max(1, s.marks.length - 1));
   const ms = R ? s.marks.map((m, i) => {
     const q = span(m.a, m.b);
     const bar = p.box(c.root as Group, MARK_COLS[i % 3]!, [q.w, 0.12, 0.26], [q.x, 0.08, q.z + 0.66]);
@@ -53,15 +54,15 @@ export function parse(k: Kit, s: S<'parse'>) {
       sc(t.g, enterK(a, i, tl.length));
       let g = 0;
       ms.forEach((q, mi) => {
-        if (i >= q.m.a && i <= q.m.b) g = Math.max(g, ease((e - 0.15 - mi * 0.3) * 4));
+        if (i >= q.m.a && i <= q.m.b) g = Math.max(g, ease((e - 0.15 - mi * st) * 4));
       });
       t.glow(g * 0.8);
       t.g.position.y = g > 0 ? Math.sin(Math.PI * Math.min(g, 1)) * 0.2 : 0;
     });
     ms.forEach((q, mi) => {
-      const f = ease((e - 0.2 - mi * 0.3) * 4);
+      const f = ease((e - 0.2 - mi * st) * 4);
       q.bar.scale.x = Math.max(q.q.w * f, 0.001);
-      fit(q.lab, ease((e - 0.35 - mi * 0.3) * 4));
+      fit(q.lab, ease((e - 0.35 - mi * st) * 4));
     });
     if (extra) fit(extra, ease((e - 0.7) * 4));
     if (!fired && a.ok && e >= 0.9) {
@@ -81,8 +82,8 @@ export function pairs(k: Kit, s: S<'pairs'>) {
   // two mats frame both columns, so the camera keeps the plates apart and the picture reads as two lists
   k.p.box(c.root as Group, '#e9dcc0', [3.3, 0.06, n * 1.9], [-X, 0.03, 0.6]);
   k.p.box(c.root as Group, '#cfe3d8', [3.3, 0.06, n * 1.9], [X, 0.03, 0.6]);
-  s.left.forEach((l, i) => plate(c, l, 'n', -X, 0.2, Z(i), 1.45, long ? 11 : 14));
-  const rp = s.right.map((r, j) => ({ j, tw: twin(k, r, X, 0.2, Z(j), 1.45, long ? 11 : 14, 'win') }));
+  s.left.forEach((l, i) => plate(c, l, 'n', -X, 0.2, Z(i), 1.45, long ? 18 : 14));
+  const rp = s.right.map((r, j) => ({ j, tw: twin(k, r, X, 0.2, Z(j), 1.45, long ? 18 : 14, 'win') }));
   const beads = R ? s.left.map((_, i) => Array.from({ length: 7 }, () => k.p.ball(c.root as Group, PAL.gold, [0.08, 0.08, 0.08], [0, 0.3, 0], [0, 0, 0], { emissive: PAL.gold }))) : [];
   const sp = sparkles(c);
   let fired = false;
