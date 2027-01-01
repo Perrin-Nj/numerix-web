@@ -83,6 +83,14 @@ export interface PlatformConfig {
   scenes_enabled?: boolean;
   grade_prior_base?: number;
   grade_prior_step?: number;
+  quest_track?: QuestTrackCfg;
+}
+/** Quest-by-quest progression (spec 004). Empty `worlds` keeps every world as it is. */
+export interface QuestTrackCfg {
+  worlds?: string[];
+  min_correct?: number;
+  placement_mastery?: number;
+  bands?: Record<string, [number, number][]>;
 }
 export interface AdminWorld {
   id: string;

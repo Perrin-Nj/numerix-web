@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useAct, useApi, useDraft } from '@/lib/hooks';
 import { useT } from '@/lib/i18n';
-import type { AICfg, CopyCfg, EnvItem, PlatformConfig } from '@/lib/types';
+import type { AICfg, CopyCfg, EnvItem, PlatformConfig, QuestTrackCfg } from '@/lib/types';
 import { ConfigEditor } from '@/components/cfgeditor';
 import { Badge, Button, Card, ConfirmDialog, DataState, Input, PageTitle, Select, Switch, type ConfirmSpec } from '@/components/ui';
 
@@ -15,6 +15,7 @@ export default function ConfigPage() {
   const { cur, set, dirty, reset } = useDraft(q.data);
   const [confirm, setConfirm] = useState<ConfirmSpec | null>(null);
   const [flag, setFlag] = useState('');
+  const worldList = useApi<{ items: { id: string }[] }>('worlds');
 
   return (
     <>
@@ -87,6 +88,51 @@ export default function ConfigPage() {
                   </Link>
                 </p>
               </Card>
+              {(() => {
+                const qt = d.quest_track ?? {};
+                const setQt = (p: Partial<QuestTrackCfg>) => patch({ quest_track: { ...qt, ...p } });
+                const on = qt.worlds ?? [];
+                const bands = qt.bands ?? {};
+                const setBand = (g: string, i: number, k: 0 | 1, v: number) =>
+                  setQt({ bands: { ...bands, [g]: bands[g].map((b, j) => (j === i ? (k === 0 ? [v, b[1]] : [b[0], v]) : b)) as [number, number][] } });
+                return (
+                  <Card title={t('config.quest_track') + mark('quest_track')}>
+                    <p className="mb-3 max-w-2xl text-sm text-muted">{t('config.quest_track_hint')}</p>
+                    <div className="grid gap-x-8 sm:grid-cols-2">
+                      {(worldList.data?.items ?? []).map((w) => (
+                        <Switch key={w.id} label={w.id} checked={on.includes(w.id)} onChange={(v) => setQt({ worlds: v ? [...on, w.id] : on.filter((x) => x !== w.id) })} />
+                      ))}
+                    </div>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      <Input label={t('config.qt_min_correct')} type="number" min={1} max={5} value={qt.min_correct ?? 3} onChange={(e) => setQt({ min_correct: Number(e.target.value) })} />
+                      <Input label={t('config.qt_placement')} type="number" min={0} max={1} step={0.05} value={qt.placement_mastery ?? 0.7} onChange={(e) => setQt({ placement_mastery: Number(e.target.value) })} />
+                    </div>
+                    {Object.keys(bands).length > 0 && (
+                      <div className="mt-4 overflow-x-auto">
+                        <p className="mb-1 text-sm font-semibold">{t('config.qt_bands')}</p>
+                        <table className="text-sm">
+                          <tbody>
+                            {Object.keys(bands).sort().map((g) => (
+                              <tr key={g}>
+                                <th scope="row" className="pr-3 text-left font-medium">{t('config.qt_year', { g })}</th>
+                                {bands[g].map((b, i) => (
+                                  <td key={i} className="pr-3 py-1">
+                                    <span className="inline-flex items-center gap-1">
+                                      <input aria-label={`${t('config.qt_year', { g })} ${i + 1} min`} className="w-12 rounded border border-line bg-elevated px-1" type="number" min={1} max={5} value={b[0]} onChange={(e) => setBand(g, i, 0, Number(e.target.value))} />
+                                      -
+                                      <input aria-label={`${t('config.qt_year', { g })} ${i + 1} max`} className="w-12 rounded border border-line bg-elevated px-1" type="number" min={1} max={5} value={b[1]} onChange={(e) => setBand(g, i, 1, Number(e.target.value))} />
+                                    </span>
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </Card>
+                );
+              })()}
               <Card title={t('config.features') + mark('features')}>
                 {Object.keys(d.features ?? {}).length === 0 && <p className="text-sm text-muted">{t('config.no_flags')}</p>}
                 <div className="grid gap-x-8 sm:grid-cols-2">

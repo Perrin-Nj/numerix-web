@@ -9,7 +9,7 @@ import { keys } from './keys';
 export function useStartSession(childId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { world: WorldId; kind: 'chapter' | 'daily_quest' | 'onboarding'; skill_id?: string | null }) =>
+    mutationFn: (body: { world: WorldId; kind: 'chapter' | 'daily_quest' | 'onboarding'; skill_id?: string | null; quest_id?: string }) =>
       unwrap(
         api.POST('/children/{childId}/sessions', {
           params: { path: { childId }, header: { 'Idempotency-Key': newIdempotencyKey() } },

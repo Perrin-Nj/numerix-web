@@ -1437,12 +1437,12 @@ export interface components {
         MediaRef: {
             /** @example a_3f9c0b7e21d4a85c6e10 */
             id: string;
-            /** @description Describes what is visible */
+            /** @description Describes what is visible, in the request language. Never hints at an answer. */
             alt: string;
             /** @description Width of the largest variant */
             width: number;
             height: number;
-            /** @description Dominant colour */
+            /** @description Dominant colour, use it as the background while loading */
             color: string;
             /** @description Tiny blurred preview as a data: URI (webp) */
             lqip: string;
@@ -1548,7 +1548,7 @@ export interface components {
             /** @description First name or nickname only */
             display_name: string;
             birth_year?: number;
-            /** @description Quebec primary year covered today */
+            /** @description Quebec primary year covered (1 to 6) */
             grade: number;
             avatar_id: string;
             has_pin: boolean;
@@ -1683,7 +1683,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             nickname: string;
-            /** @description Authenticator model id (hex */
+            /** @description Authenticator model id (hex, 32 chars) */
             aaguid?: string;
             transports: string[];
             /** @description Synced passkey (can be backed up) */
@@ -1945,14 +1945,21 @@ export interface components {
             skill_id: components["schemas"]["SkillId"];
             /** @description Child-friendly title of the chapter */
             label: string;
+            /**
+             * @description School year of the node's quest, present when the quest is on the quest track or serves a single school year.
+             *     Absent for skills played through a generator only. The client groups nodes by it.
+             */
+            grade?: number;
             state: components["schemas"]["NodeState"];
             /**
              * @description Present only when `state` is `locked`. `prerequisites`: earlier chapters first. `grade`: the quest has fewer
              *     published questions than the playable threshold (8) for the child's school year, so it is shown but cannot
-             *     be started yet (starting it answers 422 on `skill_id`). The client shows a soft locked node, never an error.
+             *     be started yet (starting it answers 422 on `skill_id`). `previous_quest`: the quest before it in the track is
+             *     not finished yet (worlds listed in `quest_track.worlds` only; starting it answers 422 on `quest_id`).
+             *     The client shows a soft locked node, never an error.
              * @enum {string}
              */
-            locked_reason?: "prerequisites" | "grade";
+            locked_reason?: "prerequisites" | "grade" | "previous_quest";
             /** @description Layout slot on the winding path */
             position: {
                 row: number;
@@ -1972,8 +1979,14 @@ export interface components {
             id: string;
             /** @example La fournée de biscuits */
             name: string;
-            /** @description What the child practises */
+            /** @description What the child practises, in the request language */
             goal: string;
+            /** @description School year of the quest on a quest track. Absent when the world is not on a track. */
+            grade?: number;
+            /** @description Best first-try correct count (0 to 5) of a completed chapter of this quest. */
+            stars?: number;
+            /** @description True when placement opened the quest as done because the child's level is above its band. It stays replayable. */
+            done_by_level?: boolean;
         };
         Journey: {
             world: components["schemas"]["WorldId"];
@@ -1989,6 +2002,12 @@ export interface components {
             kind: "chapter" | "daily_quest" | "onboarding";
             /** @description Optional. Replay a specific node from the journey. */
             skill_id?: components["schemas"]["SkillId"] | null;
+            /**
+             * @description Optional. Play a quest of the quest track. Ignored for a world that is not listed in `quest_track.worlds`.
+             *     Without `quest_id` on a track world the server plays the child's current quest (or the first open quest of `skill_id` when given).
+             *     A locked quest answers 422 `validation_failed` with the field error `quest_id` and message `locked: previous_quest`.
+             */
+            quest_id?: string;
         };
         Session: {
             /** Format: uuid */
@@ -2103,7 +2122,7 @@ export interface components {
             math_text: string;
             /** @description Generated questions always send 4. Curated `choice`/`estimate` questions send 3 to 5; other kinds send none (CR-13). */
             choices: components["schemas"]["AnswerValue"][];
-            /** @description What to answer */
+            /** @description What to answer, in the request language (curated questions) */
             prompt?: string;
             /** @description Short story line of the question (curated questions); also the scene text */
             story?: string;
@@ -2498,9 +2517,9 @@ export interface components {
             /** @enum {string} */
             media_kind: "photo" | "animation" | "video";
             title: string;
-            /** @description The fun fact */
+            /** @description The fun fact, one or two short sentences. */
             caption: string;
-            /** @description What the picture shows */
+            /** @description What the picture shows, for screen readers. */
             alt: string;
             /** @description Optional micro question. The child taps to reveal the answer; it is not graded and not stored. */
             question?: {
@@ -2515,7 +2534,7 @@ export interface components {
             grade_min: number;
             /** @description Set for animation and video. */
             duration_ms?: number;
-            /** @description Photo 960 px webp */
+            /** @description Photo 960 px webp, or the mp4 of an animation or video. Relative to the API base, served by getFeedMedia. */
             src: string;
             /** @description Photo 480 px webp (data saver and small screens). */
             src_small?: string;
@@ -2542,7 +2561,7 @@ export interface components {
             /** @example CC BY 4.0 */
             licence: string;
             licence_url?: string;
-            /** @description Credit line */
+            /** @description Credit line, always shown on the card. */
             attribution: string;
         };
         DiscoverItem: {
@@ -3311,6 +3330,15 @@ export interface operations {
             };
             /** @description The child already has an active session */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description validation_failed. Field `skill_id` message `locked: prerequisites` or `locked: grade`. Field `quest_id` message `locked: previous_quest` (the quest before it is not finished) or `unknown or not available yet`. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
