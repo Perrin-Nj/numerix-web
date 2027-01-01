@@ -50,6 +50,12 @@ export function checkRow(row, q) {
       qt.forEach((t) => { const v = num(t); if (v != null && /^\d+$/.test(t.trim())) cnt[v] = (cnt[v] ?? 0) + 1; });
       for (const [t, n] of Object.entries(cnt)) if (n >= 3 && ra.expect != null && ra.drawn >= 0 && Number(t) >= 2 && ra.drawn >= n * t * 0 && ra.expect > 0 && ra.expect >= n * t - 0 && ra.expect < n * t + 13 && ra.drawn !== ra.expect) fails.push(`${vp}: ${n} groups of ${t} but ${ra.drawn} drawn`);
     }
+    // francais: a language answer is a word, so the reveal must DRAW that text (a plate), and no reveal may equal its question
+    if (q.id.startsWith('francais.')) {
+      const want = q.answer.kind === 'choice' ? q.choices?.find((c) => c.id === q.answer.correct)?.text?.fr : null;
+      if (want && !rt.includes(want)) fails.push(`${vp}: answer "${want}" not drawn at reveal (${rt.slice(-4).join(',')})`);
+      if (JSON.stringify(rt) === JSON.stringify(qt) && ra.sig === qa.sig) fails.push(`${vp}: reveal identical to question`);
+    }
     if (key?.all && !key.all.every((v) => nums.includes(v))) fails.push(`${vp}: answer ${key.all.join(' r ')} not drawn at reveal (${rt.slice(-4).join(',')})`);
     if (key?.range) {
       const [lo, hi] = key.range;

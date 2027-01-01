@@ -42,8 +42,10 @@ export function cards(k: Kit, s: S<'cards'>) {
   });
   const hasSyl = s.cards.some((q) => q.syl);
   const sylP = R && hasSyl ? s.cards.map((cd, i) => { const sp = plate(c, (cd.syl ?? []).join('·'), i === s.right ? 'win' : 'n', st[i]!.x, 0.2, z + 2.3, 1.3); fit(sp, 0); return sp; }) : [];
-  const mark = R && s.mark ? [plate(c, s.mark, 'win', st[s.right]!.x, 2.2, z, 1.6), ref ? plate(c, s.mark, 'win', ref.x, 2.2, ref.z, 1.6) : null] : [];
+  const mark = R && s.mark ? [plate(c, s.mark, 'win', st[s.right]!.x, 2.7, z, 1.6), ref ? plate(c, s.mark, 'win', ref.x, 2.2, ref.z, 1.6) : null] : [];
   mark.forEach((m) => m && fit(m, 0));
+  const ansP = R ? plate(c, s.ans, 'win', st[s.right]!.x, 1.9, z, 1.4) : null;
+  if (ansP) fit(ansP, 0);
   const hl = ring(k, st[s.right]!.x, z, 1.15);
   const dots = R && ref ? Array.from({ length: 9 }, (_, i) => k.p.ball(c.root as Group, PAL.gold, [0.07, 0.07, 0.07], [0, 0, 0], [0, 0, 0], { emissive: PAL.gold })) : [];
   const sp = sparkles(c);
@@ -61,6 +63,7 @@ export function cards(k: Kit, s: S<'cards'>) {
     hl(R ? ease((e - 0.25) * 4) * 1 : 0);
     sylP.forEach((q, i) => fit(q, ease((e - 0.3 - i * 0.12) * 4)));
     mark.forEach((m) => m && fit(m, ease((e - 0.6) * 4)));
+    if (ansP) fit(ansP, ease((e - 0.5) * 4));
     if (ref && dots.length) {
       const x0 = ref.x;
       const x1 = st[s.right]!.x;
@@ -156,6 +159,8 @@ export function choose(k: Kit, s: S<'choose'>) {
   })();
   // vocabulaire.108: an arrow near the child flips from up to down and the child walks down the stairs
   const arrow = down ? p.cone(c.root as Group, PAL.gold, 0.22, 0.5, [0, 0, 0]) : null;
+  const ansT = R && short ? plate(c, s.ans, 'win', slotX, 1.9, RZ, 1.3) : null;
+  if (ansT) fit(ansT, 0);
   const sp = sparkles(c);
   let fired = false;
   const kid = pic.find((q) => q.id === 'kid');
@@ -179,6 +184,7 @@ export function choose(k: Kit, s: S<'choose'>) {
       arrow.rotation.z = ease((e - 0.15) * 5) * Math.PI;
     }
     hl?.(R ? ease((e - 0.25) * 4) : 0);
+    if (ansT) fit(ansT, ease((e - 0.6) * 4));
     counts.forEach((q, i) => fit(q, ease((e - 0.15 - i * 0.14) * 5)));
     // short options: the right tile glides into the slot
     tiles3.forEach(({ t, x }, j) => {
@@ -263,10 +269,12 @@ export function families(k: Kit, s: S<'families'>) {
     plate(c, cd.w, 'q', o.x, 0.2, o.z + 1.2, 1.35);
     return o;
   });
+  const tags = plan.R ? s.cards.map((cd, i) => { const q = plate(c, cd.w, 'win', baskets[s.to[i]!]!.x, 1.8, -1.6, 1.3); fit(q, 0); return q; }) : [];
   const sp = sparkles(c);
   let fired = false;
   c.tick((a) => {
     const e = a.e;
+    tags.forEach((q, i) => fit(q, ease((e - 0.5 - i * 0.15) * 4)));
     baskets.forEach((b, i) => sc(b.g, 1.15 * enterK(a, i, n)));
     st.forEach((o, i) => {
       const f = ease((e - 0.12 - i * 0.2) / 0.3);
