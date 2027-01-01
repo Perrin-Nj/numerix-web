@@ -173,7 +173,7 @@ export function HomeFeed() {
             </ul>
           </section>
 
-          <nav aria-label={t('menu.label')} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <nav aria-label={t('menu.label')} className="grid grid-cols-2 gap-3 sm:grid-cols-3 [&>*:only-child]:col-span-full">
             {capMenu([
               sections?.challenges === true && <MenuTile key="ch" icon="trophy" label={t('menu.challenges')} hint={t('menu.challengesHint')} badge={openChallenges || undefined} tone="warning" onSelect={() => router.push('/play/challenges')} />,
               sections?.discover === true && <MenuTile key="di" icon="sparkles" label={t('menu.discover')} hint={t('menu.discoverHint')} tone="brand" onSelect={() => router.push('/play/feed')} />,
