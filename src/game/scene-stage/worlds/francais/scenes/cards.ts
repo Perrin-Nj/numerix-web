@@ -10,7 +10,7 @@ import { wordW } from './letters';
 type S<K extends LangScene['k']> = Extract<LangScene, { k: K }>;
 
 /** A card: a round pedestal with the model on it, its word on a plate below. */
-function stand(k: Kit, cd: Card, x: number, z: number, big = 1.15) {
+export function stand(k: Kit, cd: Card, x: number, z: number, big = 1.15) {
   const { c, p } = k;
   const g = p.group(c.root as Group);
   p.cyl(g, '#f6e7c1', 0.85, 0.9, 0.14, [0, 0.07, 0]);
@@ -79,7 +79,7 @@ export function cards(k: Kit, s: S<'cards'>) {
 }
 
 /** Two plates of one text: the plain one fades into the gold one (they share a spot on purpose). */
-function twin(k: Kit, text: string, x: number, y: number, z: number, s: number, wrap: number, tone: 'win' | 'out' = 'win') {
+export function twin(k: Kit, text: string, x: number, y: number, z: number, s: number, wrap: number, tone: 'win' | 'out' = 'win') {
   const a = plate(k.c, text, 'q', x, y, z, s, wrap);
   a.userData.seq = true;
   if (!k.plan.R) return { a, b: null as Sprite | null, set: (_f: number, _x?: number, _y?: number, _z?: number) => undefined };

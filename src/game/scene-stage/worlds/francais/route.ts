@@ -40,6 +40,12 @@ function alt(s: LangScene): { q: L; r: L } {
       return { q: { fr: `${s.rows.length} balançoires, chacune avec un mot et son image, et les mots contraires en vrac.`, en: `${s.rows.length} seesaws, each with a word and its picture, and the opposite words in a heap.` }, r: { fr: 'Chaque mot contraire glisse au bout de sa balançoire.', en: 'Each opposite word slides to the end of its seesaw.' } };
     case 'lines':
       return { q: { fr: `Des mots écrits sur ${s.groups.length} lignes d’un cahier.`, en: `Words written on ${s.groups.length} lines of a notebook.` }, r: { fr: `Les mots s’allument un à un jusqu’à ${s.ans}.`, en: `The words light up one by one up to ${s.ans}.` } };
+    case 'parse':
+      return { q: { fr: `La phrase « ${s.words.join(' ')} » sur le tableau${s.ask ? ', avec un groupe de mots souligné' : ''}.`, en: `The sentence « ${s.words.join(' ')} » on the board${s.ask ? ', with a group of words underlined' : ''}.` }, r: { fr: `Le groupe de mots s’allume et reçoit son nom : ${s.marks.map((m) => m.label).join(', ')}.`, en: `The group of words lights up and gets its name: ${s.marks.map((m) => m.label).join(', ')}.` } };
+    case 'pairs':
+      return { q: { fr: `Deux colonnes : ${s.left.join(', ')} à gauche ; ${s.right.join(', ')} à droite, en désordre.`, en: `Two columns: ${s.left.join(', ')} on the left; ${s.right.join(', ')} on the right, mixed up.` }, r: { fr: 'Chaque carte de droite se place en face de sa partenaire et un fil doré les relie.', en: 'Each card on the right moves next to its partner and a golden thread joins them.' } };
+    case 'steps':
+      return { q: { fr: `${s.items.length} cartes d’actions en désordre.`, en: `${s.items.length} action cards in a mess.` }, r: { fr: 'Les cartes se rangent dans l’ordre et reçoivent leur numéro.', en: 'The cards line up in order and get their number.' } };
     case 'stacks':
       return { q: { fr: `Des livres rangés en piles sur une étagère.`, en: `Books stacked on a shelf.` }, r: { fr: `Les piles s’allument une à une jusqu’à ${s.ans} livres.`, en: `The stacks light up one by one up to ${s.ans} books.` } };
   }

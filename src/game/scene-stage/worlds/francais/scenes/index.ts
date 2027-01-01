@@ -3,6 +3,7 @@ import type { Ctx } from '../../../gl3d/engine';
 import { build } from './build';
 import { cards, choose, families, opp, tf } from './cards';
 import { kit, type LangPlan } from './common';
+import { parse, pairs, steps } from './grammar';
 import { letterAt, lines, spellCount, stacks, syllCount, words } from './letters';
 
 export function buildLang(c: Ctx, plan: LangPlan) {
@@ -21,5 +22,8 @@ export function buildLang(c: Ctx, plan: LangPlan) {
     case 'families': return families(k, s);
     case 'opp': return opp(k, s);
     case 'build': return build(k, s);
+    case 'parse': return parse(k, s);
+    case 'pairs': return pairs(k, s);
+    case 'steps': return steps(k, s);
   }
 }
