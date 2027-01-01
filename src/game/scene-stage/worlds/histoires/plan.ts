@@ -35,6 +35,6 @@ export function histoiresPlan(scene: ResolvedScene, locale: Locale): HistPlan | 
     return null;
   }
   if (p.k === 'join') p = { ...p, g: p.g.map((g) => (typeof g.u === 'string' ? { ...g, u: scene.values[g.u] ?? 1 } : g)) };
-  const ans = scene.revealed ? (scene.values.ans ?? (scene.shown ? Number(scene.shown.replace(/[^0-9.]/g, '')) : NaN)) : null;
+  const ans = scene.revealed ? (scene.values.ans ?? (scene.shown ? (/\d/.test(scene.shown) ? Number(scene.shown.replace(/[^0-9.]/g, '')) : NaN) : NaN)) : null;
   return { kind: 'hist', R: scene.revealed, p, n: scene.values, ans: ans !== null && Number.isFinite(ans) ? ans : null, lang: locale, shown: scene.revealed ? (scene.shown ?? null) : null };
 }

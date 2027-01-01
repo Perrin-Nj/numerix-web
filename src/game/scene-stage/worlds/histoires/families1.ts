@@ -85,6 +85,7 @@ export function join(p: HistPlan, P: J): Layout {
       }
       pieces.push(pc);
     });
+    idx += l.slots.length;
     // the plate of the group: its count, beside the group (before the reveal)
     const px = depth ? ox - l.w / 2 - 1.4 : ox;
     const pz = depth ? oz : oz - l.d / 2 - 0.5;
