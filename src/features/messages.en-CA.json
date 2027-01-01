@@ -90,6 +90,7 @@
         "grade": "School grade",
         "gradePlaceholder": "Pick a grade",
         "gradeOption": "Grade {grade}",
+        "gradeSoon": "Coming soon",
         "avatar": "Pick an avatar",
         "pinSwitch": "Protect the profile with a code",
         "pinHint": "A 4-digit code to enter this profile.",
@@ -117,6 +118,14 @@
       },
       "overview": {
         "title": "Child progress",
+        "promote": {
+          "action": "Move up to grade {grade}",
+          "title": "Move up to grade {grade}?",
+          "description": "{name} will move to grade {grade}. Progress and stars are kept.",
+          "confirm": "Move up to grade {grade}",
+          "cancel": "Cancel",
+          "done": "{name} is now in grade {grade}."
+        },
         "links": "Progress pages",
         "link": {
           "settings": "Settings",

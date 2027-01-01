@@ -4,7 +4,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useCountUp } from '@/platform/motion';
-import { useChallenges, useChildren, useGrowth, useProgress, useSessionList } from '@/data/hooks';
+import { useChallenges, useChildren, useGrowth, useProgress, useSessionList, useUpdateChild, useWorlds } from '@/data/hooks';
+import { nextGrade } from './grades';
+import { useNotify } from '@/ui/notification-center';
+import { Button } from '@/ui/button';
+import { Dialog } from '@/ui/dialog';
 import { Progress } from '@/ui/progress';
 import { ParentPage } from './ParentPage';
 import { ChildCard } from '@/game/child-card';
@@ -64,6 +68,11 @@ export function ChildOverview({ childId }: { childId: string }) {
   const child = useChildren().data?.find((c) => c.id === childId);
   const router = useRouter();
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [promoteOpen, setPromoteOpen] = useState(false);
+  const worlds = useWorlds().data;
+  const update = useUpdateChild(childId);
+  const { notify } = useNotify();
+  const next = child ? nextGrade(child.grade, worlds) : null;
 
   return (
     <ParentPage title={t('title')} backHref="/parent" wide>
@@ -80,6 +89,11 @@ export function ChildOverview({ childId }: { childId: string }) {
                   {t(`link.${k}`)}
                 </Link>
               ))}
+              {next && (
+                <Button variant="ghost" onClick={() => setPromoteOpen(true)}>
+                  {t('promote.action', { grade: next })}
+                </Button>
+              )}
             </nav>
           }
           onDelete={() => setDeleteOpen(true)}
@@ -88,6 +102,34 @@ export function ChildOverview({ childId }: { childId: string }) {
         <div className="min-h-[11rem]" aria-hidden />
       )}
       {child && <DeleteChildDialog childId={childId} name={child.display_name} open={deleteOpen} onOpenChange={setDeleteOpen} onDeleted={() => router.replace('/parent')} />}
+
+      {child && next && (
+        <Dialog
+          open={promoteOpen}
+          onOpenChange={setPromoteOpen}
+          title={t('promote.title', { grade: next })}
+          description={t('promote.description', { name: child.display_name, grade: next })}
+          footer={
+            <>
+              <Button variant="ghost" onClick={() => setPromoteOpen(false)}>
+                {t('promote.cancel')}
+              </Button>
+              <Button
+                loading={update.isPending}
+                onClick={async () => {
+                  await update.mutateAsync({ grade: next });
+                  setPromoteOpen(false);
+                  notify({ kind: 'success', title: t('promote.done', { name: child.display_name, grade: next }) });
+                }}
+              >
+                {t('promote.confirm', { grade: next })}
+              </Button>
+            </>
+          }
+        >
+          {null}
+        </Dialog>
+      )}
 
       <div className="grid items-start gap-5 lg:grid-cols-2">
         {growth.isLoading || growth.error ? (

@@ -431,7 +431,7 @@ paths:
           schema: { $ref: '#/components/schemas/WorldId' }
         - name: grade
           in: query
-          schema: { type: integer, minimum: 1, maximum: 4 }
+          schema: { type: integer, minimum: 1, maximum: 6 }
         - name: implemented
           in: query
           description: Only skills that can be played today (a generator exists or at least 8 published bank questions)
@@ -2284,7 +2284,7 @@ components:
         id: { type: string, format: uuid }
         display_name: { type: string, maxLength: 30, description: First name or nickname only }
         birth_year: { type: integer }
-        grade: { type: integer, minimum: 1, maximum: 4, description: Quebec primary year covered today }
+        grade: { type: integer, minimum: 1, maximum: 6, description: Quebec primary year covered (1 to 6) }
         avatar_id: { type: string }
         has_pin: { type: boolean }
         consent_given: { type: boolean }
@@ -2310,7 +2310,7 @@ components:
       properties:
         display_name: { type: string, maxLength: 30 }
         birth_year: { type: integer }
-        grade: { type: integer, minimum: 1, maximum: 4 }
+        grade: { type: integer, minimum: 1, maximum: 6 }
         avatar_id: { type: string }
         timezone: { type: string }
         pin: { type: string, pattern: '^[0-9]{4}$' }
@@ -2318,7 +2318,7 @@ components:
       type: object
       properties:
         display_name: { type: string, maxLength: 30 }
-        grade: { type: integer, minimum: 1, maximum: 4 }
+        grade: { type: integer, minimum: 1, maximum: 6 }
         avatar_id: { type: string }
         onboarding_completed: { type: boolean }
         timezone: { type: string, description: IANA zone; changes the day boundary from the next day on }

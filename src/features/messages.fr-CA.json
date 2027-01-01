@@ -90,6 +90,7 @@
         "grade": "Année scolaire",
         "gradePlaceholder": "Choisir une année",
         "gradeOption": "{grade}e année",
+        "gradeSoon": "Bientôt",
         "avatar": "Choisis un avatar",
         "pinSwitch": "Protéger le profil par un code",
         "pinHint": "Un code à 4 chiffres pour entrer dans ce profil.",
@@ -117,6 +118,14 @@
       },
       "overview": {
         "title": "Suivi de l'enfant",
+        "promote": {
+          "action": "Passer en année {grade}",
+          "title": "Passer en année {grade} ?",
+          "description": "{name} passera en année {grade}. Sa progression et ses étoiles sont conservées.",
+          "confirm": "Passer en année {grade}",
+          "cancel": "Annuler",
+          "done": "{name} est maintenant en année {grade}."
+        },
         "links": "Pages du suivi",
         "link": {
           "settings": "Réglages",

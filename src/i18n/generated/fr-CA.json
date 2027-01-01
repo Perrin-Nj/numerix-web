@@ -287,6 +287,7 @@
         "grade": "Année scolaire",
         "gradePlaceholder": "Choisir une année",
         "gradeOption": "{grade}e année",
+        "gradeSoon": "Bientôt",
         "avatar": "Choisis un avatar",
         "pinSwitch": "Protéger le profil par un code",
         "pinHint": "Un code à 4 chiffres pour entrer dans ce profil.",
@@ -314,6 +315,14 @@
       },
       "overview": {
         "title": "Suivi de l'enfant",
+        "promote": {
+          "action": "Passer en année {grade}",
+          "title": "Passer en année {grade} ?",
+          "description": "{name} passera en année {grade}. Sa progression et ses étoiles sont conservées.",
+          "confirm": "Passer en année {grade}",
+          "cancel": "Annuler",
+          "done": "{name} est maintenant en année {grade}."
+        },
         "links": "Pages du suivi",
         "link": {
           "settings": "Réglages",
@@ -929,101 +938,6 @@
       "review": "Revoir la question",
       "reopen": "Revenir"
     },
-    "outcomeSim": {
-      "skip": "Passer l'animation",
-      "caption": {
-        "construction": {
-          "good": {
-            "0": "Voilà, le pont tient, et les camions passent.",
-            "1": "Bien calculé : la structure est solide et la route est ouverte."
-          },
-          "bad": {
-            "0": "On a vu ce qui peut arriver quand le calcul est trop juste. Tu peux réessayer, tu y es presque.",
-            "1": "Un pont mal calculé peut céder. Bonne nouvelle : on peut le reconstruire ensemble."
-          }
-        },
-        "nature": {
-          "good": {
-            "0": "Voilà, la graine a assez d'eau et de soleil : elle fleurit et les abeilles arrivent.",
-            "1": "Bien compté : le jardin pousse et se remplit de vie."
-          },
-          "bad": {
-            "0": "Quand on manque d'eau, la plante se fane. Une goutte arrive : tu peux réessayer, tu y es presque.",
-            "1": "Un mauvais compte peut assécher le jardin. Pas de souci, on arrose et on recommence."
-          }
-        },
-        "espace": {
-          "good": {
-            "0": "Voilà, la fusée se pose sur la Lune et plante son drapeau.",
-            "1": "Bon calcul : l'atterrissage est tout doux."
-          },
-          "bad": {
-            "0": "Avec un petit écart, la fusée peut passer à côté de sa cible. Tu peux réessayer, tu y es presque.",
-            "1": "Un calcul un peu décalé et le voyage change de route. On corrige le cap ensemble."
-          }
-        },
-        "cuisine": {
-          "good": {
-            "0": "Voilà, le gâteau gonfle et dore à la perfection.",
-            "1": "Bonne mesure : la recette réussit et ça sent bon."
-          },
-          "bad": {
-            "0": "Avec une mauvaise quantité, le gâteau peut retomber. Tu peux réessayer, tu y es presque.",
-            "1": "Une recette mal dosée, ça arrive aux grands chefs. On repart avec une nouvelle fournée."
-          }
-        },
-        "sport": {
-          "good": {
-            "0": "Voilà, le ballon file au fond du filet et la foule saute de joie.",
-            "1": "Bien visé : c'est un but, et tout le monde fête ça."
-          },
-          "bad": {
-            "0": "Un tir mal réglé peut toucher le poteau. Tu peux réessayer, tu y es presque.",
-            "1": "Le ballon a frôlé le but. Les grands joueurs retentent toujours."
-          }
-        },
-        "medecine": {
-          "good": {
-            "0": "Voilà, la bonne dose aide : le cœur est stable et le patient sourit.",
-            "1": "Bon calcul : le patient va mieux, et c'est grâce à toi."
-          },
-          "bad": {
-            "0": "Une dose mal calculée peut déranger le rythme du cœur. L'infirmière rassure, et tu peux réessayer.",
-            "1": "On a vu pourquoi il faut bien compter. On est là pour t'aider, tu y es presque."
-          }
-        },
-        "science": {
-          "good": {
-            "0": "Voilà, le mélange est juste : la fiole brille et fait des bulles.",
-            "1": "Bien dosé : la réaction réussit sous tes yeux."
-          },
-          "bad": {
-            "0": "Avec un mauvais dosage, la réaction s'éteint. Un petit pouf, rien de grave : tu peux réessayer.",
-            "1": "Les chercheurs ratent souvent avant de réussir. On refait l'expérience ensemble."
-          }
-        },
-        "echecs": {
-          "good": {
-            "0": "Voilà, échec et mat : la couronne est pour toi.",
-            "1": "Bien joué : ton plan fonctionne jusqu'au bout."
-          },
-          "bad": {
-            "0": "Une pièce peut rester coincée quand on compte mal. Regarde, le cavalier a un autre chemin.",
-            "1": "On a vu le piège. Il y a toujours une autre route, tu y es presque."
-          }
-        },
-        "generic": {
-          "good": {
-            "0": "Voilà, ça marche ! Bien compté.",
-            "1": "Bravo : cette partie de l’histoire brille."
-          },
-          "bad": {
-            "0": "Un petit détour. Regarde l’image, puis tu pourras réessayer.",
-            "1": "Pas cette fois, et c’est normal. On apprend en essayant."
-          }
-        }
-      }
-    },
     "previousReveal": {
       "button": "Revoir la réponse précédente",
       "title": "La question d'avant",
@@ -1101,41 +1015,6 @@
       "daily_goal_met": {
         "title": "Objectif du jour atteint",
         "detail": "Bravo, c'est fait pour aujourd'hui."
-      }
-    },
-    "scenePicture": {
-      "item": {
-        "nature": "{n, plural, one {graine} other {graines}}",
-        "espace": "{n, plural, one {étoile} other {étoiles}}",
-        "cuisine": "{n, plural, one {œuf} other {œufs}}",
-        "sport": "{n, plural, one {ballon} other {ballons}}",
-        "construction": "{n, plural, one {brique} other {briques}}",
-        "medecine": "{n, plural, one {pilule} other {pilules}}",
-        "science": "{n, plural, one {cristal} other {cristaux}}",
-        "echecs": "{n, plural, one {pion} other {pions}}",
-        "ocean": "{n, plural, one {poisson} other {poissons}}",
-        "dinosaures": "{n, plural, one {œuf} other {œufs}}",
-        "animaux": "{n, plural, one {empreinte} other {empreintes}}",
-        "musique": "{n, plural, one {note} other {notes}}",
-        "transport": "{n, plural, one {auto} other {autos}}",
-        "pirates": "{n, plural, one {pièce} other {pièces}}",
-        "marche": "{n, plural, one {pomme} other {pommes}}",
-        "meteo": "{n, plural, one {rayon} other {rayons}}",
-        "robots": "{n, plural, one {engrenage} other {engrenages}}",
-        "arts": "{n, plural, one {pinceau} other {pinceaux}}",
-        "hiver": "{n, plural, one {flocon} other {flocons}}",
-        "jeux": "{n, plural, one {dé} other {dés}}",
-        "histoires": "{n, plural, one {tambour} other {tambours}}",
-        "english": "{n, plural, one {crayon} other {crayons}}",
-        "francais": "{n, plural, one {crayon} other {crayons}}"
-      },
-      "alt": {
-        "add": "{a} {ia} et {b} {ib}, à réunir.",
-        "sub": "{total} {it}, dont {removed} qui s'en vont.",
-        "missing": "{known} {ik} et une place vide pour {missing} de plus.",
-        "mul": "{rows} rangées de {cols} {it}.",
-        "div": "{total} {it} partagés dans {bowls} bols, {rem, plural, =0 {sans reste} other {il en reste #}}.",
-        "line": "Une droite de 0 à {max} avec un repère sur {value}."
       }
     },
     "sceneStage": {
