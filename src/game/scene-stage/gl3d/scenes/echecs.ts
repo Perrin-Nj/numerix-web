@@ -354,14 +354,14 @@ function frameTexture(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
  * The reveal glides the moving piece along its path leaving a gold trail, rings the landing or counted squares, and shows the answer plate behind the board. */
 export function chessBoard(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
   c.focus = true;
-  const crowd = p.cells.length >= 5; // many pieces: seen from higher, a little smaller, so none hides the squares behind it
-  c.pitch = crowd ? 1.25 : p.high ? 1.8 : 1.0;
+  const crowd = !p.legacy && p.cells.length >= 5; // many pieces: seen from higher, a little smaller, so none hides the squares behind it
+  c.pitch = crowd ? 1.25 : p.high ? 1.8 : 1.0; // legacy (released) boards keep the shipped camera
   const t = Math.min(11 / p.cols, 8 / p.rows, 1.6);
   const px = (x: number) => (x - (p.cols + 1) / 2) * t;
   const pz = (y: number) => (p.yUp ? -1 : 1) * (y - (p.rows + 1) / 2) * t;
   const fr = frameTexture(c, p);
   const Y = 0.35; // the board stands on a table top, clear of the hall floor
-  const slab = new Mesh(c.own(new BoxGeometry(fr.w * t + 0.6, 0.3, fr.h * t + 0.6)), colour(c, '#d9b48a', { roughness: 0.85 }));
+  const slab = new Mesh(c.own(new BoxGeometry(fr.w * t + (p.legacy ? 1.4 : 0.6), 0.3, fr.h * t + (p.legacy ? 1.4 : 0.6))), colour(c, '#d9b48a', { roughness: 0.85 }));
   slab.position.y = Y - 0.25;
   slab.receiveShadow = true;
   c.root.add(slab);
@@ -444,7 +444,7 @@ export function chessBoard(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
     trail.forEach((m, k) => (m.visible = a.e > 0.1 + k * 0.1));
     legs.forEach((l, k) => fit(l, ease((a.e - 0.1 - k * 0.1) * 5)));
     rings.forEach((m, k) => {
-      m.visible = a.e > 0.2 + Math.min(k * 0.02, 0.55); // every ring is lit by the end of the reveal, however many
+      m.visible = p.legacy ? a.e > 0.3 + k * 0.08 : a.e > 0.2 + Math.min(k * 0.02, 0.55); // every ring is lit by the end of the reveal, however many
       m.scale.setScalar(1 + 0.12 * Math.sin(a.t * 6 + k));
     });
     if (ans) fit(ans, ease(a.e * 2 - 0.9));
