@@ -48,8 +48,13 @@ export function trays(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
   for (let i = 0; i < T; i++) plate(c, i < n ? `${m}` : `+${extra}`, i < reserved ? 'out' : 'q', bx(i), 0.2, front(i), 1.3);
   if (reserved && p.note) plate(c, `${reserved} ${p.note}`, 'out', bx(0), 0.2, bz(0) - tw * 0.5 - 0.6, 1.3);
   const topZ = bz(T - 1) + tw * 0.5 + 3.3; // the answer sits on the table right under the trays
-  const q = p.total === null ? plate(c, '?', 'q', 0, p.v2 ? 1.9 : 0.35, topZ, 2.2) : null;
-  const tot = p.total !== null ? plate(c, p.est ?? `${p.total}`, 'win', 0, p.v2 ? 1.9 : 0.35, topZ, 2.0) : null;
+  const lastN = T - (rowsN - 1) * perRow; // an unfinished last row leaves room beside its trays for the answer
+  const beside = lastN < perRow;
+  const ax = beside ? ((lastN + 1) / 2) * slot : 0;
+  const az = beside ? bz(T - 1) : topZ;
+  const ay = beside ? 0.9 : p.v2 ? 1.9 : 0.35;
+  const q = p.total === null ? plate(c, '?', 'q', ax, ay, az, 2.2) : null;
+  const tot = p.total !== null ? plate(c, p.est ?? `${p.total}`, 'win', ax, ay, az, 2.0) : null;
   if (mult > 1) plate(c, `× ${mult}`, 'out', 3.6, 0.35, topZ, 1.5); // every one carries this many tokens
   const sp2 = sparkles(c);
   let fired = false;
@@ -689,7 +694,7 @@ export function staircase(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
   rods.mesh.count = rodN;
   steps.forEach((s, i) => {
     const h = hOf(s);
-    if (s.label) plate(c, s.label, 'q', x(i), 0.2, 1.7, 1.3);
+    if (s.label) plate(c, s.label, 'q', x(i), 0.2, 1.7 + (i % 2) * 1.3, 1.3); // wide labels of neighbours stand at two depths
     if (!s.ghost) plate(c, `${s.v}`, 'n', x(i), h * 0.5, 0.95, 1.5);
     else if (R) plate(c, `${s.v}`, 'win', x(i), h * 0.5, 0.95, 1.7);
     else plate(c, '?', 'q', x(i), h * 0.5, 0.95, 2);

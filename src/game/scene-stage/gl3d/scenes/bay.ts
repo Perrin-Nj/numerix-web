@@ -72,7 +72,7 @@ function tagsList(c: Ctx, p: P<'tags'>) {
   const narrow = (c.aspect ?? 1.7) < 1.5;
   const xf = narrow ? 0.6 : 1; // narrow stage: the columns of the list come closer
   const asp = c.aspect ?? 1.7;
-  const ps = (c.h ?? 300) > 400 ? 0.95 : 1.25; // a tall stage makes every plate big: the list plates stay smaller
+  const ps = p.compact ? 0.8 : (c.h ?? 300) > 400 ? 0.95 : 1.25; // a tall stage makes every plate big: the list plates stay smaller
   const tiny = (c.h ?? 300) < 230 && !p.pair; // a very short stage: one-line plates
   const wrapN = tiny ? 34 : asp < 1.3 ? 16 : narrow ? 22 : 26;
   const gap = 3.0 + 0.9 * (Math.max(...[...p.labels, ...(p.pair ?? [])].map((t) => Math.ceil(t.length / wrapN)), 1) - 1);
@@ -183,12 +183,12 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
     m.visible = !narrow;
     toks.push(m);
     g.add(m);
-    const pl = plate(c, t, 'q', LX(), yOf(i), 0.6, 1.25, narrow ? 11 : 14);
+    const pl = plate(c, t, 'q', LX(), yOf(i), 0.6, p.compact ? 0.95 : 1.25, narrow ? 11 : 14);
     g.add(pl);
     return pl;
   });
   const rightP = right.map((t, j) => {
-    const pl = plate(c, t, 'q', RX(), yOf(j), 0.6, 1.25, narrow ? 11 : 14);
+    const pl = plate(c, t, 'q', RX(), yOf(j), 0.6, p.compact ? 0.95 : 1.25, narrow ? 11 : 14);
     g.add(pl);
     return pl;
   });
