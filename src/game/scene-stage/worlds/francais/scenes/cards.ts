@@ -107,7 +107,7 @@ export function choose(k: Kit, s: S<'choose'>) {
   const R = plan.R;
   const down = s.move === 'down';
   const longOpts = !down && s.opts.some((o) => o.length > 14);
-  const pic = place(k, longOpts ? s.pic.map((q) => ({ ...q, s: (q.s ?? 1) * 1.7 })) : s.pic, 0, down ? -1.2 : longOpts ? -5.2 : -1.5);
+  const pic = place(k, longOpts ? s.pic.map((q) => ({ ...q, s: (q.s ?? 1) * 1.3 })) : s.pic, 0, down ? -1.2 : longOpts ? -5.2 : -1.5);
   const nO = s.opts.length;
   const short = s.stem && s.opts.every((o) => o.length <= 4) ? true : false;
   const sentence = !!s.stem && !short;
@@ -134,11 +134,12 @@ export function choose(k: Kit, s: S<'choose'>) {
     c.root.add(t.g);
     return { t, x };
   }) : [];
-  const px = (j: number) => (long ? 0 : (j - (nO - 1) / 2) * 3.0);
-  const pz = (j: number) => (long ? 1.0 + j * 1.6 : sentence ? 2.9 : 2.6);
+  const grid = long && nO === 3 && s.opts.every((o) => o.length <= 42); // two narrow plates over one: the picture keeps the top of the stage
+  const px = (j: number) => (grid ? (j === 0 ? -2.3 : j === 1 ? 2.3 : 0) : long ? 0 : (j - (nO - 1) / 2) * 3.0);
+  const pz = (j: number) => (grid ? (j < 2 ? 1.6 : 3.4) : long ? 1.0 + j * 1.6 : sentence ? 2.9 : 2.6);
   const py = (j: number) => 0.2 + (long ? 0 : 0);
   void py;
-  const optP = !short ? s.opts.map((o, j) => twin(k, o, px(j), 0.2, pz(j), 1.45, long ? 22 : 10)) : [];
+  const optP = !short ? s.opts.map((o, j) => twin(k, o, px(j), 0.2, pz(j), 1.45, grid ? 13 : long ? 22 : 10)) : [];
   const counts = R && s.count ? pic.map((q, i) => { const sp = plate(c, String(i + 1), 'win', q.x, 1.3 * q.s + 0.6, q.z, 1.45); fit(sp, 0); return sp; }) : [];
   const fi = s.focus !== undefined ? pic[s.focus]! : null;
   const hl = fi ? ring(k, fi.x, fi.z, 0.9 * Math.max(fi.s, 0.9)) : null;
