@@ -45,7 +45,7 @@ export const RECIPES: Record<string, Recipe> = {
   'histoires.groupes.008': fo([3, 4, 120], { total: 2, den: 1, segs: [{ num: 0, col: 'f2b705' }], tok: 'card' }),
   'histoires.combinaisons.007': comb([6], 'pairs', ['child/red', 'child/blue', 'child/green', 'child/orange', 'child/purple', 'child/teal']),
   'histoires.combinaisons.008': comb([3, 4], 'meal', ['die1/red', 'die2/red', 'die3/red', 'die4/red'], ['die1/blue', 'die2/blue', 'die3/blue', 'die4/blue'], ['die1/green', 'die2/green', 'die3/green', 'die4/green']),
-  'histoires.sacs.001': bt([4, 120], 'mul', 0, 1, 'sack', 'bus', 'bags'),
+  'histoires.sacs.001': bt([4, 120], 'mul', 0, 1, 'sack', 'bus'),
   'histoires.sacs.002': bt([456, 4], 'div', 1, 0, 'seed/yellow', 'sack', 'kg'),
   'histoires.sacs.003': bt([7, 135], 'mul', 0, 1, 'corn', 'basket'),
   'histoires.sacs.004': bt([6, 215], 'mul', 0, 1, 'sack/brown', 'elder', 'kg'),
