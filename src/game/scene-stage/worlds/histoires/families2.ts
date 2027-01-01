@@ -23,7 +23,7 @@ export function grid(p: HistPlan, P: Gd): Layout {
     d = r * SP * 1.1;
     for (let i = 0; i < r; i++) {
       rows(m, per, 0, 0).forEach((s, k) => pieces.push(pieceOf(P.tok, { ...s, z: (i - (r - 1) / 2) * SP * 1.12 }, { at: i / r, hop: 0.45, ...(R && k === 0 ? {} : {}) })));
-      labels.push({ text: cum(i), x: w / 2 + 1.1, y: 0.7, z: (i - (r - 1) / 2) * SP * 1.12, tone: 'n', only: 'r', at: i / r });
+      if (r <= 4 || (i + 1) % 2 === 0) labels.push({ text: cum(i), x: w / 2 + 1.1, y: 0.7, z: (i - (r - 1) / 2) * SP * 1.12, tone: 'n', only: 'r', at: i / r });
     }
   } else if (P.lay === 'cols') {
     w = r * SP;
