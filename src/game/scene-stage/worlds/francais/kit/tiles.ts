@@ -37,8 +37,8 @@ export function tiles(c: Ctx, p: Pen = pen(c)) {
     if (o.stone) {
       // a squashed cylinder: sides, top, bottom; the word sits on the top cap
       m = new Mesh(geo(w, h, true), [sideM, faceM, sideM]);
-      m.scale.set(1, 1, 0.8);
-      m.rotation.y = 0;
+      m.scale.set(0.8, 1, 1);
+      m.rotation.y = Math.PI / 2;
       m.position.y = h / 2;
     } else {
       m = new Mesh(geo(w, h, false), [sideM, sideM, faceM, sideM, faceM, sideM]);

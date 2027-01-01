@@ -37,7 +37,7 @@ export function letterAt(k: Kit, s: S<'letterAt'>) {
   const { c, T, plan } = k;
   const R = plan.R;
   const n = s.word.length;
-  const pic = place(k, [{ m: s.m, s: 1.6, x: plan.v % 2 ? 1.2 : -1.2 }], 0, -2.0);
+  const pic = place(k, [{ m: s.m, s: 1.9, x: plan.v % 2 ? 3.4 : -3.4 }], 0, -0.8);
   const row = wordToLetters(k, s.word, 8, 0.3, TILE_COLS);
   const t = s.at === 'first' ? 0 : n - 1;
   const opts = s.opts.map((o, j) => {

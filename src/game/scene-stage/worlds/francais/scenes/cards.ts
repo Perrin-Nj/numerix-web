@@ -89,6 +89,7 @@ export function twin(k: Kit, text: string, x: number, y: number, z: number, s: n
   const b = plate(k.c, text, tone, x, y, z, s, wrap);
   b.userData.seq = true;
   fit(b, 0);
+  k.c.tick(() => fit(b, 0)); // a resize resets plate scales: the gold twin stays hidden unless set() shows it later in the same frame
   return {
     a,
     b,
@@ -136,7 +137,7 @@ export function choose(k: Kit, s: S<'choose'>) {
   const pz = (j: number) => (long ? 1.2 + j * 1.15 : sentence ? 2.9 : 2.6);
   const py = (j: number) => 0.2 + (long ? 0 : 0);
   void py;
-  const optP = !short ? s.opts.map((o, j) => twin(k, o, px(j), 0.2, pz(j), 1.45, long ? 16 : 10)) : [];
+  const optP = !short ? s.opts.map((o, j) => twin(k, o, px(j), 0.2, pz(j), 1.45, long ? 22 : 10)) : [];
   const counts = R && s.count ? pic.map((q, i) => { const sp = plate(c, String(i + 1), 'win', q.x, 1.3 * q.s + 0.6, q.z, 1.45); fit(sp, 0); return sp; }) : [];
   const fi = s.focus !== undefined ? pic[s.focus]! : null;
   const hl = fi ? ring(k, fi.x, fi.z, 0.9 * Math.max(fi.s, 0.9)) : null;
@@ -204,7 +205,7 @@ export function choose(k: Kit, s: S<'choose'>) {
       if (j === s.right) {
         const f = ease((e - 0.25) / 0.4);
         o.set(f, px(j), 0.2 + f * (sentence ? 1.3 : 0.6), pz(j) + (sentence ? -1.2 * f : 0));
-      } else fit(o.a, 1 - 0.4 * ease((e - 0.3) * 3));
+      } else fit(o.a, 1 - 0.2 * ease((e - 0.3) * 3));
     });
     if (stemPlate && filled) {
       const f = ease((e - 0.55) / 0.3);
