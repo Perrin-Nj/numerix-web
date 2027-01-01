@@ -32,6 +32,13 @@ function packed(name: string): BufferGeometry {
   const sz = pre === 'ten' ? 0.5 : 0.34;
   parts.push(paint(new BoxGeometry(cols * sx + 0.3, 0.1, rows * sz + 0.3), pre === 'ten' ? 0xb8873a : 0x9b6633, at(0, 0.05, 0)));
   const g0 = histToken(kind)!;
+  if (pre === 'hund') {
+    // a flat of a hundred = ten "longs" side by side (each a row of ten), with one real token on it as the label of the kind
+    for (let q = 0; q < 10; q++) parts.push(paint(new BoxGeometry(0.24, 0.16, 3.2), q % 2 ? 0xd9a441 : 0xc58f2e, at((q - 4.5) * 0.34, 0.18, 0)));
+    parts.push(g0.clone().scale(1.5, 1.5, 1.5).translate(0, 0.26, 0));
+    g0.dispose();
+    return merge(parts);
+  }
   for (let r = 0; r < rows; r++)
     for (let q = 0; q < cols; q++) {
       const g = g0.clone().scale(pre === 'ten' ? 0.6 : 0.36, pre === 'ten' ? 0.6 : 0.36, pre === 'ten' ? 0.6 : 0.36).translate((q - (cols - 1) / 2) * sx, 0.1, (r - (rows - 1) / 2) * sz);
@@ -113,7 +120,9 @@ export function stage(c: Ctx, L: Layout, R: boolean) {
       const k = ease((rv - 0.05 - (f.at ?? 0) * 0.5) / 0.4);
       const s = f.only === 'r' ? (f.S ?? f.s ?? 1) * k : f.only === 'q' ? (f.s ?? 1) * (1 - k) : MathUtils.lerp(f.s ?? 1, f.S ?? f.s ?? 1, k);
       m.position.set(MathUtils.lerp(f.x, f.X ?? f.x, k), f.y ?? 0, MathUtils.lerp(f.z, f.Z ?? f.z, k));
-      m.scale.setScalar(Math.max(s * pop((a.enter * 2 - 0.05) / 0.5), 0.001));
+      const fs = s * pop((a.enter * 2 - 0.05) / 0.5);
+      m.visible = fs > 0.02; // a hidden fixture must not stretch the camera fit
+      m.scale.setScalar(Math.max(fs, 0.001));
     });
     labels.forEach(({ l, sp: s }) => {
       const only = l.only ?? 'q';
