@@ -19,12 +19,14 @@ import { QuestCard } from '@/game/quest-card';
 import { StoryCard, photosFor } from '@/game/story-card';
 import { StreakBadge } from '@/game/streak-badge';
 import dynamic from 'next/dynamic';
-import { WorldTeaser } from '@/game/world-teaser';
+import { WorldTile } from '@/game/world-tile';
+import { capCards, capMenu, pickHomeWorlds } from './homeLayout';
 import { GuidedTour } from '@/ui/guided-tour';
 import { ScreenState } from '@/game/screen-state';
 import { Reveal } from '@/ui/reveal';
 import { Skeleton } from '@/ui/skeleton';
 import { ThemeToggle } from '@/ui/theme-toggle';
+import { Icon } from '@/ui/icon';
 
 // The gift dialog (Radix Dialog, confetti) is only needed when a gift is waiting: not part of the first load
 const WelcomeGift = dynamic(() => import('@/game/welcome-gift').then((m) => m.WelcomeGift));
@@ -41,7 +43,9 @@ export function HomeFeed() {
   const home = useHome(childId);
   const claim = useClaimGift(childId);
   const d = home.data;
-  const recentPhotos = useMemo(() => photosFor(d?.recent_cards ?? []), [d?.recent_cards]);
+  const cards = useMemo(() => capCards(d?.recent_cards ?? []), [d?.recent_cards]);
+  const homeWorlds = useMemo(() => pickHomeWorlds(d?.worlds ?? [], d?.suggested.world), [d]);
+  const recentPhotos = useMemo(() => photosFor(cards), [cards]);
   const openChallenges = d?.active_challenges ?? 0;
   const { begin, dialog } = useStartChapter(childId);
   const [tourDone, setTourDone] = useState(false);
@@ -146,20 +150,36 @@ export function HomeFeed() {
             />
           </div>
 
-          <div id="tour-worlds" className="flex flex-col gap-3 lg:grid lg:grid-cols-2">
-            <h2 className="font-display text-2xl font-bold lg:col-span-2">{t('worlds')}</h2>
-            {d.worlds.slice(0, 6).map((w) => (
-              <WorldTeaser key={w.id} world={w} onOpen={(world) => router.push(`/play/journey/${world.id}`)} />
-            ))}
-          </div>
+          <section id="tour-worlds" aria-labelledby="home-worlds" className="flex flex-col gap-2">
+            <h2 id="home-worlds" className="font-display text-2xl font-bold">{t('worlds')}</h2>
+            <ul className="-mx-4 m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2">
+              {homeWorlds.map((w) => (
+                <li key={w.id} className="w-28 shrink-0 snap-start">
+                  <WorldTile world={w} onSelect={(world) => router.push(`/play/journey/${world.id}`)} />
+                </li>
+              ))}
+              <li className="w-28 shrink-0 snap-start">
+                <button
+                  type="button"
+                  aria-label={t('allWorlds')}
+                  onClick={() => router.push('/play/worlds')}
+                  className="lift flex aspect-square min-h-12 w-full flex-col items-center justify-center gap-1 rounded-lg bg-elevated p-2 text-center font-display text-base font-bold text-fg shadow-1"
+                >
+                  <Icon name="map" size={32} />
+                  {t('allWorlds')}
+                  <Icon name="chevron-right" size={20} />
+                </button>
+              </li>
+            </ul>
+          </section>
 
           <nav aria-label={t('menu.label')} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {sections?.challenges === true && <MenuTile icon="trophy" label={t('menu.challenges')} hint={t('menu.challengesHint')} badge={openChallenges || undefined} tone="warning" onSelect={() => router.push('/play/challenges')} />}
-            {sections?.discover === true && <MenuTile icon="sparkles" label={t('menu.discover')} hint={t('menu.discoverHint')} tone="brand" onSelect={() => router.push('/play/feed')} />}
-            <MenuTile icon="map" label={t('menu.worlds')} hint={t('menu.worldsHint')} tone="info" onSelect={() => router.push('/play/worlds')} />
-            <MenuTile icon="star" label={t('menu.cards')} hint={t('menu.cardsHint')} badge={d.recent_cards.length || undefined} tone="success" onSelect={() => router.push('/play/collection')} />
-            <MenuTile icon="flame" label={t('menu.progress')} hint={t('menu.progressHint')} tone="world" onSelect={() => router.push('/play/me')} />
-            {sections?.daily_quest === true && <MenuTile icon="book" label={t('menu.quest')} hint={t('menu.questHint')} badge={d.quest.completed ? undefined : '!'} tone="brand" onSelect={() => router.push('/play/quest')} />}
+            {capMenu([
+              sections?.challenges === true && <MenuTile key="ch" icon="trophy" label={t('menu.challenges')} hint={t('menu.challengesHint')} badge={openChallenges || undefined} tone="warning" onSelect={() => router.push('/play/challenges')} />,
+              sections?.discover === true && <MenuTile key="di" icon="sparkles" label={t('menu.discover')} hint={t('menu.discoverHint')} tone="brand" onSelect={() => router.push('/play/feed')} />,
+              <MenuTile key="pr" icon="flame" label={t('menu.progress')} hint={t('menu.progressHint')} tone="world" onSelect={() => router.push('/play/me')} />,
+              sections?.daily_quest === true && <MenuTile key="qu" icon="book" label={t('menu.quest')} hint={t('menu.questHint')} badge={d.quest.completed ? undefined : '!'} tone="brand" onSelect={() => router.push('/play/quest')} />,
+            ].filter(Boolean))}
           </nav>
 
           {sections?.daily_quest === true && <QuestCard quest={d.quest} onPlay={() => begin(d.suggested.world, { kind: 'daily_quest' })} />}
@@ -167,15 +187,28 @@ export function HomeFeed() {
             <StreakBadge days={d.engagement.streak.current_days} />
             <DailyGoalRing done={d.engagement.daily_goal.done_chapters} target={d.engagement.daily_goal.target_chapters} />
           </div>
-          {d.recent_cards.length > 0 && (
-            <div className="flex flex-col gap-3">
-              <h2 className="font-display text-2xl font-bold">{t('recentCards')}</h2>
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                {d.recent_cards.map((c) => (
-                  <StoryCard key={c.id} card={c} photo={recentPhotos.get(c.id)} variant="tile" onOpen={() => router.push('/play/collection')} />
+          {cards.length > 0 && (
+            <section aria-labelledby="home-cards" className="flex flex-col gap-2">
+              <h2 id="home-cards" className="font-display text-2xl font-bold">{t('recentCards')}</h2>
+              <ul className="-mx-4 m-0 flex list-none snap-x gap-3 overflow-x-auto px-4 pb-2">
+                {cards.map((c) => (
+                  <li key={c.id} className="w-40 shrink-0 snap-start">
+                    <StoryCard card={c} photo={recentPhotos.get(c.id)} variant="tile" onOpen={() => router.push('/play/collection')} />
+                  </li>
                 ))}
-              </div>
-            </div>
+                <li className="w-28 shrink-0 snap-start">
+                  <button
+                    type="button"
+                    aria-label={t('allCards')}
+                    onClick={() => router.push('/play/collection')}
+                    className="lift flex h-full min-h-12 w-full flex-col items-center justify-center gap-1 rounded-lg bg-elevated p-2 text-center font-display text-base font-bold text-fg shadow-1"
+                  >
+                    <Icon name="star" size={32} />
+                    {t('allCards')}
+                  </button>
+                </li>
+              </ul>
+            </section>
           )}
         </div>
       )}
