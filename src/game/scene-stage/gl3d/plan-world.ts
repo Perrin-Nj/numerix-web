@@ -248,7 +248,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const tokOf = (i: { icon?: string; fr?: string; label: string }) => tokenOf(speciesOf(i.icon, i.fr, i.label) ?? (glyphName(i.icon, speciesOf(story) ?? fallback)));
     const asksTotal = stairs && scene.spec.brief?.id === 'echecs.motifs.012'; // how many pawns in all: the steps are given, the total is asked
     const ansBar = stairs && R && !asksTotal ? (scene.values.ans ?? null) : null;
-    const ptsOf = (l: string) => { const m = new RegExp(bs0 + '((' + bs0 + 'd+)' + bs0 + 's*(?:points?|pts)' + bs0 + ')', 'i').exec(l); return m ? Number(m[1]) : undefined; };
+    const ptsOf = (l: string) => { const m = new RegExp(bs0 + '(' + bs0 + 's*(' + bs0 + 'd+)' + bs0 + 's*(?:points?|pts)' + bs0 + 'b', 'i').exec(l); return m ? Number(m[1]) : undefined; };
     const nameOnly = (l: string) => PIECE_RE.some(([re]) => re.test(l.replace(new RegExp(bs0 + '(.*' + bs0 + ')'), '')));
     const shownAns = R && scene.shown ? (/^\d+$/.test(scene.shown) ? Number(scene.shown) : /^≈ ?\d+$/.test(scene.shown) ? Number(scene.shown.replace(/[^0-9]/g, '')) : null) : null;
     const estText = R && scene.shown?.startsWith('≈') ? scene.shown : undefined;
