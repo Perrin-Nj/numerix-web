@@ -21,7 +21,7 @@ function wordToLetters(k: Kit, word: string, rowsMax: number, z: number, cols: r
   c.root.add(whole.g);
   const letters = [...word].map((ch, i) => {
     const t = T.tile(ch, { w: 1, col: tileCol(i, cols) });
-    t.g.position.set(pos[i]!.x, 0, z + pos[i]!.row * 1.25);
+    t.g.position.set(pos[i]!.x, 0, z + pos[i]!.row * 1.7);
     c.root.add(t.g);
     return t;
   });
@@ -172,14 +172,10 @@ export function words(k: Kit, s: S<'words'>) {
   const ws = s.words.map(wordW);
   const pos = rowsOf(ws, 8.2, 0.2);
   const rows = Math.max(...pos.map((q) => q.row)) + 1;
-  // blackboard behind the words
-  const bw = Math.max(...pos.map((q, i) => Math.abs(q.x) + ws[i]! / 2)) * 2 + 0.8;
-  p.box(c.root as Group, '#7a5230', [bw + 0.4, 2.2 + (rows - 1) * 1.3, 0.2], [0, 1.5 + (rows - 1) * 0.65, -2.0]);
-  p.box(c.root as Group, '#2f6b4f', [bw, 2.0 + (rows - 1) * 1.3, 0.1], [0, 1.5 + (rows - 1) * 0.65, -1.88]);
   const pic = s.pic ? place(k, s.pic, plan.v % 2 ? 3.4 : -3.4, -0.2, 0.9) : [];
   const tilesT = s.words.map((w, i) => {
     const t = T.tile(w, { w: ws[i]!, col: tileCol(i, TILE_COLS) });
-    t.g.position.set(pos[i]!.x, 0, 0.6 + pos[i]!.row * 1.25 - (rows - 1) * 0.3);
+    t.g.position.set(pos[i]!.x, 0, 0.6 + pos[i]!.row * 1.7 - (rows - 1) * 0.4);
     c.root.add(t.g);
     return t;
   });
