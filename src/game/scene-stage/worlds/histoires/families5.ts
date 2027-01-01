@@ -98,7 +98,7 @@ export function frac(p: HistPlan, P: Extract<Params, { k: 'frac' }>): Layout {
   }
   if (marks && R) labels.push({ text: '¼', x: P.shape === 'ring' ? 1.7 : 0, y: 0.7, z: P.shape === 'ring' ? 0 : 2.2, tone: 'n', only: 'r', at: 0.5 });
   labels.push({ text: `${den}`, x: P.shape === 'strip' ? -6.2 : P.shape === 'ring' ? -3.6 : -5.6, y: 0.5, z: 0, tone: 'q', only: 'q' });
-  if (R) labels.push({ text: `${num}/${den}`, x: P.shape === 'strip' ? 0 : P.shape === 'ring' ? 3.8 : 0, y: 1.2, z: P.shape === 'strip' ? 2.4 : P.shape === 'ring' ? 0 : 2.8, tone: 'win', only: 'r', at: 0.85 });
+  if (R) labels.push({ text: `${num}/${den}`, x: 0, y: 1.2, z: P.shape === 'strip' ? 2.4 : P.shape === 'ring' ? 3.4 : 2.8, tone: 'win', only: 'r', at: 0.85 });
   return { pieces, fixed, labels, pitch: P.shape === 'ring' ? 1.05 : 0.9, win: { x: 0, y: 2, z: 0 } };
 }
 
@@ -150,6 +150,15 @@ export function fracof(p: HistPlan, P: Extract<Params, { k: 'fracof' }>): Layout
     const g = 18; // not used: the given amount is bound by the route as `total` of the shaded blocks
     void g;
   }
+  if (P.sub && R && per) {
+    const n2 = Math.round((shaded * per) / val(p, P.sub.den));
+    let k = 0;
+    for (let b = 0; b < shaded && k < n2; b++) {
+      const bx = ((b % perRow) - (perRow - 1) / 2) * pitchX;
+      const bz = (Math.floor(b / perRow) - (Math.ceil(den / perRow) - 1) / 2) * (bd + 0.7);
+      for (let i = 0; i < per && k < n2; i++, k++) pieces.push({ tok: P.sub.tok, x: bx + ((i % 6) - (Math.min(per, 6) - 1) / 2) * 0.62, z: bz + (Math.floor(i / 6) - (Math.ceil(per / 6) - 1) / 2) * 0.62, y: 0.1, s: 0.75, only: 'r', at: 0.5 + (k / n2) * 0.3, hop: 0.6 });
+    }
+  }
   cls.forEach((q, i) => labels.push({ text: `${q.n}/${den}`, x: -((perRow - 1) / 2) * pitchX - 2.3, y: 0.5 + i * 0.01, z: (i - (cls.length - 1) / 2) * 1.6, tone: 'q', only: 'q' }));
   if (R) {
     labels.push({ text: `= ${p.ans}${P.unit ? ' ' + P.unit : ''}`, x: 0, y: 1.6, z: -(Math.ceil(den / perRow) * (bd + 0.7)) / 2 - 1.3, tone: 'win', only: 'r', at: 0.9 });
@@ -190,14 +199,14 @@ export function bt(p: HistPlan, P: Bt): Layout {
   if (P.mode === 'mul') {
     // n groups of v: each group shows v in hundreds, tens and ones; at the reveal they regroup into the total
     const perRow = n <= 4 ? n : Math.ceil(n / 2);
-    const gk = 0.8;
+    const gk = 1.0;
     const cellW = 3.6;
     const one = base10(v, P.tok, 0, 0, gk, 3);
     for (let g = 0; g < n; g++) {
       const gx = ((g % perRow) - (Math.min(perRow, n - Math.floor(g / perRow) * perRow) - 1) / 2) * cellW;
       const gz = (Math.floor(g / perRow) - (Math.ceil(n / perRow) - 1) / 2) * (one.d + 1.4) - (R ? 3.2 : 0);
-      if (P.hold) fixed.push({ tok: P.hold, x: gx, z: gz - 0.8, s: P.hold === 'bus' ? 0.6 : 0.7, only: R ? 'q' : undefined });
-      base10(v, P.tok, gx, gz, gk, 3).pcs.forEach((q) => pieces.push({ ...q, only: R ? 'q' : undefined, at: g / n }));
+      if (P.hold) fixed.push({ tok: P.hold, x: gx, z: gz - 0.8, s: P.hold === 'bus' ? 0.6 : 0.7, only: R ? 'q' : undefined, X: 0, Z: 0 });
+      base10(v, P.tok, gx, gz, gk, 3).pcs.forEach((q) => pieces.push({ ...q, only: R ? 'q' : undefined, at: g / n, X: 0, Z: 0 }));
     }
     labels.push({ text: `${n} × ${v}`, x: -((perRow - 1) / 2) * cellW - 2.4, y: 0.6, z: 0, tone: 'q', only: 'q' });
     if (R && ans !== null) {

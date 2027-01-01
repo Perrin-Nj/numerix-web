@@ -18,7 +18,7 @@ const tape = (nums: number[], pos: number[], neg: number[], unit: string): Recip
 const parts = (nums: number[], o: { count?: number; per?: number; total?: number; extra?: number[]; unit: string; tok?: string }): Recipe => ({ nums, p: { k: 'parts', count: o.count === undefined ? undefined : n(o.count), per: o.per === undefined ? undefined : n(o.per), total: o.total === undefined ? undefined : n(o.total), extra: o.extra?.map(n), unit: o.unit, tok: o.tok } });
 const area = (nums: number[], shape: Extract<Params, { k: 'area' }>['shape'], s: number[]): Recipe => ({ nums, p: { k: 'area', shape, s: s.map(n) } });
 const frac = (nums: number[], den: number, num: number | 'ans', shape: 'ring' | 'strip' | 'things', o: { tok?: string; marks?: boolean } = {}): Recipe => ({ nums, p: { k: 'frac', den: n(den), num: num === 'ans' ? 'ans' : n(num), shape, ...o } });
-const fo = (nums: number[], o: { total?: number; part?: number; den: number | string; segs: { num: number | string; col: string }[]; tok: string; unit?: string }): Recipe => ({ nums, p: { k: 'fracof', total: o.total === undefined ? undefined : n(o.total), part: o.part === undefined ? undefined : n(o.part), den: typeof o.den === 'number' ? n(o.den) : o.den, segs: o.segs.map((s) => ({ num: typeof s.num === 'number' ? n(s.num) : s.num, col: s.col })), tok: o.tok, unit: o.unit } });
+const fo = (nums: number[], o: { total?: number; part?: number; sub?: { den: number; tok: string }; den: number | string; segs: { num: number | string; col: string }[]; tok: string; unit?: string }): Recipe => ({ nums, p: { k: 'fracof', total: o.total === undefined ? undefined : n(o.total), part: o.part === undefined ? undefined : n(o.part), den: typeof o.den === 'number' ? n(o.den) : o.den, segs: o.segs.map((s) => ({ num: typeof s.num === 'number' ? n(s.num) : s.num, col: s.col })), tok: o.tok, unit: o.unit, sub: o.sub ? { den: n(o.sub.den), tok: o.sub.tok } : undefined } });
 const bt = (nums: number[], mode: 'mul' | 'div' | 'boxes', nn: number, v: number, tok: string, hold: string, unit?: string): Recipe => ({ nums, p: { k: 'bt', mode, n: n(nn), v: n(v), tok, hold, unit } });
 const comb = (nums: number[], kind: Extract<Params, { k: 'comb' }>['kind'], a: string[], b?: string[], c?: string[]): Recipe => ({ nums, p: { k: 'comb', kind, a, b, c } });
 
@@ -41,7 +41,7 @@ export const RECIPES: Record<string, Recipe> = {
   'histoires.champs.008': { nums: [360, 24], p: { k: 'perim', shape: 'rect', s: [n(1), '#15'] } },
   'histoires.paniers.007': parts([13, 234], { count: 0, total: 1, unit: '', tok: 'wrap/red' }),
   'histoires.paniers.008': parts([15, 24], { count: 0, per: 1, unit: '', tok: 'mango' }),
-  'histoires.groupes.007': fo([90, 2, 3, 1, 5], { total: 0, den: 2, segs: [{ num: 1, col: 'f2b705' }], tok: 'child/orange' }),
+  'histoires.groupes.007': fo([90, 2, 3, 1, 5], { total: 0, den: 2, segs: [{ num: 1, col: 'f2b705' }], tok: 'child/orange', sub: { den: 4, tok: 'child/teal' } }),
   'histoires.groupes.008': fo([3, 4, 120], { total: 2, den: 1, segs: [{ num: 0, col: 'f2b705' }], tok: 'card' }),
   'histoires.combinaisons.007': comb([6], 'pairs', ['child/red', 'child/blue', 'child/green', 'child/orange', 'child/purple', 'child/teal']),
   'histoires.combinaisons.008': comb([3, 4], 'meal', ['die1/red', 'die2/red', 'die3/red', 'die4/red'], ['die1/blue', 'die2/blue', 'die3/blue', 'die4/blue'], ['die1/green', 'die2/green', 'die3/green', 'die4/green']),

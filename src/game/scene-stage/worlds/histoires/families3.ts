@@ -172,7 +172,7 @@ function outline(p: HistPlan, P: Pm): { path: Pt[]; sides: { label: string; at: 
   }
   const w = s[0]!;
   const h = P.shape === 'unk' ? (p.ans ?? w * 0.6) : s[1]!;
-  const hl = P.shape === 'unk' ? '?' : `${h} m`;
+  const hl = P.shape === 'unk' || (P.s[1]!.startsWith('#') && !p.R) ? '?' : `${h} m`;
   return { path: [[0, 0], [w, 0], [w, h], [0, h]], sides: [{ label: `${w} m`, at: [w / 2, h], out: [0, 1] }, { label: hl, at: [0, h / 2], out: [-1, 0] }] };
 }
 

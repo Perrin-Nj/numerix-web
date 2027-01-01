@@ -16,7 +16,7 @@ export type Params =
   | { k: 'conv'; top: { n: string; w: string }[]; group: number; topTpl: string; botUnit: string; mid?: string }
   | { k: 'area'; shape: 'rect' | 'sq' | 'unk' | 'ell' | 'minus' | 'corner'; s: string[] }
   | { k: 'frac'; den: string; num: string; shape: 'ring' | 'strip' | 'things'; tok?: string; marks?: boolean }
-  | { k: 'fracof'; total?: string; /** the amount held by the first coloured part (2/5 of the group is 18) */ part?: string; den: string; segs: { num: string; col: string; of?: number }[]; tok: string; unit?: string }
+  | { k: 'fracof'; total?: string; /** the amount held by the first coloured part (2/5 of the group is 18) */ part?: string; /** a second step: 1/den of the shaded things wear another token */ sub?: { den: string; tok: string }; den: string; segs: { num: string; col: string; of?: number }[]; tok: string; unit?: string }
   | { k: 'bt'; mode: 'mul' | 'div' | 'boxes'; n: string; v: string; tok: string; hold: string; unit?: string; sub?: string }
   | { k: 'comb'; kind: 'grid' | 'meal' | 'coins' | 'perm' | 'pairs' | 'dice'; a: string[]; b?: string[]; c?: string[] }
   | { k: 'est'; a: string; b: string; tok: string; op: 'add' | 'sub'; big?: boolean; dec?: string; hold?: string; unit?: string };

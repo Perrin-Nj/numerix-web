@@ -23,7 +23,6 @@ export function tape(p: HistPlan, P: Extract<Params, { k: 'bar' }>): Layout {
     labels.push({ text: `${fmt(p, v)} ${P.unit}`, x: x + w / 2, y: 0.5, z: -1.2, tone: 'q', only: 'both' });
     x += w;
   });
-  fixed.push({ tok: 'mat', x: 0, y: -0.03, z: 0.2, s: 4 });
   if (!neg.length) {
     if (R) {
       fixed.push({ ...bar(L, 'ffd166', 0, 1.4, 0, 0.8), only: 'r', at: 0.5 });
@@ -61,7 +60,6 @@ export function parts(p: HistPlan, P: Extract<Params, { k: 'parts' }>): Layout {
   const labels: Label[] = [];
   const pieces: Piece[] = [];
   const cells = n ?? 0;
-  fixed.push({ tok: 'mat', x: 0, y: -0.03, z: 0.2, s: 4 });
   if (P.extra) {
     // the whole is a left part and a part given away: two colours
     const tot = P.extra.reduce((a, k) => a + val(p, k), 0);
@@ -103,7 +101,7 @@ export function conv(p: HistPlan, P: Extract<Params, { k: 'conv' }>): Layout {
   const u = L / sum;
   const pieces: Piece[] = [];
   const labels: Label[] = [];
-  const fixed: Fixed[] = [{ tok: 'mat', x: 0, y: -0.03, z: 0.2, s: 4 }];
+  const fixed: Fixed[] = [];
   let x = -L / 2;
   let k = 0;
   ents.forEach((e) => {
