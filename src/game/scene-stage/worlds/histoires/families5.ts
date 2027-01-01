@@ -206,7 +206,7 @@ export function bt(p: HistPlan, P: Bt): Layout {
       const gx = ((g % perRow) - (Math.min(perRow, n - Math.floor(g / perRow) * perRow) - 1) / 2) * cellW;
       const gz = (Math.floor(g / perRow) - (Math.ceil(n / perRow) - 1) / 2) * (one.d + 1.4) - (R ? 3.2 : 0);
       if (P.hold) fixed.push({ tok: P.hold, x: gx, z: gz - 0.8, s: P.hold === 'bus' ? 0.6 : 0.7, only: R ? 'q' : undefined, X: 0, Z: 0 });
-      base10(v, P.tok, gx, gz, gk, 3).pcs.forEach((q) => pieces.push({ ...q, only: R ? 'q' : undefined, at: g / n, X: 0, Z: 0 }));
+      base10(v, P.tok, gx, gz, gk, 3).pcs.forEach((q) => pieces.push({ ...q, only: R ? 'q' : undefined, at: (g / n) * 0.25, X: 0, Z: 0 }));
     }
     labels.push({ text: `${n} × ${v}`, x: -((perRow - 1) / 2) * cellW - 2.4, y: 0.6, z: 0, tone: 'q', only: 'q' });
     if (R && ans !== null) {
