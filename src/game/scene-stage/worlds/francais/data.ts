@@ -75,11 +75,11 @@ export const SCENES: Record<string, LangScene> = {
   'francais.accords.101': { k: 'choose', pic: [P('chair', { s: 1.4 })], opts: ['un', 'des', 'une'], right: 2, stem: 'chaise', ans: 'une' },
   'francais.accords.102': { k: 'choose', pic: [P('sun', { s: 1.2 })], opts: ['le', 'la', 'les'], right: 0, stem: 'soleil', ans: 'le' },
   'francais.accords.103': { k: 'choose', pic: [P('balloon', { n: 4, s: 1.3 })], opts: ['un ballon', 'des ballons', 'une ballons'], right: 1, count: true, ans: 'des ballons' },
-  'francais.accords.104': { k: 'tf', pic: [P('apple', { s: 1.6 }), P('table', { s: 1.2 })], say: 'des pommes', right: false, count: true, ans: 'Faux' },
+  'francais.accords.104': { k: 'tf', pic: [P('apple', { x: -1.6, s: 1.0 }), P('table', { x: 1.2, s: 1.1 })], say: 'des pommes', right: false, count: true, ans: 'Faux' },
   'francais.accords.105': { k: 'words', words: ['Les', 'chats', 'noirs', 'dorment'], mode: 'endS', ans: '3' },
   'francais.accords.106': { k: 'choose', pic: [P('car', { n: 4, s: 1.15 })], opts: ['des voiture', 'des voitures', 'un voitures'], right: 1, count: true, ans: 'des voitures' },
   'francais.accords.107': { k: 'tf', pic: [P('bird', { n: 3, s: 1.3 })], say: 'les oiseaux', right: true, count: true, ans: 'Vrai' },
-  'francais.accords.108': { k: 'choose', pic: [P('house', { s: 1.1 })], opts: ['un petit maison', 'une petit maison', 'une petite maison'], right: 2, focus: 0, ans: 'une petite maison' },
+  'francais.accords.108': { k: 'choose', pic: [P('house', { s: 1.9 })], opts: ['un petit maison', 'une petit maison', 'une petite maison'], right: 2, focus: 0, ans: 'une petite maison' },
   'francais.accords.109': { k: 'choose', pic: [P('horse', { n: 3, s: 1.1 })], opts: ['des chevaux', 'des chevals', 'des cheval'], right: 0, count: true, ans: 'des chevaux' },
   'francais.accords.110': { k: 'words', words: ['Les', 'enfants', 'lisent', 'des', 'livres'], mode: 'endS', pic: [P('book', { n: 3, s: 1.4 })], ans: '4' },
   // sentences

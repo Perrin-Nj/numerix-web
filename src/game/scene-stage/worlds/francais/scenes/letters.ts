@@ -241,8 +241,6 @@ export function lines(k: Kit, s: S<'lines'>) {
     const x0 = -3.3;
     for (let i = 0; i < g; i++) cellPos.push({ x: x0 + i * 0.52 + (i >= 12 ? 0 : 0), z: -0.4 + r * 1.35 });
   });
-  const show = counter(k, total, 4.9, 2.4, 0.6);
-  void show;
   const sp = sparkles(c);
   animate(k, pic);
   const sum = R ? counter(k, total, 0, 2.2, 0.9) : (_v: number) => undefined;

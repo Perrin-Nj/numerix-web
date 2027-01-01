@@ -134,7 +134,7 @@ export function choose(k: Kit, s: S<'choose'>) {
     return { t, x };
   }) : [];
   const px = (j: number) => (long ? 0 : (j - (nO - 1) / 2) * 3.0);
-  const pz = (j: number) => (long ? 1.2 + j * 1.15 : sentence ? 2.9 : 2.6);
+  const pz = (j: number) => (long ? 1.0 + j * 1.6 : sentence ? 2.9 : 2.6);
   const py = (j: number) => 0.2 + (long ? 0 : 0);
   void py;
   const optP = !short ? s.opts.map((o, j) => twin(k, o, px(j), 0.2, pz(j), 1.45, long ? 22 : 10)) : [];
@@ -205,7 +205,7 @@ export function choose(k: Kit, s: S<'choose'>) {
       if (j === s.right) {
         const f = ease((e - 0.25) / 0.4);
         o.set(f, px(j), 0.2 + f * (sentence ? 1.3 : 0.6), pz(j) + (sentence ? -1.2 * f : 0));
-      } else fit(o.a, 1 - 0.2 * ease((e - 0.3) * 3));
+      } else fit(o.a, s.cut ? 1 - ease((e - 0.3) * 3) : 1 - 0.2 * ease((e - 0.3) * 3));
     });
     if (stemPlate && filled) {
       const f = ease((e - 0.55) / 0.3);
@@ -297,8 +297,8 @@ export function opp(k: Kit, s: S<'opp'>) {
   const n = s.rows.length;
   const cols = n > 4 ? 3 : 2;
   const rowsN = Math.ceil(n / cols);
-  const X = (i: number) => ((i % cols) - (cols - 1) / 2) * 3.4;
-  const Z = (i: number) => -1.8 + Math.floor(i / cols) * 2.1;
+  const X = (i: number) => ((i % cols) - (cols - 1) / 2) * 4.6;
+  const Z = (i: number) => -1.8 + Math.floor(i / cols) * 2.4;
   const planks: { g: Group; l: Group; i: number }[] = [];
   s.rows.forEach((r, i) => {
     const g = p.group(c.root as Group);
