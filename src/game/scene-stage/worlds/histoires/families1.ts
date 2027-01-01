@@ -203,9 +203,10 @@ export function take(p: HistPlan, P: K): Layout {
   if (P.dec === 'baobab') fixed.push({ tok: 'baobab', x: -w / 2 - 3, z: -3.5, s: 1 });
   if (P.dec === 'tree') fixed.push({ tok: 'tree', x: -w / 2 - 3, z: -3, s: 0.9 });
   labels.push({ text: String(c), x: -w / 2 - 1.2, y: 0.6, z: 0, tone: 'q' });
+  if (P.per) labels.push({ text: `${val(p, P.per)} ${P.unit ?? ''}`.trim(), x: -w / 2 - 1.2, y: 0.6, z: 1.4, tone: 'q', only: 'q' });
   if (R) {
     labels.push({ text: `− ${d}`, x: w / 2 + 3.8, y: 1.9, z: -1.2, tone: 'out', only: 'r', at: 0.3 });
-    labels.push({ text: `= ${p.ans ?? c - d}`, x: 0, y: 2.2, z: -2.4, tone: 'win', only: 'r', at: 0.9 });
+    labels.push({ text: `= ${p.ans ?? c - d}${P.unit ? ' ' + P.unit : ''}`, x: 0, y: 2.2, z: -2.4, tone: 'win', only: 'r', at: 0.9 });
   }
   void holderFixed;
   return { pieces, fixed, labels, win: { x: 0, y: 2, z: -1 }, pitch: 0.85 };

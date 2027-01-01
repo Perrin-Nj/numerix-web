@@ -22,6 +22,6 @@ export function describeScene(r: ResolvedScene, locale: Locale): string {
 /** Every number in an alt text must be a resolved value (validator rule, node runnable). Returns the strays. */
 export function altNumbersAreBound(r: ResolvedScene, locale: Locale): string[] {
   const label = describeScene(r, locale);
-  const known = new Set(Object.values(r.values).flatMap((v) => [String(v), String(v).padStart(2, '0')]));
+  const known = new Set(Object.values(r.values).flatMap((v) => [String(v), String(v).padStart(2, '0'), ...String(v).split('.')]));
   return (label.match(/\d+/g) ?? []).filter((n) => !known.has(n));
 }

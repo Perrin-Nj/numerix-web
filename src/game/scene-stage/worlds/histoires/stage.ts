@@ -45,6 +45,13 @@ function flat(name: string): BufferGeometry {
   const [kind, a, b, c] = name.split(':') as [string, string, string, string | undefined];
   if (kind === 'plane') return paint(new BoxGeometry(Number(a), 0.06, Number(b)), parseInt(c ?? 'c9b27a', 16), at(0, 0.03, 0));
   if (kind === 'rail') return paint(new BoxGeometry(Number(a), 0.09, 0.09), parseInt(b, 16), at(0, 0.5, 0));
+  if (kind === 'wedge') {
+    // "wedge:N:i:hex": slice i of a disc cut in N equal parts, standing flat, about 2.4 across
+    const n = Number(a);
+    const i = Number(b);
+    const g = new CylinderGeometry(1.25, 1.25, 0.32, 16, 1, false, (i / n) * Math.PI * 2 + 0.03, (1 / n) * Math.PI * 2 - 0.06);
+    return paint(g, parseInt(c ?? 'e0a030', 16), at(0, 0.16, 0));
+  }
   const pts = a.split(';').map((q) => q.split(',').map(Number) as [number, number]);
   const sh = new Shape();
   pts.forEach(([x, z], i) => (i ? sh.lineTo(x, -z) : sh.moveTo(x, -z)));
@@ -56,7 +63,7 @@ function flat(name: string): BufferGeometry {
 export function geoOf(name: string): BufferGeometry {
   let g = geoCache.get(name);
   if (!g) {
-    g = /^(ten|hund):/.test(name) ? packed(name) : /^(plane|rail|poly):/.test(name) ? flat(name) : (histToken(name) ?? new BoxGeometry(0.6, 0.6, 0.6));
+    g = /^(ten|hund):/.test(name) ? packed(name) : /^(plane|rail|poly|wedge):/.test(name) ? flat(name) : (histToken(name) ?? new BoxGeometry(0.6, 0.6, 0.6));
     geoCache.set(name, g);
   }
   return g.clone();

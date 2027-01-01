@@ -13,7 +13,64 @@ const seq = (nums: number[], tok: string, lay: Extract<Params, { k: 'seq' }>['la
 const perim = (nums: number[], shape: Extract<Params, { k: 'perim' }>['shape'], s: number[], dec?: string): Recipe => ({ nums, p: { k: 'perim', shape, s: s.map(n), dec } });
 const est = (nums: number[], tok: string, op: 'add' | 'sub', o: { big?: boolean; dec?: string } = {}): Recipe => ({ nums, p: { k: 'est', a: n(0), b: n(1), tok, op, ...o } });
 
+const conv = (nums: number[], top: { n: string; w: string }[], group: number, topTpl: string, botUnit: string, mid?: string): Recipe => ({ nums, p: { k: 'conv', top, group, topTpl, botUnit, mid } });
+const tape = (nums: number[], pos: number[], neg: number[], unit: string): Recipe => ({ nums, p: { k: 'bar', pos: pos.map(n), neg: neg.map(n), unit } });
+const parts = (nums: number[], o: { count?: number; per?: number; total?: number; extra?: number[]; unit: string; tok?: string }): Recipe => ({ nums, p: { k: 'parts', count: o.count === undefined ? undefined : n(o.count), per: o.per === undefined ? undefined : n(o.per), total: o.total === undefined ? undefined : n(o.total), extra: o.extra?.map(n), unit: o.unit, tok: o.tok } });
+const area = (nums: number[], shape: Extract<Params, { k: 'area' }>['shape'], s: number[]): Recipe => ({ nums, p: { k: 'area', shape, s: s.map(n) } });
+const frac = (nums: number[], den: number, num: number | 'ans', shape: 'ring' | 'strip' | 'things', o: { tok?: string; marks?: boolean } = {}): Recipe => ({ nums, p: { k: 'frac', den: n(den), num: num === 'ans' ? 'ans' : n(num), shape, ...o } });
+const fo = (nums: number[], o: { total?: number; part?: number; den: number | string; segs: { num: number | string; col: string }[]; tok: string; unit?: string }): Recipe => ({ nums, p: { k: 'fracof', total: o.total === undefined ? undefined : n(o.total), part: o.part === undefined ? undefined : n(o.part), den: typeof o.den === 'number' ? n(o.den) : o.den, segs: o.segs.map((s) => ({ num: typeof s.num === 'number' ? n(s.num) : s.num, col: s.col })), tok: o.tok, unit: o.unit } });
+const bt = (nums: number[], mode: 'mul' | 'div' | 'boxes', nn: number, v: number, tok: string, hold: string, unit?: string): Recipe => ({ nums, p: { k: 'bt', mode, n: n(nn), v: n(v), tok, hold, unit } });
+const comb = (nums: number[], kind: Extract<Params, { k: 'comb' }>['kind'], a: string[], b?: string[], c?: string[]): Recipe => ({ nums, p: { k: 'comb', kind, a, b, c } });
+
 export const RECIPES: Record<string, Recipe> = {
+  'histoires.kente.001': conv([6], [{ n: n(0), w: '#10' }], 1, '{n0} m', 'dm'),
+  'histoires.kente.002': conv([30], [{ n: n(0), w: '#1' }], 10, '{n0} dm', 'm'),
+  'histoires.kente.003': conv([5], [{ n: n(0), w: '#10' }], 1, '{n0} dm', 'cm'),
+  'histoires.kente.004': conv([2, 5], [{ n: n(0), w: '#10' }, { n: n(1), w: '#1' }], 1, '{n0} m + {n1} dm', 'dm'),
+  'histoires.kente.005': conv([340], [{ n: '#1', w: n(0) }], 10, '{n0} mm', 'cm'),
+  'histoires.kente.006': conv([3, 15], [{ n: n(0), w: n(1) }], 1, '{n0} × {n1} cm', 'mm', 'cm'),
+  'histoires.sacs.001': bt([4, 120], 'mul', 0, 1, 'sack', 'bus', 'bags'),
+  'histoires.sacs.002': bt([456, 4], 'div', 1, 0, 'seed/yellow', 'sack', 'kg'),
+  'histoires.sacs.003': bt([7, 135], 'mul', 0, 1, 'corn', 'basket'),
+  'histoires.sacs.004': bt([6, 215], 'mul', 0, 1, 'sack/brown', 'elder', 'kg'),
+  'histoires.sacs.005': bt([875, 6], 'boxes', 1, 0, 'mango', 'box'),
+  'histoires.sacs.006': { nums: [8, 125, 3], p: { k: 'take', c: n(0), per: n(1), d: n(2), tok: 'sack', gone: 'to', to: 'bus', unit: 'kg' } },
+  'histoires.calebasses.001': frac([8, 5], 0, 1, 'ring'),
+  'histoires.calebasses.002': frac([10, 5], 0, 1, 'strip'),
+  'histoires.calebasses.003': frac([9, 1], 0, 1, 'things', { tok: 'bead/pink' }),
+  'histoires.calebasses.004': frac([6], 0, 0, 'things', { tok: 'stand' }),
+  'histoires.calebasses.005': frac([9, 4], 0, 1, 'strip'),
+  'histoires.calebasses.006': frac([8], 0, 'ans', 'ring', { marks: true }),
+  'histoires.balances.001': tape([2.5, 1.4], [0, 1], [], 'kg'),
+  'histoires.balances.002': tape([6.8, 2.3], [0], [1], 'm'),
+  'histoires.balances.003': tape([5.2, 1.75], [0], [1], 'kg'),
+  'histoires.balances.004': tape([4.5, 2.25, 1.5], [0, 1, 2], [], 'm'),
+  'histoires.balances.005': tape([12.5, 8.75, 6.4], [0, 1], [2], 'L'),
+  'histoires.balances.006': tape([10, 3.6, 2.85], [0], [1, 2], 'km'),
+  'histoires.champs.001': area([25, 12], 'rect', [0, 1]),
+  'histoires.champs.002': area([15], 'sq', [0]),
+  'histoires.champs.003': area([15, 6], 'rect', [0, 1]),
+  'histoires.champs.004': area([120, 8], 'unk', [0, 1]),
+  'histoires.champs.005': area([10, 6, 4, 3], 'ell', [0, 1, 2, 3]),
+  'histoires.champs.006': area([6, 3, 2, 1], 'minus', [0, 1, 2, 3]),
+  'histoires.paniers.001': parts([15, 135], { per: 0, total: 1, unit: '', tok: 'bead/pink' }),
+  'histoires.paniers.002': parts([25, 450], { per: 0, total: 1, unit: 'kg', tok: 'sack' }),
+  'histoires.paniers.003': parts([12, 14], { count: 0, per: 1, unit: '', tok: 'child/orange' }),
+  'histoires.paniers.004': parts([7, 91], { count: 0, total: 1, unit: 'cm' }),
+  'histoires.paniers.005': parts([384, 16], { count: 1, total: 0, unit: '', tok: 'bead/pink' }),
+  'histoires.paniers.006': parts([18, 40, 320], { count: 0, extra: [2, 1], unit: 'kg', tok: 'sack' }),
+  'histoires.groupes.001': fo([36, 2, 3], { total: 0, den: 2, segs: [{ num: 1, col: 'f2b705' }], tok: 'child/orange' }),
+  'histoires.groupes.002': fo([48, 3, 8], { total: 0, den: 2, segs: [{ num: 1, col: 'f2b705' }], tok: 'stand' }),
+  'histoires.groupes.003': fo([60, 1, 4, 1, 3], { total: 0, den: '#12', segs: [{ num: '#3', col: 'f2b705' }, { num: '#4', col: 'f28a1e' }], tok: 'card' }),
+  'histoires.groupes.004': fo([40, 3, 5, 1, 4], { total: 0, den: 2, segs: [{ num: 1, col: 'f2b705' }], tok: 'child/teal' }),
+  'histoires.groupes.005': fo([72, 5, 8], { total: 0, den: 2, segs: [{ num: 1, col: 'f2b705' }, { num: '', col: '8fd19e' }], tok: 'tile/green' }),
+  'histoires.groupes.006': fo([2, 5, 18], { part: 2, den: 1, segs: [{ num: 0, col: 'f2b705' }], tok: 'dancer/red' }),
+  'histoires.combinaisons.001': comb([3, 2], 'grid', ['red', 'yellow', 'blue'], ['clothS', 'clothD']),
+  'histoires.combinaisons.002': comb([3, 4, 2], 'meal', ['bowl', 'tagine', 'plantain'], ['cup/red', 'cup/blue', 'cup/green', 'cup/orange'], ['orange', 'mango']),
+  'histoires.combinaisons.003': comb([3], 'coins', ['coin/gold', 'coin/gold', 'coin/gold']),
+  'histoires.combinaisons.004': comb([4], 'perm', ['bead/red', 'bead/blue', 'bead/yellow', 'bead/green']),
+  'histoires.combinaisons.005': comb([5], 'pairs', ['child/red', 'child/blue', 'child/green', 'child/orange', 'child/purple']),
+  'histoires.combinaisons.006': comb([6], 'dice', ['die6/red'], ['die6/blue']),
   'histoires.tambours.001': join([6, 5], [g(0, 'beat/yellow', { hold: 'drum-big' }), g(1, 'beat/orange', { hold: 'drum-small' })]),
   'histoires.tambours.002': join([9, 8], [g(0, 'dancer/red'), g(1, 'dancer/blue')], { lay: 'depth', dec: 'fire' }),
   'histoires.marche.001': grid([4, 8], 0, 1, 'mango', 'rows', { dec: 'baobab' }),

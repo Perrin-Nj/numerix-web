@@ -22,6 +22,8 @@ const basketGeo = (w: number, h: number, c: number, c2: number) => merge([cyl(0.
 const bananaBit = (x: number, z: number, c: number) => merge([T(new CylinderGeometry(0.07, 0.07, 0.36, 6), c, x - 0.08, 0.3, z, 1, 1, 1, 0, 0, 0.55), T(new CylinderGeometry(0.07, 0.07, 0.36, 6), c, x + 0.08, 0.3, z, 1, 1, 1, 0, 0, -0.55), ball(0.045, 0x5a3b1c, x - 0.19, 0.44, z), ball(0.045, 0x5a3b1c, x + 0.19, 0.44, z)]);
 const diamond = (c: number, c2: number) => merge([T(new OctahedronGeometry(0.4, 0), c, 0, 0.4, 0, 1, 1, 0.22, 0, 0, 0), T(new OctahedronGeometry(0.2, 0), c2, 0, 0.4, 0.08, 1, 1, 0.2)]);
 
+const PIPS: number[][][] = [[], [[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]];
+const die = (n: number, c?: string) => merge([box(0.66, 0.66, 0.66, colOf(c, 0xd9402e), 0, 0.33), ...PIPS[n]!.map(([x, z]) => ball(0.07, 0xffffff, x! * 0.18, 0.67, z! * 0.18, 1, 0.5, 1))]);
 /** tokens by kind: (colour) => geometry */
 const KIND: Record<string, (c?: string) => BufferGeometry> = {
   drum: (c) => merge([cyl(0.3, 0.2, 0.7, colOf(c, 0x8a4b2a), 0, 0.42, 0), T(new CylinderGeometry(0.31, 0.31, 0.05, 14), 0xf1e0c0, 0, 0.78, 0), T(new TorusGeometry(0.31, 0.03, 5, 14), 0xe8b04a, 0, 0.76, 0, 1, 1, 1, Math.PI / 2), T(new TorusGeometry(0.25, 0.03, 5, 14), 0xe8b04a, 0, 0.3, 0, 1, 1, 1, Math.PI / 2), cyl(0.2, 0.17, 0.12, 0x5a3b1c, 0, 0.06, 0)]),
@@ -63,6 +65,14 @@ const KIND: Record<string, (c?: string) => BufferGeometry> = {
   foot: () => merge([ball(0.2, 0x7a5a38, 0, 0.04, -0.1, 0.9, 0.22, 1.5), ...[-0.15, -0.05, 0.05, 0.15].map((x, i) => ball(0.055, 0x7a5a38, x, 0.05, 0.3 - Math.abs(i - 1.5) * 0.05, 1, 0.3, 1))]),
   post: () => merge([cyl(0.05, 0.05, 1.2, 0x8a5a2b, 0, 0.6, 0, 6), box(0.7, 0.34, 0.06, 0xf7f1e3, 0, 1.05, 0.04), box(0.7, 0.05, 0.07, 0xd9402e, 0, 0.9, 0.04), box(0.7, 0.05, 0.07, 0xd9402e, 0, 1.2, 0.04)]),
   zellige: (c) => merge([box(0.8, 0.1, 0.8, colOf(c, 0x2f6fd0), 0, 0.05), T(new OctahedronGeometry(0.34, 0), 0xf7f1e3, 0, 0.12, 0, 1, 0.12, 1), T(new OctahedronGeometry(0.16, 0), 0xf2c230, 0, 0.15, 0, 1, 0.12, 1)]),
+  box: () => merge([box(0.7, 0.55, 0.6, 0xc9a25e, 0, 0.28), box(0.18, 0.56, 0.62, 0xe8dcc0, 0, 0.28), box(0.4, 0.04, 0.62, 0x8a5a2b, 0.2, 0.56)]),
+  corn: () => merge([T(new CylinderGeometry(0.1, 0.13, 0.62, 8), 0xf2c230, 0, 0.36, 0, 1, 1, 1, 0, 0, 0.3), T(new ConeGeometry(0.14, 0.4, 6), 0x5aa03a, -0.02, 0.3, 0.05, 1, 1, 1, 0, 0, 0.3)]),
+  coin: (c) => merge([cyl(0.3, 0.3, 0.07, colOf(c, 0xf2b705), 0, 0.05, 0, 16), cyl(0.2, 0.2, 0.09, (colOf(c, 0xf2b705) & 0xfefefe) >> 1, 0, 0.06, 0, 12)]),
+  cup: (c) => merge([cyl(0.22, 0.16, 0.36, colOf(c, 0x2f9a54), 0, 0.2, 0, 10), cyl(0.2, 0.2, 0.04, 0xfff3d6, 0, 0.39, 0, 10)]),
+  clothS: (c) => merge([box(0.8, 0.08, 0.8, colOf(c, 0xd9402e), 0, 0.04), ...[-0.24, 0, 0.24].map((x) => box(0.1, 0.09, 0.8, 0xfff3d6, x, 0.045))]),
+  clothD: (c) => merge([box(0.8, 0.08, 0.8, colOf(c, 0xd9402e), 0, 0.04), ...[[-0.2, -0.2], [0.2, -0.2], [0, 0], [-0.2, 0.2], [0.2, 0.2]].map(([x, z]) => T(new SphereGeometry(0.09, 6, 4), 0xfff3d6, x!, 0.09, z!, 1, 0.4, 1))]),
+  die1: (c) => die(1, c), die2: (c) => die(2, c), die3: (c) => die(3, c), die4: (c) => die(4, c), die5: (c) => die(5, c), die6: (c) => die(6, c),
+  stand: (c) => merge([box(0.9, 0.08, 0.55, 0xb8873a, 0, 0.42), ...[[-0.4, -0.22], [0.4, -0.22], [-0.4, 0.22], [0.4, 0.22]].map(([x, z]) => cyl(0.03, 0.03, 0.8, 0x6b4423, x!, 0.4, z!, 5)), box(0.98, 0.05, 0.7, colOf(c, 0xd9402e), 0, 0.82), box(0.3, 0.05, 0.7, 0xf7f1e3, 0.2, 0.83)]),
   // holders and decor
   basket: (c) => basketGeo(1.5, 0.5, colOf(c, 0xc9843a), 0x8a5a2b),
   tray: () => merge([box(2.9, 0.08, 1.3, 0xb8873a, 0, 0.04), box(2.9, 0.16, 0.06, 0x8a5a2b, 0, 0.1, 0.65), box(2.9, 0.16, 0.06, 0x8a5a2b, 0, 0.1, -0.65), box(0.06, 0.16, 1.3, 0x8a5a2b, 1.45, 0.1), box(0.06, 0.16, 1.3, 0x8a5a2b, -1.45, 0.1)]),

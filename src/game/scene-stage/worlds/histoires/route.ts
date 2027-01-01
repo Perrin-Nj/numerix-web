@@ -25,7 +25,7 @@ const HOLD: Record<string, [string, string]> = { tray: ['plateaux', 'trays'], cr
 const noun = (t: string): [string, string] => NOUN[t.split('/')[0]!.replace(/-.*/, '')] ?? ['objets', 'objects'];
 
 /** The accessible label of a recipe, with every number a placeholder of a bound value. */
-function altOf(P: Params): { fr: string; en: string } {
+function altOf(P: Params, count: number): { fr: string; en: string } {
   const o = (t: string) => noun(t);
   switch (P.k) {
     case 'join': {
@@ -57,6 +57,17 @@ function altOf(P: Params): { fr: string; en: string } {
     }
     case 'perim':
       return { fr: `Un champ clôturé, ses côtés mesurés en mètres : ${P.s.map((k) => `{${k}}`).filter((v, i, a) => a.indexOf(v) === i).join(', ')}.`, en: `A fenced field with its sides measured in metres: ${P.s.map((k) => `{${k}}`).filter((v, i, a) => a.indexOf(v) === i).join(', ')}.` };
+    case 'bar':
+    case 'parts':
+    case 'conv':
+    case 'area':
+    case 'frac':
+    case 'fracof':
+    case 'bt':
+    case 'comb': {
+      const ks = Array.from({ length: count }, (_, i) => `{n${i}}`).join(', ');
+      return { fr: `Une scène d’Afrique qui montre ce problème${ks ? `, avec les nombres ${ks}` : ''}.`, en: `A scene from Africa that shows this problem${ks ? `, with the numbers ${ks}` : ''}.` };
+    }
     case 'est': {
       const [f, e] = o(P.tok);
       return { fr: `Deux quantités de ${f} rangées par dizaines : {${P.a}} et {${P.b}}.`, en: `Two amounts of ${e} laid out in tens: {${P.a}} and {${P.b}}.` };
@@ -105,7 +116,7 @@ export function routeHistoires(q: RawQuestion): Routed {
   const numeric = typeof q.answer.value === 'number' || (!!choice && numbersIn(choice.text.fr).length > 0 && numbersIn(choice.text.en).length > 0);
   if (numeric) bind.ans = { from: 'answer', reveal_only: true };
   const h = hash(q.id);
-  const alt = altOf(r.p);
+  const alt = altOf(r.p, r.nums.length);
   const reveal: L = numeric ? { fr: 'La réponse est {ans}.', en: 'The answer is {ans}.' } : { fr: 'La suite apparaît dans la scène.', en: 'The next one appears in the scene.' };
   const brief = { id: q.id, setting: [], camera: [], light: [], idle: [], hook: [], ok: [], ko: [] };
   const spec: SceneSpec = {
