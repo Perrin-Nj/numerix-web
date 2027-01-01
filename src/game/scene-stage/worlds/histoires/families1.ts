@@ -37,8 +37,9 @@ function local(g: G, cnt: number, units: number): Loc {
     const t = trays(cnt, 0, 0, g.unit ?? 'tray');
     return { slots: t.slots, holders: t.holders.map((h) => ({ tok: g.unit ?? 'tray', ...h })), w: t.w, d: t.d, cnt, units: t.holders };
   }
-  const slots = rows(cnt, 10, 0, 0);
-  return { slots, holders: [], w: cnt * SP, d: SP, cnt, units: [{ x: 0, z: 0, n: cnt }] };
+  const per = cnt > 10 ? 5 : 10; // a long loose row would stretch the camera fit: wrap at five
+  const slots = rows(cnt, per, 0, 0);
+  return { slots, holders: [], w: Math.min(cnt, per) * SP, d: Math.ceil(cnt / per) * SP, cnt, units: [{ x: 0, z: 0, n: cnt }] };
 }
 
 export function join(p: HistPlan, P: J): Layout {

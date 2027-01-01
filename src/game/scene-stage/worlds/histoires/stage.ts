@@ -30,11 +30,11 @@ function packed(name: string): BufferGeometry {
   const rows = pre === 'ten' ? 2 : 10;
   const sx = pre === 'ten' ? 0.56 : 0.34;
   const sz = pre === 'ten' ? 0.5 : 0.34;
-  parts.push(paint(new BoxGeometry(cols * sx + 0.3, 0.1, rows * sz + 0.3), pre === 'ten' ? 0xb8873a : 0x9b6633, at(0, 0.05, 0)));
+  parts.push(paint(new BoxGeometry(cols * sx + 0.3, 0.1, rows * sz + 0.3), pre === 'ten' ? 0xb8873a : 0x5a3a1f, at(0, 0.05, 0)));
   const g0 = histToken(kind)!;
   if (pre === 'hund') {
     // a flat of a hundred = ten "longs" side by side (each a row of ten), with one real token on it as the label of the kind
-    for (let q = 0; q < 10; q++) parts.push(paint(new BoxGeometry(0.24, 0.16, 3.2), q % 2 ? 0xd9a441 : 0xc58f2e, at((q - 4.5) * 0.34, 0.18, 0)));
+    for (let q = 0; q < 10; q++) parts.push(paint(new BoxGeometry(0.24, 0.16, 3.2), q % 2 ? 0xf2c230 : 0x2f9a54, at((q - 4.5) * 0.34, 0.18, 0)));
     parts.push(g0.clone().scale(1.5, 1.5, 1.5).translate(0, 0.26, 0));
     g0.dispose();
     return merge(parts);
