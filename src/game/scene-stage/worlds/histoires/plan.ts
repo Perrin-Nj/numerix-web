@@ -14,10 +14,10 @@ export type Params =
   | { k: 'bar'; pos: string[]; neg?: string[]; unit: string }
   | { k: 'parts'; count?: string; per?: string; total?: string; extra?: string[]; unit: string; tok?: string }
   | { k: 'conv'; top: { n: string; w: string }[]; group: number; topTpl: string; botUnit: string; mid?: string }
-  | { k: 'area'; shape: 'rect' | 'sq' | 'unk' | 'ell' | 'minus'; s: string[] }
+  | { k: 'area'; shape: 'rect' | 'sq' | 'unk' | 'ell' | 'minus' | 'corner'; s: string[] }
   | { k: 'frac'; den: string; num: string; shape: 'ring' | 'strip' | 'things'; tok?: string; marks?: boolean }
   | { k: 'fracof'; total?: string; /** the amount held by the first coloured part (2/5 of the group is 18) */ part?: string; den: string; segs: { num: string; col: string; of?: number }[]; tok: string; unit?: string }
-  | { k: 'bt'; mode: 'mul' | 'div' | 'boxes'; n: string; v: string; tok: string; hold: string; unit?: string }
+  | { k: 'bt'; mode: 'mul' | 'div' | 'boxes'; n: string; v: string; tok: string; hold: string; unit?: string; sub?: string }
   | { k: 'comb'; kind: 'grid' | 'meal' | 'coins' | 'perm' | 'pairs' | 'dice'; a: string[]; b?: string[]; c?: string[] }
   | { k: 'est'; a: string; b: string; tok: string; op: 'add' | 'sub'; big?: boolean; dec?: string; hold?: string; unit?: string };
 

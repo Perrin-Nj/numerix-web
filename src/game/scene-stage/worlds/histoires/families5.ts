@@ -20,6 +20,7 @@ export function area(p: HistPlan, P: Extract<Params, { k: 'area' }>): Layout {
     unkLen = true;
     rc = [{ x: 0, z: 0, w: len, h: w, col: '6bbf4a' }];
   } else if (P.shape === 'ell') rc = [{ x: 0, z: 0, w: s[0]!, h: s[1]!, col: '6bbf4a' }, { x: s[0]!, z: s[1]! - s[3]!, w: s[2]!, h: s[3]!, col: 'f28a1e' }];
+  else if (P.shape === 'corner') rc = [{ x: 0, z: 0, w: s[0]!, h: s[1]!, col: '6bbf4a', hole: { x: s[0]! - s[2]!, z: s[1]! - s[3]!, w: s[2]!, h: s[3]! } }];
   else rc = [{ x: 0, z: 0, w: s[0]!, h: s[1]!, col: 'e6c88f', hole: { x: (s[0]! - s[2]!) / 2, z: s[1]! - s[3]!, w: s[2]!, h: s[3]! } }];
   const W = Math.max(...rc.map((r) => r.x + r.w));
   const D = Math.max(...rc.map((r) => r.z + r.h));
@@ -53,7 +54,7 @@ export function area(p: HistPlan, P: Extract<Params, { k: 'area' }>): Layout {
     labels.push({ text: `${s[0]} × ${s[1]} m`, x: ox + (s[0]! * t) / 2, y: 0.5, z: oz - 1.1, tone: 'q', only: 'both' });
     labels.push({ text: `${s[2]} × ${s[3]} m`, x: ox + (s[0]! + s[2]! / 2) * t + 1.3, y: 0.5, z: oz + (s[1]! - s[3]! / 2) * t, tone: 'q', only: 'both' });
     if (R) labels.push({ text: `${s[0]! * s[1]!} + ${s[2]! * s[3]!}`, x: 0, y: 0.5, z: (D * t) / 2 + 1.2, tone: 'n', only: 'r', at: 0.6 });
-  } else if (P.shape === 'minus') {
+  } else if (P.shape === 'minus' || P.shape === 'corner') {
     labels.push({ text: `${s[0]} × ${s[1]} m`, x: 0, y: 0.5, z: oz - 1.1, tone: 'q', only: 'both' });
     labels.push({ text: `${s[2]} × ${s[3]} m`, x: ox + (W * t) / 2 + 3.2, y: 0.5, z: oz + (s[1]! - s[3]! / 2) * t, tone: 'out', only: 'both' });
     if (R) labels.push({ text: `${s[0]! * s[1]!} − ${s[2]! * s[3]!}`, x: 0, y: 0.5, z: (D * t) / 2 + 1.2, tone: 'n', only: 'r', at: 0.6 });
@@ -202,6 +203,7 @@ export function bt(p: HistPlan, P: Bt): Layout {
     if (R && ans !== null) {
       const tot = base10(ans, P.tok, 0, 1.2, 1, 5);
       tot.pcs.forEach((q, i) => pieces.push({ ...q, only: 'r', at: 0.3 + i * 0.02, hop: 0.7 }));
+      if (P.sub) labels.push({ text: `${n * v} − ${val(p, P.sub)}`, x: 0, y: 1.2, z: -3.4, tone: 'n', only: 'r', at: 0.6 });
       labels.push({ text: `= ${ans}${P.unit ? ' ' + P.unit : ''}`, x: 0, y: 1.6, z: -1.6, tone: 'win', only: 'r', at: 0.9 });
     }
   } else if (P.mode === 'div') {

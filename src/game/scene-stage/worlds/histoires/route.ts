@@ -56,7 +56,7 @@ function altOf(P: Params, count: number): { fr: string; en: string } {
       return P.lay === 'pat' ? { fr: 'Une rangée de tambours, grand puis petit, avec une place vide à la fin.', en: 'A row of drums, big then small, with an empty place at the end.' } : { fr: `Une suite de ${f} : ${list}, puis la place du suivant.`, en: `A pattern of ${e}: ${list}, then the place of the next one.` };
     }
     case 'perim':
-      return { fr: `Un champ clôturé, ses côtés mesurés en mètres : ${P.s.map((k) => `{${k}}`).filter((v, i, a) => a.indexOf(v) === i).join(', ')}.`, en: `A fenced field with its sides measured in metres: ${P.s.map((k) => `{${k}}`).filter((v, i, a) => a.indexOf(v) === i).join(', ')}.` };
+      return { fr: `Un champ clôturé, ses côtés mesurés en mètres : ${P.s.filter((k) => !k.startsWith('#')).map((k) => `{${k}}`).filter((v, i, a) => a.indexOf(v) === i).join(', ')}.`, en: `A fenced field with its sides measured in metres: ${P.s.filter((k) => !k.startsWith('#')).map((k) => `{${k}}`).filter((v, i, a) => a.indexOf(v) === i).join(', ')}.` };
     case 'bar':
     case 'parts':
     case 'conv':
