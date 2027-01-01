@@ -145,7 +145,7 @@ export function seq(p: HistPlan, P: Sq): Layout {
     if (R && step) for (let i = 0; i < nb - 1; i++) labels.push({ text: step, x: x0 + i * (bwid + gap) + (bwid + gap) / 2, y: 0.9, z: 2.3, tone: 'out', only: 'r', at: 0.3 + i * 0.08 });
   }
   void W; void front; void show; void hiddenQ; void SP; void holderFixed;
-  if (R && P.lay !== 'signs' && P.lay !== 'tri' && P.lay !== 'rows' && P.lay !== 'sq' && P.lay !== 'cols' && P.lay !== 'trays' && P.lay !== 'foot' && P.lay !== 'baskets') labels.push({ text: `= ${p.ans ?? ''}`, x: 0, y: 2.0, z: -1.5, tone: 'win', only: 'r', at: 0.9 });
+  if (R && p.ans !== null && P.lay !== 'signs' && P.lay !== 'tri' && P.lay !== 'rows' && P.lay !== 'sq' && P.lay !== 'cols' && P.lay !== 'trays' && P.lay !== 'foot' && P.lay !== 'baskets') labels.push({ text: `= ${p.ans ?? ''}`, x: 0, y: 2.0, z: -1.5, tone: 'win', only: 'r', at: 0.9 });
   void askAt;
   return { pieces, fixed, labels, win: { x: 0, y: 2, z: -1 }, pitch: P.lay === 'line' || P.lay === 'pat' || P.lay === 'signs' ? 0.7 : 0.95 };
 }
