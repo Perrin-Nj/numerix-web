@@ -1,1 +1,1 @@
-{ "game": { "journeyPath": { "play": "Jouer", "grade": "Année {n}", "pastYears": "Années précédentes", "starsOf": "{done} sur {total} étoiles" } } }
+{ "game": { "journeyPath": { "play": "Jouer" } } }
