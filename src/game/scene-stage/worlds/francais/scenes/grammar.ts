@@ -81,8 +81,8 @@ export function pairs(k: Kit, s: S<'pairs'>) {
   const long = s.right.some((r) => r.length > 16) || s.left.some((l) => l.length > 16);
   const X = long ? 3.9 : 3.2;
   const Z = (r: number) => (r - (n - 1) / 2) * 1.9 + 0.6;
-  s.left.forEach((l, i) => plate(c, l, 'n', -X, 0.2, Z(i), 1.4, 14));
-  const rp = s.right.map((r, j) => ({ j, tw: twin(k, r, X, 0.2, Z(j), 1.4, 14, 'win') }));
+  s.left.forEach((l, i) => plate(c, l, 'n', -X, 0.2, Z(i), 1.45, 14));
+  const rp = s.right.map((r, j) => ({ j, tw: twin(k, r, X, 0.2, Z(j), 1.45, 14, 'win') }));
   const beads = R ? s.left.map((_, i) => Array.from({ length: 7 }, () => k.p.ball(c.root as Group, PAL.gold, [0.08, 0.08, 0.08], [0, 0.3, 0], [0, 0, 0], { emissive: PAL.gold }))) : [];
   const sp = sparkles(c);
   let fired = false;
@@ -117,11 +117,11 @@ export function steps(k: Kit, s: S<'steps'>) {
   const X = (i: number) => (i - (n - 1) / 2) * gap;
   const st = s.items.map((cd, i) => {
     const o = stand(k, cd, X(i), 0.8, 0.95);
-    const pl = plate(c, cd.w, 'q', X(i), 0.2, 2.2, 1.3, 12);
+    const pl = plate(c, cd.w, 'q', X(i), 0.2, 2.2, 1.45, 12);
     return { o, pl, i };
   });
   const place = (i: number) => s.order.indexOf(i);
-  const nums = R ? s.items.map((_, i) => { const q = plate(c, String(i + 1), 'win', X(i), 1.7, 0.8, 1.4); fit(q, 0); return q; }) : [];
+  const nums = R ? s.items.map((_, i) => { const q = plate(c, String(i + 1), 'win', X(i), 1.7, 0.8, 1.45); fit(q, 0); return q; }) : [];
   const sp = sparkles(c);
   let fired = false;
   c.tick((a) => {

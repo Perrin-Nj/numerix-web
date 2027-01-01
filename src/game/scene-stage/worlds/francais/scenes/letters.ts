@@ -49,7 +49,7 @@ export function letterAt(k: Kit, s: S<'letterAt'>) {
   });
   const sp = sparkles(c);
   const tx = row.pos[t]!.x;
-  const win = R ? plate(c, s.ans, 'win', tx, 2.0, 1.9, 1.4) : null;
+  const win = R ? plate(c, s.ans, 'win', tx, 2.0, 1.9, 1.45) : null;
   if (win) fit(win, 0);
   let fired = false;
   animate(k, pic);
@@ -114,7 +114,7 @@ export function syllCount(k: Kit, s: S<'syllCount'>) {
   const R = plan.R;
   const N = 6;
   const pic = place(k, [{ m: s.m, s: s.m === 'helicopter' ? 1.0 : 1.5, x: plan.v % 2 ? 2.8 : -2.6 }], 0, -2.2);
-  const wp = plate(c, s.word, 'q', pic[0]!.x, 0.2, -0.2, 1.4);
+  const wp = plate(c, s.word, 'q', pic[0]!.x, 0.2, -0.2, 1.45);
   void wp;
   const SX = 1.3;
   const pads: { g: Group; top: Group; x: number; z: number; base: string }[] = [];
@@ -140,7 +140,7 @@ export function syllCount(k: Kit, s: S<'syllCount'>) {
     pads.push({ g, top, x, z, base: col });
   }
   const nS = s.syl.length;
-  const syl = R ? s.syl.map((t, i) => { const sp = plate(c, t, 'q', pads[i]!.x, 1.15, pads[i]!.z, 1.3); fit(sp, 0); return sp; }) : [];
+  const syl = R ? s.syl.map((t, i) => { const sp = plate(c, t, 'q', pads[i]!.x, 1.15, pads[i]!.z, 1.45); fit(sp, 0); return sp; }) : [];
   const show = counter(k, nS, 0, 2.4, 1.7);
   const sp = sparkles(c);
   animate(k, pic);

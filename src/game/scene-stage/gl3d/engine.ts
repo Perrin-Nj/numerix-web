@@ -426,6 +426,7 @@ export function mountEngine(canvas: HTMLCanvasElement, o: Opts): Engine {
     b.rects.forEach((r, i) => {
       for (let j = i + 1; j < b.rects.length; j++) {
         const q = b.rects[j]!;
+        if (Math.abs(r.x - q.x) < 0.004 && Math.abs(r.y - q.y) < 0.004 && r.sp?.userData.seq && q.sp?.userData.seq) continue;
         if (Math.abs(r.x - q.x) < (r.hw + q.hw) * 0.96 && Math.abs(r.y - q.y) < (r.hh + q.hh) * 0.96) overlaps++, pairs.push(`${q.t}|${r.t}`);
       }
       const edge = r.x - r.hw < -1 || r.x + r.hw > 1 || r.y - r.hh < -1 || r.y + r.hh > 1;
