@@ -5,9 +5,9 @@ import { api, qs } from '@/lib/api';
 import { useAct, useApi, useParentActions } from '@/lib/hooks';
 import { useT } from '@/lib/i18n';
 import { useFilters, useUI } from '@/lib/store';
-import type { BulkAnswer, Page, Parent } from '@/lib/types';
+import type { Page, Parent } from '@/lib/types';
 import { Badge, Button, ConfirmDialog, DataState, PageTitle, Select, errText, fmtDay, type ConfirmSpec } from '@/components/ui';
-import { BULK_MAX, BulkBar, BulkResultModal } from '@/components/bulk';
+import { BULK_MAX, BulkBar, BulkResultModal, MigrationPanel, type BulkView } from '@/components/bulk';
 import { AccountBadge, Filters, Pager, SearchBox, SubBadge, TableWrap, Td, Th } from '@/components/parts';
 
 const SIZE = 15;
@@ -17,7 +17,7 @@ export default function ParentsPage() {
   const locale = useUI((s) => s.locale);
   const { parents: f, setParents, selected, toggle, clearSel, setSel } = useFilters();
   const [confirm, setConfirm] = useState<ConfirmSpec | null>(null);
-  const [result, setResult] = useState<{ answer: BulkAnswer; names: Map<string, string> } | null>(null);
+  const [result, setResult] = useState<BulkView | null>(null);
   const act = useAct();
   const actions = useParentActions(setConfirm);
   const q = useApi<Page<Parent>>(`parents${qs({ q: f.q, status: f.status, subscription: f.sub, plan: f.plan, page: f.page, page_size: SIZE })}`);
@@ -68,6 +68,7 @@ export default function ParentsPage() {
   return (
     <>
       <PageTitle title={t('nav.parents')} sub={t('parents.sub')} />
+      <MigrationPanel ask={setConfirm} onDone={setResult} />
       <Filters>
         <SearchBox value={f.q} onChange={(v) => setParents({ q: v })} label={t('common.search')} />
         <Select label={t('f.account')} value={f.status} onChange={(e) => setParents({ status: e.target.value })}>

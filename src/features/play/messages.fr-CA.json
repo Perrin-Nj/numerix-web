@@ -71,6 +71,13 @@
       "done": {
         "noCard": "Pas de carte cette fois. Il faut au moins {pct} % de bonnes réponses pour la gagner. Rejoue ce chapitre, tu vas y arriver !",
         "missed": "Tu as trouvé {right} bonne{right, plural, one {} other {s}} réponse{right, plural, one {} other {s}} sur {total}. Ce n'est pas encore ça, et c'est normal : on apprend en essayant. Reviens plus tard, on le refera ensemble. Il faut {pct} % de bonnes réponses pour gagner la carte."
+      },
+      "wall": {
+        "title": "Une pause pour l'instant",
+        "text": "Demande à un parent de continuer l'aventure.",
+        "saved": "Tes étoiles et ta progression sont sauvegardées.",
+        "call": "Appeler un parent",
+        "later": "Plus tard"
       }
     }
   }

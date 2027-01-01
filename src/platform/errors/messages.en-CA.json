@@ -107,8 +107,8 @@
     },
     "retry": "Try again",
     "subscription_inactive": {
-      "title": "The subscription is not active",
-      "description": "To play, a grown-up needs to turn the subscription on in the parent area. Your progress is safe."
+      "title": "Ask a parent",
+      "description": "A grown-up can continue the adventure with you. Your progress is saved."
     },
     "account_blocked": {
       "title": "The account is paused",

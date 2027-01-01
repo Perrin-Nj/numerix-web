@@ -8,6 +8,7 @@ import type { SkillId, WorldId } from '@/data/api/types';
 import { useStartSession } from '@/data/hooks';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
+import { ParentWall } from './ParentWall';
 
 /**
  * Starts a chapter and routes to the story screen. Consent and daily-limit answers are explained
@@ -37,13 +38,16 @@ export function useStartChapter(childId: string | null) {
   );
 
   const dialog = (
+    <>
+    <ParentWall open={notice === 'subscription_inactive'} onClose={() => setNotice(null)} />
     <Dialog
-      open={notice !== null}
+      open={notice !== null && notice !== 'subscription_inactive'}
       onOpenChange={(open) => !open && setNotice(null)}
       title={notice ? t(`${notice}.title`) : ''}
       description={notice ? t(`${notice}.description`) : undefined}
       footer={<Button onClick={() => setNotice(null)}>{t('ok')}</Button>}
     />
+    </>
   );
 
   return { begin, starting: start.isPending, dialog };

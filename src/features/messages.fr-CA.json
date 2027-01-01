@@ -81,7 +81,30 @@
         "giveConsent": "Donner l'autorisation",
         "overview": "Suivi",
         "subscription": "Abonnement",
-        "manageSubscription": "Gérer l'abonnement"
+        "manageSubscription": "Gérer l'abonnement",
+        "access": {
+          "subscribe": "S'abonner",
+          "quiet": {
+            "title": "Accès jusqu'au {date}",
+            "text": "Il reste {days, plural, one {# jour} other {# jours}}."
+          },
+          "week": {
+            "title": "Ton accès se termine le {date}",
+            "text": "Il reste {days, plural, one {# jour} other {# jours}}. Abonne-toi pour que l'aventure continue sans pause."
+          },
+          "soon": {
+            "title": "Plus que {days} jours d'accès",
+            "text": "Ton accès se termine le {date}. Abonne-toi pour garder l'aventure ouverte."
+          },
+          "last": {
+            "title": "Dernier jour d'accès",
+            "text": "Ton accès se termine le {date}. Abonne-toi pour ne pas interrompre l'aventure."
+          },
+          "expired": {
+            "title": "Ton accès est terminé",
+            "text": "L'accès s'est terminé le {date}. Abonne-toi pour reprendre l'aventure. La progression est gardée."
+          }
+        }
       },
       "childForm": {
         "title": "Nouvel enfant",
