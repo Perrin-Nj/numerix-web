@@ -83,6 +83,7 @@ function tagsList(c: Ctx, p: P<'tags'>) {
   g.rotation.x = -0.555;
   g.position.set(0, (n * gap) / 2 + 0.6, 0);
   c.root.add(g);
+  if (p.compact) easel(c, g, 17 * xf, n * gap + 0.8);
   const board = new Mesh(c.own(new BoxGeometry(17 * xf, n * gap + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: p.plain ? 0.96 : 0.55, roughness: 0.9 }));
   board.position.set(0, 0, -0.6);
   g.add(board);
@@ -169,6 +170,7 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
   g.rotation.x = -0.555;
   g.position.set(0, (n * rowH) / 2 + 0.6, 0);
   c.root.add(g);
+  if (p.compact) easel(c, g, narrow ? 11.5 : 17.5, n * rowH + 0.8);
   const COL = ['#ff8a5c', '#4fd1c5', '#a58bff', '#ffd166', '#6bbf4a', '#ff8fb1'];
   const board = new Mesh(c.own(new BoxGeometry(narrow ? 11.5 : 17.5, n * rowH + 0.8, 0.4)), colour(c, '#fff8e6', { opacity: p.plain ? 0.96 : 0.55, roughness: 0.9 }));
   board.position.set(0, 0, -0.6);
@@ -419,4 +421,17 @@ export function share(c: Ctx, p: P<'share'>) {
       m.scale.setScalar(Math.max(shown, 0.001) * 0.92);
     });
   });
+}
+
+/** A wooden frame and two legs: the card board of a match or a list stands on the floor like a real easel. */
+function easel(c: Ctx, g: Group, w: number, h: number) {
+  const wood = colour(c, '#9a6a3a', { roughness: 0.8 });
+  const frame = new Mesh(c.own(new BoxGeometry(w + 0.7, h + 0.7, 0.3)), wood);
+  frame.position.set(0, 0, -0.85);
+  g.add(frame);
+  for (const sx of [-1, 1]) {
+    const leg = new Mesh(c.own(new BoxGeometry(0.35, g.position.y + 1.2, 0.35)), wood);
+    leg.position.set(sx * (w / 2 - 0.4), (g.position.y + 1.2) / 2 - 0.6, -1.5);
+    c.root.add(leg);
+  }
 }

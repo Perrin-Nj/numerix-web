@@ -122,7 +122,7 @@ export function dice(c: Ctx, p: Extract<BayPlan, { kind: 'dice' }>) {
   let fired = false;
   c.tick((a) => {
     meshes.forEach((m, i) => {
-      const s = (R ? sx * 0.7 : 3.4) * Math.max(pop((a.enter * 2 - 0.1 - i * 0.1) / 0.5), 0.001);
+      const s = (R ? sx * 0.7 : 2.4) * Math.max(pop((a.enter * 2 - 0.1 - i * 0.1) / 0.5), 0.001);
       m.scale.setScalar(s);
       m.position.set(pos(i).x, s * 0.5 + (R ? Math.sin(stag(a.e, i, n, 0.1, 0.7) * Math.PI) * 0.6 : Math.abs(Math.sin(a.t * 1.4)) * 0.5), pos(i).z);
       m.rotation.y = R ? 0 : a.t * 0.8;
@@ -631,7 +631,7 @@ const STEP_TINT: [number, number, number][] = [[0.95, 0.7, 0.45], [0.85, 0.6, 0.
  * and single objects above 24). The waiting step at the end is a ghost with a "?"; the reveal raises it to the next count, its objects appear and the stack hops up the stairs. */
 export function staircase(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
   c.focus = true;
-  c.pitch = 0.8;
+  c.pitch = 1.05;
   const steps = [...p.items.map((i) => ({ v: i.v, label: i.label, token: i.token ?? p.token, ghost: false })), ...(p.ghost ? [{ v: p.next ?? 0, label: '', token: p.items[p.items.length - 1]?.token ?? p.token, ghost: true }] : [])];
   const n = steps.length;
   const known = p.items.map((i) => i.v);
@@ -694,7 +694,7 @@ export function staircase(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
   rods.mesh.count = rodN;
   steps.forEach((s, i) => {
     const h = hOf(s);
-    if (s.label) plate(c, s.label, 'q', x(i), 0.2, 1.7 + (i % 2) * 1.3, 1.3); // wide labels of neighbours stand at two depths
+    if (s.label) plate(c, s.label, 'q', x(i), 0.2, 1.9 + (i % 2) * 1.4, 1.0); // wide labels of neighbours stand at two depths
     if (!s.ghost) plate(c, `${s.v}`, 'n', x(i), h * 0.5, 0.95, 1.5);
     else if (R) plate(c, `${s.v}`, 'win', x(i), h * 0.5, 0.95, 1.7);
     else plate(c, '?', 'q', x(i), h * 0.5, 0.95, 2);
@@ -776,7 +776,7 @@ export function sharing(c: Ctx, p: Extract<BayPlan, { kind: 'share' }>) {
   const frontZ = bz(T - 1) + tw * 0.5;
   const heapFront = (lines * hs) / 2 + 0.9;
   plate(c, `${total}`, R ? 'n' : 'q', 0, 0.35, R ? frontZ + 3.3 : heapFront, 1.8);
-  if (!R) plate(c, `÷ ${b}`, 'out', (perLine * hs) / 2 + 1.7, 0.35, 0, 1.5);
+  if (!R) plate(c, `÷ ${b}`, 'out', 0, 0.35, -(lines * hs) / 2 - 1.0, 1.5);
   const perTags = R ? Array.from({ length: H }, (_, t) => plate(c, `${per}`, 'n', bx(t), 0.2, bz(t) + tw * 0.5 + 0.4, 1.3)) : [];
   const restTag = R && rest ? plate(c, `+${rest}`, 'win', bx(H), 0.2, bz(H) + tw * 0.5 + 0.4, 1.4) : null;
   if (R && !p.askLeft) plate(c, p.asked != null ? `${p.asked}` : deal ? `${per}` : `${H}`, 'win', 0, 0.35, frontZ + 4.6, 2);
