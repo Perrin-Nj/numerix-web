@@ -29,7 +29,7 @@ export function trays(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
     const inRow = Math.min(perRow, T - Math.floor(i / perRow) * perRow);
     return ((i % perRow) - (inRow - 1) / 2) * slot;
   };
-  const bz = (i: number) => (Math.floor(i / perRow) - (rowsN - 1) / 2) * slot * (p.v2 ? 2.1 : 1.75); // room between the rows for the count plates
+  const bz = (i: number) => (Math.floor(i / perRow) - (rowsN - 1) / 2) * slot * (p.v2 ? (rowsN >= 3 ? 1.7 : 2.1) : 1.75); // room between the rows for the count plates
   const cnt = (i: number) => (i < n ? m : extra);
   const k = m > 12 ? 10 : Math.ceil(Math.sqrt(m));
   const rowsIn = Math.ceil(Math.max(m, extra) / k);
@@ -49,7 +49,7 @@ export function trays(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
   if (reserved && p.note) plate(c, `${reserved} ${p.note}`, 'out', bx(0), 0.2, bz(0) - tw * 0.5 - 0.6, 1.3);
   const topZ = bz(T - 1) + tw * 0.5 + 3.3; // the answer sits on the table right under the trays
   const lastN = T - (rowsN - 1) * perRow; // an unfinished last row leaves room beside its trays for the answer
-  const beside = lastN < perRow;
+  const beside = true; // the answer stands in the next free slot of the last row: never among the count plates
   const ax = beside ? ((lastN + 1) / 2) * slot : 0;
   const az = beside ? bz(T - 1) : topZ;
   const ay = beside ? 0.9 : p.v2 ? 1.9 : 0.35;
@@ -834,8 +834,8 @@ export function lineup(c: Ctx, p: Extract<BayPlan, { kind: 'tags' }>) {
     const m = new Mesh(c.own(tokenGeo(p.tokens![i]!)), sol);
     m.castShadow = true;
     c.root.add(m);
-    const lab = plate(c, t, p.win === i ? 'win' : 'q', x(i), 0.2, 1.9 + (i % 2) * 1.3, 1.3, 14);
-    const rk = p.rank ? plate(c, `${p.rank[i]! + 1}`, 'win', x(i), 3.4, 0, 1.6) : null;
+    const lab = plate(c, t, p.win === i ? 'win' : 'q', x(i), 0.2, 1.9 + (i % 2) * 1.3, p.compact ? 1.0 : 1.3, p.compact ? 9 : 14);
+    const rk = p.rank ? plate(c, `${p.rank[i]! + 1}`, 'win', x(i), p.compact ? 4.6 : 3.4, 0, 1.6) : null;
     return { m, lab, rk, to: p.rank ? p.rank[i]! : i };
   });
   const sp = sparkles(c);

@@ -196,7 +196,7 @@ function matchBoard(c: Ctx, p: P<'tags'>) {
   c.cols = {
     left,
     right: rightP,
-    margin: 0.24,
+    margin: p.compact ? 0.08 : 0.24,
     pairs: left.map((l, i) => [l, rightP[i]!] as [Sprite, Sprite]),
     setPitch: (k) => {
       rk *= k;

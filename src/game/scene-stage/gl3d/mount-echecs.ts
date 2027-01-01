@@ -17,7 +17,7 @@ function build(c: Ctx, p: BayPlan) {
   else if (p.kind === 'values') values(c, p);
   else if (p.kind === 'rect') figures(c, p);
   else if (p.kind === 'share') (p.club ? sharing : heapShare)(c, p);
-  else if (p.kind === 'tags') (p.tokens && !p.right && !p.pair && p.labels.length <= 6 ? lineup : tags)(c, p);
+  else if (p.kind === 'tags') (p.tokens && !p.compact && !p.right && !p.pair && p.labels.length <= 6 ? lineup : tags)(c, p);
   else if (p.kind === 'chain') chain(c, p);
   else if (p.kind === 'dice') dice(c, p);
   else if (p.kind === 'combos') combos(c, p);
