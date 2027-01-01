@@ -12,6 +12,8 @@
         "tapToHear": "Tap to hear the story"
       },
       "home": {
+        "allWorlds": "All worlds",
+        "allCards": "All my cards",
         "menu": {
           "label": "Game menu",
           "challenges": "Challenges",
