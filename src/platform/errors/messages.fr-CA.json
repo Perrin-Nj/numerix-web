@@ -107,8 +107,8 @@
     },
     "retry": "Réessayer",
     "subscription_inactive": {
-      "title": "L'abonnement n'est pas actif",
-      "description": "Pour jouer, un adulte doit activer l'abonnement dans l'espace parent. Ta progression est bien gardée."
+      "title": "Demande à un parent",
+      "description": "Un adulte peut continuer l'aventure avec toi. Ta progression est sauvegardée."
     },
     "account_blocked": {
       "title": "Le compte est en pause",

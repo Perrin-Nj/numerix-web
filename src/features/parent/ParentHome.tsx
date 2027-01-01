@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useChildren } from '@/data/hooks';
 import { ParentPage } from './ParentPage';
 import { PlayAsButton } from './PlayAsButton';
+import { AccessBanner } from './AccessBanner';
 import { SubscriptionPill } from '@/features/common/SubscriptionPill';
 import { Button } from '@/ui/button';
 import { Card, CardBody } from '@/ui/card';
@@ -27,6 +28,7 @@ export function ParentHome() {
 
   return (
     <ParentPage title={t('title')} wide>
+      <AccessBanner />
       {appConfig.features.subscriptionUi && (
         <Card tone="brand">
           <CardBody>

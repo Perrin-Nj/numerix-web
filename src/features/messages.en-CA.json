@@ -81,7 +81,30 @@
         "giveConsent": "Give permission",
         "overview": "Progress",
         "subscription": "Subscription",
-        "manageSubscription": "Manage subscription"
+        "manageSubscription": "Manage subscription",
+        "access": {
+          "subscribe": "Subscribe",
+          "quiet": {
+            "title": "Access until {date}",
+            "text": "{days, plural, one {# day} other {# days}} left."
+          },
+          "week": {
+            "title": "Your access ends on {date}",
+            "text": "{days, plural, one {# day} other {# days}} left. Subscribe so the adventure continues without a break."
+          },
+          "soon": {
+            "title": "Only {days} days of access left",
+            "text": "Your access ends on {date}. Subscribe to keep the adventure open."
+          },
+          "last": {
+            "title": "Last day of access",
+            "text": "Your access ends on {date}. Subscribe so the adventure is not interrupted."
+          },
+          "expired": {
+            "title": "Your access has ended",
+            "text": "Access ended on {date}. Subscribe to resume the adventure. Progress is kept."
+          }
+        }
       },
       "childForm": {
         "title": "New child",

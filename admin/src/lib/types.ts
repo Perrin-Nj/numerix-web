@@ -15,12 +15,18 @@ export interface Subscription {
 export interface BulkResult {
   parent_id: string;
   status: 'ok' | 'skipped' | 'failed';
-  reason?: 'blocked' | 'already_free' | 'not_free' | 'not_found' | 'error';
+  reason?: 'blocked' | 'already_free' | 'not_free' | 'not_found' | 'error' | 'would_block' | 'kept_by_reason' | 'changed_since';
   access_until: string | null;
+  /** grandfather_trial and reverse_grandfather: masked email and the trial change */
+  email?: string;
+  old_status?: string;
+  old_trial_end?: string | null;
+  new_trial_end?: string | null;
 }
 export interface BulkAnswer {
   bulk_id: string;
-  action: 'extend' | 'free' | 'end_free';
+  action: 'extend' | 'free' | 'end_free' | 'grandfather_trial' | 'reverse_grandfather';
+  dry_run?: boolean;
   counts: { ok: number; skipped: number; failed: number };
   results: BulkResult[];
 }
