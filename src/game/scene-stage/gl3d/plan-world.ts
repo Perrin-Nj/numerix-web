@@ -214,7 +214,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
       const mult = v.tok ?? 1;
       if (!n || !m || n > 24 || m > 24 || n * m > 240 || empty < 0 || empty >= n * m || reserved >= n || mult > 4) return null;
       const total = R ? (n - reserved) * m * mult - empty + extra : null;
-      return { kind: 'array', token: clubToken(what), v2: V2_TRAYS.has(scene.spec.brief?.id ?? '') || undefined, holder, n, m, total, empty, reserved: reserved || undefined, mult: mult > 1 ? mult : undefined, extra: extra || undefined, halves: scene.spec.brief?.id === 'echecs.partie.017' || undefined, note: reserved ? (locale === 'fr' ? 'réservé' : 'kept') : undefined };
+      return { kind: 'array', est: R && scene.shown?.startsWith('≈') ? scene.shown : undefined, token: clubToken(what), v2: V2_TRAYS.has(scene.spec.brief?.id ?? '') || undefined, holder, n, m, total, empty, reserved: reserved || undefined, mult: mult > 1 ? mult : undefined, extra: extra || undefined, halves: scene.spec.brief?.id === 'echecs.partie.017' || undefined, note: reserved ? (locale === 'fr' ? 'réservé' : 'kept') : undefined };
     }
     if (hm === 'divide' || hm === 'share') {
       const deal = hm === 'share';
@@ -252,7 +252,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const nameOnly = (l: string) => PIECE_RE.some(([re]) => re.test(l.replace(new RegExp(bs0 + '(.*' + bs0 + ')'), '')));
     const shownAns = R && scene.shown ? (/^\d+$/.test(scene.shown) ? Number(scene.shown) : /^≈ ?\d+$/.test(scene.shown) ? Number(scene.shown.replace(/[^0-9]/g, '')) : null) : null;
     const estText = R && scene.shown?.startsWith('≈') ? scene.shown : undefined;
-    return { kind: 'bars', style, split: scene.spec.brief?.id === 'echecs.partie.017' || undefined, token: tokOf(items[0]!), pict, ghost: stairs && !asksTotal, total: asksTotal || undefined, est: estText, items: items.map((i) => ({ label: !stairs && nameOnly(i.label) && ptsOf(i.label) === undefined ? '' : ptsOf(i.label) !== undefined ? `${ptsOf(i.label)} pt` : i.label, pts: stairs ? undefined : ptsOf(i.label), v: i.v, token: tokOf(i) })), max: Math.max(d.max ?? 0, ...items.map((i) => i.v), 1), ans: R ? (scene.values.ans ?? shownAns) : null, next: ansBar };
+    return { kind: 'bars', style, split: scene.spec.brief?.id === 'echecs.partie.017' || undefined, token: tokOf(items[0]!), pict, ghost: stairs && !asksTotal, total: asksTotal || undefined, est: estText, items: items.map((i) => ({ label: !stairs && nameOnly(i.label) && ptsOf(i.label) === undefined ? '' : ptsOf(i.label) !== undefined ? `${ptsOf(i.label)} pt` : i.label, pts: stairs ? undefined : ptsOf(i.label), v: i.v, token: tokOf(i) })), max: Math.max(d.max ?? 0, ...items.map((i) => i.v), 1), ans: R ? (scene.values.ans ?? shownAns) : null, next: ansBar ?? (stairs && !asksTotal && !LIVE_IDS.has(scene.spec.brief?.id ?? '') ? shownAns : null) };
   }
   if (orig === 'echecs.chess-board' && setting.startsWith('corner')) {
     const { cols, rows, k } = scene.values;
@@ -293,6 +293,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
     const id = scene.spec.brief?.id ?? '';
     const ov = BOARD_OVERRIDE[id];
     const bare = BARE_IDS.has(id);
+    const estB = R && !LIVE_IDS.has(id) && scene.shown?.startsWith('≈') ? scene.shown : undefined; // released scenes keep what they show
     const everySquare = (keep: (x: number, y: number) => boolean) => Array.from({ length: cols * rows }, (_, i) => ({ x: (i % cols) + 1, y: Math.floor(i / cols) + 1 })).filter((q) => keep(q.x, q.y)).map((q) => ({ ...q, good: true }));
     const wholeBoard = R && SQUARES_LIT[id] ? everySquare((x, y) => (SQUARES_LIT[id] === 'dark' ? (x + y) % 2 === 0 : true)) : null;
     return {
@@ -300,7 +301,8 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
       cells: [...(ov ? ov.cells : cells.map((c) => (bare ? { ...c, token: c.token.replace(/-b$/, '') } : c))), ...(EXTRA_ALWAYS[id] ?? []), ...(R ? (EXTRA_REVEAL[id] ?? []) : [])],
       arrows: after?.arrows?.map((a) => ({ from: a.from, to: a.to, via: a.via })) ?? null,
       marks: wholeBoard ?? after?.marks?.map((m) => ({ x: m.x, y: m.y, good: m.tone === 'good' })) ?? null,
-      ans: R ? (scene.values.ans ?? shownN) : null,
+      ans: R ? (scene.values.ans ?? shownN ?? (estB ? Number(estB.replace(/[^0-9]/g, '')) : null)) : null,
+      est: estB,
     };
   }
   return null;

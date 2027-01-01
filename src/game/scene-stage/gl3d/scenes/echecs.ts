@@ -48,8 +48,8 @@ export function trays(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
   for (let i = 0; i < T; i++) plate(c, i < n ? `${m}` : `+${extra}`, i < reserved ? 'out' : 'q', bx(i), 0.2, front(i), 1.3);
   if (reserved && p.note) plate(c, `${reserved} ${p.note}`, 'out', bx(0), 0.2, bz(0) - tw * 0.5 - 0.6, 1.3);
   const topZ = bz(T - 1) + tw * 0.5 + 3.3; // the answer sits on the table right under the trays
-  const q = p.total === null ? plate(c, '?', 'q', 0, 0.35, topZ, 2.2) : null;
-  const tot = p.total !== null ? plate(c, `${p.total}`, 'win', 0, 0.35, topZ, 2.0) : null;
+  const q = p.total === null ? plate(c, '?', 'q', 0, p.v2 ? 1.9 : 0.35, topZ, 2.2) : null;
+  const tot = p.total !== null ? plate(c, p.est ?? `${p.total}`, 'win', 0, p.v2 ? 1.9 : 0.35, topZ, 2.0) : null;
   if (mult > 1) plate(c, `× ${mult}`, 'out', 3.6, 0.35, topZ, 1.5); // every one carries this many tokens
   const sp2 = sparkles(c);
   let fired = false;
@@ -421,7 +421,7 @@ export function chessBoard(c: Ctx, p: Extract<BayPlan, { kind: 'board' }>) {
     c.root.add(m);
     return m;
   });
-  const ans = p.ans !== null ? (p.ansAt ? plate(c, `${p.ans}`, 'win', px(p.ansAt.x), Y + 2.6, pz(p.ansAt.y), 1.6) : plate(c, `${p.ans}`, 'win', 0, Y + 1.8, pz(p.yUp ? p.rows + 0.4 : 0.6), 1.6)) : null;
+  const ans = p.ans !== null ? (p.ansAt ? plate(c, p.est ?? `${p.ans}`, 'win', px(p.ansAt.x), Y + 2.6, pz(p.ansAt.y), 1.6) : plate(c, p.est ?? `${p.ans}`, 'win', 0, Y + 1.8, pz(p.yUp ? p.rows + 0.4 : 0.6), 1.6)) : null;
   const sp = sparkles(c);
   let fired = false;
   c.tick((a) => {
@@ -497,7 +497,7 @@ export function countRows(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
       else plate(c, `${p.next}`, 'win', right, 0.2, z0[ri]!, 1.6);
     } else {
       plate(c, `${r.v}`, 'n', right, 0.2, z0[ri]!, 1.3);
-      if (r.pts && p.ans !== null) plate(c, `= ${r.v * r.pts}`, 'win', right + 2.4, 0.2, z0[ri]!, 1.3); // each row's points at the reveal
+      if (r.pts && p.ans !== null) plate(c, `→ ${r.v * r.pts}`, 'win', right + 2.4, 0.2, z0[ri]!, 1.3); // each row's points at the reveal
     }
   });
   const total = !p.ghost && p.ans !== null ? plate(c, p.est ?? `${p.ans}`, 'win', 0, 0.3, (nLines / 2) * pitch + 1.2, 1.8) : null;
@@ -843,6 +843,7 @@ export function lineup(c: Ctx, p: Extract<BayPlan, { kind: 'tags' }>) {
       r.m.scale.setScalar(s);
       r.m.position.set(xx, Math.sin(f * Math.PI) * 0.9, 0);
       r.lab.position.x = xx;
+      r.lab.position.z = 1.9 + (i % 2) * 1.3 + ((r.to % 2) - (i % 2)) * 1.3 * f; // neighbours stay on different levels after the swap
       if (r.rk) {
         r.rk.position.x = xx;
         fit(r.rk, win(a.e, 0.55, 0.8));
