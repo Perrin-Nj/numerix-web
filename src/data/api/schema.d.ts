@@ -1548,7 +1548,7 @@ export interface components {
             /** @description First name or nickname only */
             display_name: string;
             birth_year?: number;
-            /** @description Quebec primary year covered today */
+            /** @description Quebec primary year covered (1 to 6) */
             grade: number;
             avatar_id: string;
             has_pin: boolean;
