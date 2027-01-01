@@ -32,7 +32,7 @@ export function grid(p: HistPlan, P: Gd): Layout {
       for (let k = 0; k < m; k++) pieces.push({ tok: `${P.tok}/${KENTE[j % KENTE.length]}`, x: (j - (r - 1) / 2) * SP, z: (k - (m - 1) / 2) * SP, y: 0, s: 1.05, at: j / r, hop: 0.45 });
       labels.push({ text: cum(j), x: (j - (r - 1) / 2) * SP, y: 0.5, z: -(m / 2) * SP - 0.9, tone: 'n', only: 'r', at: j / r });
     }
-    labels.push({ text: `${m}`, x: -(r / 2) * SP - 1.0, y: 0.5, z: 0, tone: 'q' });
+    labels.push({ text: `${m}`, x: 0, y: 0.5, z: (m / 2) * SP + 0.9, tone: 'q' });
   } else {
     const kind = P.hold ?? 'basket';
     const perRow = r <= 3 ? r : r === 4 ? 4 : r <= 6 ? 3 : 5;
@@ -50,7 +50,7 @@ export function grid(p: HistPlan, P: Gd): Layout {
       inHolder(kind, m, hx, hz).forEach((s) => pieces.push(pieceOf(P.tok, s, { at: g / r, hop: 0.5 })));
       labels.push({ text: cum(g), x: hx, y: 1.5, z: hz - pd / 2 + 0.1, tone: 'n', only: 'r', at: g / r });
     }
-    labels.push({ text: String(m), x: -w / 2 - 0.9, y: 0.7, z: 0, tone: 'q' });
+    labels.push({ text: String(m), x: 0, y: 0.7, z: -d / 2 - 1.0, tone: 'q' });
   }
   if (P.dec === 'mat') fixed.push({ tok: 'mat', x: 0, y: -0.02, z: 0, s: Math.max(w, d * 1.5) / 3 + 0.3 });
   if (P.dec === 'baobab') fixed.push({ tok: 'baobab', x: -w / 2 - 3.2, z: -d / 2 - 1.5, s: 0.95 });

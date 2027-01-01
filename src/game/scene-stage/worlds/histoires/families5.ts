@@ -97,7 +97,7 @@ export function frac(p: HistPlan, P: Extract<Params, { k: 'frac' }>): Layout {
     if (R) labels.push({ text: '½', x: 0, y: 0.7, z: -1.3, tone: 'n', only: 'r', at: 0.5 });
   }
   if (marks && R) labels.push({ text: '¼', x: P.shape === 'ring' ? 1.7 : 0, y: 0.7, z: P.shape === 'ring' ? 0 : 2.2, tone: 'n', only: 'r', at: 0.5 });
-  labels.push({ text: `${den}`, x: P.shape === 'strip' ? -6.2 : P.shape === 'ring' ? -3.6 : -5.6, y: 0.5, z: 0, tone: 'q', only: 'q' });
+  labels.push({ text: `${den}`, x: 0, y: 1.2, z: P.shape === 'strip' ? 2.4 : P.shape === 'ring' ? 3.4 : 2.8, tone: 'q', only: 'q' });
   if (R) labels.push({ text: `${num}/${den}`, x: 0, y: 1.2, z: P.shape === 'strip' ? 2.4 : P.shape === 'ring' ? 3.4 : 2.8, tone: 'win', only: 'r', at: 0.85 });
   return { pieces, fixed, labels, pitch: P.shape === 'ring' ? 1.05 : 0.9, win: { x: 0, y: 2, z: 0 } };
 }
@@ -159,7 +159,7 @@ export function fracof(p: HistPlan, P: Extract<Params, { k: 'fracof' }>): Layout
       for (let i = 0; i < per && k < n2; i++, k++) pieces.push({ tok: P.sub.tok, x: bx + ((i % 6) - (Math.min(per, 6) - 1) / 2) * 0.62, z: bz + (Math.floor(i / 6) - (Math.ceil(per / 6) - 1) / 2) * 0.62, y: 0.1, s: 0.75, only: 'r', at: 0.5 + (k / n2) * 0.3, hop: 0.6 });
     }
   }
-  cls.forEach((q, i) => labels.push({ text: `${q.n}/${den}`, x: -((perRow - 1) / 2) * pitchX - 2.3, y: 0.5 + i * 0.01, z: (i - (cls.length - 1) / 2) * 1.6, tone: 'q', only: 'q' }));
+  cls.forEach((q, i) => labels.push({ text: `${q.n}/${den}`, x: (i - (cls.length - 1) / 2) * 2.4, y: 0.5, z: (Math.ceil(den / perRow) * (bd + 0.7)) / 2 + 1.1, tone: 'q', only: 'q' }));
   if (R) {
     labels.push({ text: `= ${p.ans}${P.unit ? ' ' + P.unit : ''}`, x: 0, y: 1.6, z: -(Math.ceil(den / perRow) * (bd + 0.7)) / 2 - 1.3, tone: 'win', only: 'r', at: 0.9 });
     if (per) labels.push({ text: fmt(p, per), x: ((perRow - 1) / 2) * pitchX + 2.4, y: 0.5, z: 0, tone: 'n', only: 'r', at: 0.4 });
@@ -208,7 +208,7 @@ export function bt(p: HistPlan, P: Bt): Layout {
       if (P.hold) fixed.push({ tok: P.hold, x: gx, z: gz - 0.8, s: P.hold === 'bus' ? 0.6 : 0.7, only: R ? 'q' : undefined, X: 0, Z: 0 });
       base10(v, P.tok, gx, gz, gk, 3).pcs.forEach((q) => pieces.push({ ...q, only: R ? 'q' : undefined, at: (g / n) * 0.25, X: 0, Z: 0 }));
     }
-    labels.push({ text: `${n} × ${v}`, x: -((perRow - 1) / 2) * cellW - 2.4, y: 0.6, z: 0, tone: 'q', only: 'q' });
+    labels.push({ text: `${n} × ${v}`, x: 0, y: 0.6, z: 3.8, tone: 'q', only: 'q' });
     if (R && ans !== null) {
       const tot = base10(ans, P.tok, 0, 1.2, 1, 5);
       tot.pcs.forEach((q, i) => pieces.push({ ...q, only: 'r', at: 0.3 + i * 0.02, hop: 0.7 }));
@@ -226,12 +226,12 @@ export function bt(p: HistPlan, P: Bt): Layout {
       if (R && ans !== null) base10(ans, P.tok, bx, -0.3, 0.55, 2).pcs.forEach((q, i) => pieces.push({ ...q, only: 'r', at: 0.3 + b * 0.1 + i * 0.01, hop: 0.7 }));
       if (R && ans !== null) labels.push({ text: `${ans}`, x: bx, y: 2.3, z: -2.4, tone: 'win', only: 'r', at: 0.7 });
     }
-    labels.push({ text: `${v}`, x: -3.6, y: 0.6, z: 3.6, tone: 'q', only: 'q' });
+    labels.push({ text: `${v}`, x: 0, y: 0.6, z: 3.6, tone: 'q', only: 'q' });
   } else {
     // boxes: v things packed n by n; the boxes appear beside the heap
     base10(v, P.tok, -3.2, 0, 0.8, 3).pcs.forEach((q) => pieces.push(q));
     labels.push({ text: `${v}`, x: -6.8, y: 0.6, z: 0, tone: 'q', only: 'both' });
-    labels.push({ text: `${n} / ${P.hold === 'box' ? '□' : ''}`.replace(' / □', ''), x: -3.2, y: 0.5, z: -4.4, tone: 'q', only: 'q' });
+    labels.push({ text: `${n} / ${P.hold === 'box' ? '□' : ''}`.replace(' / □', ''), x: 0, y: 0.5, z: -4.4, tone: 'q', only: 'q' });
     if (R && ans !== null) {
       base10(ans, 'box', 4.8, 0, 0.8, 3).pcs.forEach((q, i) => pieces.push({ ...q, only: 'r', at: 0.3 + i * 0.015, hop: 0.7 }));
       labels.push({ text: `= ${ans}`, x: 4.8, y: 1.6, z: -3.8, tone: 'win', only: 'r', at: 0.9 });

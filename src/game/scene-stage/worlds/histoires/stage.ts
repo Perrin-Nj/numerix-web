@@ -127,6 +127,7 @@ export function stage(c: Ctx, L: Layout, R: boolean) {
     labels.forEach(({ l, sp: s }) => {
       const only = l.only ?? 'q';
       const k = only === 'r' ? ease((rv * 2 - 0.9 - (l.at ?? 0) * 0.5) / 0.35) : only === 'q' ? ease(a.enter * 2 - 0.3) * (1 - ease(rv * 3.5)) : ease(a.enter * 2 - 0.3);
+      s.visible = k > 0.02; // a hidden plate must not pull the camera fit aside
       fit(s, k);
     });
     if (!fired && a.ok && rv > 0.8 && L.win) {
