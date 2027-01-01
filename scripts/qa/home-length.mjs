@@ -11,7 +11,7 @@ let fails = 0;
 const ok = (n, c, x = '') => { console.log(`${c ? 'ok  ' : 'FAIL'} ${n}${c ? '' : ' ' + x}`); if (!c) fails++; };
 
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ locale: 'fr-CA', viewport: { width: W, height: H } });
+const ctx = await browser.newContext({ serviceWorkers: 'block', locale: 'fr-CA', viewport: { width: W, height: H } });
 const page = await ctx.newPage();
 await page.route(/\/children\/[^/]+\/home$/, async (route) => {
   const res = await route.fetch();
