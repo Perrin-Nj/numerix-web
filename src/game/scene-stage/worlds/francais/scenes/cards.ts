@@ -106,7 +106,7 @@ export function choose(k: Kit, s: S<'choose'>) {
   const { c, p, T, plan } = k;
   const R = plan.R;
   const down = s.move === 'down';
-  const pic = place(k, s.pic, 0, down ? -1.2 : -1.5);
+  const pic = place(k, s.pic, 0, down ? -1.2 : s.opts.some((o) => o.length > 14) ? -3.4 : -1.5);
   const nO = s.opts.length;
   const short = s.stem && s.opts.every((o) => o.length <= 4) ? true : false;
   const sentence = !!s.stem && !short;

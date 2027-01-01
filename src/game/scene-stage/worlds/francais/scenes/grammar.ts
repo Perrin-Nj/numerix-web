@@ -81,8 +81,8 @@ export function pairs(k: Kit, s: S<'pairs'>) {
   // two mats frame both columns, so the camera keeps the plates apart and the picture reads as two lists
   k.p.box(c.root as Group, '#e9dcc0', [3.3, 0.06, n * 1.9], [-X, 0.03, 0.6]);
   k.p.box(c.root as Group, '#cfe3d8', [3.3, 0.06, n * 1.9], [X, 0.03, 0.6]);
-  s.left.forEach((l, i) => plate(c, l, 'n', -X, 0.2, Z(i), 1.45, 14));
-  const rp = s.right.map((r, j) => ({ j, tw: twin(k, r, X, 0.2, Z(j), 1.45, 14, 'win') }));
+  s.left.forEach((l, i) => plate(c, l, 'n', -X, 0.2, Z(i), 1.45, long ? 22 : 14));
+  const rp = s.right.map((r, j) => ({ j, tw: twin(k, r, X, 0.2, Z(j), 1.45, long ? 22 : 14, 'win') }));
   const beads = R ? s.left.map((_, i) => Array.from({ length: 7 }, () => k.p.ball(c.root as Group, PAL.gold, [0.08, 0.08, 0.08], [0, 0.3, 0], [0, 0, 0], { emissive: PAL.gold }))) : [];
   const sp = sparkles(c);
   let fired = false;

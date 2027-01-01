@@ -15,8 +15,8 @@ export function build(k: Kit, s: S<'build'>) {
   const R = plan.R;
   const n = s.tiles.length;
   const sorting = !!s.items;
-  const w = s.tiles.map((t) => (sorting ? 2.5 : s.stone ? Math.max(1.5, 0.5 * t.length + 1.1) : s.sentence ? wordW(t) : 1.0));
-  const maxW = sorting ? 5.6 : 7.6;
+  const w = s.tiles.map((t) => (sorting ? 2.5 : s.stone ? Math.max(1.5, 0.4 * t.length + 1.0) : s.sentence ? wordW(t) : 1.0));
+  const maxW = sorting ? 5.6 : s.stone ? 9.0 : 7.6;
   const disp = rowsOf(w, maxW, 0.22);
   const rows = Math.max(...disp.map((q) => q.row)) + 1;
   // slot of every tile: where its text stands in the answer (equal texts take the next free slot)
