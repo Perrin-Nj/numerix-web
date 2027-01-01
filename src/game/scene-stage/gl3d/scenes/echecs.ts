@@ -855,3 +855,72 @@ export function lineup(c: Ctx, p: Extract<BayPlan, { kind: 'tags' }>) {
     }
   });
 }
+
+/** The trays exactly as released (round 2): live scenes keep this picture. */
+export function traysLegacy(c: Ctx, p: Extract<BayPlan, { kind: 'array' }>) {
+  c.focus = true;
+  c.pitch = 1.5;
+  const { n, m } = p;
+  const extra = p.extra ?? 0;
+  const reserved = p.reserved ?? 0;
+  const mult = p.mult ?? 1;
+  const empty = p.empty ?? 0;
+  const T = n + (extra ? 1 : 0);
+  const narrow = (c.aspect ?? 1.7) < 1.6;
+  const rowsN = Math.ceil(T / (narrow ? 3 : 7));
+  const perRow = Math.ceil(T / rowsN);
+  const slot = Math.min(4.1, 11.4 / perRow);
+  const tw = slot * 0.9;
+  const bx = (i: number) => {
+    const inRow = Math.min(perRow, T - Math.floor(i / perRow) * perRow);
+    return ((i % perRow) - (inRow - 1) / 2) * slot;
+  };
+  const bz = (i: number) => (Math.floor(i / perRow) - (rowsN - 1) / 2) * slot * 1.3;
+  const cnt = (i: number) => (i < n ? m : extra);
+  const k = m > 12 ? 10 : Math.ceil(Math.sqrt(m));
+  const rowsIn = Math.ceil(Math.max(m, extra) / k);
+  const sp = Math.min((tw * 0.88) / k, (tw * 0.88) / rowsIn);
+  const sc = Math.max(0.4, Math.min(2.2, sp * 1.35));
+  const spot = (j: number) => ({ x: ((j % k) - (k - 1) / 2) * sp, z: (Math.floor(j / k) - (rowsIn - 1) / 2) * sp });
+  const sol = solid(c);
+  const things = counted(c, tokenGeo(p.token), sol, n * m + extra);
+  const coins = mult > 1 ? counted(c, tokenGeo('token'), sol, n * m * mult) : null;
+  if (coins) coins.mesh.userData.counted = false; // the tokens ride on the counted objects
+  const base = counted(c, new BoxGeometry(1, 0.08, 1), colour(c, '#b9824d', { roughness: 0.9 }), T);
+  base.mesh.userData.counted = false;
+  c.expect = n * m + extra;
+  const front = (i: number) => bz(i) + tw * 0.5 + 0.35;
+  for (let i = 0; i < T; i++) plate(c, i < n ? (mult > 1 ? `${m} ×${mult}` : `${m}`) : `+${extra}`, i < reserved ? 'out' : 'q', bx(i), 0.2, front(i), 1.3);
+  if (reserved && p.note) plate(c, `${reserved} ${p.note}`, 'out', bx(0), 1.6, bz(0) - tw * 0.4, 1.3);
+  const topZ = bz(0) - tw * 0.9;
+  const q = p.total === null ? plate(c, '?', 'q', 0, 4.2, topZ, 2.4) : null;
+  const tot = p.total !== null ? plate(c, `${p.total}`, 'win', 0, 4.2, topZ, 2.2) : null;
+  const sp2 = sparkles(c);
+  let fired = false;
+  c.tick((a) => {
+    for (let i = 0; i < T; i++) {
+      const pp = Math.max(pop((a.enter * 2 - 0.1 - i * 0.08) / 0.5), 0.001);
+      const kept = i < reserved;
+      const lift = p.total === null || kept ? 0 : Math.sin(win(a.e, 0.1 + i * 0.04, 0.3 + i * 0.04) * Math.PI) * 0.7;
+      base.set(i, bx(i), lift, bz(i), tw * pp);
+      if (kept) base.tint(i, 0.55, 0.55, 0.6);
+      for (let j = 0; j < cnt(i); j++) {
+        const o = spot(j);
+        const idx = i < n ? i * m + j : n * m + j;
+        const dim = kept || (empty > 0 && i * m + j >= n * m - empty);
+        things.set(idx, bx(i) + o.x * pp, 0.1 + lift, bz(i) + o.z * pp, sc * pp, 0);
+        if (dim) things.tint(idx, 0.4, 0.4, 0.46);
+        if (coins) for (let t = 0; t < mult; t++) coins.set(idx * mult + t, bx(i) + (o.x + sp * 0.34) * pp, 0.1 + lift + t * 0.12 * sc, bz(i) + (o.z + sp * 0.3) * pp, sc * 0.5 * pp);
+      }
+    }
+    base.commit();
+    things.commit();
+    coins?.commit();
+    if (q) q.scale.set(q.userData.sx * (1 + 0.08 * Math.sin(a.t * 4)), q.userData.sy * (1 + 0.08 * Math.sin(a.t * 4)), 1);
+    if (tot) fit(tot, win(a.e, 0.55, 0.8));
+    if (!fired && a.ok && tot && a.e > 0.85) {
+      fired = true;
+      sp2.go(0, 4, topZ);
+    }
+  });
+}

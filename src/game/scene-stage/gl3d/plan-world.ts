@@ -214,7 +214,7 @@ export function worldPlan(scene: ResolvedScene, locale: 'fr' | 'en'): BayPlan | 
       const mult = v.tok ?? 1;
       if (!n || !m || n > 24 || m > 24 || n * m > 240 || empty < 0 || empty >= n * m || reserved >= n || mult > 4) return null;
       const total = R ? (n - reserved) * m * mult - empty + extra : null;
-      return { kind: 'array', est: R && scene.shown?.startsWith('≈') ? scene.shown : undefined, token: clubToken(what), v2: V2_TRAYS.has(scene.spec.brief?.id ?? '') || undefined, holder, n, m, total, empty, reserved: reserved || undefined, mult: mult > 1 ? mult : undefined, extra: extra || undefined, halves: scene.spec.brief?.id === 'echecs.partie.017' || undefined, note: reserved ? (locale === 'fr' ? 'réservé' : 'kept') : undefined };
+      return { kind: 'array', legacy: LIVE_IDS.has(scene.spec.brief?.id ?? '') || undefined, est: R && scene.shown?.startsWith('≈') ? scene.shown : undefined, token: LIVE_IDS.has(scene.spec.brief?.id ?? '') ? tokenOf(what) : clubToken(what), v2: V2_TRAYS.has(scene.spec.brief?.id ?? '') || undefined, holder, n, m, total, empty, reserved: reserved || undefined, mult: mult > 1 ? mult : undefined, extra: extra || undefined, halves: scene.spec.brief?.id === 'echecs.partie.017' || undefined, note: reserved ? (locale === 'fr' ? 'réservé' : 'kept') : undefined };
     }
     if (hm === 'divide' || hm === 'share') {
       const deal = hm === 'share';
