@@ -72,7 +72,7 @@ void CylinderGeometry; void SphereGeometry; void Group; void SCALE;
 
 export function stage(c: Ctx, L: Layout, R: boolean) {
   c.focus = true;
-  if (L.pitch) c.pitch = L.pitch;
+  c.pitch = 1.8; // seen steeply from above: flat things (cards, drums) and rows read larger on a phone
   const sol = solid(c, 0.7);
   // counted pieces: one instanced mesh per token kind
   const kinds = [...new Set(L.pieces.map((p) => p.tok))];

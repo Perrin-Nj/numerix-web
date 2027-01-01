@@ -30,7 +30,7 @@ export const holderFixed = (kind: string, x: number, z: number): Fixed | null =>
 export function rows(n: number, per: number, cx: number, cz: number, sx = SP, sz = SP, y = 0): Slot[] {
   return Array.from({ length: n }, (_, i) => {
     const inRow = Math.min(per, n - Math.floor(i / per) * per);
-    return { x: cx + ((i % per) - (inRow - 1) / 2) * sx, z: cz + Math.floor(i / per) * sz, s: 1, y };
+    return { x: cx + ((i % per) - (inRow - 1) / 2) * sx, z: cz + Math.floor(i / per) * sz, s: 1.3, y };
   });
 }
 /** rows of ten like a tens frame, centred on (cx, cz) */
