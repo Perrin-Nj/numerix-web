@@ -152,6 +152,9 @@
       },
       "journey": {
         "back": "Retour aux mondes",
+        "grade": "{grade}e année",
+        "earlier": "Années passées, rejoue",
+        "lockedNote": "Finis d’abord la quête d’avant. On te la montre.",
         "unknownWorld": "Ce monde n'existe pas. Retourne choisir un monde.",
         "guide": "Choisis une quête sur le chemin, ou touche Jouer et je choisis pour toi.",
         "empty": "Aucune quête n’est prête dans ce monde. Essaie un autre monde pendant qu’on la prépare."
@@ -898,6 +901,8 @@
     "journeyNode": {
       "locked": "Bientôt",
       "lockedGrade": "Ouvre plus tard",
+      "lockedPrevious": "Finis la quête d’avant",
+      "doneByLevel": "Réussi par niveau, rejoue",
       "available": "À jouer",
       "in_progress": "En cours",
       "mastered": "Réussi",

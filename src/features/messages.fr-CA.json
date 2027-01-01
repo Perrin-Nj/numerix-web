@@ -312,6 +312,9 @@
       },
       "journey": {
         "back": "Retour aux mondes",
+        "grade": "{grade}e année",
+        "earlier": "Années passées, rejoue",
+        "lockedNote": "Finis d’abord la quête d’avant. On te la montre.",
         "unknownWorld": "Ce monde n'existe pas. Retourne choisir un monde."
       },
       "collection": {

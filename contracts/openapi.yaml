@@ -527,6 +527,11 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: 'validation_failed. Field `skill_id` message `locked: prerequisites` or `locked: grade`. Field `quest_id` message `locked: previous_quest` (the quest before it is not finished) or `unknown or not available yet`.'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
     get:
       tags: [Sessions]
       operationId: listSessions
@@ -2188,10 +2193,10 @@ components:
       required: [id, alt, width, height, color, lqip, srcset]
       properties:
         id: { type: string, example: a_3f9c0b7e21d4a85c6e10 }
-        alt: { type: string, description: Describes what is visible, in the request language. Never hints at an answer. }
+        alt: { type: string, description: 'Describes what is visible, in the request language. Never hints at an answer.' }
         width: { type: integer, description: Width of the largest variant }
         height: { type: integer }
-        color: { type: string, pattern: '^#[0-9a-fA-F]{6}$', description: Dominant colour, use it as the background while loading }
+        color: { type: string, pattern: '^#[0-9a-fA-F]{6}$', description: 'Dominant colour, use it as the background while loading' }
         lqip: { type: string, description: 'Tiny blurred preview as a data: URI (webp)' }
         srcset:
           type: array
@@ -2385,7 +2390,7 @@ components:
       properties:
         id: { type: string, format: uuid }
         nickname: { type: string, maxLength: 60 }
-        aaguid: { type: string, description: Authenticator model id (hex, 32 chars) }
+        aaguid: { type: string, description: 'Authenticator model id (hex, 32 chars)' }
         transports: { type: array, items: { type: string } }
         backup_eligible: { type: boolean, description: Synced passkey (can be backed up) }
         backup_state: { type: boolean, description: Currently backed up }
@@ -2615,14 +2620,23 @@ components:
       properties:
         skill_id: { $ref: '#/components/schemas/SkillId' }
         label: { type: string, description: Child-friendly title of the chapter }
+        grade:
+          type: integer
+          minimum: 1
+          maximum: 6
+          description: |
+            School year of the node's quest, present when the quest is on the quest track or serves a single school year.
+            Absent for skills played through a generator only. The client groups nodes by it.
         state: { $ref: '#/components/schemas/NodeState' }
         locked_reason:
           type: string
-          enum: [prerequisites, grade]
+          enum: [prerequisites, grade, previous_quest]
           description: |
             Present only when `state` is `locked`. `prerequisites`: earlier chapters first. `grade`: the quest has fewer
             published questions than the playable threshold (8) for the child's school year, so it is shown but cannot
-            be started yet (starting it answers 422 on `skill_id`). The client shows a soft locked node, never an error.
+            be started yet (starting it answers 422 on `skill_id`). `previous_quest`: the quest before it in the track is
+            not finished yet (worlds listed in `quest_track.worlds` only; starting it answers 422 on `quest_id`).
+            The client shows a soft locked node, never an error.
         position:
           type: object
           required: [row, col]
@@ -2650,7 +2664,18 @@ components:
       properties:
         id: { type: string, example: cuisine.fournee }
         name: { type: string, example: La fournée de biscuits }
-        goal: { type: string, description: What the child practises, in the request language }
+        goal: { type: string, description: 'What the child practises, in the request language' }
+        grade:
+          type: integer
+          description: School year of the quest on a quest track. Absent when the world is not on a track.
+        stars:
+          type: integer
+          minimum: 0
+          maximum: 5
+          description: Best first-try correct count (0 to 5) of a completed chapter of this quest.
+        done_by_level:
+          type: boolean
+          description: True when placement opened the quest as done because the child's level is above its band. It stays replayable.
     Journey:
       type: object
       required: [world, nodes]
@@ -2678,6 +2703,12 @@ components:
         skill_id:
           description: Optional. Replay a specific node from the journey.
           oneOf: [{ $ref: '#/components/schemas/SkillId' }, { type: 'null' }]
+        quest_id:
+          type: string
+          description: |
+            Optional. Play a quest of the quest track. Ignored for a world that is not listed in `quest_track.worlds`.
+            Without `quest_id` on a track world the server plays the child's current quest (or the first open quest of `skill_id` when given).
+            A locked quest answers 422 `validation_failed` with the field error `quest_id` and message `locked: previous_quest`.
     Session:
       type: object
       required: [id, child_id, world, kind, status, chapter_length, beats_answered, started_at]
@@ -2779,7 +2810,7 @@ components:
           maxItems: 5
           description: 'Generated questions always send 4. Curated `choice`/`estimate` questions send 3 to 5; other kinds send none (CR-13).'
           items: { $ref: '#/components/schemas/AnswerValue' }
-        prompt: { type: string, description: What to answer, in the request language (curated questions) }
+        prompt: { type: string, description: 'What to answer, in the request language (curated questions)' }
         story: { type: string, description: Short story line of the question (curated questions); also the scene text }
         items: { $ref: '#/components/schemas/QuestionItems' }
         visual: { $ref: '#/components/schemas/QuestionVisual' }
@@ -3165,8 +3196,8 @@ components:
         id: { type: string, description: 'Slug, stable. The item id used for reactions is `m-<id>`.' }
         media_kind: { type: string, enum: [photo, animation, video] }
         title: { type: string }
-        caption: { type: string, description: The fun fact, one or two short sentences. }
-        alt: { type: string, description: What the picture shows, for screen readers. }
+        caption: { type: string, description: 'The fun fact, one or two short sentences.' }
+        alt: { type: string, description: 'What the picture shows, for screen readers.' }
         question:
           type: object
           description: Optional micro question. The child taps to reveal the answer; it is not graded and not stored.
@@ -3179,7 +3210,7 @@ components:
         tags: { type: array, items: { type: string } }
         grade_min: { type: integer, minimum: 1, maximum: 6, description: Lowest school year the item is meant for (shown from one year below). }
         duration_ms: { type: integer, description: Set for animation and video. }
-        src: { type: string, description: Photo 960 px webp, or the mp4 of an animation or video. Relative to the API base, served by getFeedMedia. }
+        src: { type: string, description: 'Photo 960 px webp, or the mp4 of an animation or video. Relative to the API base, served by getFeedMedia.' }
         src_small: { type: string, description: Photo 480 px webp (data saver and small screens). }
         poster: { type: string, description: Poster image of an animation or video (webp). }
         width: { type: integer }
@@ -3201,7 +3232,7 @@ components:
         creator: { type: string }
         licence: { type: string, example: CC BY 4.0 }
         licence_url: { type: string }
-        attribution: { type: string, description: Credit line, always shown on the card. }
+        attribution: { type: string, description: 'Credit line, always shown on the card.' }
     DiscoverItem:
       type: object
       required: [id, kind, liked, saved]

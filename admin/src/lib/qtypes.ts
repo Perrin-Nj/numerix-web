@@ -128,6 +128,10 @@ export interface QuestRow {
   grade_min: number;
   grade_max: number;
   target_count: number;
+  /** Quest track (spec 004), read only. Present only for quests on a track. */
+  grade?: number;
+  band?: [number, number];
+  requires?: string;
 }
 export interface WorldRow {
   id: string;

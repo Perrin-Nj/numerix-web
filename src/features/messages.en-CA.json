@@ -312,7 +312,10 @@
       },
       "journey": {
         "back": "Back to worlds",
-        "unknownWorld": "This world does not exist. Go back and pick a world."
+        "unknownWorld": "This world does not exist. Go back and pick a world.",
+        "grade": "Year {grade}",
+        "earlier": "Earlier years, play again",
+        "lockedNote": "Finish the quest before first. It is highlighted for you."
       },
       "collection": {
         "title": "Your story cards",

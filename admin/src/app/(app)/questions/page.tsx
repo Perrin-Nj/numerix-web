@@ -65,11 +65,23 @@ function CoveragePanel({ world, onWorld }: { world: string; onWorld: (w: string)
                     <details>
                       <summary className="cursor-pointer text-xs text-muted">{t('q.by_quest', { n: p.qs.length })}</summary>
                       <ul className="mt-2 space-y-2">
-                        {p.qs.map((x) => (
+                        {p.qs.map((x) => {
+                          const qr = quests.data?.items.find((y) => y.id === x.quest);
+                          const pub = x.by_status.published ?? 0;
+                          return (
                           <li key={x.quest}>
-                            <Bar pub={x.by_status.published ?? 0} other={(x.by_status.review ?? 0) + (x.by_status.draft ?? 0)} target={x.target_count} label={quests.data?.items.find((y) => y.id === x.quest)?.name[locale] ?? x.quest} />
+                            <Bar pub={x.by_status.published ?? 0} other={(x.by_status.review ?? 0) + (x.by_status.draft ?? 0)} target={x.target_count} label={qr?.name[locale] ?? x.quest} />
+                            {qr?.grade != null && (
+                              <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                                <span>{t('q.track_info', { grade: qr.grade, lo: qr.band?.[0] ?? '-', hi: qr.band?.[1] ?? '-' })}</span>
+                                {qr.requires && <span>{t('q.track_requires', { id: qr.requires })}</span>}
+                                <span>{t('q.track_approved', { n: pub })}</span>
+                                {pub < 5 && <Badge tone="warn">{t('q.track_low')}</Badge>}
+                              </p>
+                            )}
                           </li>
-                        ))}
+                          );
+                        })}
                       </ul>
                     </details>
                   </li>
