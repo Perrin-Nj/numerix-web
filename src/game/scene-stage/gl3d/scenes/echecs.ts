@@ -200,20 +200,24 @@ export function mult(c: Ctx, p: Extract<BayPlan, { kind: 'mult' }>) {
   const F = p.factors;
   const R = p.total !== null;
   const sol = solid(c);
-  const zRow = (f: number) => (f - (F.length - 1) / 2) * 3.2;
-  const sx = (n: number) => Math.min(2.4, 8.4 / n);
+  const zRow = (f: number) => (f - (F.length - 1) / 2) * 3.4;
+  const sx = (n: number) => Math.min(2.6, 8.4 / n);
+  const wide = Math.max(...F.map((f) => f.n * sx(f.n)));
+  const lx = -(wide / 2) - 1.5;
+  const rx = wide / 2 + 1.9;
+  const tk = Math.min(2.9, sx(Math.max(...F.map((f) => f.n))) * 1.25 + 0.3);
   const sets = F.map((f) => counted(c, tokenGeo(f.token), sol, f.n));
   c.expect = F.reduce((s, f) => s + f.n, 0);
-  F.forEach((f, i) => plate(c, `${f.n}`, 'q', -5.4, 0.2, zRow(i), 1.6));
-  const running = R ? F.map((_, i) => plate(c, i === F.length - 1 ? `${p.total}` : `${F.slice(0, i + 1).reduce((s, x) => s * x.n, 1)}`, i === F.length - 1 ? 'win' : 'n', 4.8, 2.2, zRow(i), 1.8)) : [];
-  const q = !R ? plate(c, '?', 'q', 4.8, 2.2, 0, 2.4) : null;
+  F.forEach((f, i) => plate(c, `${f.n}`, 'q', lx, 0.2, zRow(i), 1.6));
+  const running = R ? F.map((_, i) => plate(c, i === F.length - 1 ? `${p.total}` : `${F.slice(0, i + 1).reduce((s, x) => s * x.n, 1)}`, i === F.length - 1 ? 'win' : 'n', rx, 2.2, zRow(i), 1.8)) : [];
+  const q = !R ? plate(c, '?', 'q', rx, 2.2, 0, 2.4) : null;
   const sp = sparkles(c);
   let fired = false;
   c.tick((a) => {
     F.forEach((f, i) => {
       const on = R ? Math.sin(win(a.e, 0.1 + i * 0.2, 0.3 + i * 0.2) * Math.PI) * 0.6 : 0;
       for (let j = 0; j < f.n; j++) {
-        sets[i]!.set(j, (j - (f.n - 1) / 2) * sx(f.n), 0.1 + (j % 2 ? on : 0), zRow(i), 2 * pop((a.enter * 2 - 0.1 - (i * 3 + j) * 0.05) / 0.5), 0);
+        sets[i]!.set(j, (j - (f.n - 1) / 2) * sx(f.n), 0.1 + (j % 2 ? on : 0), zRow(i), tk * pop((a.enter * 2 - 0.1 - (i * 3 + j) * 0.05) / 0.5), 0);
         if (f.tokens && j % 2) sets[i]!.tint(j, 0.38, 0.34, 0.5);
       }
       sets[i]!.commit();
@@ -222,7 +226,7 @@ export function mult(c: Ctx, p: Extract<BayPlan, { kind: 'mult' }>) {
     if (q) q.scale.set(q.userData.sx * (1 + 0.08 * Math.sin(a.t * 4)), q.userData.sy * (1 + 0.08 * Math.sin(a.t * 4)), 1);
     if (!fired && a.ok && R && a.e > 0.9) {
       fired = true;
-      sp.go(4.8, 3, 0);
+      sp.go(rx, 3, 0);
     }
   });
 }
@@ -670,7 +674,7 @@ export function staircase(c: Ctx, p: Extract<BayPlan, { kind: 'bars' }>) {
       const sp = Math.min(aw / k, ad / rows);
       for (let j = 0; j < cnt; j++) {
         const idx = rod ? rodN++ : (counts.set(s.token, (counts.get(s.token) ?? 0) + 1), counts.get(s.token)! - 1);
-        slots.push({ step: i, x: x(i) + ((j % k) - (k - 1) / 2) * sp, z: (Math.floor(j / k) - (rows - 1) / 2) * sp, s: Math.max(0.3, Math.min(1.3, sp * (rod ? 0.9 : 1.05))), rod, idx, kind: s.token });
+        slots.push({ step: i, x: x(i) + ((j % k) - (k - 1) / 2) * sp, z: (Math.floor(j / k) - (rows - 1) / 2) * sp, s: Math.max(0.3, Math.min(1.6, sp * (rod ? 0.9 : 1.5))), rod, idx, kind: s.token });
       }
     };
     if (s.v <= 24) place(s.v, false);
@@ -763,7 +767,7 @@ export function sharing(c: Ctx, p: Extract<BayPlan, { kind: 'share' }>) {
   const perLine = total <= 60 ? Math.min(10, total) : 15;
   const lines = Math.ceil(total / perLine);
   const hs = Math.min(0.75, 6.4 / perLine, 5.2 / lines);
-  const hsc = Math.max(0.5, Math.min(1.1, hs * 1.1));
+  const hsc = total >= 30 ? Math.max(0.7, Math.min(1.5, hs * 1.75)) : Math.max(0.5, Math.min(1.1, hs * 1.1));
   const heap = (k: number) => {
     const inLine = Math.min(perLine, total - Math.floor(k / perLine) * perLine);
     return { x: ((k % perLine) - (inLine - 1) / 2) * hs, z: (Math.floor(k / perLine) - (lines - 1) / 2) * hs };
@@ -834,7 +838,7 @@ export function lineup(c: Ctx, p: Extract<BayPlan, { kind: 'tags' }>) {
     const m = new Mesh(c.own(tokenGeo(p.tokens![i]!)), sol);
     m.castShadow = true;
     c.root.add(m);
-    const lab = plate(c, t, p.win === i ? 'win' : 'q', x(i), 0.2, 1.9 + (i % 2) * 1.3, p.compact ? 1.0 : 1.3, p.compact ? 9 : 14);
+    const lab = plate(c, t, p.win === i ? 'win' : 'q', x(i), 0.2, 1.9 + (i % 3) * 1.2, p.compact ? 1.0 : 1.3, p.compact ? 9 : 14);
     const rk = p.rank ? plate(c, `${p.rank[i]! + 1}`, 'win', x(i), p.compact ? 4.6 : 3.4, 0, 1.6) : null;
     return { m, lab, rk, to: p.rank ? p.rank[i]! : i };
   });
@@ -848,7 +852,7 @@ export function lineup(c: Ctx, p: Extract<BayPlan, { kind: 'tags' }>) {
       r.m.scale.setScalar(s);
       r.m.position.set(xx, Math.sin(f * Math.PI) * 0.9, 0);
       r.lab.position.x = xx;
-      r.lab.position.z = 1.9 + (i % 2) * 1.3 + ((r.to % 2) - (i % 2)) * 1.3 * f; // neighbours stay on different levels after the swap
+      r.lab.position.z = 1.9 + (i % 3) * 1.2 + ((r.to % 3) - (i % 3)) * 1.2 * f; // neighbours stay on different levels after the swap
       if (r.rk) {
         r.rk.position.x = xx;
         fit(r.rk, win(a.e, 0.55, 0.8));
