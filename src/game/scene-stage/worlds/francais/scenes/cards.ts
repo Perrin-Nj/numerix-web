@@ -42,7 +42,7 @@ export function cards(k: Kit, s: S<'cards'>) {
     return o;
   });
   const hasSyl = s.cards.some((q) => q.syl);
-  const sylP = R && hasSyl ? s.cards.map((cd, i) => { const sp = plate(c, (cd.syl ?? []).join('·'), i === s.right ? 'win' : 'n', st[i]!.x, 0.2, z + 2.3, 1.45); fit(sp, 0); return sp; }) : [];
+  const sylP = R && hasSyl ? s.cards.filter((_q, i) => i === s.right).map((cd) => { const i = s.right; const sp = plate(c, (cd.syl ?? []).join('·'), i === s.right ? 'win' : 'n', st[i]!.x, 0.2, z + 2.3, 1.45); fit(sp, 0); return sp; }) : [];
   const mark = R && s.mark ? [plate(c, s.mark, 'win', st[s.right]!.x, 2.7, z, 1.6), ref ? plate(c, s.mark, 'win', ref.x, 2.2, ref.z, 1.6) : null] : [];
   mark.forEach((m) => m && fit(m, 0));
   const ansP = R && s.cards[s.right]!.w !== s.ans ? plate(c, s.ans, 'win', st[s.right]!.x, 1.9, z, 1.45) : null;
@@ -114,7 +114,7 @@ export function choose(k: Kit, s: S<'choose'>) {
   const sentence = !!s.stem && !short;
   // picture first: a long sentence is ONE banner above the picture, the options stay small chips below it
   const bigPic = longOpts || sentence;
-  const pic = place(k, bigPic ? s.pic.map((q) => ({ ...q, s: (q.s ?? 1) * (longOpts ? 1.7 : 1.9) })) : s.pic, longOpts ? 1.0 : 0, down ? -1.2 : bigPic ? -1.0 : -1.5);
+  const pic = place(k, bigPic ? s.pic.map((q) => ({ ...q, s: (q.s ?? 1) * (longOpts ? 1.7 : 1.9) })) : s.pic, longOpts ? 1.5 : 0, down ? -1.2 : longOpts ? -1.8 : bigPic ? -1.0 : -1.5);
   const long = !short && s.opts.some((o) => o.length > 14);
   const BANNER_Y = 4.0;
   const BANNER_Z = -2.2;
@@ -306,52 +306,37 @@ export function opp(k: Kit, s: S<'opp'>) {
   const { c, p, plan } = k;
   const R = plan.R;
   const n = s.rows.length;
-  const cols = 2;
-  const rowsN = Math.ceil(n / cols);
-  const X = (i: number) => ((i % cols) - (cols - 1) / 2) * 4.4;
-  const Z = (i: number) => -1.8 + Math.floor(i / cols) * 2.4;
-  const planks: { g: Group; l: Group; i: number }[] = [];
+  // one list: word on the left, its picture on a plank in the middle, the loose answers in a mixed column on the right
+  const X = 3.3;
+  const Z = (i: number) => (i - (n - 1) / 2) * 1.75 + 0.4;
+  const planks: { g: Group }[] = [];
   s.rows.forEach((r, i) => {
     const g = p.group(c.root as Group);
-    p.cone(g, '#8a5a2a', 0.35, 0.45, [0, 0.22, 0]);
-    const plank = p.group(g);
-    p.box(plank, '#d9b58a', [2.6, 0.1, 0.55], [0, 0.55, 0]);
-    p.cyl(plank, '#f6e7c1', 0.3, 0.3, 0.05, [1.05, 0.62, 0]);
+    p.box(g, '#d9b58a', [2.6, 0.1, 0.9], [0, 0.05, 0]);
     const m = model(p, r.m);
-    m.position.set(-0.95, 0.6, 0);
-    m.scale.setScalar(0.62);
-    plank.add(m);
-    g.position.set(X(i), 0, Z(i));
-    planks.push({ g, l: plank, i });
-    plate(c, r.l, 'q', X(i) - 0.95, 0.2, Z(i) + 0.55, 1.45);
+    m.position.set(0, 0.1, 0);
+    m.scale.setScalar(0.55);
+    g.add(m);
+    g.position.set(0, 0, Z(i));
+    planks.push({ g });
+    plate(c, r.l, 'q', -X, 0.2, Z(i), 1.45, 8);
   });
   // the reveal draws a gold link from each word to its opposite
-  const links = R ? s.rows.map((_r, i) => { const b = p.group(c.root as Group); p.box(b, '#f2b632', [1.9, 0.07, 0.14], [0, 0.04, 0]); b.position.set(X(i), 0, Z(i) + 0.5); return b; }) : [];
-  // the loose answers in a tray in front, in a mixed order
-  const rz = Z(n - 1) + 2.0 + (rowsN > 1 ? 0.3 : 0);
-  const loose = s.order.map((ri, j) => {
-    const x = (j - (n - 1) / 2) * 2.0;
-    const sp = plate(c, s.rows[ri]!.r, 'n', x, 0.2, rz, 1.45, 8);
-    sp.userData.seq = false;
-    return { sp, x, ri };
-  });
+  const links = R ? s.rows.map((_r, i) => { const b = p.group(c.root as Group); p.box(b, '#f2b632', [2 * X - 3.2, 0.07, 0.14], [0, 0.04, 0]); b.position.set(0, 0, Z(i)); return b; }) : [];
+  const loose = s.order.map((ri, j) => ({ sp: plate(c, s.rows[ri]!.r, 'n', X, 0.2, Z(j), 1.45, 8), j, ri }));
   const sp = sparkles(c);
   let fired = false;
   c.tick((a) => {
     const e = a.e;
     planks.forEach((q, i) => sc(q.g, enterK(a, i, n)));
     links.forEach((b, i) => b.scale.set(Math.max(0.001, ease((e - 0.25 - i * 0.05) / 0.3)), 1, 1));
-    loose.forEach((l, j) => {
-      const f = ease((e - 0.1 - j * 0.12) / 0.3);
-      const tx = X(l.ri) + 0.95;
-      const tz = Z(l.ri) + 0.0;
-      const y = MathUtils.lerp(0.2, 0.2, f) + Math.sin(Math.PI * MathUtils.clamp(f, 0, 1)) * 0.8;
-      l.sp.position.set(MathUtils.lerp(l.x, tx, f), y, MathUtils.lerp(rz, tz, f));
+    loose.forEach((l) => {
+      const f = ease((e - 0.1 - l.j * 0.12) / 0.3);
+      l.sp.position.set(X, 0.2 + Math.sin(Math.PI * MathUtils.clamp(f, 0, 1)) * 0.6, MathUtils.lerp(Z(l.j), Z(l.ri), f));
     });
     if (!fired && a.ok && e >= 0.9) {
       fired = true;
       sp.go(0, 1.6, 0);
     }
   });
-  void R;
 }
