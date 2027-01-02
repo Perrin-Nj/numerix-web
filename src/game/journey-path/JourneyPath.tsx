@@ -12,6 +12,9 @@ export type JourneyPathProps = {
   nodes: JourneyNodeData[];
   world: WorldId;
   currentSkillId?: SkillId | null;
+  /** Quest track: the open quest. When set it wins over the skill id (several quests can share a skill). */
+  currentQuestId?: string | null;
+  hidePlay?: boolean;
   onSelectNode: (node: JourneyNodeData) => void;
   onPlay: () => void;
   accent?: string;
@@ -19,11 +22,12 @@ export type JourneyPathProps = {
   scenes?: MediaRef[];
 };
 
+const nodeKey = (n: JourneyNodeData) => n.quest?.id ?? n.skill_id;
 const ROW_H = 168; // px
 const COLS = 5;
 
 /** Winding path of journey nodes for one world, with scene art between them. */
-export function JourneyPath({ nodes, world, currentSkillId, onSelectNode, onPlay, accent, scenes = [] }: JourneyPathProps) {
+export function JourneyPath({ nodes, world, currentSkillId, currentQuestId, hidePlay = false, onSelectNode, onPlay, accent, scenes = [] }: JourneyPathProps) {
   const t = useTranslations('game.journeyPath');
   const reduced = useReducedMotion();
   const currentRef = useRef<HTMLDivElement>(null);
@@ -43,10 +47,10 @@ export function JourneyPath({ nodes, world, currentSkillId, onSelectNode, onPlay
 
   useEffect(() => {
     currentRef.current?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
-  }, [reduced, currentSkillId]);
+  }, [reduced, currentSkillId, currentQuestId]);
 
   return (
-    <div data-world={world} className="relative mx-auto w-full max-w-2xl pb-28">
+    <div data-world={world} className={`relative mx-auto w-full max-w-2xl ${hidePlay ? 'pb-4' : 'pb-28'}`}>
       <div className="relative w-full" style={{ height }}>
         <svg
           aria-hidden
@@ -68,10 +72,10 @@ export function JourneyPath({ nodes, world, currentSkillId, onSelectNode, onPlay
             };
             // Dashed when the next stop is locked, solid (and drawn in, 600 ms) otherwise: shape, not color alone.
             return ahead ? (
-              <path key={p.node.skill_id} {...common} strokeDasharray="2 10" className="stroke-line" />
+              <path key={nodeKey(p.node)} {...common} strokeDasharray="2 10" className="stroke-line" />
             ) : (
               <motion.path
-                key={p.node.skill_id}
+                key={nodeKey(p.node)}
                 {...common}
                 className="stroke-brand"
                 initial={reduced ? false : { pathLength: 0 }}
@@ -83,11 +87,11 @@ export function JourneyPath({ nodes, world, currentSkillId, onSelectNode, onPlay
         </svg>
         <ol className="m-0 list-none p-0">
           {placed.map(({ node, x, y }, i) => {
-            const isCurrent = node.skill_id === currentSkillId;
+            const isCurrent = currentQuestId ? nodeKey(node) === currentQuestId : !hidePlay && node.skill_id === currentSkillId;
             const thumb = node.media ?? (scenes.length ? scenes[i % scenes.length] : undefined);
             return (
               <li
-                key={node.skill_id}
+                key={nodeKey(node)}
                 className="absolute -translate-x-1/2 -translate-y-1/2"
                 style={{ left: `${x}%`, top: y }}
               >
@@ -104,11 +108,11 @@ export function JourneyPath({ nodes, world, currentSkillId, onSelectNode, onPlay
           })}
         </ol>
       </div>
-      <div className="pointer-events-none sticky bottom-24 mt-6 flex justify-center">
+      {!hidePlay && <div className="pointer-events-none sticky bottom-24 mt-6 flex justify-center">
         <Button size="xl" className="pointer-events-auto shadow-3" iconLeft={<Icon name="play" size={24} />} onClick={onPlay}>
           {t('play')}
         </Button>
-      </div>
+      </div>}
     </div>
   );
 }

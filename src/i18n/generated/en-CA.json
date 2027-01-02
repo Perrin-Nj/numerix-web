@@ -153,6 +153,9 @@
       "journey": {
         "back": "Back to worlds",
         "unknownWorld": "This world does not exist. Go back and pick a world.",
+        "grade": "Year {grade}",
+        "earlier": "Earlier years, play again",
+        "lockedNote": "Finish the quest before first. It is highlighted for you.",
         "guide": "Pick a quest on the path, or press Play and I will choose for you.",
         "empty": "No quest is ready in this world yet. Try another world while we get it ready."
       },
@@ -248,6 +251,13 @@
       "done": {
         "noCard": "No card this time. You need at least {pct}% right answers to win it. Play this chapter again, you can do it!",
         "missed": "You found {right} right answer{right, plural, one {} other {s}} out of {total}. Not quite yet, and that is fine: we learn by trying. Come back later and we will do it together. You need {pct}% right answers to win the card."
+      },
+      "wall": {
+        "title": "A little break for now",
+        "text": "Ask a parent to continue the adventure.",
+        "saved": "Your stars and progress are saved.",
+        "call": "Call a parent",
+        "later": "Later"
       }
     },
     "parentGate": {
@@ -277,6 +287,29 @@
         "overview": "Progress",
         "subscription": "Subscription",
         "manageSubscription": "Manage subscription",
+        "access": {
+          "subscribe": "Subscribe",
+          "quiet": {
+            "title": "Access until {date}",
+            "text": "{days, plural, one {# day} other {# days}} left."
+          },
+          "week": {
+            "title": "Your access ends on {date}",
+            "text": "{days, plural, one {# day} other {# days}} left. Subscribe so the adventure continues without a break."
+          },
+          "soon": {
+            "title": "Only {days} days of access left",
+            "text": "Your access ends on {date}. Subscribe to keep the adventure open."
+          },
+          "last": {
+            "title": "Last day of access",
+            "text": "Your access ends on {date}. Subscribe so the adventure is not interrupted."
+          },
+          "expired": {
+            "title": "Your access has ended",
+            "text": "Access ended on {date}. Subscribe to resume the adventure. Progress is kept."
+          }
+        },
         "pinOn": "4-digit code needed to play",
         "pinOff": "No code"
       },
@@ -677,8 +710,8 @@
     },
     "retry": "Try again",
     "subscription_inactive": {
-      "title": "The subscription is not active",
-      "description": "To play, a grown-up needs to turn the subscription on in the parent area. Your progress is safe."
+      "title": "Ask a parent",
+      "description": "A grown-up can continue the adventure with you. Your progress is saved."
     },
     "account_blocked": {
       "title": "The account is paused",
@@ -868,6 +901,8 @@
     "journeyNode": {
       "locked": "Coming soon",
       "lockedGrade": "Opens later",
+      "lockedPrevious": "Finish the quest before",
+      "doneByLevel": "Done by level, play again",
       "available": "Ready to play",
       "in_progress": "In progress",
       "mastered": "Mastered",
@@ -928,101 +963,6 @@
     "outcomeSheet": {
       "review": "Look at the question again",
       "reopen": "Back"
-    },
-    "outcomeSim": {
-      "skip": "Skip the animation",
-      "caption": {
-        "construction": {
-          "good": {
-            "0": "There it is, the bridge holds and the trucks roll across.",
-            "1": "Well counted: the structure is strong and the road is open."
-          },
-          "bad": {
-            "0": "We saw what can happen when the numbers are too tight. You can try again, you are close.",
-            "1": "A bridge with a wrong count can give way. Good news: we can rebuild it together."
-          }
-        },
-        "nature": {
-          "good": {
-            "0": "There it is, the seed gets enough water and sun: it blooms and the bees arrive.",
-            "1": "Well counted: the garden grows and fills with life."
-          },
-          "bad": {
-            "0": "Without enough water, a plant wilts. A drop is on its way: you can try again, you are close.",
-            "1": "A wrong count can dry out a garden. No worries, we water it and start again."
-          }
-        },
-        "espace": {
-          "good": {
-            "0": "There it is, the rocket lands on the Moon and plants its flag.",
-            "1": "Good count: the landing is nice and gentle."
-          },
-          "bad": {
-            "0": "With a small slip, a rocket can miss its target. You can try again, you are close.",
-            "1": "A slightly off count changes the route. We fix the course together."
-          }
-        },
-        "cuisine": {
-          "good": {
-            "0": "There it is, the cake rises and turns a perfect gold.",
-            "1": "Good measuring: the recipe works and it smells great."
-          },
-          "bad": {
-            "0": "With the wrong amount, a cake can fall flat. You can try again, you are close.",
-            "1": "A badly measured recipe happens to great chefs too. We start a fresh batch."
-          }
-        },
-        "sport": {
-          "good": {
-            "0": "There it is, the ball flies into the net and the crowd jumps for joy.",
-            "1": "Well aimed: it is a goal, and everyone is celebrating."
-          },
-          "bad": {
-            "0": "A shot that is off can hit the post. You can try again, you are close.",
-            "1": "The ball just brushed the goal. Great players always try again."
-          }
-        },
-        "medecine": {
-          "good": {
-            "0": "There it is, the right dose helps: the heart is steady and the patient smiles.",
-            "1": "Good count: the patient feels better, thanks to you."
-          },
-          "bad": {
-            "0": "A dose that is off can upset the heart rhythm. The nurse reassures, and you can try again.",
-            "1": "We saw why counting well matters. We are here to help, you are close."
-          }
-        },
-        "science": {
-          "good": {
-            "0": "There it is, the mix is right: the flask glows and bubbles.",
-            "1": "Well measured: the reaction works right before your eyes."
-          },
-          "bad": {
-            "0": "With the wrong mix, the reaction fizzles. A tiny pop, nothing serious: you can try again.",
-            "1": "Scientists miss often before they succeed. Let's redo the experiment together."
-          }
-        },
-        "echecs": {
-          "good": {
-            "0": "There it is, checkmate: the crown is yours.",
-            "1": "Well played: your plan works all the way."
-          },
-          "bad": {
-            "0": "A piece can get stuck when we count wrong. Look, the knight has another path.",
-            "1": "We saw the trap. There is always another route, you are close."
-          }
-        },
-        "generic": {
-          "good": {
-            "0": "There it is, it works! Great counting.",
-            "1": "Well done: that part of the story shines."
-          },
-          "bad": {
-            "0": "A small detour. Look at the picture, then you can try again.",
-            "1": "Not this time, and that is fine. We learn by trying."
-          }
-        }
-      }
     },
     "previousReveal": {
       "button": "See the last answer",
@@ -1101,41 +1041,6 @@
       "daily_goal_met": {
         "title": "Today's goal reached",
         "detail": "Well done, that's it for today."
-      }
-    },
-    "scenePicture": {
-      "item": {
-        "nature": "{n, plural, one {seed} other {seeds}}",
-        "espace": "{n, plural, one {star} other {stars}}",
-        "cuisine": "{n, plural, one {egg} other {eggs}}",
-        "sport": "{n, plural, one {ball} other {balls}}",
-        "construction": "{n, plural, one {brick} other {bricks}}",
-        "medecine": "{n, plural, one {pill} other {pills}}",
-        "science": "{n, plural, one {crystal} other {crystals}}",
-        "echecs": "{n, plural, one {pawn} other {pawns}}",
-        "ocean": "{n, plural, one {fish} other {fish}}",
-        "dinosaures": "{n, plural, one {egg} other {eggs}}",
-        "animaux": "{n, plural, one {paw print} other {paw prints}}",
-        "musique": "{n, plural, one {note} other {notes}}",
-        "transport": "{n, plural, one {car} other {cars}}",
-        "pirates": "{n, plural, one {coin} other {coins}}",
-        "marche": "{n, plural, one {apple} other {apples}}",
-        "meteo": "{n, plural, one {sunbeam} other {sunbeams}}",
-        "robots": "{n, plural, one {gear} other {gears}}",
-        "arts": "{n, plural, one {brush} other {brushes}}",
-        "hiver": "{n, plural, one {snowflake} other {snowflakes}}",
-        "jeux": "{n, plural, one {die} other {dice}}",
-        "histoires": "{n, plural, one {drum} other {drums}}",
-        "english": "{n, plural, one {pencil} other {pencils}}",
-        "francais": "{n, plural, one {pencil} other {pencils}}"
-      },
-      "alt": {
-        "add": "{a} {ia} and {b} {ib}, to put together.",
-        "sub": "{total} {it}, {removed} of them going away.",
-        "missing": "{known} {ik} and an empty spot for {missing} more.",
-        "mul": "{rows} rows of {cols} {it}.",
-        "div": "{total} {it} shared into {bowls} bowls, {rem, plural, =0 {nothing left over} other {# left over}}.",
-        "line": "A number line from 0 to {max} with a marker on {value}."
       }
     },
     "sceneStage": {

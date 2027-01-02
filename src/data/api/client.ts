@@ -59,6 +59,8 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: ErrorCode;
   readonly detail?: string;
+  /** Field errors of a 422 problem, e.g. {field: 'quest_id', message: 'locked: previous_quest'}. */
+  fieldErrors?: { field?: string; message?: string }[];
   /** Seconds to wait, from the Retry-After header of a 429 (when the service sends it). */
   retryAfterSeconds?: number;
   constructor(status: number, code: ErrorCode, title: string, detail?: string) {
@@ -117,7 +119,9 @@ export const api = createClient<paths>({
 
 function fromProblem(status: number, p: Partial<Problem> | undefined): ApiError {
   const code = (p?.code as ErrorCode | undefined) ?? (status === 401 ? 'unauthorized' : status === 404 ? 'not_found' : status === 429 ? 'rate_limited' : status >= 500 ? 'internal_error' : 'unknown');
-  return new ApiError(status, code, p?.title ?? `HTTP ${status}`, p?.detail);
+  const err = new ApiError(status, code, p?.title ?? `HTTP ${status}`, p?.detail);
+  if (p?.errors?.length) err.fieldErrors = p.errors;
+  return err;
 }
 
 type Result<T> = { data?: T; error?: unknown; response: Response };

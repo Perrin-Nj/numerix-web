@@ -4,14 +4,14 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { Controller, useForm } from 'react-hook-form';
 import { rulesResolver } from '@/shared/form-resolver';
-import { useCreateChild } from '@/data/hooks';
+import { useCreateChild, useWorlds } from '@/data/hooks';
+import { ALL_GRADES, gradeServed } from './grades';
 import { ParentPage } from './ParentPage';
 import { Avatar } from '@/game/avatar';
 import { Button } from '@/ui/button';
 import { FormField } from '@/ui/form-field';
 import { Input } from '@/ui/input';
 import { PinInput } from '@/ui/pin-input';
-import { Select } from '@/ui/select';
 import { SwitchRow } from '@/game/switch-row';
 
 const AVATARS = ['fox', 'owl', 'bear', 'cat', 'panda', 'rabbit', 'lion', 'turtle'];
@@ -21,6 +21,7 @@ export function ChildForm() {
   const t = useTranslations('screens.parent.childForm');
   const router = useRouter();
   const create = useCreateChild();
+  const worlds = useWorlds().data;
   const [usePin, setUsePin] = useState(false);
 
   type Values = { display_name: string; grade: string; avatar_id: string; pin: string };
@@ -74,16 +75,30 @@ export function ChildForm() {
           control={control}
           name="grade"
           render={({ field }) => (
-            <div>
-              <Select
-                label={t('grade')}
-                placeholder={t('gradePlaceholder')}
-                value={field.value}
-                onValueChange={field.onChange}
-                options={[1, 2, 3, 4].map((g) => ({ value: String(g), label: t('gradeOption', { grade: g }) }))}
-              />
+            <fieldset className="flex flex-col gap-2">
+              <legend className="font-display font-semibold">{t('grade')}</legend>
+              <div role="radiogroup" aria-label={t('grade')} className="grid grid-cols-3 gap-3">
+                {ALL_GRADES.map((g) => {
+                  const served = gradeServed(g, worlds);
+                  const on = field.value === String(g);
+                  return (
+                    <button
+                      key={g}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      disabled={!served}
+                      onClick={() => field.onChange(String(g))}
+                      className={`lift flex min-h-12 flex-col items-center justify-center rounded-lg border-2 px-2 py-2 font-display font-semibold disabled:opacity-50 ${on ? 'border-brand bg-brand-soft text-brand-strong' : 'border-line'}`}
+                    >
+                      {t('gradeOption', { grade: g })}
+                      {!served && <span className="text-xs font-normal text-muted">{t('gradeSoon')}</span>}
+                    </button>
+                  );
+                })}
+              </div>
               {errors.grade && <p role="alert" className="mt-1 text-sm text-danger">{errors.grade.message}</p>}
-            </div>
+            </fieldset>
           )}
         />
 

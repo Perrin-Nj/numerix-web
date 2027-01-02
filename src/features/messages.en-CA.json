@@ -81,7 +81,30 @@
         "giveConsent": "Give permission",
         "overview": "Progress",
         "subscription": "Subscription",
-        "manageSubscription": "Manage subscription"
+        "manageSubscription": "Manage subscription",
+        "access": {
+          "subscribe": "Subscribe",
+          "quiet": {
+            "title": "Access until {date}",
+            "text": "{days, plural, one {# day} other {# days}} left."
+          },
+          "week": {
+            "title": "Your access ends on {date}",
+            "text": "{days, plural, one {# day} other {# days}} left. Subscribe so the adventure continues without a break."
+          },
+          "soon": {
+            "title": "Only {days} days of access left",
+            "text": "Your access ends on {date}. Subscribe to keep the adventure open."
+          },
+          "last": {
+            "title": "Last day of access",
+            "text": "Your access ends on {date}. Subscribe so the adventure is not interrupted."
+          },
+          "expired": {
+            "title": "Your access has ended",
+            "text": "Access ended on {date}. Subscribe to resume the adventure. Progress is kept."
+          }
+        }
       },
       "childForm": {
         "title": "New child",
@@ -90,6 +113,7 @@
         "grade": "School grade",
         "gradePlaceholder": "Pick a grade",
         "gradeOption": "Grade {grade}",
+        "gradeSoon": "Coming soon",
         "avatar": "Pick an avatar",
         "pinSwitch": "Protect the profile with a code",
         "pinHint": "A 4-digit code to enter this profile.",
@@ -117,6 +141,14 @@
       },
       "overview": {
         "title": "Child progress",
+        "promote": {
+          "action": "Move up to grade {grade}",
+          "title": "Move up to grade {grade}?",
+          "description": "{name} will move to grade {grade}. Progress and stars are kept.",
+          "confirm": "Move up to grade {grade}",
+          "cancel": "Cancel",
+          "done": "{name} is now in grade {grade}."
+        },
         "links": "Progress pages",
         "link": {
           "settings": "Settings",
@@ -280,7 +312,10 @@
       },
       "journey": {
         "back": "Back to worlds",
-        "unknownWorld": "This world does not exist. Go back and pick a world."
+        "unknownWorld": "This world does not exist. Go back and pick a world.",
+        "grade": "Year {grade}",
+        "earlier": "Earlier years, play again",
+        "lockedNote": "Finish the quest before first. It is highlighted for you."
       },
       "collection": {
         "title": "Your story cards",

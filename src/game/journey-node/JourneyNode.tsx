@@ -6,6 +6,7 @@ import { useSound } from '@/platform/audio';
 import type { JourneyNode as JourneyNodeData, MediaRef } from '@/data/api/types';
 import { MediaImage } from '@/game/media-image';
 import { Icon, type IconName } from '@/ui/icon';
+import { nodeLabelKey, nodeStars } from './labelKey';
 
 export type JourneyNodeProps = {
   node: JourneyNodeData;
@@ -32,7 +33,7 @@ function JourneyNodeBase({ node, accent, current = false, thumb, onSelect }: Jou
   const t = useTranslations('game.journeyNode');
   const { play } = useSound();
   const { state } = node;
-  const level = Math.max(0, Math.min(5, node.level ?? 0));
+  const level = nodeStars(node);
   const locked = state === 'locked';
   const ringColor = accent ? { borderColor: accent } : undefined;
   const photo = thumb ?? node.media;
@@ -131,7 +132,7 @@ function JourneyNodeBase({ node, accent, current = false, thumb, onSelect }: Jou
         </span>
       )}
       <span className="text-center font-display text-base font-bold leading-tight">{node.quest?.name ?? node.label}</span>
-      <span className="text-sm text-muted">{t(locked && node.locked_reason === 'grade' ? 'lockedGrade' : state)}</span>
+      <span className="text-sm text-muted">{t(nodeLabelKey(node))}</span>
     </button>
   );
 }

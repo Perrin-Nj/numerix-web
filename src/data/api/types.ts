@@ -15,6 +15,7 @@ export type World = S['World'];
 export type Skill = S['Skill'];
 export type Journey = S['Journey'];
 export type JourneyNode = S['JourneyNode'];
+export type JourneyQuest = S['JourneyQuest'];
 export type Session = S['Session'];
 export type Beat = S['Beat'];
 export type Question = S['Question'];

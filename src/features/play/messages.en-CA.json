@@ -12,6 +12,8 @@
         "tapToHear": "Tap to hear the story"
       },
       "home": {
+        "allWorlds": "All worlds",
+        "allCards": "All my cards",
         "menu": {
           "label": "Game menu",
           "challenges": "Challenges",
@@ -71,6 +73,13 @@
       "done": {
         "noCard": "No card this time. You need at least {pct}% right answers to win it. Play this chapter again, you can do it!",
         "missed": "You found {right} right answer{right, plural, one {} other {s}} out of {total}. Not quite yet, and that is fine: we learn by trying. Come back later and we will do it together. You need {pct}% right answers to win the card."
+      },
+      "wall": {
+        "title": "A little break for now",
+        "text": "Ask a parent to continue the adventure.",
+        "saved": "Your stars and progress are saved.",
+        "call": "Call a parent",
+        "later": "Later"
       }
     }
   }

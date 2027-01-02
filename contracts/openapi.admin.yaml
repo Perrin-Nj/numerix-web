@@ -968,7 +968,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '200':
           description: Quests
-          content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { type: object, additionalProperties: true } } } } } }
+          content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: '#/components/schemas/QuestRecord' } } } } } }
 
   /quests/{id}:
     parameters:
@@ -976,7 +976,7 @@ paths:
     put:
       tags: [Content]
       operationId: adminPutQuest
-      summary: Hotfix a quest; the seed files own quests
+      summary: Hotfix a quest; the seed files own quests. `grade`, `band` and `requires` are read only here and stay untouched.
       requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -1385,6 +1385,24 @@ components:
         grade_prior_base: { type: number, minimum: 0, maximum: 0.6, default: 0.25 }
         grade_prior_step: { type: number, minimum: 0, maximum: 0.3, default: 0.15 }
         features: { type: object, additionalProperties: { type: boolean }, example: { feed: true, challenges: true, push: false, payments: true } }
+        quest_track:
+          type: object
+          description: 'Quest-by-quest progression (spec 004). Empty `worlds` (default) keeps every world as it is today; clearing it is the rollback. A bad value answers 422 `invalid config quest_track...`.'
+          properties:
+            worlds: { type: array, items: { type: string }, default: [] }
+            min_correct: { type: integer, minimum: 1, maximum: 5, default: 3, description: 'First-try correct answers of 5 that finish a quest' }
+            placement_mastery: { type: number, minimum: 0, maximum: 1, default: 0.7, description: 'Mastery that lets a child skip the last quest of the own grade' }
+            bands:
+              type: object
+              description: 'Default band [lo, hi] of quest 1 to 4 per grade "1" to "4". The seed bands are authoritative and the validator compares.'
+              additionalProperties:
+                type: array
+                items: { type: array, items: { type: integer, minimum: 1, maximum: 5 }, minItems: 2, maxItems: 2 }
+              default:
+                '1': [[1, 2], [2, 3], [3, 4], [4, 5]]
+                '2': [[1, 3], [2, 3], [3, 4], [4, 5]]
+                '3': [[2, 3], [2, 4], [3, 4], [4, 5]]
+                '4': [[2, 4], [3, 4], [3, 5], [4, 5]]
     FeedConfig:
       type: object
       description: Runtime config namespace feed
@@ -1515,11 +1533,20 @@ components:
         question: { $ref: '#/components/schemas/Question' }
         versions: { type: array, items: { type: object, additionalProperties: true } }
         issues: { type: array, items: { $ref: '#/components/schemas/ValidationIssue' } }
+    QuestRecord:
+      type: object
+      description: 'A quest. `grade`, `band` and `requires` are present only for quests on a quest track and are read only for now.'
+      additionalProperties: true
+      properties:
+        id: { type: string }
+        grade: { type: integer, minimum: 1, maximum: 6 }
+        band: { type: array, items: { type: integer, minimum: 1, maximum: 5 }, minItems: 2, maxItems: 2 }
+        requires: { type: string, description: 'Quest id that must be finished first. Default: the previous ord of the same grade.' }
     ValidationIssue:
       type: object
       required: [code]
       properties:
-        code: { type: string, example: answer_leak }
+        code: { type: string, example: answer_leak, description: 'Quest track codes (errors for worlds in `quest_track.worlds`, warnings otherwise): quest_track_ord, quest_band_order, quest_grade_start, quest_requires, quest_min_bank, question_band, grade_floor, world_min_approved' }
         field: { type: string }
         message: { type: string }
         warning: { type: boolean }

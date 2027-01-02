@@ -15,12 +15,18 @@ export interface Subscription {
 export interface BulkResult {
   parent_id: string;
   status: 'ok' | 'skipped' | 'failed';
-  reason?: 'blocked' | 'already_free' | 'not_free' | 'not_found' | 'error';
+  reason?: 'blocked' | 'already_free' | 'not_free' | 'not_found' | 'error' | 'would_block' | 'kept_by_reason' | 'changed_since';
   access_until: string | null;
+  /** grandfather_trial and reverse_grandfather: masked email and the trial change */
+  email?: string;
+  old_status?: string;
+  old_trial_end?: string | null;
+  new_trial_end?: string | null;
 }
 export interface BulkAnswer {
   bulk_id: string;
-  action: 'extend' | 'free' | 'end_free';
+  action: 'extend' | 'free' | 'end_free' | 'grandfather_trial' | 'reverse_grandfather';
+  dry_run?: boolean;
   counts: { ok: number; skipped: number; failed: number };
   results: BulkResult[];
 }
@@ -83,6 +89,14 @@ export interface PlatformConfig {
   scenes_enabled?: boolean;
   grade_prior_base?: number;
   grade_prior_step?: number;
+  quest_track?: QuestTrackCfg;
+}
+/** Quest-by-quest progression (spec 004). Empty `worlds` keeps every world as it is. */
+export interface QuestTrackCfg {
+  worlds?: string[];
+  min_correct?: number;
+  placement_mastery?: number;
+  bands?: Record<string, [number, number][]>;
 }
 export interface AdminWorld {
   id: string;
