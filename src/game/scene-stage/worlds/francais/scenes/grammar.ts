@@ -40,7 +40,7 @@ export function parse(k: Kit, s: S<'parse'>) {
     const q = span(m.a, m.b);
     const bar = p.box(c.root as Group, MARK_COLS[i % 3]!, [q.w, 0.12, 0.26], [q.x, 0.08, q.z + 0.66]);
     bar.scale.x = 0.001;
-    const lab = plate(c, m.label, m.label === s.ans ? 'win' : 'q', q.x, 0.2, q.z + 1.25, 1.45, 14);
+    const lab = plate(c, m.label, m.label === s.ans ? 'win' : 'q', q.x, 0.2, rowZ(rows - 1) + 1.7, 1.45, 14);
     fit(lab, 0);
     return { m, q, bar, lab };
   }) : [];

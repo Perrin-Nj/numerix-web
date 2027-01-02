@@ -50,7 +50,7 @@ export function build(k: Kit, s: S<'build'>) {
     c.root.add(t.g);
     return { t, i };
   });
-  const win = R ? plate(c, s.ans, 'win', 0, 4.4, -2.4, 1.5, 22) : null;
+  const win = R ? plate(c, s.ans, 'win', 0, 3.3, -1.8, 1.5, 22) : null;
   if (win) fit(win, 0);
   const sp = sparkles(c);
   let fired = false;

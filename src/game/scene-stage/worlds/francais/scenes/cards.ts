@@ -114,9 +114,9 @@ export function choose(k: Kit, s: S<'choose'>) {
   const sentence = !!s.stem && !short;
   // picture first: a long sentence is ONE banner above the picture, the options stay small chips below it
   const bigPic = longOpts || sentence;
-  const pic = place(k, bigPic ? s.pic.map((q) => ({ ...q, s: (q.s ?? 1) * (longOpts ? 1.7 : 1.35) })) : s.pic, 0, down ? -1.2 : bigPic ? -1.0 : -1.5);
+  const pic = place(k, bigPic ? s.pic.map((q) => ({ ...q, s: (q.s ?? 1) * (longOpts ? 1.7 : 1.9) })) : s.pic, longOpts ? 1.0 : 0, down ? -1.2 : bigPic ? -1.0 : -1.5);
   const long = !short && s.opts.some((o) => o.length > 14);
-  const BANNER_Y = 4.6;
+  const BANNER_Y = 4.0;
   const BANNER_Z = -2.2;
   let slotX = 0;
   let stemTile: ReturnType<typeof T.tile> | null = null;
@@ -140,8 +140,8 @@ export function choose(k: Kit, s: S<'choose'>) {
     c.root.add(t.g);
     return { t, x };
   }) : [];
-  const px = (j: number) => (j - (nO - 1) / 2) * 3.0;
-  const pz = (_j: number) => (sentence ? 3.2 : s.cut ? 3.7 : 2.6);
+  const px = (j: number) => (j - (nO - 1) / 2) * (sentence ? 3.5 : 3.0);
+  const pz = (_j: number) => (sentence ? 2.3 : s.cut ? 3.7 : 2.6);
   const py = (j: number) => 0.2 + (long ? 0 : 0);
   void py;
   const optP = !short && !longOpts ? s.opts.map((o, j) => twin(k, o, px(j), 0.2, pz(j), 1.45, 10)) : [];
@@ -215,7 +215,7 @@ export function choose(k: Kit, s: S<'choose'>) {
       if (!R) return;
       if (j === s.right) {
         const f = ease((e - 0.25) / 0.4);
-        o.set(f, px(j), 0.2 + f * (sentence || s.cut ? 0 : 0.6), pz(j));
+        o.set(f, sentence ? px(j) * (1 - 0.9 * f) : px(j), 0.2 + f * (sentence || s.cut ? 0 : 0.6), pz(j));
       } else fit(o.a, s.cut || sentence ? 1 - ease((e - 0.3) * 3) : 1 - 0.2 * ease((e - 0.3) * 3));
     });
     if (stemPlate && filled) {
@@ -239,8 +239,8 @@ export function choose(k: Kit, s: S<'choose'>) {
 export function tf(k: Kit, s: S<'tf'>) {
   const { c, plan } = k;
   const R = plan.R;
-  const pic = place(k, s.pic, 0, -0.8);
-  const bubble = twin(k, s.say, 0, 4.4, -2.0, 1.5, s.say.length > 30 ? 22 : 13, s.right ? 'win' : 'out');
+  const pic = place(k, s.pic.map((q) => ({ ...q, s: (q.s ?? 1) * 1.6 })), 0, -0.8);
+  const bubble = twin(k, s.say, 0, 3.0, -1.6, 1.5, s.say.length > 30 ? 22 : 13, s.right ? 'win' : 'out');
   const stamp = R ? plate(c, plan.fr ? s.ans : s.right ? 'True' : 'False', s.right ? 'win' : 'out', 0, 1.0, 2.6, 2.0) : null;
   if (stamp) fit(stamp, 0);
   const counts = R && s.count ? pic.filter((_q, i) => s.pic[i]!.m !== 'table').map((q, i) => { const sp = plate(c, String(i + 1), 'n', q.x, 1.3 * q.s + 0.6, q.z, 1.45); fit(sp, 0); return sp; }) : [];
@@ -306,10 +306,10 @@ export function opp(k: Kit, s: S<'opp'>) {
   const { c, p, plan } = k;
   const R = plan.R;
   const n = s.rows.length;
-  const cols = 1;
+  const cols = 2;
   const rowsN = Math.ceil(n / cols);
-  const X = (i: number) => ((i % cols) - (cols - 1) / 2) * 4.6;
-  const Z = (i: number) => -1.6 + Math.floor(i / cols) * 1.6;
+  const X = (i: number) => ((i % cols) - (cols - 1) / 2) * 4.4;
+  const Z = (i: number) => -1.8 + Math.floor(i / cols) * 2.4;
   const planks: { g: Group; l: Group; i: number }[] = [];
   s.rows.forEach((r, i) => {
     const g = p.group(c.root as Group);
@@ -325,6 +325,8 @@ export function opp(k: Kit, s: S<'opp'>) {
     planks.push({ g, l: plank, i });
     plate(c, r.l, 'q', X(i) - 0.95, 0.2, Z(i) + 0.55, 1.45);
   });
+  // the reveal draws a gold link from each word to its opposite
+  const links = R ? s.rows.map((_r, i) => { const b = p.group(c.root as Group); p.box(b, '#f2b632', [1.9, 0.07, 0.14], [0, 0.04, 0]); b.position.set(X(i), 0, Z(i) + 0.5); return b; }) : [];
   // the loose answers in a tray in front, in a mixed order
   const rz = Z(n - 1) + 2.0 + (rowsN > 1 ? 0.3 : 0);
   const loose = s.order.map((ri, j) => {
@@ -338,11 +340,12 @@ export function opp(k: Kit, s: S<'opp'>) {
   c.tick((a) => {
     const e = a.e;
     planks.forEach((q, i) => sc(q.g, enterK(a, i, n)));
+    links.forEach((b, i) => b.scale.set(Math.max(0.001, ease((e - 0.25 - i * 0.05) / 0.3)), 1, 1));
     loose.forEach((l, j) => {
       const f = ease((e - 0.1 - j * 0.12) / 0.3);
       const tx = X(l.ri) + 0.95;
       const tz = Z(l.ri) + 0.0;
-      const y = MathUtils.lerp(0.2, 1.05, f) + Math.sin(Math.PI * MathUtils.clamp(f, 0, 1)) * 0.8;
+      const y = MathUtils.lerp(0.2, 0.2, f) + Math.sin(Math.PI * MathUtils.clamp(f, 0, 1)) * 0.8;
       l.sp.position.set(MathUtils.lerp(l.x, tx, f), y, MathUtils.lerp(rz, tz, f));
     });
     if (!fired && a.ok && e >= 0.9) {

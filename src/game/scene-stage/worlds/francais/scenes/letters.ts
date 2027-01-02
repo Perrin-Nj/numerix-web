@@ -183,7 +183,7 @@ export function words(k: Kit, s: S<'words'>) {
     ? s.words.map((w, i) => {
         const last = w.slice(-1);
         const hit = s.mode === 'endS' ? last === 's' : true;
-        const ch = T.tile(s.mode === 'endS' ? last : String(i + 1), { w: 0.7, h: 0.6, col: hit ? PAL.gold : '#c9c4d6' });
+        const ch = T.tile(s.mode === 'endS' ? last : String(i + 1), { w: 0.55, h: 0.45, col: hit ? PAL.gold : '#c9c4d6' });
         const x = s.mode === 'endS' ? pos[i]!.x + ws[i]! / 2 - 0.2 : pos[i]!.x;
         ch.g.position.set(x, 0, tilesT[i]!.g.position.z + 1.0); // on the floor in front of its block, never on the text
         sc(ch.g, 0);
@@ -192,7 +192,7 @@ export function words(k: Kit, s: S<'words'>) {
       })
     : [];
   const total = s.mode === 'endS' ? chips.filter((q) => q.hit).length : s.words.length;
-  const show = counter(k, total, 0, 4.2, -2.0);
+  const show = counter(k, total, 0, 3.0, -1.4);
   const sp = sparkles(c);
   animate(k, pic);
   let fired = false;
@@ -248,7 +248,7 @@ export function lines(k: Kit, s: S<'lines'>) {
   });
   const sp = sparkles(c);
   animate(k, pic);
-  const sum = R ? counter(k, total, 0, 4.2, -2.4) : (_v: number) => undefined;
+  const sum = R ? counter(k, total, 0, 3.0, -1.6) : (_v: number) => undefined;
   let fired = false;
   c.tick((a) => {
     const e = a.e;
