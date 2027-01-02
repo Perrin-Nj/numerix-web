@@ -73,7 +73,7 @@ export function seq(p: HistPlan, P: Sq): Layout {
   } else if (P.lay === 'tri' || P.lay === 'rows') {
     // rows that grow, centred: a triangle of kente squares, a staircase wall of bricks
     const sp = P.lay === 'tri' ? 0.98 : 1.02;
-    const dz = P.lay === 'tri' ? 1.0 : 0.62;
+    const dz = P.lay === 'tri' ? 1.0 : 0.9;
     all.forEach((v, i) => {
       const z = (i - (nb - 1) / 2) * dz;
       if (v === null) {

@@ -140,8 +140,8 @@ function ring(p: HistPlan, P: J): Layout {
     pieces.push({ tok: blue ? P.g[0]!.tok : P.g[1]!.tok, x: cur.x, z: cur.z, ry: cur.ry, s: 1.05, X: Math.cos(t1) * r1, Z: Math.sin(t1) * r1, RY: face(t1), at: i / (a + b), hop: 0.6 });
   }
   const labels: Label[] = [
-    { text: String(a), x: -r0 - 1.8, y: 0.6, z: 0, tone: 'q' },
-    { text: String(b), x: r0 + 3.6, y: 1.7, z: -(b / 2) - 1.2, tone: 'q' },
+    { text: String(a), x: -r0 - 2.7, y: 0.6, z: 0, tone: 'q' },
+    { text: String(b), x: r0 + 2.7, y: 1.7, z: -(b / 2) - 1.2, tone: 'q' },
   ];
   if (R) labels.push({ text: `= ${p.ans ?? a + b}`, x: 0, y: 2.2, z: -r1 - 1.6, tone: 'win', only: 'r', at: 0.9 });
   return { pieces, fixed: [{ tok: 'tree', x: 0, z: 0, s: 0.75 }], labels, win: { x: 0, y: 2.5, z: 0 }, pitch: 1.05 };
@@ -181,7 +181,7 @@ export function take(p: HistPlan, P: K): Layout {
     if (gone && R) {
       const g = P.gone;
       if (g === 'ghost') pc.ghost = true;
-      if (g === 'fly') Object.assign(pc, { X: s.x + 3 + (kk % 3), Z: s.z - 4.5, Y: 3.4 + (kk % 4) * 0.4, S: 0.6, hop: 0.2, ghost: false, at: kk / d });
+      if (g === 'fly') Object.assign(pc, { X: s.x + 3 + (kk % 3), Z: s.z - 4.5, Y: 3.0 + (kk % 4) * 0.4, S: 1.0, hop: 0.2, ghost: false, at: kk / d });
       if (g === 'to') {
         const t = dest(kk);
         Object.assign(pc, { X: t.x, Z: t.z, Y: 0.15, S: 0.85, hop: 0.9, at: kk / d });
