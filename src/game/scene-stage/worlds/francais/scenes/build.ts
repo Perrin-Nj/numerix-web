@@ -59,7 +59,7 @@ export function build(k: Kit, s: S<'build'>) {
     const e = a.e;
     tl.forEach(({ t, i }) => {
       const j = slotOf[i]!;
-      const f = ease((e - 0.1 - (0.62 * j) / Math.max(n, 1)) / 0.28);
+      const f = ease((e - 0.05 - (0.4 * j) / Math.max(n, 1)) / 0.25);
       const off = sorting ? 0.9 : 0; // the picture of a block stands on its left
       const from: [number, number] = [disp[i]!.x + off, zLoose + disp[i]!.row * rowGap];
       const to: [number, number] = [dst[j]!.x + off, railZ(j)];
@@ -67,7 +67,7 @@ export function build(k: Kit, s: S<'build'>) {
       sc(t.g, enterK(a, i, n));
       t.glow(f >= 1 ? 0.35 : 0);
     });
-    if (win) fit(win, ease((e - 0.8) * 5));
+    if (win) fit(win, ease((e - 0.55) * 4));
     if (!fired && a.ok && e >= 0.9) {
       fired = true;
       sp.go(0, 1.4, sep ? zRail : zLoose);

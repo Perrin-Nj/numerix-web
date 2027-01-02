@@ -114,15 +114,16 @@ export function steps(k: Kit, s: S<'steps'>) {
   const { c, plan } = k;
   const R = plan.R;
   const n = s.items.length;
-  const gap = 2.45;
-  const X = (i: number) => (i - (n - 1) / 2) * gap;
+  // a 2-column grid: plates never crowd one row, and each number stands beside its own slot
+  const X = (i: number) => ((i % 2) - 0.5) * 4.2;
+  const Zs = (i: number) => Math.floor(i / 2) * 3.0 - 0.3;
   const st = s.items.map((cd, i) => {
-    const o = stand(k, cd, X(i), 0.8, 0.95);
-    const pl = plate(c, cd.w, 'q', X(i), 0.2, 2.2, 1.45, 12);
+    const o = stand(k, cd, X(i), Zs(i), 0.95);
+    const pl = plate(c, cd.w, 'q', X(i), 0.2, Zs(i) + 1.4, 1.45, 12);
     return { o, pl, i };
   });
   const place = (i: number) => s.order.indexOf(i);
-  const nums = R ? s.items.map((_, i) => { const q = plate(c, String(i + 1), 'win', X(i), 1.7, 0.8, 1.45); fit(q, 0); return q; }) : [];
+  const nums = R ? s.items.map((_, i) => { const q = plate(c, String(i + 1), 'win', X(i) - 1.5, 0.2, Zs(i), 1.6); fit(q, 0); return q; }) : [];
   const sp = sparkles(c);
   let fired = false;
   c.tick((a) => {
@@ -130,8 +131,9 @@ export function steps(k: Kit, s: S<'steps'>) {
     st.forEach(({ o, pl, i }) => {
       const f = ease((e - 0.1 - place(i) * 0.14) / 0.3);
       const px = MathUtils.lerp(X(i), X(place(i)), f);
-      glide(o.g, [X(i), 0.8], [X(place(i)), 0.8], f, 0.9);
-      pl.position.set(px, 0.2, 2.2);
+      const pzz = MathUtils.lerp(Zs(i), Zs(place(i)), f);
+      glide(o.g, [X(i), Zs(i)], [X(place(i)), Zs(place(i))], f, 0.9);
+      pl.position.set(px, 0.2, pzz + 1.4);
       sc(o.g, enterK(a, i, n));
     });
     nums.forEach((q, i) => fit(q, ease((e - 0.6 - i * 0.08) * 5)));

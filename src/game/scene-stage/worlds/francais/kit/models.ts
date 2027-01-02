@@ -42,7 +42,10 @@ const fruit = (col: string, r: [number, number, number]): Build => (p, g) => {
   p.ball(g, '#4caf50', [0.14, 0.04, 0.08], [0.1, r[1] * 2 + 0.03, 0], [0, 0, 0.4]);
 };
 const person = (shirt: string, hair: string, skirt = false): Build => (p, g) => {
-  if (skirt) p.cone(g, shirt, 0.34, 0.6, [0, 0.4, 0]);
+  if (skirt) {
+    p.cone(g, shirt, 0.34, 0.6, [0, 0.4, 0]);
+    p.box(g, shirt, [0.36, 0.5, 0.26], [0, 0.95, 0]); // torso joins skirt and head
+  }
   else {
     legs(p, g, '#3a5a9a', [0], 0.09, 0.5, 0.09);
     p.box(g, shirt, [0.48, 0.5, 0.28], [0, 0.78, 0]);

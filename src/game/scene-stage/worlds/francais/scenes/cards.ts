@@ -239,8 +239,8 @@ export function choose(k: Kit, s: S<'choose'>) {
 export function tf(k: Kit, s: S<'tf'>) {
   const { c, plan } = k;
   const R = plan.R;
-  const pic = place(k, s.pic.map((q) => ({ ...q, s: (q.s ?? 1) * 1.6 })), 0, -0.8);
-  const bubble = twin(k, s.say, 0, 3.0, -1.6, 1.5, s.say.length > 30 ? 22 : 13, s.right ? 'win' : 'out');
+  const pic = place(k, s.pic.map((q) => ({ ...q, s: (q.s ?? 1) * 1.3 })), 0, 0.4);
+  const bubble = twin(k, s.say, 0, 4.2, -2.6, 1.5, s.say.length > 30 ? 22 : 13, s.right ? 'win' : 'out');
   const stamp = R ? plate(c, plan.fr ? s.ans : s.right ? 'True' : 'False', s.right ? 'win' : 'out', 0, 1.0, 2.6, 2.0) : null;
   if (stamp) fit(stamp, 0);
   const counts = R && s.count ? pic.filter((_q, i) => s.pic[i]!.m !== 'table').map((q, i) => { const sp = plate(c, String(i + 1), 'n', q.x, 1.3 * q.s + 0.6, q.z, 1.45); fit(sp, 0); return sp; }) : [];

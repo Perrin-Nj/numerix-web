@@ -37,7 +37,7 @@ export function letterAt(k: Kit, s: S<'letterAt'>) {
   const { c, T, plan } = k;
   const R = plan.R;
   const n = s.word.length;
-  const pic = place(k, [{ m: s.m, s: 1.9, x: plan.v % 2 ? 3.4 : -3.4 }], 0, -0.8);
+  const pic = place(k, [{ m: s.m, s: 1.7, x: plan.v % 2 ? 2.8 : -2.8 }], 0, -3.4); // behind the word, never under the letters
   const row = wordToLetters(k, s.word, 8, 0.3, TILE_COLS);
   const t = s.at === 'first' ? 0 : n - 1;
   const opts = s.opts.map((o, j) => {
@@ -170,7 +170,7 @@ export function words(k: Kit, s: S<'words'>) {
   const { c, T, p, plan } = k;
   const R = plan.R;
   const ws = s.words.map(wordW);
-  const pos = rowsOf(ws, 8.2, 0.2);
+  const pos = rowsOf(ws, s.words.length > 4 ? 10.5 : 8.2, 0.2);
   const rows = Math.max(...pos.map((q) => q.row)) + 1;
   const pic = s.pic ? place(k, s.pic, plan.v % 2 ? 3.4 : -3.4, -0.2, 0.9) : [];
   const tilesT = s.words.map((w, i) => {
@@ -179,7 +179,7 @@ export function words(k: Kit, s: S<'words'>) {
     c.root.add(t.g);
     return t;
   });
-  const chips = R
+  const chips = R && s.mode === 'endS'
     ? s.words.map((w, i) => {
         const last = w.slice(-1);
         const hit = s.mode === 'endS' ? last === 's' : true;
@@ -198,7 +198,7 @@ export function words(k: Kit, s: S<'words'>) {
   let fired = false;
   c.tick((a) => {
     const e = a.e;
-    const m = MathUtils.clamp((e - 0.1) / 0.8, 0, 1);
+    const m = MathUtils.clamp((e - 0.05) / 0.55, 0, 1);
     const cur = Math.floor(m * s.words.length + 0.0001);
     let hits = 0;
     tilesT.forEach((t, i) => {
