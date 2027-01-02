@@ -37,6 +37,7 @@ export function track(c: Ctx, p: Extract<BayPlan, { kind: 'track' }>) {
     if (p.ans === null) plate(c, '?', 'q', X(p.at), 2.2, Z, 1.0);
     else plate(c, `${p.ans}`, 'win', X(p.at), 2.2, Z, 1.4);
   }
+  if (p.mark === null && !p.gap && p.ans !== null) plate(c, `${p.ans}`, 'win', X(p.ans), 2.3, Z, 1.4); // a plain ruler: the answer stands on its number
   let arrow: Mesh | null = null;
   let jump: Mesh | null = null;
   let aTag: Sprite | null = null;
@@ -51,9 +52,16 @@ export function track(c: Ctx, p: Extract<BayPlan, { kind: 'track' }>) {
     }
     if (p.ans !== null) aTag = plate(c, `${p.ans}`, 'win', X(p.ans), 2.4, Z - 0.2, 2.0);
   }
+  // hour pins ("opens at 9, closes at 12") stand under a clock face showing that hour
+  (p.pins ?? []).forEach((q) => {
+    if (Number.isInteger(q.v) && q.v >= 1 && q.v <= 24 && p.lo >= 0 && p.hi <= 24) {
+      const cg = mesh(c, tokenGeo(`clock:${q.v % 12 || 12}:0`).scale(2.3, 2.3, 2.3), solid(c));
+      cg.position.set(X(q.v), 2.9, Z);
+    }
+  });
   const rocket = new Group();
   const small = p.token !== undefined && p.token !== 'mini';
-  const rm = new Mesh(c.own(small ? tokenGeo(p.token!).scale(2.2, 2.2, 2.2) : rocketGeo()), solid(c));
+  const rm = new Mesh(c.own(small ? tokenGeo(p.token!).scale(3.4, 3.4, 3.4) : rocketGeo()), solid(c));
   rm.castShadow = true;
   rocket.add(rm);
   c.root.add(rocket);

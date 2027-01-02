@@ -8,7 +8,7 @@ import type { BayPlan } from '../plan';
 
 type P = Extract<BayPlan, { kind: 'care' }>;
 const ANIMAL = new Set(['cat', 'dog', 'rabbit', 'hamster', 'guinea', 'ferret', 'mouse', 'bird']);
-const HEAD: Record<string, number> = { plush: 2.5, bag: 2.3, rabbit: 2.1, cat: 2.1, dog: 2.1 };
+const HEAD: Record<string, number> = { giraffe: 2.1, weight: 2.6, plush: 2.5, bag: 2.3, rabbit: 2.1, cat: 2.1, dog: 2.1 };
 
 export function care(c: Ctx, p: P) {
   c.focus = true;
@@ -17,6 +17,11 @@ export function care(c: Ctx, p: P) {
   const hero = mesh(c, tokenGeo(p.hero).clone(), sol);
   hero.position.set(0, 0, -1.8);
   hero.rotation.y = p.hero === 'plush' || p.hero === 'bag' ? 0 : -0.5;
+  const hero2 = p.hero2 ? mesh(c, tokenGeo(p.hero2).clone(), sol) : null;
+  if (hero2) {
+    hero.position.set(-2.4, 0, -1.8);
+    hero2.position.set(2.4, 0, -1.8);
+  }
   if (p.heroLabel) plate(c, p.heroLabel, 'n', 0, heroS * 1.25 + 0.4, -1.8, 1.3);
   const total = p.rows.reduce((a, r) => a + r.n, 0);
   const rowSp = (n: number) => Math.min(1.05, 8.4 / Math.max(n, 1));
@@ -50,12 +55,13 @@ export function care(c: Ctx, p: P) {
     off += r.n;
   });
   const labels = p.rows.map((r, ri) => (r.label ? plate(c, r.label, 'q', -(Math.max(p.rows[ri]!.n, 1) - 1) * rowSp(r.n) * 0.56, 1.5, 1.9 + ri * 1.7, 1.05, 14) : null));
-  const tags = p.rows.flatMap((r, ri) => (r.tag ? items.filter((i) => i.row === ri).map((i) => ({ i, pl: plate(c, r.tag!, 'win', i.x0, 1.7, i.z0, 1.15) })) : []));
+  const tags = p.rows.flatMap((r, ri) => (r.tag ? items.filter((i) => i.row === ri).map((i) => ({ i, now: Boolean(r.now), pl: plate(c, r.tag!, r.now ? 'q' : 'win', i.x0, 1.7, i.z0, 1.15) })) : []));
   const sum = p.total ? plate(c, p.total, 'win', 0, heroS * 1.25 + (p.heroLabel ? 1.6 : 0.5), -1.8, 1.4) : null;
   const sp = sparkles(c);
   let fired = false;
   c.tick((a) => {
-    hero.scale.setScalar(Math.max(pop((a.enter * 2 - 0.05) / 0.6), 0.001) * heroS * (1 + 0.04 * Math.sin(a.t * 2)));
+    hero.scale.setScalar(Math.max(pop((a.enter * 2 - 0.05) / 0.6), 0.001) * heroS * (hero2 ? 0.8 : 1) * (1 + 0.04 * Math.sin(a.t * 2)));
+    hero2?.scale.setScalar(Math.max(pop((a.enter * 2 - 0.05) / 0.6), 0.001) * (HEAD[p.hero2!] ?? 2.2) * 0.8 * (1 + 0.04 * Math.sin(a.t * 2 + 1)));
     const j = p.join && p.total ? ease(a.e * 2 - 0.3) : 0;
     items.forEach((i) => {
       const born = pop((a.enter * 2 - 0.2 - i.row * 0.25 - i.k * 0.04) / 0.5);
@@ -66,7 +72,7 @@ export function care(c: Ctx, p: P) {
       i.m.scale.setScalar(Math.max(born, 0.001) * s * 1.25);
     });
     labels.forEach((l, ri) => l && fit(l, ri === 0 || !j ? ease(a.enter * 2 - 0.2 - ri * 0.2) : 1 - j));
-    tags.forEach((t, q) => fit(t.pl, ease(a.e * 2 - 0.2 - q * 0.15)));
+    tags.forEach((t, q) => fit(t.pl, t.now ? ease(a.enter * 2 - 0.5) : ease(a.e * 2 - 0.2 - q * 0.15)));
     if (sum) fit(sum, ease(a.e * 2 - 0.9));
     if (!fired && a.ok && a.e > 0.7 && (sum || tags.length)) {
       fired = true;
