@@ -35,16 +35,17 @@ export function cards(k: Kit, s: S<'cards'>) {
   const z = s.ref ? 1.5 : 0.5;
   const ref = s.ref ? stand(k, s.ref, plan.v % 2 ? 1.0 : -1.0, -2.2, 1.0) : null;
   if (ref && s.ref) plate(c, s.ref.w, 'q', ref.x, 0.2, ref.z + 1.2, 1.45);
+  const wp: ReturnType<typeof twin>[] = [];
   const st = s.cards.map((cd, i) => {
     const o = stand(k, cd, (i - (n - 1) / 2) * gap, z);
-    plate(c, cd.w, 'q', o.x, 0.2, o.z + 1.25, 1.45);
+    wp.push(twin(k, cd.w, o.x, 0.2, o.z + 1.25, 1.45, 10)); // the word turns gold in place: no second plate on top of it
     return o;
   });
   const hasSyl = s.cards.some((q) => q.syl);
   const sylP = R && hasSyl ? s.cards.map((cd, i) => { const sp = plate(c, (cd.syl ?? []).join('·'), i === s.right ? 'win' : 'n', st[i]!.x, 0.2, z + 2.3, 1.45); fit(sp, 0); return sp; }) : [];
   const mark = R && s.mark ? [plate(c, s.mark, 'win', st[s.right]!.x, 2.7, z, 1.6), ref ? plate(c, s.mark, 'win', ref.x, 2.2, ref.z, 1.6) : null] : [];
   mark.forEach((m) => m && fit(m, 0));
-  const ansP = R ? plate(c, s.ans, 'win', st[s.right]!.x, 1.9, z, 1.45) : null;
+  const ansP = R && s.cards[s.right]!.w !== s.ans ? plate(c, s.ans, 'win', st[s.right]!.x, 1.9, z, 1.45) : null;
   if (ansP) fit(ansP, 0);
   const hl = ring(k, st[s.right]!.x, z, 1.15);
   const dots = R && ref ? Array.from({ length: 9 }, (_, i) => k.p.ball(c.root as Group, PAL.gold, [0.07, 0.07, 0.07], [0, 0, 0], [0, 0, 0], { emissive: PAL.gold })) : [];
@@ -64,6 +65,7 @@ export function cards(k: Kit, s: S<'cards'>) {
     sylP.forEach((q, i) => fit(q, ease((e - 0.3 - i * 0.12) * 4)));
     mark.forEach((m) => m && fit(m, ease((e - 0.6) * 4)));
     if (ansP) fit(ansP, ease((e - 0.5) * 4));
+    wp.forEach((w, i) => { if (R && i === s.right) w.set(ease((e - 0.5) * 4)); });
     if (ref && dots.length) {
       const x0 = ref.x;
       const x1 = st[s.right]!.x;
@@ -107,11 +109,15 @@ export function choose(k: Kit, s: S<'choose'>) {
   const R = plan.R;
   const down = s.move === 'down';
   const longOpts = !down && s.opts.some((o) => o.length > 14);
-  const pic = place(k, longOpts ? s.pic.map((q) => ({ ...q, s: (q.s ?? 1) * 1.3 })) : s.pic, 0, down ? -1.2 : longOpts ? -5.2 : -1.5);
   const nO = s.opts.length;
-  const short = s.stem && s.opts.every((o) => o.length <= 4) ? true : false;
+  const short = s.stem && s.stem.length <= 14 && s.opts.every((o) => o.length <= 4) ? true : false;
   const sentence = !!s.stem && !short;
+  // picture first: a long sentence is ONE banner above the picture, the options stay small chips below it
+  const bigPic = longOpts || sentence;
+  const pic = place(k, bigPic ? s.pic.map((q) => ({ ...q, s: (q.s ?? 1) * (longOpts ? 1.7 : 1.35) })) : s.pic, 0, down ? -1.2 : bigPic ? -1.0 : -1.5);
   const long = !short && s.opts.some((o) => o.length > 14);
+  const BANNER_Y = 4.6;
+  const BANNER_Z = -2.2;
   let slotX = 0;
   let stemTile: ReturnType<typeof T.tile> | null = null;
   const RZ = 1.0;
@@ -125,7 +131,7 @@ export function choose(k: Kit, s: S<'choose'>) {
     stemTile.g.position.set(-total / 2 + 1.75 + w / 2, 0, RZ);
     c.root.add(stemTile.g);
   }
-  const stemPlate = sentence ? twin(k, s.stem!.replace('…', '…'), 0, 0.2, RZ + 0.3, (s.stem!.length > 45 ? 1.45 : 1.75), 24, 'win') : null;
+  const stemPlate = sentence ? twin(k, s.stem!.replace('…', '…'), 0, BANNER_Y, BANNER_Z, (s.stem!.length > 45 ? 1.45 : 1.75), 24, 'win') : null;
   // the options
   const tiles3 = short ? s.opts.map((o, j) => {
     const t = T.tile(o, { w: wordW(o), col: tileCol(j, TILE_COLS) });
@@ -134,17 +140,19 @@ export function choose(k: Kit, s: S<'choose'>) {
     c.root.add(t.g);
     return { t, x };
   }) : [];
-  const grid = long && nO === 3 && s.opts.every((o) => o.length <= 42); // two narrow plates over one: the picture keeps the top of the stage
-  const px = (j: number) => (grid ? (j === 0 ? -2.3 : j === 1 ? 2.3 : 0) : long ? 0 : (j - (nO - 1) / 2) * 3.0);
-  const pz = (j: number) => (grid ? (j < 2 ? 1.6 : 3.4) : long ? 1.0 + j * 1.6 : sentence ? 2.9 : 2.6);
+  const px = (j: number) => (j - (nO - 1) / 2) * 3.0;
+  const pz = (_j: number) => (sentence ? 3.2 : s.cut ? 3.7 : 2.6);
   const py = (j: number) => 0.2 + (long ? 0 : 0);
   void py;
-  const optP = !short ? s.opts.map((o, j) => twin(k, o, px(j), 0.2, pz(j), 1.45, grid ? 13 : long ? 22 : 10)) : [];
+  const optP = !short && !longOpts ? s.opts.map((o, j) => twin(k, o, px(j), 0.2, pz(j), 1.45, 10)) : [];
+  // long options are already on the answer buttons: the scene shows the picture, and at the reveal the right sentence as one banner
+  const banner = R && longOpts ? plate(c, s.ans, 'win', 0, BANNER_Y, BANNER_Z, 1.45, 22) : null;
+  if (banner) fit(banner, 0);
   const counts = R && s.count ? pic.map((q, i) => { const sp = plate(c, String(i + 1), 'win', q.x, 1.3 * q.s + 0.6, q.z, 1.45); fit(sp, 0); return sp; }) : [];
   const fi = s.focus !== undefined ? pic[s.focus]! : null;
   const hl = fi ? ring(k, fi.x, fi.z, 0.9 * Math.max(fi.s, 0.9)) : null;
   // the gold sentence once the gap is filled
-  const filled = R && sentence ? plate(c, s.stem!.replace('…', s.ans), 'win', 0, 0.2, RZ + 0.3, (s.stem!.length > 45 ? 1.45 : 1.75), 24) : null;
+  const filled = R && sentence ? plate(c, s.stem!.replace('…', s.ans), 'win', 0, BANNER_Y, BANNER_Z, (s.stem!.length > 45 ? 1.45 : 1.75), 24) : null;
   if (filled) {
     filled.userData.seq = true;
     fit(filled, 0);
@@ -187,6 +195,7 @@ export function choose(k: Kit, s: S<'choose'>) {
       arrow.rotation.z = ease((e - 0.15) * 5) * Math.PI;
     }
     hl?.(R ? ease((e - 0.25) * 4) : 0);
+    if (banner) fit(banner, ease((e - 0.4) * 3));
     if (ansT) fit(ansT, ease((e - 0.6) * 4));
     counts.forEach((q, i) => fit(q, ease((e - 0.15 - i * 0.14) * 5)));
     // short options: the right tile glides into the slot
@@ -206,7 +215,7 @@ export function choose(k: Kit, s: S<'choose'>) {
       if (!R) return;
       if (j === s.right) {
         const f = ease((e - 0.25) / 0.4);
-        o.set(f, px(j), 0.2 + f * (sentence ? 1.3 : 0.6), pz(j) + (sentence ? -1.2 * f : 0));
+        o.set(f, px(j), 0.2 + f * (sentence || s.cut ? 0 : 0.6), pz(j));
       } else fit(o.a, s.cut || sentence ? 1 - ease((e - 0.3) * 3) : 1 - 0.2 * ease((e - 0.3) * 3));
     });
     if (stemPlate && filled) {
@@ -231,10 +240,10 @@ export function tf(k: Kit, s: S<'tf'>) {
   const { c, plan } = k;
   const R = plan.R;
   const pic = place(k, s.pic, 0, -0.8);
-  const bubble = twin(k, s.say, 0, 2.6, 0.8, 1.5, s.say.length > 30 ? 22 : 13, s.right ? 'win' : 'out');
+  const bubble = twin(k, s.say, 0, 4.4, -2.0, 1.5, s.say.length > 30 ? 22 : 13, s.right ? 'win' : 'out');
   const stamp = R ? plate(c, plan.fr ? s.ans : s.right ? 'True' : 'False', s.right ? 'win' : 'out', 0, 1.0, 2.6, 2.0) : null;
   if (stamp) fit(stamp, 0);
-  const counts = R && s.count ? pic.filter((q) => q.g && true).map((q, i) => { const sp = plate(c, String(i + 1), 'n', q.x, 1.3 * q.s + 0.6, q.z, 1.45); fit(sp, 0); return sp; }) : [];
+  const counts = R && s.count ? pic.filter((_q, i) => s.pic[i]!.m !== 'table').map((q, i) => { const sp = plate(c, String(i + 1), 'n', q.x, 1.3 * q.s + 0.6, q.z, 1.45); fit(sp, 0); return sp; }) : [];
   const fi = s.focus !== undefined ? pic[s.focus]! : null;
   const hl = fi ? ring(k, fi.x, fi.z, 0.9) : null;
   const sp = sparkles(c);
@@ -297,10 +306,10 @@ export function opp(k: Kit, s: S<'opp'>) {
   const { c, p, plan } = k;
   const R = plan.R;
   const n = s.rows.length;
-  const cols = n > 4 ? 3 : 2;
+  const cols = 1;
   const rowsN = Math.ceil(n / cols);
   const X = (i: number) => ((i % cols) - (cols - 1) / 2) * 4.6;
-  const Z = (i: number) => -1.8 + Math.floor(i / cols) * 2.4;
+  const Z = (i: number) => -1.6 + Math.floor(i / cols) * 1.6;
   const planks: { g: Group; l: Group; i: number }[] = [];
   s.rows.forEach((r, i) => {
     const g = p.group(c.root as Group);

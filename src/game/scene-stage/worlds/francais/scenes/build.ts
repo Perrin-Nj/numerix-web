@@ -15,8 +15,8 @@ export function build(k: Kit, s: S<'build'>) {
   const R = plan.R;
   const n = s.tiles.length;
   const sorting = !!s.items;
-  const w = s.tiles.map((t) => (sorting ? 2.5 : s.stone ? Math.max(1.5, 0.4 * t.length + 1.0) : s.sentence ? wordW(t) : 1.0));
-  const maxW = sorting ? 5.6 : s.stone ? 9.0 : 7.6;
+  const w = s.tiles.map((t) => (sorting ? 3.7 : s.stone ? Math.max(1.5, 0.4 * t.length + 1.0) : s.sentence ? wordW(t) : 1.0));
+  const maxW = sorting ? 8.0 : s.stone ? 9.0 : 7.6;
   const disp = rowsOf(w, maxW, 0.22);
   const rows = Math.max(...disp.map((q) => q.row)) + 1;
   // slot of every tile: where its text stands in the answer (equal texts take the next free slot)
@@ -39,18 +39,18 @@ export function build(k: Kit, s: S<'build'>) {
   if (sep) p.box(rail, '#b89a6a', [dst.reduce((m, q, j) => Math.max(m, Math.abs(q.x) + ansW[j]! / 2), 0) * 2 + 0.6, 0.08, 1.35], [0, 0.0, zRail]);
   s.answer.forEach((_, j) => T.slot(rail, ansW[j]!, dst[j]!.x, railZ(j)));
   const tl: { t: Tile; i: number }[] = s.tiles.map((txt, i) => {
-    const t = T.tile(txt, { w: w[i]!, col: tileCol(i, TILE_COLS), stone: s.stone });
+    const t = T.tile(txt, { w: sorting ? 2.5 : w[i]!, col: tileCol(i, TILE_COLS), stone: s.stone });
     if (s.items) {
       const m = model(p, s.items[i]!.m);
-      m.position.y = 0.9;
-      m.scale.setScalar(0.7);
-      m.position.x = 0;
+      m.position.y = 0;
+      m.scale.setScalar(0.85);
+      m.position.x = -1.75; // beside the block, never on its text
       t.g.add(m);
     }
     c.root.add(t.g);
     return { t, i };
   });
-  const win = R ? plate(c, s.ans, 'win', 0, sorting ? 0.2 : 1.3, sep ? zRail - 0.4 : zLoose + (rows - 1) * rowGap + (sorting ? 2.4 : -1.1), 1.5, 22) : null;
+  const win = R ? plate(c, s.ans, 'win', 0, 4.4, -2.4, 1.5, 22) : null;
   if (win) fit(win, 0);
   const sp = sparkles(c);
   let fired = false;
@@ -60,8 +60,9 @@ export function build(k: Kit, s: S<'build'>) {
     tl.forEach(({ t, i }) => {
       const j = slotOf[i]!;
       const f = ease((e - 0.1 - (0.62 * j) / Math.max(n, 1)) / 0.28);
-      const from: [number, number] = [disp[i]!.x, zLoose + disp[i]!.row * rowGap];
-      const to: [number, number] = [dst[j]!.x, railZ(j)];
+      const off = sorting ? 0.9 : 0; // the picture of a block stands on its left
+      const from: [number, number] = [disp[i]!.x + off, zLoose + disp[i]!.row * rowGap];
+      const to: [number, number] = [dst[j]!.x + off, railZ(j)];
       glide(t.g, from, to, f, sorting ? 1.2 : 1.0, 0, sep ? 0.07 : 0.07 * ease(f));
       sc(t.g, enterK(a, i, n));
       t.glow(f >= 1 ? 0.35 : 0);

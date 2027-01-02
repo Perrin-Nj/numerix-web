@@ -185,14 +185,14 @@ export function words(k: Kit, s: S<'words'>) {
         const hit = s.mode === 'endS' ? last === 's' : true;
         const ch = T.tile(s.mode === 'endS' ? last : String(i + 1), { w: 0.7, h: 0.6, col: hit ? PAL.gold : '#c9c4d6' });
         const x = s.mode === 'endS' ? pos[i]!.x + ws[i]! / 2 - 0.2 : pos[i]!.x;
-        ch.g.position.set(x, 0.95, tilesT[i]!.g.position.z);
+        ch.g.position.set(x, 0, tilesT[i]!.g.position.z + 1.0); // on the floor in front of its block, never on the text
         sc(ch.g, 0);
         c.root.add(ch.g);
         return { ch, hit };
       })
     : [];
   const total = s.mode === 'endS' ? chips.filter((q) => q.hit).length : s.words.length;
-  const show = counter(k, total, 0, 2.4, 0.6);
+  const show = counter(k, total, 0, 4.2, -2.0);
   const sp = sparkles(c);
   animate(k, pic);
   let fired = false;
@@ -226,24 +226,29 @@ export function lines(k: Kit, s: S<'lines'>) {
   const R = plan.R;
   const total = s.groups.reduce((a, b) => a + b, 0);
   c.expect = total;
-  const cell = c.own(new BoxGeometry(0.5, 0.2, 0.62));
+  const cell = c.own(new BoxGeometry(0.66, 0.3, 0.78));
   const set = counted(c, cell, colour(c, '#ffffff', { roughness: 0.6 }), total);
   c.root.children.forEach(() => undefined);
   // the notebook page
   const p = k.p;
   const page = p.group(c.root as Group);
-  p.box(page, '#fffaf0', [8.4, 0.12, 1.2 + s.groups.length * 1.35], [0, 0.06, 0.2 + (s.groups.length - 1) * 0.65]);
-  p.box(page, '#e8553d', [0.08, 0.14, 1.2 + s.groups.length * 1.35], [-3.9, 0.07, 0.2 + (s.groups.length - 1) * 0.65]);
-  const pic = place(k, [{ m: s.m, s: 1.6, x: 5.2, z: 0, ry: 0.2 }], 0, 0.4);
+  // cells wrap at 9 a line and stay big enough for a child to count them (at least 14 px on a phone)
+  const PER = 9;
+  const subRows = s.groups.reduce((a, g) => a + Math.ceil(g / PER), 0);
+  const pageD = 0.9 + subRows * 1.05 + s.groups.length * 0.35;
+  p.box(page, '#fffaf0', [8.2, 0.12, pageD], [0, 0.06, pageD / 2 - 0.6]);
+  p.box(page, '#e8553d', [0.08, 0.14, pageD], [-3.95, 0.07, pageD / 2 - 0.6]);
+  const pic = place(k, [{ m: s.m, s: 1.3, x: 3.2, z: -2.4, ry: 0.2 }], 0, 0);
   const cols = ['#4aa8e8', '#e8553d', '#ffd166', '#4fd1c5', '#ff8fb1', '#b6e35a'];
   const cellPos: { x: number; z: number }[] = [];
-  s.groups.forEach((g, r) => {
-    const x0 = -3.3;
-    for (let i = 0; i < g; i++) cellPos.push({ x: x0 + i * 0.52 + (i >= 12 ? 0 : 0), z: -0.4 + r * 1.35 });
+  let zr = 0;
+  s.groups.forEach((g) => {
+    for (let i = 0; i < g; i++) cellPos.push({ x: -3.2 + (i % PER) * 0.8, z: zr + Math.floor(i / PER) * 1.05 });
+    zr += Math.ceil(g / PER) * 1.05 + 0.35;
   });
   const sp = sparkles(c);
   animate(k, pic);
-  const sum = R ? counter(k, total, 0, 2.2, 0.9) : (_v: number) => undefined;
+  const sum = R ? counter(k, total, 0, 4.2, -2.4) : (_v: number) => undefined;
   let fired = false;
   c.tick((a) => {
     const e = a.e;

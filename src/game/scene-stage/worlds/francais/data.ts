@@ -110,7 +110,7 @@ export const SCENES: Record<string, LangScene> = {
   'francais.temps.504': { k: 'tf', pic: [P('pizza', { s: 1.5 })], say: 'Je mangerais une pizza', right: false, ans: 'Faux' },
   'francais.temps.505': { k: 'choose', pic: [P('bird', { x: -2.0, s: 1.3 }), P('mountain', { x: 1.4, s: 1.6 })], opts: ['volerai', 'volais', 'volerais'], right: 2, stem: 'Si j’avais des ailes, je … jusqu’au sommet de la montagne.', ans: 'volerais' },
   'francais.temps.506': { k: 'choose', pic: [P('rainCloud', { x: -2.0, s: 1.3 }), P('door', { x: 1.4, s: 1.4 })], opts: ['claquait', 'a claqué', 'claquera'], right: 1, stem: 'Le ciel était gris quand, soudain, la porte … .', ans: 'a claqué' },
-  'francais.sens.501': { k: 'choose', pic: [P('book', { x: -1.2, s: 1.6 }), P('book', { x: 1.2, s: 1.6, ry: 0.5 })], opts: ['le contraire', 'de nouveau', 'avant'], right: 1, ans: 'de nouveau' },
+  'francais.sens.501': { k: 'choose', pic: [P('book', { x: -2.4, s: 1.5 }), P('again', { x: 0, s: 1.5 }), P('book', { x: 2.4, s: 1.5, ry: 0.5 })], opts: ['le contraire', 'de nouveau', 'avant'], right: 1, ans: 'de nouveau' },
   'francais.sens.502': { k: 'choose', pic: [P('girl', { x: -1.6, s: 1.1 }), P('boy', { x: 0, s: 1.1 }), P('tree', { x: 2.4, s: 1.2 })], opts: ['est', 'et', 'es'], right: 1, stem: 'Ma sœur … mon frère jouent au jardin.', ans: 'et' },
   'francais.sens.503': { k: 'choose', pic: [P('girl', { s: 1.4 }), P('star', { x: 2.0, s: 1.0 })], opts: ['danser', 'danseur', 'dansant'], right: 1, ans: 'danseur' },
   'francais.sens.504': { k: 'choose', pic: [P('stone', { x: -1.6, s: 1.5 }), P('heart', { x: 1.6, s: 1.4 })], opts: ['Cette pierre est très lourde.', 'Il a un cœur de pierre.', 'Elle lance une pierre dans l’eau.'], right: 1, ans: 'Il a un cœur de pierre.' },

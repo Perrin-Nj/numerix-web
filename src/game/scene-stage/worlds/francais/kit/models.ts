@@ -222,6 +222,14 @@ const M: Record<string, Build> = {
     p.ball(g, '#e8c9a8', [0.14, 0.14, 0.04], [0.14, 0.62, 0.24]);
     eyes(p, g, 0.3, 1.24, 0.1, 0.03);
   },
+  again: (p, g) => {
+    // a circle of beads with an arrow head: "again"
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 1.6 + 0.4;
+      p.ball(g, '#f2b632', [0.09, 0.09, 0.09], [Math.cos(a) * 0.55, 0.85 + Math.sin(a) * 0.55, 0]);
+    }
+    p.cone(g, '#f2b632', 0.17, 0.36, [Math.cos(0.4) * 0.55, 0.85 + Math.sin(0.4) * 0.55 + 0.05, 0], [0, 0, -0.6]);
+  },
   butterfly: (p, g) => {
     // wings spread across x (seen flat from the camera), body upright between them
     p.cyl(g, '#4a3a5a', 0.05, 0.05, 0.7, [0, 0.6, 0]);
