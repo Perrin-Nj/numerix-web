@@ -57,7 +57,7 @@ export function join(p: HistPlan, P: J): Layout {
   const sumD = locs.reduce((a, l) => a + l.d, 0) + gap * (locs.length - 1);
   let off = depth ? -sumD / 2 : -sumW / 2;
   const merge = !P.count && P.g.every((g) => ((g.u as number | undefined) ?? 1) === 1);
-  const useTrays = P.g.some((g) => g.tr || n(g.c) * ((g.u as number | undefined) ?? 1) > 10);
+  const useTrays = P.g.some((g) => g.tr) || total > 20; // up to 20 loose things gather into two rows of ten: the camera fit stays wide enough
   const comb = merge ? (useTrays ? trays(total, 0, 0) : { holders: [], slots: tens(total, 0, 0), w: 10 * SP, d: 2 * SP }) : null;
   let idx = 0;
   const cumul: { x: number; z: number; v: number; rank: number }[] = [];
